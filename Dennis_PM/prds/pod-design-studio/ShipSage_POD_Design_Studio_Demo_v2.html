@@ -8,6 +8,9 @@
 :root{--p:#2E79F7;--p2:#2367D9;--ps:#EAF2FF;--nav:#06254D;--nav2:#0A2E5C;--bg:#F3F6FA;--panel:#fff;--muted:#F7F8FA;--bd:#DCE2EA;--text:#2F3A4A;--sub:#6E7B8C;--ok:#1FA971;--warn:#F5A623;--bad:#E24A4A;--r:8px;--r2:12px;--sh:0 2px 8px rgba(15,35,95,.08);--white:#f6f7f9;--gray:#c8ced8;--black:#303744;--red:#d35b5b;--navy:#2d4263;--beige:#d8c3a5;--pink:#d7a6b8;--green:#6f8f72} *{box-sizing:border-box} body{margin:0;font-family:"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;background:var(--bg);color:var(--text)} button,input,select{font:inherit} .layout{display:grid;grid-template-columns:250px 1fr;min-height:100vh} .side{background:var(--nav);color:#dce7f7;padding:16px 12px;display:flex;flex-direction:column;gap:12px} .brand{padding:14px;border-radius:var(--r2);background:rgba(255,255,255,.08)} .brand b{display:block;color:#fff;font-size:18px} .brand span{font-size:12px;opacity:.85} .nav{background:rgba(255,255,255,.04);padding:8px;border-radius:var(--r2)} .navGroup{padding:4px 0} .navGroup + .navGroup{margin-top:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)} .navTitle{padding:8px 8px 12px;font-size:14px;font-weight:700;letter-spacing:.02em;color:#fff;text-transform:none} .nav button{width:100%;border:0;background:var(--nav2);color:#dce7f7;border-radius:var(--r);padding:8px 12px;margin-bottom:6px;text-align:left;cursor:pointer;font-size:12px} .nav button.active{background:var(--p);font-weight:600} .tip{margin-top:auto;padding:12px;border-radius:var(--r2);background:rgba(255,255,255,.06);font-size:12px;line-height:1.6} .main{padding:16px;overflow:auto} .top,.card,.col{background:var(--panel);border:1px solid var(--bd);border-radius:var(--r2);box-shadow:var(--sh);min-width:0} .top{padding:16px 18px;display:flex;justify-content:space-between;gap:16px;margin-bottom:16px} .crumb{font-size:12px;color:var(--sub);margin-bottom:8px} h1{font-size:24px;margin:0 0 6px} .sub{font-size:13px;color:var(--sub);line-height:1.6;max-width:760px} .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .btn{height:36px;padding:0 14px;border-radius:var(--r);border:1px solid transparent;cursor:pointer} .pri{background:var(--p);color:#fff} .sec{background:#fff;color:var(--p);border-color:var(--p)} .txt{background:transparent;color:var(--sub)} .danger{background:var(--bad);color:#fff} .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px} .stat{background:#fff;border:1px solid var(--bd);border-radius:var(--r2);box-shadow:var(--sh);padding:16px} .label{font-size:12px;color:var(--sub);margin-bottom:8px} .value{font-size:26px;font-weight:700;margin-bottom:6px} .filter{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--muted);border-radius:var(--r2);padding:12px;margin-bottom:16px} .grow{flex:1;min-width:220px} .input,.select{height:36px;padding:0 12px;border:1px solid var(--bd);border-radius:var(--r);background:#fff;color:var(--text)} .grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:16px} .table{overflow-x:auto;border:1px solid var(--bd);border-radius:var(--r);min-width:0} table{width:100%;border-collapse:collapse;font-size:14px} th,td{padding:12px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle} th{background:var(--muted);color:var(--sub);font-weight:600} tr:hover td{background:#F5F9FF} .tag{display:inline-flex;align-items:center;justify-content:center;min-height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;color:#fff} .ok{background:var(--ok)} .warn{background:var(--warn)} .info{background:var(--p)} .soft{background:var(--muted);color:var(--sub);border:1px solid var(--bd)} .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px} .mini{border:1px solid var(--bd);border-radius:var(--r2);padding:14px;background:#fcfdff} .mini.active{border-color:var(--p);box-shadow:0 0 0 3px rgba(46,121,247,.12)} .timeline{display:grid;gap:12px} .tl{display:grid;grid-template-columns:20px 1fr;gap:12px} .dot{width:12px;height:12px;border-radius:50%;background:#c9d5e5;margin-top:5px;position:relative} .dot:after{content:"";position:absolute;left:50%;top:14px;transform:translateX(-50%);width:2px;height:36px;background:#d7e0eb} .tl:last-child .dot:after{display:none} .tl.done .dot{background:var(--ok)} .tl.current .dot{background:#fff;box-shadow:inset 0 0 0 3px var(--p)} .view{display:none} .view.active{display:block} .bar{position:sticky;top:0;z-index:2;padding:14px;border:1px solid var(--bd);border-radius:var(--r2);background:rgba(255,255,255,.95);box-shadow:var(--sh);margin-bottom:16px} .chips{display:flex;gap:8px;flex-wrap:wrap} .chip,.cchip{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:#fff;color:var(--sub);cursor:pointer;display:inline-flex;align-items:center} .chip.active{background:var(--ps);border-color:var(--p);color:var(--p);font-weight:600} .cchip{width:34px;padding:0;justify-content:center} .cchip:after{content:"";width:20px;height:20px;border-radius:50%;background:var(--c);border:1px solid rgba(0,0,0,.12)} .dgrid{display:grid;grid-template-columns:300px minmax(340px,1fr) 340px;gap:16px} .col{padding:16px} .list{display:grid;gap:8px} .item{border:1px solid var(--bd);border-radius:var(--r);padding:10px;background:#fff;cursor:pointer} .item.active{border-color:var(--p);background:var(--ps)} .stage{border-radius:20px;min-height:500px;background:radial-gradient(circle at top left,rgba(46,121,247,.1),transparent 32%),linear-gradient(180deg,#fdfefe,#eef3f8);border:1px dashed rgba(46,121,247,.22);display:grid;place-items:center;padding:24px} .tee{width:min(100%,380px);aspect-ratio:1/1.18;position:relative} .shirt{width:100%;height:100%;background:var(--shirt);clip-path:polygon(18% 9%,34% 3%,66% 3%,82% 9%,94% 23%,80% 31%,77% 93%,23% 93%,20% 31%,6% 23%);box-shadow:0 18px 32px rgba(15,35,95,.12),0 0 0 1px rgba(255,255,255,.22) inset} .area{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:50%;height:42%;border:2px dashed rgba(46,121,247,.42);background:rgba(46,121,247,.05);border-radius:14px;overflow:hidden} .back{top:40%} .sleeve{width:24%;height:30%;top:34%;left:22%} .right{left:78%} .el{position:absolute;transform:translate(-50%,-50%);border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;cursor:grab;user-select:none;touch-action:none;line-height:1.2}.el:active{cursor:grabbing} .el.sel{box-shadow:0 0 0 3px rgba(46,121,247,.28)} .img{background:linear-gradient(135deg,rgba(46,121,247,.95),rgba(31,169,113,.88));color:#fff;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.32)} .txtel{background:rgba(255,255,255,.78);border:1px dashed rgba(47,58,74,.18);font-weight:700} .badge{background:rgba(245,166,35,.16);border:1px solid rgba(245,166,35,.45);color:#9a6200;font-size:12px;font-weight:700} .range{display:grid;grid-template-columns:1fr 62px;gap:10px;align-items:center;margin-bottom:10px} .note{padding:12px 14px;border-radius:var(--r);background:var(--muted);font-size:13px;line-height:1.6} .warnbox{padding:12px 14px;border-radius:var(--r);background:#FFF9EC;border:1px solid rgba(245,166,35,.32);color:#8A5A00;font-size:13px;line-height:1.6} .pv{display:grid;grid-template-columns:repeat(2,1fr);gap:12px} .pvcard{border:1px solid var(--bd);border-radius:var(--r2);padding:12px;background:#fff} .miniStage{border-radius:16px;background:linear-gradient(180deg,#f8fbff,#eef4fb);min-height:220px;display:grid;place-items:center;margin-bottom:12px} .miniStage .tee{width:170px} .dlHead{display:flex;align-items:flex-start;gap:18px;padding:4px 0 18px;border-bottom:1px solid var(--bd);margin-bottom:16px} .dlLayout{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(420px,.98fr);gap:16px;align-items:start} .dlPane{padding:18px} .dlTitle{font-size:15px;font-weight:700;margin:0 0 4px} .dlTabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0} .dlTab{height:34px;padding:0 14px;border:1px solid var(--bd);border-radius:999px;background:#f3f5fa;color:var(--text);cursor:pointer} .dlTab.active{background:#fff;border-color:var(--p);color:var(--p);font-weight:700} .previewHero{position:relative;border:1px solid var(--bd);border-radius:16px;min-height:650px;padding:24px;background:linear-gradient(180deg,#d4dae4 0%,#edf1f6 22%,#f4f7fb 100%);overflow:hidden;display:grid;place-items:center} .previewHero:before{content:"";position:absolute;inset:18px;border-radius:20px;background:radial-gradient(circle at 18% 22%,rgba(255,255,255,.92),transparent 18%),radial-gradient(circle at 78% 20%,rgba(255,255,255,.7),transparent 16%),linear-gradient(180deg,rgba(132,147,166,.45),rgba(244,246,250,.15) 30%,rgba(244,246,250,.05) 31%),linear-gradient(90deg,rgba(213,220,229,.55),rgba(244,247,251,.15) 18%,rgba(220,227,235,.2) 38%,rgba(245,247,250,.14) 58%,rgba(219,226,234,.3) 100%);filter:blur(.2px)} .previewHero:after{content:"";position:absolute;left:8%;right:8%;bottom:7%;height:18%;border-radius:999px;background:radial-gradient(circle,rgba(122,132,146,.22),rgba(255,255,255,0) 72%);filter:blur(18px)} .mockScene{position:relative;width:min(92%,520px);height:100%;min-height:560px;display:flex;align-items:flex-end;justify-content:center;z-index:1} .mockScene:before{content:"";position:absolute;left:7%;right:7%;top:8%;height:64%;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.04)),radial-gradient(circle at 18% 68%,rgba(182,193,206,.55),transparent 24%),radial-gradient(circle at 84% 66%,rgba(194,176,156,.46),transparent 18%),radial-gradient(circle at 58% 28%,rgba(167,177,188,.36),transparent 16%);filter:blur(12px);opacity:.95} .mockScene:after{content:"";position:absolute;left:12%;right:12%;bottom:10%;height:11%;border-radius:18px;background:linear-gradient(180deg,rgba(228,233,239,.22),rgba(159,169,181,.26));filter:blur(5px)} .mockHead{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:92px;height:108px;border-radius:44px 44px 40px 40px;background:linear-gradient(180deg,#513428 0%,#6b4635 14%,#a56f55 42%,#c88d67 100%);box-shadow:0 10px 24px rgba(34,25,22,.18);z-index:2} .mockHead:before{content:"";position:absolute;left:6px;right:6px;top:-8px;height:44px;border-radius:48px 48px 22px 22px;background:linear-gradient(180deg,#1f1715,#4d332a)} .mockNeck{position:absolute;top:110px;left:50%;transform:translateX(-50%);width:46px;height:54px;border-radius:18px;background:linear-gradient(180deg,#bc835e,#d49872);z-index:1} .mockArms{position:absolute;left:50%;top:146px;transform:translateX(-50%);width:338px;height:360px;z-index:1} .mockArms:before,.mockArms:after{content:"";position:absolute;top:12px;width:78px;height:300px;border-radius:40px;background:linear-gradient(180deg,#a86e52,#7e533f 72%,#5f4032 100%);box-shadow:0 16px 30px rgba(44,30,24,.12)} .mockArms:before{left:8px;transform:rotate(6deg)} .mockArms:after{right:8px;transform:rotate(-6deg)} .mockBottom{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:246px;height:150px;border-radius:40px 40px 22px 22px;background:linear-gradient(180deg,#2d3037,#17191d);box-shadow:0 10px 30px rgba(15,18,24,.28);z-index:0} .mockTee{width:min(84%,355px)!important;z-index:3;filter:drop-shadow(0 20px 32px rgba(31,43,66,.18))} .mockTee .shirt{box-shadow:0 16px 26px rgba(15,35,95,.14),0 0 0 1px rgba(255,255,255,.22) inset} .faceBadge{position:absolute;left:16px;top:16px;z-index:4;padding:6px 12px;border-radius:999px;background:var(--p);color:#fff;font-size:12px;font-weight:700} .dlNote{margin-top:16px;padding:14px 16px;border-radius:12px;background:#f3f5fb;color:var(--sub);line-height:1.6} .dlOptions{display:grid;gap:16px;margin-top:16px} .dlCard{border:1px solid var(--bd);border-radius:16px;padding:18px;background:#fff} .miniChip{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--bd);background:#fff;font-size:12px;color:var(--text)} .metaRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px} .dlActions{display:grid;grid-template-columns:1fr 1fr;gap:10px} .dlZip{margin-top:18px;padding-top:18px;border-top:1px solid var(--bd)} .tipsCard{margin-top:16px;padding:18px;background:#eef5ff;border:1px solid #b9d4ff;border-radius:16px} .tipsCard ul{margin:12px 0 0 18px;padding:0} .tipsCard li{margin-bottom:10px;line-height:1.6} @media(max-width:1180px){.dlLayout{grid-template-columns:1fr}.previewHero{min-height:540px}} .flowgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px} .film{margin-top:12px;border-radius:18px;border:1px dashed rgba(47,58,74,.18);background:linear-gradient(180deg,#fff,#f6f9fd);padding:14px;min-height:220px} .pieces{display:grid;grid-template-columns:repeat(3,1fr);gap:10px} .piece{min-height:70px;border-radius:12px;background:linear-gradient(135deg,rgba(46,121,247,.14),rgba(31,169,113,.16));border:1px dashed rgba(46,121,247,.3);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--sub);padding:6px;text-align:center} .ov{position:fixed;inset:0;background:rgba(9,22,44,.42);display:none;align-items:center;justify-content:center;padding:20px;z-index:100} .ov.show{display:flex} .modal{width:min(860px,100%);background:#fff;border-radius:var(--r2);box-shadow:0 6px 16px rgba(15,35,95,.12);border:1px solid var(--bd);overflow:hidden} .mh,.mf{padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--bd)} .mf{border-top:1px solid var(--bd);border-bottom:0} .mb{padding:18px;max-height:72vh;overflow:auto} .x{width:32px;height:32px;border-radius:var(--r);border:1px solid var(--bd);background:#fff;color:var(--sub);cursor:pointer} .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px} .skuSearchBox{padding:16px;border:1px solid var(--bd);border-radius:16px;background:linear-gradient(180deg,#fcfdff,#f7faff)} .skuSearchHeader{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px} .skuSearchBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .skuSearchResults{margin-top:14px;border:1px solid var(--bd);border-radius:12px;background:#fff;padding:12px} .skuOptionCard{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--bd);border-radius:12px;background:#fff;cursor:pointer;transition:border-color .2s ease,box-shadow .2s ease,background .2s ease} .skuOptionCard + .skuOptionCard{margin-top:10px} .skuOptionCard.active{border-color:var(--p);box-shadow:0 0 0 3px rgba(46,121,247,.12);background:var(--ps)} .skuChoice{width:16px;height:16px;accent-color:var(--p)} .skuCurrent{margin-top:14px;padding:14px 16px;border-radius:12px;background:#f5f8fe;border:1px solid #d7e6ff;display:flex;gap:12px;align-items:flex-start} .wizardPane{padding:16px;border:1px solid var(--bd);border-radius:16px;background:linear-gradient(180deg,#fcfdff,#f7faff)} .wizardTop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px} .summaryGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px} .summaryItem{padding:14px;border:1px solid var(--bd);border-radius:12px;background:#fff} .summaryItem b{display:block;font-size:14px;margin-bottom:6px} .profileGrid,.relationGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px} .profileCard,.relationCard{padding:14px;border:1px solid var(--bd);border-radius:14px;background:#fff} .profileCard.active,.relationCard.active{border-color:var(--p);box-shadow:0 0 0 3px rgba(46,121,247,.12);background:var(--ps)} .kv{display:grid;gap:6px;margin-top:10px} .kvRow{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--sub)} .wizardFaces{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px} .wizardFooterNote{margin-top:14px} .step{padding:12px;border:1px solid var(--bd);border-radius:var(--r);background:var(--muted);font-size:13px;color:var(--sub)} .step.active{background:var(--ps);border-color:var(--p);color:var(--p);font-weight:600} .toast{position:fixed;right:18px;bottom:18px;padding:12px 16px;border-radius:var(--r);background:#2F3A4A;color:#fff;display:none;z-index:120;box-shadow:0 6px 16px rgba(15,35,95,.12)} .toast.show{display:block} @media(max-width:1280px){.dgrid{grid-template-columns:1fr}} @media(max-width:1100px){.layout{grid-template-columns:84px 1fr}.brand b,.brand span,.nav button span,.tip{display:none}.stats,.grid2,.cards,.pv,.flowgrid{grid-template-columns:1fr}} @media(max-width:860px){.layout{grid-template-columns:1fr}.side{display:none}.main{padding:12px}.top{flex-direction:column}}
 </style>
 <style>
+.step.active{background:var(--ps);border-color:var(--p);color:var(--p);font-weight:600}
+</style>
+<style>
 .metricGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .metricCard{background:#fff;border:1px solid var(--bd);border-radius:var(--r2);box-shadow:var(--sh);padding:16px}
 .metricCard .title{font-size:12px;color:var(--sub);margin-bottom:8px}
@@ -493,14 +496,11 @@ linear-gradient(135deg,#1a4ff5,#45c49d)}
 </section>
 
 <section class="view" id="buyerDesign">
-  <div class="card" style="padding:18px">
-    <h2 style="margin:0 0 8px">买家提供设计 - 订单审核</h2>
-  </div>
-
   <!-- 筛选栏 -->
   <div class="filter" style="margin-top:16px">
-    <input class="input" id="bdFilterOrder" placeholder="订单号" style="width:160px" />
-    <select class="select" id="bdFilterPlatform" style="width:120px">
+    <input class="input" id="bdFilterOrder" placeholder="订单号" style="width:140px" />
+    <input class="input" id="bdFilterShop" placeholder="店铺" style="width:120px" />
+    <select class="select" id="bdFilterPlatform" style="width:110px">
       <option value="ALL">全部平台</option>
       <option>Etsy</option>
       <option>Amazon</option>
@@ -508,18 +508,12 @@ linear-gradient(135deg,#1a4ff5,#45c49d)}
       <option>TEMU</option>
       <option>TikTok</option>
     </select>
-    <input class="input" id="bdFilterSku" placeholder="Customer SKU" style="width:160px" />
+    <input class="input" id="bdFilterSku" placeholder="POD商品SKU" style="width:140px" />
     <select class="select" id="bdFilterDpiStatus" style="width:130px">
       <option value="ALL">DPI状态：全部</option>
-      <option value="pass">通过</option>
-      <option value="ai">AI增强</option>
-      <option value="replace">需替换</option>
-    </select>
-    <select class="select" id="bdFilterAuditStatus" style="width:140px">
-      <option value="ALL">审核状态：全部</option>
-      <option value="auto">自动通过</option>
-      <option value="pending">待卖家确认</option>
-      <option value="replaced">已替换</option>
+      <option value="good">Good ≥300</option>
+      <option value="warning">Warning 150-299</option>
+      <option value="bad">Bad &lt;150</option>
     </select>
     <button class="btn sec" onclick="renderBuyerDesignList()">查询</button>
     <button class="btn txt" onclick="resetBuyerDesignFilter()">重置</button>
@@ -531,46 +525,16 @@ linear-gradient(135deg,#1a4ff5,#45c49d)}
         <thead>
           <tr>
             <th>订单号</th>
+            <th>POD商品</th>
+            <th>店铺</th>
             <th>平台</th>
-            <th>Customer SKU</th>
             <th>原始DPI</th>
             <th>DPI状态</th>
-            <th>审核状态</th>
+            <th>提交时间</th>
             <th>操作</th>
           </tr>
         </thead>
-        <tbody id="bdTableBody">
-          <tr>
-            <td>#ORD-20260330-001</td>
-            <td><span class="tag soft">Etsy</span></td>
-            <td>BC3001-WHT-M</td>
-            <td style="color:var(--ok);font-weight:700">320 dpi</td>
-            <td><span class="tag ok">通过</span></td>
-            <td><span class="tag ok">自动通过</span></td>
-            <td><button class="btn txt" onclick="openBuyerDesignView(0)">查看</button></td>
-          </tr>
-          <tr>
-            <td>#ORD-20260330-002</td>
-            <td><span class="tag soft">Amazon</span></td>
-            <td>GI18500-BLK-L</td>
-            <td style="color:var(--warn);font-weight:700">220 dpi</td>
-            <td><span class="tag warn">AI增强</span></td>
-            <td><span class="tag ok">自动通过</span></td>
-            <td><button class="btn txt" onclick="openBuyerDesignView(1)">查看</button></td>
-          </tr>
-          <tr style="background:#FFF9EC">
-            <td><b>#ORD-20260330-003</b></td>
-            <td><span class="tag soft">Shopify</span></td>
-            <td>NL3600-RED-S</td>
-            <td style="color:var(--bad);font-weight:700">96 dpi</td>
-            <td><span class="tag" style="background:var(--bad)">需替换</span></td>
-            <td><span class="tag warn">待卖家确认</span></td>
-            <td>
-              <button class="btn pri" onclick="openBuyerDesignReplace(2)">上传替换</button>
-              <button class="btn txt" onclick="openBuyerDesignView(2)">查看</button>
-            </td>
-          </tr>
-        </tbody>
+        <tbody id="bdTableBody"></tbody>
       </table>
     </div>
   </div>
@@ -731,11 +695,11 @@ linear-gradient(135deg,#1a4ff5,#45c49d)}
           </div>
         </div>
         <div class="card" style="padding:16px;margin-bottom:14px">
-          <h3 style="margin:0 0 12px">目标平台（仅展示已授权平台）</h3>
-          <div id="publishPlatformList" style="display:flex;flex-wrap:wrap;gap:10px">
-            <!-- 动态生成平台选项 -->
+          <h3 style="margin:0 0 12px">目标平台（单选）</h3>
+          <div id="publishPlatformList" style="display:flex;flex-direction:column;gap:10px">
+            <!-- 动态生成平台选项及对应店铺 -->
           </div>
-          <div class="note" style="margin-top:12px">Temu每次最多上架20个商品；Shopify无限制。未授权平台请前往店铺授权页面完成授权。</div>
+          <div class="note" style="margin-top:12px">选择目标平台后，下一步可选择该平台的多个店铺进行上架。未授权平台请前往店铺授权页面完成授权。</div>
         </div>
       </div>
 
@@ -744,9 +708,9 @@ linear-gradient(135deg,#1a4ff5,#45c49d)}
         <div class="card" style="padding:16px;margin-bottom:14px">
           <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px">
             <h3 style="margin:0">填写 Listing 信息</h3>
-            <select class="select" id="publishShopSelect" style="width:180px">
-              <option value="shop-001">My Shopify Store</option>
-            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px" id="publishShopSelectors">
+            <!-- 动态生成每个平台的店铺选择器 -->
           </div>
           <div style="display:grid;gap:12px">
             <div class="row" style="gap:12px">
@@ -3529,15 +3493,20 @@ function renderPodProductList(){
     const baseLink=`<a href="#" onclick="openBaseTemplateByName('${p.baseTemplate}');return false;" style="color:var(--p);text-decoration:underline;cursor:pointer">${p.baseTemplate}</a>`;
     const actions=`<button class="btn sec" onclick="openPodProductView('${p.id}')">查看</button>`;
     
-    // 平台状态展示
+    // 平台状态展示（文字标签，可读性优先）
     const listings=p.platform_listings||{};
-    const platformStatus=Object.keys(listings).length>0
-      ?Object.entries(listings).map(([platform,info])=>{
-        const logo=platformLogos[platform]||"📦";
-        const statusTag=info.status==="active"?`<span class="tag ok" style="font-size:11px">在售</span>`:`<span class="tag soft" style="font-size:11px">下架</span>`;
-        return `<span class="miniChip" title="${platform}: ${info.listing_id}">${logo} ${statusTag}</span>`;
-      }).join(" ")
-      :`<span class="tag soft" style="font-size:11px">未上架</span>`;
+    const entries=Object.entries(listings);
+    let platformStatus;
+    if(entries.length>0){
+      platformStatus=entries.map(([platform,info])=>{
+        const name=authorizedPlatforms.find(ap=>ap.code===platform)?.name||platform;
+        const cls=info.status==="active"?"ok":"soft";
+        const label=info.status==="active"?"在售":"下架";
+        return `<span class="tag ${cls}" style="font-size:11px">${name} ${label}</span>`;
+      }).join(" ");
+    } else {
+      platformStatus=`<span class="tag soft" style="font-size:11px">未上架</span>`;
+    }
     
     return `<tr>
       <td><input type="checkbox" ${isSelected?"checked":""} onchange="togglePodProductSelection('${p.id}',this.checked)" /></td>
@@ -3621,12 +3590,13 @@ function resetPodProductFilter(){
   toast('筛选已重置');
 }
 // =============================================
-// 买家设计审核 - 查看详情弹窗
-// =============================================
+// 买家设计审核数据（T6: Buyer Design Review，字段对齐 pod_buyer_design_reviews）
 const bdList=[
-  {id:0,order:"#ORD-20260330-001",platform:"Etsy",sku:"BC3001-WHT-M",dpi:320,dpiStatus:"ok",auditStatus:"auto_pass",designFile:"buyer_design_001.png",source:"Shopify Order #SH-2026-0330"},
-  {id:1,order:"#ORD-20260330-002",platform:"Amazon",sku:"GI18500-BLK-L",dpi:220,dpiStatus:"ai",auditStatus:"auto_pass",designFile:"buyer_design_002.png",source:"Amazon Order #AMZ-2026-0330-02"},
-  {id:2,order:"#ORD-20260330-003",platform:"Shopify",sku:"NL3600-RED-S",dpi:96,dpiStatus:"fail",auditStatus:"pending",designFile:"buyer_design_003.png",source:"Shopify Order #SH-2026-0330-03"},
+  {id:0,orderId:"SO-240401001",orderItemId:101,buyer:"John D.",platform:"Etsy",shop:"Etsy US Store",goodsName:"Custom Tee - Black / M",goodsSku:"BC3001-BLK-M",baseTemplate:"T-Shirt Front",face:"Front",dpiValue:320,dpiStatus:"good",enhancedDpi:null,reviewStatus:"approved",reviewedBy:"Seller",reviewedAt:"2026-04-01 14:30",reviewNote:"图片清晰度良好，直接通过。",originalFile:"buyer_design_001.png",approvedFile:"buyer_design_001.png",source:"Etsy Order #ET-20260401-001",submittedAt:"2026-04-01 13:20"},
+  {id:1,orderId:"SO-240401002",orderItemId:102,buyer:"Amy K.",platform:"Amazon",shop:"Amy Amazon Shop",goodsName:"Custom Cap - Navy / L",goodsSku:"GI18500-NVY-L",baseTemplate:"Cap Front",face:"Front",dpiValue:142,dpiStatus:"warning",enhancedDpi:186,reviewStatus:"approved",reviewedBy:"Seller",reviewedAt:"2026-04-01 15:10",reviewNote:"增强后满足最低要求。",originalFile:"buyer_design_002.png",approvedFile:"buyer_design_002_enhanced.png",source:"Amazon Order #AMZ-20260401-02",submittedAt:"2026-04-01 13:45"},
+  {id:2,orderId:"SO-240401003",orderItemId:103,buyer:"Mike T.",platform:"Shopify",shop:"Mike's POD Store",goodsName:"Custom Hoodie - Red / S",goodsSku:"NL3600-RED-S",baseTemplate:"Hoodie Front/Back",face:"Front",dpiValue:96,dpiStatus:"bad",enhancedDpi:142,reviewStatus:"pending",reviewedBy:null,reviewedAt:null,reviewNote:"",originalFile:"buyer_design_003.png",approvedFile:"",source:"Shopify Order #SH-20260401-03",submittedAt:"2026-04-02 09:05"},
+  {id:3,orderId:"SO-240402004",orderItemId:104,buyer:"Sarah L.",platform:"TikTok",shop:"TikTok Sarah Store",goodsName:"Graphic Tee - White / XL",goodsSku:"GT2200-WHT-XL",baseTemplate:"T-Shirt Front/Back",face:"Back",dpiValue:280,dpiStatus:"warning",enhancedDpi:null,reviewStatus:"pending",reviewedBy:null,reviewedAt:null,reviewNote:"",originalFile:"buyer_design_004.png",approvedFile:"",source:"TikTok Order #TK-20260402-004",submittedAt:"2026-04-02 11:20"},
+  {id:4,orderId:"SO-240402005",orderItemId:105,buyer:"David W.",platform:"TEMU",shop:"TEMU David Shop",goodsName:"Vintage Tee - Blue / M",goodsSku:"VT500-BLU-M",baseTemplate:"T-Shirt Front",face:"Front",dpiValue:340,dpiStatus:"good",enhancedDpi:null,reviewStatus:"approved",reviewedBy:"Seller",reviewedAt:"2026-04-02 14:00",reviewNote:"",originalFile:"buyer_design_005.png",approvedFile:"buyer_design_005.png",source:"TEMU Order #TM-20260402-005",submittedAt:"2026-04-02 13:50"},
 ];
 let bdViewId=null;
 let bdrEditId=null;
@@ -3635,54 +3605,190 @@ function openBuyerDesignView(id){
   bdViewId=id;
   const item=bdList.find(x=>x.id===id);
   if(!item) return;
-  $("bdvOrderTitle").textContent=`订单 ${item.order} - 设计详情`;
-  const dpiColor=item.dpiStatus==="ok"?"var(--ok)":item.dpiStatus==="ai"?"var(--warn)":"var(--bad)";
-  const dpiTag=item.dpiStatus==="ok"?'<span class="tag ok">通过</span>':item.dpiStatus==="ai"?'<span class="tag warn">AI增强</span>':'<span class="tag" style="background:var(--bad)">需替换</span>';
-  const auditText=item.auditStatus==="auto_pass"?'<span class="tag ok">自动通过</span>':'<span class="tag warn">待卖家确认</span>';
+  $("bdvOrderTitle").textContent=`订单 ${item.orderId} - 设计详情`;
+
+  // DPI 分级颜色与标签
+  const dpiColor=item.dpiStatus==="good"?"var(--ok)":item.dpiStatus==="warning"?"var(--warn)":"var(--bad)";
+  const dpiLabel=item.dpiStatus==="good"?"Good ≥300dpi":item.dpiStatus==="warning"?"Warning 150-299dpi":"Bad <150dpi";
+  const dpiTag=item.dpiStatus==="good"
+    ?'<span class="tag ok">✅ 通过</span>'
+    :item.dpiStatus==="warning"
+    ?'<span class="tag warn">⚠️ 警告</span>'
+    :'<span class="tag" style="background:var(--bad)">❌ 不足</span>';
+
+  // 审核状态
+  const reviewStatusMap={pending:"待审核",approved:"已通过",replaced_and_approved:"替换后通过",rejected:"已驳回"};
+  const reviewStatusTag=item.reviewStatus==="pending"
+    ?'<span class="tag warn">⏳ 待审核</span>'
+    :item.reviewStatus==="approved"
+    ?'<span class="tag ok">✅ 已通过</span>'
+    :item.reviewStatus==="replaced_and_approved"
+    ?'<span class="tag ok">🔄 替换后通过</span>'
+    :'<span class="tag" style="background:var(--bad)">❌ 已驳回</span>';
+
+  // DPI 增强后结果展示
+  const enhancedHtml=item.enhancedDpi
+    ?`<div class="card" style="padding:12px;margin-bottom:8px;background:#fffbe6;border:1px solid #ffe58f">
+        <div class="sub" style="margin-bottom:4px">🔧 AI 增强后 DPI</div>
+        <div style="font-weight:700;color:var(--ok)">${item.enhancedDpi} dpi</div>
+        <div class="sub" style="margin-top:4px">原始 ${item.dpiValue} dpi → AI 增强 ${item.enhancedDpi} dpi</div>
+      </div>`
+    :"";
+
+  // 分级建议文案
+  const adviceMap={
+    good:"图片质量优秀（≥ 300 dpi），可直接用于印刷，印刷效果清晰锐利。",
+    warning:"已达印刷最低门槛（150 dpi），可正常印刷；但建议使用 ≥ 300 dpi 高清源图以获得更佳印刷效果。",
+    bad:"图片分辨率不足（< 150 dpi），即使经过 AI 超分增强仍无法达到最低印刷要求。请卖家手动替换上传 ≥ 300 dpi 的高清设计图。"
+  };
+
+  // 操作按钮 - 只有DPI<150时才显示替换按钮
+  let actionBtns="";
+  if(item.dpiStatus==="bad"){
+    actionBtns+=`<button class="btn" onclick="openBuyerDesignReplace(${item.id})">上传替换</button>`;
+  }
+  actionBtns+=`<button class="btn" onclick="closeBuyerDesignView()">关闭</button>`;
+
   $("bdvBody").innerHTML=`
-    <div class="grid2" style="margin-bottom:14px">
-      <div>
-        <div class="label" style="margin-bottom:8px">买家原始设计图</div>
-        <div style="border:2px dashed #ccc;border-radius:16px;min-height:200px;display:grid;place-items:center;background:#fafafa;padding:20px">
-          <div style="text-align:center">
-            <div style="font-size:48px;margin-bottom:8px">🖼️</div>
-            <div style="font-weight:700">${item.designFile}</div>
-            <div style="margin-top:8px">原始DPI: <b style="color:${dpiColor}">${item.dpi} dpi</b></div>
-            <div style="margin-top:4px;color:var(--sub)">来源: ${item.source}</div>
-          </div>
+    <div class="card" style="padding:16px;margin-bottom:14px">
+      <div style="display:flex;flex-wrap:wrap;gap:16px">
+        <div class="summaryItem" style="min-width:140px">
+          <div class="label">订单号</div>
+          <b>${item.orderId}</b>
         </div>
-      </div>
-      <div>
-        <div class="label" style="margin-bottom:8px">审核信息</div>
-        <div style="display:grid;gap:10px">
-          <div class="card" style="padding:12px">
-            <div class="sub" style="margin-bottom:4px">DPI检测</div>
-            <div style="font-weight:700;font-size:20px;color:${dpiColor}">${item.dpi} dpi ${dpiTag}</div>
-          </div>
-          <div class="card" style="padding:12px">
-            <div class="sub" style="margin-bottom:4px">审核状态</div>
-            <div>${auditText}</div>
-          </div>
-          <div class="card" style="padding:12px">
-            <div class="sub" style="margin-bottom:4px">底板SKU</div>
-            <div style="font-weight:700">${item.sku}</div>
-          </div>
+        <div class="summaryItem" style="min-width:100px">
+          <div class="label">买家</div>
+          <b>${item.buyer}</b>
+        </div>
+        <div class="summaryItem" style="min-width:180px">
+          <div class="label">POD商品</div>
+          <div><b>${item.goodsSku}</b></div>
+          <div class="sub" style="margin-top:2px">${item.goodsName}</div>
+        </div>
+        <div class="summaryItem" style="min-width:90px">
+          <div class="label">平台</div>
+          <span class="tag soft">${item.platform}</span>
+        </div>
+        <div class="summaryItem" style="min-width:120px">
+          <div class="label">底板</div>
+          <b>${item.baseTemplate}</b>
+        </div>
+        <div class="summaryItem" style="min-width:80px">
+          <div class="label">面位</div>
+          <span class="tag" style="background:var(--nav);color:#fff">${item.face}</span>
+        </div>
+        <div class="summaryItem" style="min-width:90px">
+          <div class="label">提交时间</div>
+          <b>${item.submittedAt}</b>
         </div>
       </div>
     </div>
-    ${item.dpiStatus==="fail"?`
-    <div class="note" style="background:#fff5f5;border:1px solid var(--bad);padding:12px">
-      <b>DPI检测结果：${item.dpi} dpi</b><br>
-      低于印刷最低要求（300 dpi），AI超分增强后仍不足。<br>
-      请卖家点击「上传替换」提交分辨率 ≥ 300 dpi 的设计图。
-    </div>`:""}`;
-  $("bdvFooter").innerHTML=`<button class="btn" onclick="closeBuyerDesignView()">关闭</button>`;
+
+    <div class="grid2" style="margin-bottom:14px">
+      <div>
+        <div class="label" style="margin-bottom:8px">买家原始设计图</div>
+        <div style="border:2px dashed #ccc;border-radius:16px;min-height:220px;display:grid;place-items:center;background:#fafafa;padding:20px">
+          <div style="text-align:center">
+            <div style="font-size:56px;margin-bottom:10px">🖼️</div>
+            <div style="font-weight:700;font-size:15px">${item.originalFile}</div>
+            <div style="margin-top:8px">原始DPI: <b style="color:${dpiColor};font-size:18px">${item.dpiValue} dpi</b></div>
+            <div style="margin-top:4px" class="sub">来源: ${item.source}</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="label" style="margin-bottom:8px">DPI 检测结果</div>
+        <div style="display:grid;gap:10px">
+          <div class="card" style="padding:14px">
+            <div class="sub" style="margin-bottom:6px">原始 DPI</div>
+            <div style="font-weight:700;font-size:22px;color:${dpiColor}">${item.dpiValue} dpi ${dpiTag}</div>
+          </div>
+          ${enhancedHtml}
+          <div class="card" style="padding:14px">
+            <div class="sub" style="margin-bottom:6px">DPI 等级</div>
+            <div style="font-weight:700;font-size:16px;color:${dpiColor}">${dpiLabel}</div>
+          </div>
+          <div class="card" style="padding:14px;background:#f8f9ff;border:1px solid var(--bd)">
+            <div class="sub" style="margin-bottom:6px">📋 审核建议</div>
+            <div style="font-size:13px;line-height:1.6">${adviceMap[item.dpiStatus]}</div>
+          </div>
+          <div class="card" style="padding:14px">
+            <div class="sub" style="margin-bottom:6px">审核状态</div>
+            <div>${reviewStatusTag}</div>
+            ${item.reviewedAt?`<div class="sub" style="margin-top:4px">审核人: ${item.reviewedBy} · ${item.reviewedAt}</div>`:""}
+          </div>
+          ${item.reviewNote?`<div class="card" style="padding:14px;background:#f0f7ee;border:1px solid #b3d9a0">
+            <div class="sub" style="margin-bottom:4px">📝 审核备注</div>
+            <div style="font-size:13px">${item.reviewNote}</div>
+          </div>`:""}
+        </div>
+      </div>
+    </div>
+
+    ${item.dpiStatus==="bad"?`
+    <div class="note" style="background:#fff5f5;border:1px solid var(--bad);padding:14px">
+      <b style="color:var(--bad)">⚠️ DPI 检测结果：${item.enhancedDpi?`增强后 ${item.enhancedDpi} dpi（仍不足）`:item.dpiValue+" dpi"}</b><br>
+      低于印刷最低要求（150 dpi），无法通过审核。<br>
+      请卖家点击「上传替换」提交 ≥ 300 dpi 的高清设计图后再提交审核。
+    </div>`:item.dpiStatus==="warning"?`
+    <div class="note" style="background:#fffbe6;border:1px solid #ffe58f;padding:14px">
+      <b style="color:#d48806">⚠️ 当前 DPI 处于 Warning 等级（${item.enhancedDpi||item.dpiValue} dpi）</b><br>
+      已满足最低印刷要求（≥ 150 dpi），但建议使用 ≥ 300 dpi 高清图片以获得更佳印刷效果。<br>
+      可直接点击「确认通过」，或上传更高清的替换图。
+    </div>`:""}
+  `;
+
+  $("bdvFooter").innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap">${actionBtns}</div>`;
   $("buyerDesignViewOv").classList.add("show");
 }
 
 function closeBuyerDesignView(){
   $("buyerDesignViewOv").classList.remove("show");
   bdViewId=null;
+}
+
+// 确认审核通过（带 Warning 提示确认）
+function confirmBuyerDesignApprove(id){
+  const item=bdList.find(x=>x.id===id);
+  if(!item) return;
+  if(item.dpiStatus==="warning"){
+    if(!confirm(`⚠️ 当前 DPI 为 Warning 等级（${item.enhancedDpi||item.dpiValue} dpi），已达印刷最低要求，但建议使用 ≥ 300 dpi 高清图片以获得更佳印刷效果。\n\n确认要通过此审核吗？`)) return;
+  }
+  item.reviewStatus="approved";
+  item.reviewedBy="Seller";
+  item.reviewedAt=new Date().toISOString().slice(0,16).replace("T"," ");
+  item.approvedFile=item.originalFile;
+  closeBuyerDesignView();
+  renderBuyerDesignList();
+  toast(`订单 ${item.orderId} 设计审核已通过`);
+}
+
+// 卖家手动通过审核
+function approveBuyerDesign(id){
+  const item=bdList.find(x=>x.id===id);
+  if(!item) return;
+  item.reviewStatus="approved";
+  item.reviewedBy="Seller";
+  item.reviewedAt=new Date().toISOString().slice(0,16).replace("T"," ");
+  item.approvedFile=item.originalFile;
+  closeBuyerDesignView();
+  renderBuyerDesignList();
+  toast(`订单 ${item.orderId} 设计审核已通过`);
+}
+
+// 查看详情弹窗中的驳回操作
+function confirmBuyerDesignReject(id){
+  const item=bdList.find(x=>x.id===id);
+  if(!item) return;
+  const note=prompt("请输入驳回原因（可选）：");
+  if(note===null) return; // 用户点击取消
+  item.reviewStatus="rejected";
+  item.reviewedBy="Seller";
+  item.reviewedAt=new Date().toISOString().slice(0,16).replace("T"," ");
+  item.reviewNote=note||"";
+  closeBuyerDesignView();
+  renderBuyerDesignList();
+  toast(`订单 ${item.orderId} 已被驳回`);
 }
 
 // =============================================
@@ -3963,13 +4069,20 @@ function openBuyerDesignReplace(id){
   bdrEditId=id;
   const item=bdList.find(x=>x.id===id);
   if(!item) return;
-  const dpiColor=item.dpiStatus==="ok"?"var(--ok)":item.dpiStatus==="ai"?"var(--warn)":"var(--bad)";
+  closeBuyerDesignView();
   $("bdrCurrentPreview").innerHTML=`
-    <div style="text-align:center;flex:0 0 auto">
+    <div style="text-align:center;flex:0 0 auto;min-width:160px">
       <div style="font-size:48px;margin-bottom:6px">🖼️</div>
-      <div style="font-weight:700">${item.designFile}</div>
-      <div style="margin-top:4px;color:${dpiColor}">当前 DPI: <b>${item.dpi} dpi</b></div>
-    </div>`;
+      <div style="font-weight:700">${item.originalFile}</div>
+      <div style="margin-top:6px">
+        ${item.enhancedDpi
+          ?`原始 DPI: <b>${item.dpiValue} dpi</b><br>增强后: <b style="color:var(--warn)">${item.enhancedDpi} dpi</b>`
+          :`原始 DPI: <b style="color:var(--bad)">${item.dpiValue} dpi</b>`
+        }
+      </div>
+      <div class="sub" style="margin-top:4px">${item.buyer} · ${item.orderId}</div>
+    </div>
+    ${item.reviewNote?`<div style="text-align:left;background:#f0f7ee;border:1px solid #b3d9a0;border-radius:8px;padding:8px 12px;font-size:13px"><b>上次备注：</b>${item.reviewNote}</div>`:""}`;
   bdrClearFile();
   $("bdrNote").value="";
   $("buyerDesignReplaceOv").classList.add("show");
@@ -3978,13 +4091,25 @@ function openBuyerDesignReplace(id){
 function closeBuyerDesignReplace(){
   $("buyerDesignReplaceOv").classList.remove("show");
   bdrEditId=null;
-  bdrClearFile();
 }
 
 function bdrClearFile(){
-  $("bdrFileInput").value="";
-  $("bdrPreviewWrap").style.display="none";
-  $("bdrDropZone").style.display="grid";
+  if($("bdrFileInput")) $("bdrFileInput").value="";
+  const wrap=$("bdrPreviewWrap");
+  if(wrap) wrap.style.display="none";
+  const drop=$("bdrDropZone");
+  if(drop) drop.style.display="grid";
+  const fail=$("bdrDpiFail");
+  if(fail) fail.style.display="none";
+}
+
+// 模拟 DPI 检测（Demo 中随机生成，真实环境为服务端 Sharp.js 检测）
+function simulateDpiDetection(originalDpi){
+  // 模拟 AI 增强后 DPI：原始 DPI 越低，增强效果越有限
+  if(originalDpi>=300) return originalDpi; // 已达标的图不再增强
+  if(originalDpi>=200) return Math.floor(originalDpi*1.35); // Warning 增强后可能达标
+  if(originalDpi>=150) return Math.floor(originalDpi*1.25); // 接近门槛，增强后大概率达标
+  return Math.floor(originalDpi*1.18); // Bad 增强后仍难达标
 }
 
 function handleBdrFileSelect(input){
@@ -3993,15 +4118,38 @@ function handleBdrFileSelect(input){
   const reader=new FileReader();
   reader.onload=function(e){
     const name=file.name;
-    const fakeDpi=Math.random()>0.4?Math.floor(Math.random()*200+300):Math.floor(Math.random()*80+80);
+    // 模拟 DPI 检测结果
+    const simulatedDpi=Math.floor(Math.random()*250+80);
+    const enhancedDpi=simulateDpiDetection(simulatedDpi);
+    const effectiveDpi=enhancedDpi>=150?enhancedDpi:simulatedDpi;
+    const status=effectiveDpi>=300?"good":effectiveDpi>=150?"warning":"bad";
+
     $("bdrFileName").textContent=name;
-    const dpiColor=fakeDpi>=300?"var(--ok)":"var(--bad)";
-    const dpiTag=fakeDpi>=300?'<span class="tag ok">通过</span>':fakeDpi>=200?'<span class="tag warn">AI增强可用</span>':'<span class="tag" style="background:var(--bad)">需替换</span>';
-    $("bdrDpiTag").outerHTML=`<span class="tag" style="background:${fakeDpi>=300?'var(--ok)':fakeDpi>=200?'var(--warn)':'var(--bad)'};color:#fff">${fakeDpi} dpi ${dpiTag}</span>`;
-    $("bdrDpiNote").innerHTML=`DPI检测结果：<b style="color:${dpiColor}">${fakeDpi} dpi</b> — ${fakeDpi>=300?"达到印刷要求，可正常印刷。":fakeDpi>=200?"AI超分增强后可满足印刷需求。":"低于印刷最低要求，无法通过审核。"}`;
-    $("bdrDpiFail").style.display=fakeDpi<300?"block":"none";
+    const statusColor=status==="good"?"var(--ok)":status==="warning"?"var(--warn)":"var(--bad)";
+    const statusLabel=status==="good"?"✅ 通过":status==="warning"?"⚠️ 警告":"❌ 不足";
+
+    // 更新 DPI 标签
+    const dpiTagEl=$("bdrDpiTag");
+    if(dpiTagEl) dpiTagEl.outerHTML=`<span id="bdrDpiTag" class="tag" style="background:${statusColor};color:#fff">${statusLabel}</span>`;
+
+    $("bdrDpiNote").innerHTML=`
+      <b>DPI 检测结果：</b>
+      <span style="color:${simulatedDpi>=300?"var(--ok)":simulatedDpi>=150?"var(--warn)":"var(--bad)"}">原始 ${simulatedDpi} dpi</span>
+      ${simulatedDpi<300?` → <span style="color:${enhancedDpi>=300?"var(--ok)":enhancedDpi>=150?"var(--warn)":"var(--bad)"}">AI增强 ${enhancedDpi} dpi</span>`:""}
+      <br>${status==="good"?"达到印刷要求（≥ 300 dpi），可直接印刷。":status==="warning"?"达到最低印刷门槛（150 dpi），建议使用高清图片。":"低于最低印刷要求（150 dpi），无法通过审核。"}
+    `;
+
+    const failEl=$("bdrDpiFail");
+    if(failEl) failEl.style.display=status==="bad"?"block":"none";
+
     $("bdrDropZone").style.display="none";
     $("bdrPreviewWrap").style.display="block";
+
+    // 将检测结果临时存储在元素上供提交时使用
+    $("bdrPreviewWrap").dataset.simulatedDpi=simulatedDpi;
+    $("bdrPreviewWrap").dataset.enhancedDpi=enhancedDpi;
+    $("bdrPreviewWrap").dataset.effectiveDpi=effectiveDpi;
+    $("bdrPreviewWrap").dataset.status=status;
   };
   reader.readAsDataURL(file);
 }
@@ -4011,16 +4159,24 @@ function submitBuyerDesignReplace(){
   if(!item) return;
   const fileInput=$("bdrFileInput");
   if(!fileInput.files.length) return toast("请先上传替换设计图");
-  const dpiTagText=$("bdrDpiTag")?$("bdrDpiTag").textContent:"";
-  const dpiVal=parseInt(dpiTagText)||0;
-  if(dpiVal<300) return toast("替换图DPI不足（需 ≥ 300 dpi）");
-  item.designFile=$("bdrFileName").textContent;
-  item.dpi=dpiVal;
-  item.dpiStatus=dpiVal>=300?"ok":"fail";
-  item.auditStatus="auto_pass";
+  const wrap=$("bdrPreviewWrap");
+  const status=wrap?.dataset?.status;
+  const effectiveDpi=parseInt(wrap?.dataset?.effectiveDpi)||0;
+  if(effectiveDpi<150) return toast("替换图 DPI 不足（需 ≥ 150 dpi）");
+  const newFileName=$("bdrFileName").textContent;
+  const note=$("bdrNote")?.value?.trim()||"";
+  item.originalFile=newFileName;
+  item.dpiValue=effectiveDpi;
+  item.dpiStatus=effectiveDpi>=300?"good":effectiveDpi>=150?"warning":"bad";
+  item.enhancedDpi=null; // 新上传图不模拟增强
+  item.reviewStatus="replaced_and_approved";
+  item.reviewedBy="Seller";
+  item.reviewedAt=new Date().toISOString().slice(0,16).replace("T"," ");
+  item.reviewNote=note||"卖家上传替换图，审核通过。";
+  item.approvedFile=newFileName;
   closeBuyerDesignReplace();
-  renderBdTable();
-  toast(`订单 ${item.order} 设计替换成功`);
+  renderBuyerDesignList();
+  toast(`订单 ${item.orderId} 设计替换并审核通过`);
 }
 
 // =============================================
@@ -4033,6 +4189,7 @@ function openPublishPodModal(){
   }
   state.publishStep=1;
   state.publishSelectedPlatforms=[];
+  state.publishSelectedShops={}; // {platformCode: shopId}
   state.publishResults=null;
   state.publishFormData={title:"",description:"",price:"",comparePrice:"",inventory:"100",tags:""};
   $("publishPodOv")?.classList.add("show");
@@ -4047,12 +4204,12 @@ function closePublishPodModal(){
 
 function renderPublishModal(){
   const step=state.publishStep;
-  // 更新步骤指示器
+  // 更新步骤指示器（正确切换 active class，清除残留背景色）
   [1,2,3].forEach(i=>{
     const indicator=$(`publishStep${i}Indicator`);
     if(indicator){
-      indicator.classList.toggle("active",i===step);
-      indicator.style.background=i<=step?"var(--p)":"var(--bd)";
+      indicator.classList.toggle("active", i===step);
+      indicator.style.background="";
     }
   });
   
@@ -4093,8 +4250,7 @@ function renderPublishStep1(){
     </tr>`;
   }).join("");
   
-  // 渲染平台选择列表
-  const authorized=authorizedPlatforms.filter(p=>p.authorized);
+  // 渲染平台选择列表（单选 radio）
   $("publishPlatformList").innerHTML=authorizedPlatforms.map(p=>{
     const isAuthorized=p.authorized;
     const isSelected=state.publishSelectedPlatforms.includes(p.code);
@@ -4103,10 +4259,11 @@ function renderPublishStep1(){
     const cursor=disabled?"not-allowed":"pointer";
     const title=disabled?"未授权，请前往店铺授权页面完成授权":`选择 ${p.name}`;
     return `<label style="display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid ${isSelected?"var(--p)":"var(--bd)"};border-radius:10px;cursor:${cursor};${opacity};background:${isSelected?"var(--ps)":"#fff"}" title="${title}">
-      <input type="checkbox" ${isSelected?"checked":""} ${disabled?"disabled":""} onchange="togglePublishPlatform('${p.code}',this.checked)" />
+      <input type="radio" name="publishPlatform" value="${p.code}" ${isSelected?"checked":""} ${disabled?"disabled":""} onchange="selectPublishPlatform('${p.code}')" />
       <span style="font-size:20px">${p.icon}</span>
       <span style="font-weight:600">${p.name}</span>
       ${disabled?'<span class="tag soft" style="font-size:11px">未授权</span>':''}
+      ${!disabled&&p.shops?.length?`<span class="tag" style="font-size:11px">${p.shops.length}个店铺</span>`:''}
     </label>`;
   }).join("");
   
@@ -4133,15 +4290,29 @@ function renderPublishStep2(){
   $("publishDescription").value=state.publishFormData.description;
   $("publishTags").value=state.publishFormData.tags;
   
-  // 更新店铺选择器
-  const selectedPlatform=state.publishSelectedPlatforms[0]||"shopify";
-  const platform=authorizedPlatforms.find(p=>p.code===selectedPlatform);
-  const shopSelect=$("publishShopSelect");
-  if(platform?.shops?.length){
-    shopSelect.innerHTML=platform.shops.map(s=>`<option value="${s.id}">${s.name}</option>`).join("");
-    shopSelect.style.display="";
+  // 为已选平台渲染店铺选择器（支持多选）
+  const shopSelectorsContainer=$("publishShopSelectors");
+  if(state.publishSelectedPlatforms.length>0){
+    const platformCode=state.publishSelectedPlatforms[0]; // 单选平台，只有一个
+    const platform=authorizedPlatforms.find(p=>p.code===platformCode);
+    if(platform?.shops?.length){
+      const selectedShops=state.publishSelectedShops[platformCode]||[];
+      shopSelectorsContainer.innerHTML=`<div>
+        <div class="label" style="font-weight:600;margin-bottom:8px">${platform.icon} ${platform.name} 店铺（可多选）</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          ${platform.shops.map(s=>`
+            <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid ${selectedShops.includes(s.id)?"var(--p)":"var(--bd)"};border-radius:8px;cursor:pointer;background:${selectedShops.includes(s.id)?"var(--ps)":"#fff"}">
+              <input type="checkbox" value="${s.id}" ${selectedShops.includes(s.id)?"checked":""} onchange="togglePublishShop('${platformCode}','${s.id}',this.checked)" />
+              <span>${s.name}</span>
+            </label>
+          `).join("")}
+        </div>
+      </div>`;
+    }else{
+      shopSelectorsContainer.innerHTML="";
+    }
   }else{
-    shopSelect.style.display="none";
+    shopSelectorsContainer.innerHTML="";
   }
   
 }
@@ -4186,6 +4357,10 @@ function renderPublishStep3(){
   // 渲染结果
   const successCount=state.publishResults.filter(r=>Object.values(r.platforms).some(p=>p.success)).length;
   const totalCount=state.publishResults.length;
+  const selectedPlatform=state.publishSelectedPlatforms[0];
+  const platform=authorizedPlatforms.find(p=>p.code===selectedPlatform);
+  const selectedShops=state.publishSelectedShops[selectedPlatform]||[];
+  const shopNames=selectedShops.map(sid=>platform?.shops?.find(s=>s.id===sid)?.name||sid).join(", ");
   
   let html=`
     <div class="card" style="padding:16px;margin-bottom:14px">
@@ -4196,44 +4371,47 @@ function renderPublishStep3(){
           <div class="sub">商品上架成功</div>
         </div>
         <div style="flex:1">
-          <div style="margin-bottom:8px"><b>已选平台：</b>${state.publishSelectedPlatforms.map(c=>`${platformLogos[c]} ${authorizedPlatforms.find(p=>p.code===c)?.name}`).join(", ")}</div>
-          <div class="sub">${state.publishResults.filter(r=>Object.values(r.platforms).some(p=>!p.success)).length>0?"部分商品上架失败，请查看详情并修改后重试":"所有商品已成功上架到各平台"}</div>
+          <div style="margin-bottom:8px"><b>目标平台：</b>${platformLogos[selectedPlatform]} ${platform?.name||selectedPlatform}</div>
+          <div style="margin-bottom:8px"><b>目标店铺：</b>${shopNames}</div>
+          <div class="sub">${state.publishResults.filter(r=>Object.values(r.platforms).some(p=>!p.success)).length>0?"部分商品上架失败，请查看详情并修改后重试":"所有商品已成功上架"}</div>
         </div>
       </div>
     </div>
   `;
   
-  // 按平台分组展示结果
-  state.publishSelectedPlatforms.forEach(platformCode=>{
-    const platform=authorizedPlatforms.find(p=>p.code===platformCode);
-    const platformResults=state.publishResults.filter(r=>r.platforms[platformCode]);
-    const platformSuccess=platformResults.filter(r=>r.platforms[platformCode].success);
-    const platformFail=platformResults.filter(r=>!r.platforms[platformCode].success);
+  // 展示每个商品的上架详情
+  state.publishResults.forEach(result=>{
+    const p=result.product;
+    const pPlatforms=Object.entries(result.platforms);
+    const successItems=pPlatforms.filter(([,r])=>r.success);
+    const failItems=pPlatforms.filter(([,r])=>!r.success);
     
     html+=`<div class="card" style="padding:16px;margin-bottom:14px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <h4 style="margin:0">${platform.icon} ${platform.name} ${platformSuccess.length>0?`<span class="tag ok">成功 ${platformSuccess.length}</span>`:""} ${platformFail.length>0?`<span class="tag" style="background:var(--bad)">失败 ${platformFail.length}</span>`:""}</h4>
+        <div>
+          <b>${p.goodsSku}</b> <span class="sub">${p.goodsName}</span>
+          <span class="sub" style="margin-left:8px">${p.color} / ${p.size}</span>
+        </div>
+        ${successItems.length>0?`<span class="tag ok">✅ 上架成功</span>`:""}
+        ${failItems.length>0?`<span class="tag" style="background:var(--bad)">❌ 上架失败</span>`:""}
       </div>`;
     
-    if(platformSuccess.length>0){
-      html+=`<div style="margin-bottom:12px"><b>✅ 上架成功</b></div>
-      <div style="display:grid;gap:8px;margin-bottom:16px">${platformSuccess.map(r=>`
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--ps);border-radius:8px">
-          <div><b>${r.product.goodsSku}</b> <span class="sub">${r.product.goodsName}</span></div>
+    if(successItems.length>0){
+      html+=`<div style="display:grid;gap:6px">${successItems.map(([pc,info])=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--ps);border-radius:8px">
+          <div class="sub">
+            <span>${platformLogos[pc]} ${platform?.name}</span>
+            ${shopNames&&`<span class="tag" style="margin-left:6px;font-size:11px">${shopNames}</span>`}
+          </div>
           <div class="row" style="gap:8px">
-            <span class="tag ok" style="font-size:11px">${r.platforms[platformCode].listing_id}</span>
-            <a href="#" class="btn sec" style="height:28px;padding:0 10px;font-size:12px" onclick="toast('打开商品链接: ${r.platforms[platformCode].listing_url}')">查看</a>
+            <span class="tag ok" style="font-size:11px">${info.listing_id}</span>
+            <a href="#" class="btn sec" style="height:26px;padding:0 10px;font-size:12px" onclick="toast('打开商品链接: ${info.listing_url}')">查看</a>
           </div>
         </div>`).join("")}</div>`;
     }
     
-    if(platformFail.length>0){
-      html+=`<div style="margin-bottom:12px"><b>❌ 上架失败</b></div>
-      <div style="display:grid;gap:8px">${platformFail.map(r=>`
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:#fff5f5;border-radius:8px;border:1px solid var(--bad)">
-          <div><b>${r.product.goodsSku}</b> <span class="sub">${r.product.goodsName}</span></div>
-          <div style="color:var(--bad);font-size:13px">${r.platforms[platformCode].message}</div>
-        </div>`).join("")}</div>`;
+    if(failItems.length>0){
+      html+=`<div style="margin-top:8px"><b style="color:var(--bad)">失败原因：</b><span class="sub">${failItems.map(([,r])=>r.message).join("；")}</span></div>`;
     }
     
     html+=`</div>`;
@@ -4243,6 +4421,26 @@ function renderPublishStep3(){
   
   // 刷新商品列表以显示新的平台状态
   renderPodProductList();
+}
+
+function selectPublishPlatform(code){
+  state.publishSelectedPlatforms=[code];
+  state.publishSelectedShops={}; // 重置店铺选择
+  renderPublishStep1();
+}
+
+function togglePublishShop(platformCode,shopId,checked){
+  if(!state.publishSelectedShops[platformCode]){
+    state.publishSelectedShops[platformCode]=[];
+  }
+  if(checked){
+    if(!state.publishSelectedShops[platformCode].includes(shopId)){
+      state.publishSelectedShops[platformCode].push(shopId);
+    }
+  }else{
+    state.publishSelectedShops[platformCode]=state.publishSelectedShops[platformCode].filter(id=>id!==shopId);
+  }
+  renderPublishStep2();
 }
 
 function togglePublishPlatform(code,checked){
@@ -4257,11 +4455,20 @@ function togglePublishPlatform(code,checked){
 function publishNextStep(){
   if(state.publishStep===1){
     if(state.publishSelectedPlatforms.length===0){
-      toast("请至少选择一个目标平台");
+      toast("请选择一个目标平台");
       return;
     }
     // 保存表单默认值
     state.publishFormData.title=selectedProductNames().join(", ").slice(0,50)+"...";
+  }
+  if(state.publishStep===2){
+    // 验证店铺多选
+    const platformCode=state.publishSelectedPlatforms[0];
+    const shops=state.publishSelectedShops[platformCode]||[];
+    if(shops.length===0){
+      toast("请至少选择一个店铺");
+      return;
+    }
   }
   if(state.publishStep<3){
     state.publishStep++;
@@ -4615,55 +4822,91 @@ function renderBdTable(){
 function renderBuyerDesignList(){
   const tbody=$("bdTableBody");
   if(!tbody) return;
-  // 获取筛选条件
   const orderFilter=($("bdFilterOrder")?.value||"").trim().toLowerCase();
+  const shopFilter=($("bdFilterShop")?.value||"").trim().toLowerCase();
   const platformFilter=$("bdFilterPlatform")?.value||"ALL";
   const skuFilter=($("bdFilterSku")?.value||"").trim().toLowerCase();
   const dpiStatusFilter=$("bdFilterDpiStatus")?.value||"ALL";
-  const auditStatusFilter=$("bdFilterAuditStatus")?.value||"ALL";
-  // 筛选数据
+
   const filtered=bdList.filter(item=>{
-    if(orderFilter&&!item.order.toLowerCase().includes(orderFilter)) return false;
+    if(orderFilter&&!item.orderId.toLowerCase().includes(orderFilter)) return false;
+    if(shopFilter&&!item.shop.toLowerCase().includes(shopFilter)) return false;
     if(platformFilter!=="ALL"&&item.platform!==platformFilter) return false;
-    if(skuFilter&&!item.sku.toLowerCase().includes(skuFilter)) return false;
-    if(dpiStatusFilter!=="ALL"){
-      if(dpiStatusFilter==="pass"&&item.dpiStatus!=="ok") return false;
-      if(dpiStatusFilter==="ai"&&item.dpiStatus!=="ai") return false;
-      if(dpiStatusFilter==="replace"&&item.dpiStatus!=="fail") return false;
-    }
-    if(auditStatusFilter!=="ALL"){
-      if(auditStatusFilter==="auto"&&item.auditStatus!=="auto_pass") return false;
-      if(auditStatusFilter==="pending"&&item.auditStatus!=="pending") return false;
-    }
+    if(skuFilter&&!item.goodsSku.toLowerCase().includes(skuFilter)) return false;
+    if(dpiStatusFilter!=="ALL"&&item.dpiStatus!==dpiStatusFilter) return false;
+
     return true;
   });
+
   tbody.innerHTML=filtered.map(item=>{
-    const dpiColor=item.dpiStatus==="ok"?"var(--ok)":item.dpiStatus==="ai"?"var(--warn)":"var(--bad)";
-    const dpiTag=item.dpiStatus==="ok"?'<span class="tag ok">通过</span>':item.dpiStatus==="ai"?'<span class="tag warn">AI增强</span>':'<span class="tag" style="background:var(--bad)">需替换</span>';
-    const auditTag=item.auditStatus==="auto_pass"?'<span class="tag ok">自动通过</span>':'<span class="tag warn">待卖家确认</span>';
-    const rowBg=item.dpiStatus==="fail"?"#FFF9EC":"";
-    const actionBtns=item.dpiStatus==="fail"
-      ?`<button class="btn pri" onclick="openBuyerDesignReplace(${item.id})">上传替换</button>
-        <button class="btn txt" onclick="openBuyerDesignView(${item.id})">查看</button>`
-      :`<button class="btn txt" onclick="openBuyerDesignView(${item.id})">查看</button>`;
+    const dpiColor=item.dpiStatus==="good"?"var(--ok)":item.dpiStatus==="warning"?"var(--warn)":"var(--bad)";
+    const dpiLabel=item.dpiStatus==="good"?"Good ≥300":item.dpiStatus==="warning"?"Warning 150-299":"Bad <150";
+    const dpiDisplay=item.enhancedDpi
+      ?`${item.dpiValue} → ${item.enhancedDpi} dpi`
+      :`${item.dpiValue} dpi`;
+
+    const rowBg=item.dpiStatus==="bad"?"#FFF5F5":"";
+
+    let actionBtns=`<button class="btn txt" onclick="openBuyerDesignView(${item.id})">查看</button>`;
+    if(item.dpiStatus==="bad"){
+      actionBtns+=`<button class="btn" onclick="openBuyerDesignReplace(${item.id})" style="margin-left:4px">替换</button>`;
+    }
+
     return `<tr style="background:${rowBg}">
-      <td${item.dpiStatus==="fail"?" style='font-weight:700'":""}>${item.order}</td>
+      <td><b>${item.orderId}</b></td>
+      <td>
+        <div style="font-weight:600">${item.goodsSku}</div>
+        <div class="sub" style="margin-top:2px">${item.goodsName}</div>
+      </td>
+      <td>${item.shop}</td>
       <td><span class="tag soft">${item.platform}</span></td>
-      <td>${item.sku}</td>
-      <td style="color:${dpiColor};font-weight:700">${item.dpi} dpi</td>
-      <td>${dpiTag}</td>
-      <td>${auditTag}</td>
+      <td style="color:${dpiColor};font-weight:700">${dpiDisplay}</td>
+      <td>
+        <div style="font-weight:700;color:${dpiColor}">${dpiLabel}</div>
+        ${item.enhancedDpi?'<div class="sub" style="font-size:11px">AI增强</div>':''}
+      </td>
+      <td class="sub">${item.submittedAt}</td>
       <td>${actionBtns}</td>
     </tr>`;
-  }).join("")||`<tr><td colspan="7"><div class="emptyState">没有匹配的订单。</div></td></tr>`;
+  }).join("")||`<tr><td colspan="8"><div class="emptyState">没有匹配的记录</div></td></tr>`;
 }
 function resetBuyerDesignFilter(){
   if($("bdFilterOrder")) $("bdFilterOrder").value="";
+  if($("bdFilterShop")) $("bdFilterShop").value="";
   if($("bdFilterPlatform")) $("bdFilterPlatform").value="ALL";
   if($("bdFilterSku")) $("bdFilterSku").value="";
   if($("bdFilterDpiStatus")) $("bdFilterDpiStatus").value="ALL";
-  if($("bdFilterAuditStatus")) $("bdFilterAuditStatus").value="ALL";
   renderBuyerDesignList();
+}
+
+// 列表快速审核通过
+function quickApproveBuyerDesign(id){
+  const item=bdList.find(x=>x.id===id);
+  if(!item) return;
+  const effectiveDpi=item.enhancedDpi||item.dpiValue;
+  if(effectiveDpi<150) return toast("DPI不足，无法通过审核");
+  if(item.dpiStatus==="warning"){
+    if(!confirm(`⚠️ 当前 DPI 为 Warning 等级（${effectiveDpi} dpi），已达印刷最低要求，但建议使用 ≥ 300 dpi 高清图片以获得更佳印刷效果。\n\n确认要通过此审核吗？`)) return;
+  }
+  item.reviewStatus="approved";
+  item.reviewedBy="Seller";
+  item.reviewedAt=new Date().toISOString().slice(0,16).replace("T"," ");
+  item.approvedFile=item.originalFile;
+  renderBuyerDesignList();
+  toast(`订单 ${item.orderId} 审核通过`);
+}
+
+// 列表驳回
+function quickRejectBuyerDesign(id){
+  const item=bdList.find(x=>x.id===id);
+  if(!item) return;
+  const note=prompt("请输入驳回原因（可选）：");
+  item.reviewStatus="rejected";
+  item.reviewedBy="Seller";
+  item.reviewedAt=new Date().toISOString().slice(0,16).replace("T"," ");
+  item.reviewNote=note||"";
+  renderBuyerDesignList();
+  toast(`订单 ${item.orderId} 已被驳回`);
 }
 
 function addBtSizeRow(){
