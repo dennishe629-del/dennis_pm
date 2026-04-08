@@ -24,8 +24,9 @@ description: 前端Demo生成专家。当需要生成前端Demo、可视化原�
 
 **单文件 vs 多文件**：详见 `design/frontend-standards.md` 的判断标准。简要规则：系统≤2个 且 页面≤4个 且 标准CRUD → 单文件 Tab 切换；否则多文件 Hub 导航。
 
-**单文件**：`prds/[模块名]/demo/index.html`
-**多文件**：`prds/[模块名]/demo/` 下 index.html（Hub）+ 各系统独立 HTML
+**文件命名**：禁止使用 `index.html` 等通用名，必须包含模块名。
+**单文件**：`prds/[模块名]/demo/{module}-demo.html`（如 `contract-demo.html`）
+**多文件**：`prds/[模块名]/demo/` 下 `{module}-hub.html` + `{module}-admin.html` 等
 
 ## 质量检查
 

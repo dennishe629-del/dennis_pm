@@ -96,6 +96,6 @@ description: 阶段2：方案架构 - 先搭骨架后填肉，设计严谨的实
 
 > **Goal**: 形成方案闭环。
 
-将字段表、流程图、风险清单整合成《核心方案设计草稿》，保存到 `drafts/YYYY-MM-DD-方案设计/Architecture.md`。
+将字段表、流程图、风险清单整合成《核心方案设计草稿》，保存到 `drafts/YYYY-MM-DD-{module}/{module}-architecture.md`（如 `drafts/2026-04-08-contract/contract-architecture.md`），与 RDD 同一文件夹。
 
 **Checkpoint**: 询问用户方案逻辑是否闭环，是否可以进入 specs 生成阶段。

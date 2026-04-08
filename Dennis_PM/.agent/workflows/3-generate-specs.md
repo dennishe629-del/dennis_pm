@@ -124,8 +124,8 @@ description: 阶段3：规格生成 - 组装完整PRD和前端Demo
 
 ## 步骤 3: 交付与归档 (Delivery)
 
-1. 将最终PRD保存到 `prds/[模块名]/PRD.md`。
-2. 将Demo代码保存到 `prds/[模块名]/demo/`。
+1. 将最终PRD保存到 `prds/[模块名]/{module}-prd.md`（如 `contract-prd.md`）。
+2. 将Demo代码保存到 `prds/[模块名]/demo/{module}-demo.html`（如 `contract-demo.html`）。
 3. 输出一份《验收标准清单(AC List)》供测试使用。
 
 **Done**: 任务完成！

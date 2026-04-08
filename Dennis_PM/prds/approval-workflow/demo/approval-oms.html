@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>审批电子流 OMS Demo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js"></script>
+<style>
+  :root {
+    --primary: #3B82F6;
+    --primary-dark: #2563EB;
+    --sidebar-bg: #1A1F2E;
+    --topbar-bg: #1E2330;
+  }
+  body { font-family: -apple-system, 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif; background: #F9FAFB; color: #1F2937; }
+  [x-cloak] { display: none !important; }
+  .sidebar-item.active { background: rgba(59,130,246,0.1); border-left: 3px solid var(--primary); color: white; }
+  .field-control { min-height: 38px; border: 1px solid #D1D5DB; border-radius: 6px; padding: 0 12px; background: #fff; font-size: 14px; color: #1F2937; }
+  .field-control:focus-visible { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+  .btn { min-height: 38px; padding: 0 16px; border-radius: 6px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all .2s ease; }
+  .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(59,130,246,0.16); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-secondary { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+  .btn-secondary:hover { background: #EFF6FF; }
+  .btn-text { color: #2563EB; font-weight: 500; }
+  .btn-text:hover { color: #1D4ED8; }
+  .status-tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .tab-btn.active { background: #EFF6FF; color: var(--primary); border-color: #BFDBFE; }
+  .modal-panel { background: #fff; border-radius: 12px; box-shadow: 0 20px 40px rgba(15,23,42,.18); }
+</style>
+</head>
+<body x-data="approvalOms()">
+  <div class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 h-10 px-6 flex items-center gap-4 text-sm">
+    <span class="text-gray-400 text-xs">Demo 导航:</span>
+    <a href="./approval-hub.html" class="btn btn-secondary !min-h-[28px] !px-3 !text-xs">返回 Hub</a>
+    <a href="./approval-admin.html" class="btn btn-secondary !min-h-[28px] !px-3 !text-xs">Admin Demo</a>
+    <span class="ml-auto text-xs text-gray-300">APPROVAL-WORKFLOW V1.0</span>
+  </div>
+
+  <div class="flex min-h-screen pt-10">
+    <aside class="w-56 fixed top-10 left-0 bottom-0 text-gray-300 text-sm" style="background: var(--sidebar-bg);">
+      <div class="h-14 flex items-center px-5 text-white font-semibold text-base border-b border-gray-700">ShipSage OMS</div>
+      <nav class="mt-4">
+        <button class="w-full flex items-center justify-between px-5 py-2.5 text-sm text-gray-200 hover:bg-gray-700/50">
+          <span>计费</span><span class="text-xs text-gray-500">▾</span>
+        </button>
+        <div class="ml-3">
+          <a href="#" class="sidebar-item active block px-5 py-2 text-xs">我的发票</a>
+          <a href="#" class="sidebar-item block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">付款记录</a>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="ml-56 flex-1">
+      <header class="h-14 fixed top-10 left-56 right-0 z-10 flex items-center justify-between px-6 border-b border-gray-700" style="background: var(--topbar-bg);">
+        <div class="text-white text-sm">计费 / <span class="text-gray-400">我的发票</span></div>
+        <div class="flex items-center gap-3 text-gray-300 text-sm">
+          <span>深圳XX贸易有限公司</span>
+          <div class="w-7 h-7 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs">X</div>
+        </div>
+      </header>
+
+      <main class="pt-[72px] px-6 pb-6">
+        <div class="bg-white rounded-lg border border-gray-200 p-3 mb-4 flex gap-2">
+          <button @click="tab='payments'" class="tab-btn px-4 py-2 text-sm rounded-md border border-gray-200" :class="{ 'active': tab === 'payments' }">付款记录</button>
+          <button @click="tab='invoices'" class="tab-btn px-4 py-2 text-sm rounded-md border border-gray-200" :class="{ 'active': tab === 'invoices' }">我的发票</button>
+        </div>
+
+        <section x-show="tab === 'payments'" x-cloak>
+          <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-center">
+            <input type="date" class="field-control">
+            <span class="text-gray-400">~</span>
+            <input type="date" class="field-control">
+            <select class="field-control min-w-[140px]"><option>状态: 全部</option><option>已到账</option></select>
+            <button @click="toast('已刷新付款记录', 'info')" class="btn btn-primary">搜索</button>
+            <button @click="toast('已重置筛选条件', 'info')" class="btn btn-secondary">重置</button>
+          </div>
+
+          <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <table class="w-full">
+              <thead>
+                <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
+                  <th class="px-4 py-3 text-left font-semibold">付款日期</th>
+                  <th class="px-4 py-3 text-left font-semibold">金额</th>
+                  <th class="px-4 py-3 text-left font-semibold">方式</th>
+                  <th class="px-4 py-3 text-left font-semibold">状态</th>
+                  <th class="px-4 py-3 text-right font-semibold">操作</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                <template x-for="payment in payments" :key="payment.no">
+                  <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-sm text-gray-700" x-text="payment.date"></td>
+                    <td class="px-4 py-3 text-sm text-gray-700" x-text="payment.amount"></td>
+                    <td class="px-4 py-3 text-sm text-gray-600" x-text="payment.method"></td>
+                    <td class="px-4 py-3"><span class="status-tag bg-green-100 text-green-700" x-text="payment.status"></span></td>
+                    <td class="px-4 py-3 text-right">
+                      <button x-show="payment.canApply" @click="activePayment = payment; showInvoiceApply = true" class="btn btn-secondary">申请开票</button>
+                      <button x-show="!payment.canApply" class="btn btn-secondary opacity-60 cursor-not-allowed" disabled>已申请</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section x-show="tab === 'invoices'" x-cloak>
+          <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-center">
+            <select class="field-control min-w-[140px]"><option>状态: 全部</option><option>审批中</option><option>已开票</option><option>已拒绝</option></select>
+            <input type="date" class="field-control">
+            <span class="text-gray-400">~</span>
+            <input type="date" class="field-control">
+            <button @click="toast('已刷新我的发票', 'info')" class="btn btn-primary">搜索</button>
+            <button @click="toast('已重置筛选条件', 'info')" class="btn btn-secondary">重置</button>
+          </div>
+
+          <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <table class="w-full">
+              <thead>
+                <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
+                  <th class="px-4 py-3 text-left font-semibold">申请日期</th>
+                  <th class="px-4 py-3 text-left font-semibold">金额</th>
+                  <th class="px-4 py-3 text-left font-semibold">类型</th>
+                  <th class="px-4 py-3 text-left font-semibold">状态</th>
+                  <th class="px-4 py-3 text-right font-semibold">操作</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                <template x-for="invoice in invoices" :key="invoice.no">
+                  <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-sm text-gray-700" x-text="invoice.appliedAt"></td>
+                    <td class="px-4 py-3 text-sm text-gray-700" x-text="invoice.amount"></td>
+                    <td class="px-4 py-3 text-sm text-gray-600" x-text="invoice.type"></td>
+                    <td class="px-4 py-3"><span class="status-tag" :class="invoiceStatusClass(invoice.status)" x-text="invoice.status"></span></td>
+                    <td class="px-4 py-3 text-right">
+                      <button x-show="invoice.status === '已开票'" @click="toast('正在生成安全下载链接（1小时有效）', 'info')" class="btn-text">下载发票</button>
+                      <button x-show="invoice.status === '审批中'" @click="detail = invoice" class="btn-text">查看进度</button>
+                      <button x-show="invoice.status === '已拒绝'" @click="activePayment = payments[2]; showInvoiceApply = true" class="btn-text">重新申请</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <template x-if="showInvoiceApply">
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="showInvoiceApply = false">
+      <div class="modal-panel w-[640px] max-h-[88vh] overflow-y-auto">
+        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+          <h3 class="text-lg font-semibold">申请开票</h3>
+          <button @click="showInvoiceApply = false" class="text-gray-400 text-xl">&times;</button>
+        </div>
+        <div class="px-6 py-5 space-y-5">
+          <div class="rounded-lg bg-gray-50 border border-gray-200 p-4 text-sm">
+            <p class="font-semibold mb-2">充值记录</p>
+            <div class="grid grid-cols-2 gap-y-2">
+              <p>付款流水号: <span x-text="activePayment?.no"></span></p>
+              <p>付款日期: <span x-text="activePayment?.date"></span></p>
+              <p>付款方式: <span x-text="activePayment?.method"></span></p>
+              <p>实付金额: <span x-text="activePayment?.amount"></span></p>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">发票类型 *</label>
+            <div class="flex gap-4 text-sm">
+              <label class="flex items-center gap-2"><input type="radio" name="invoiceType"> 增值税专用发票</label>
+              <label class="flex items-center gap-2"><input type="radio" name="invoiceType" checked> 增值税普通发票</label>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">开票金额</label>
+            <div class="rounded-lg bg-gray-50 border border-gray-200 px-4 py-3 text-sm" x-text="activePayment?.amount || '¥500.00'"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">抬头 *</label>
+              <input class="field-control w-full" value="深圳XX贸易有限公司">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">税号 *</label>
+              <input class="field-control w-full" value="91440300XXXXXXXX">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">地址</label>
+              <input class="field-control w-full" value="深圳市南山区科技园 XX 路">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">电话</label>
+              <input class="field-control w-full" value="0755-88886666">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">开户行</label>
+              <input class="field-control w-full" value="招商银行深圳分行">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">账号</label>
+              <input class="field-control w-full" value="0000111122223333">
+            </div>
+          </div>
+          <label class="flex items-center gap-2 text-sm text-gray-600"><input type="checkbox" checked> 保存本次开票信息，下次申请时自动带入</label>
+        </div>
+        <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-xl">
+          <button @click="showInvoiceApply = false" class="btn btn-secondary">取消</button>
+          <button @click="submitInvoiceApply()" class="btn btn-primary">提交申请</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template x-if="detail">
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="detail = null">
+      <div class="modal-panel w-[760px] max-h-[88vh] overflow-y-auto">
+        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+          <h3 class="text-lg font-semibold">开票申请进度</h3>
+          <button @click="detail = null" class="text-gray-400 text-xl">&times;</button>
+        </div>
+        <div class="px-6 py-5 space-y-5">
+          <div class="rounded-lg bg-gray-50 border border-gray-200 p-4">
+            <div class="flex flex-wrap items-center gap-4 text-sm">
+              <span>申请单号: <span class="font-medium" x-text="detail.no"></span></span>
+              <span>状态: <span class="status-tag" :class="invoiceStatusClass(detail.status)" x-text="detail.status"></span></span>
+              <span>申请日期: <span x-text="detail.appliedAt"></span></span>
+            </div>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4 text-sm">
+            <div class="rounded-lg bg-gray-50 p-4">
+              <p class="font-semibold mb-2">充值记录</p>
+              <p>流水号: PAY-20260310001</p>
+              <p>付款日期: 2026-03-10</p>
+              <p>付款方式: 银行转账</p>
+              <p>实付金额: ¥300.00</p>
+            </div>
+            <div class="rounded-lg bg-gray-50 p-4">
+              <p class="font-semibold mb-2">开票信息</p>
+              <p>发票类型: 增值税专用发票</p>
+              <p>抬头: 深圳XX贸易有限公司</p>
+              <p>税号: 91440300XXXXXXXX</p>
+              <p>开户行: 招商银行深圳分行</p>
+            </div>
+          </div>
+          <div class="rounded-lg border border-gray-200 p-4">
+            <h4 class="font-semibold mb-3">审批进度</h4>
+            <div class="space-y-3 text-sm">
+              <div class="flex items-start gap-3">
+                <div class="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xs mt-0.5">✓</div>
+                <div>
+                  <div class="text-gray-800">开始节点（提交申请）</div>
+                  <div class="text-xs text-gray-400" x-text="`提交人：深圳XX贸易有限公司 · 提交时间：${detail.appliedAt} 10:20`"></div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs mt-0.5" :class="detail.status === '审批中' ? 'bg-blue-100 text-blue-600' : 'bg-green-100 text-green-600'" x-text="detail.status === '审批中' ? '◉' : '✓'"></div>
+                <div>
+                  <div class="text-gray-800">财务审批节点</div>
+                  <div class="text-xs text-gray-400" x-text="detail.status === '审批中' ? '当前节点：待财务审批（通过前需上传发票）' : '已通过：财务已完成审批并上传发票'"></div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs mt-0.5" :class="detail.status === '已开票' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400'" x-text="detail.status === '已开票' ? '✓' : '○'"></div>
+                <div>
+                  <div class="text-gray-800">结束节点</div>
+                  <div class="text-xs" :class="detail.status === '已开票' ? 'text-gray-400' : 'text-gray-400'" x-text="detail.status === '已开票' ? '流程已结束，可下载发票' : '待到达结束节点'"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <div x-show="showToast" x-transition x-cloak class="fixed top-14 right-6 z-[60] px-5 py-3 rounded-lg shadow-lg text-sm text-white" :class="toastClass">
+    <span x-text="toastMsg"></span>
+  </div>
+
+  <script>
+    function approvalOms() {
+      return {
+        tab: 'payments',
+        showInvoiceApply: false,
+        activePayment: null,
+        detail: null,
+        showToast: false,
+        toastMsg: '',
+        toastType: 'success',
+        toastTimer: null,
+        payments: [
+          { no: 'PAY-20260318001', date: '2026-03-18', amount: '¥500.00', method: '银行转账', status: '已到账', canApply: true },
+          { no: 'PAY-20260310001', date: '2026-03-10', amount: '¥300.00', method: '银行转账', status: '已到账', canApply: false },
+          { no: 'PAY-20260228001', date: '2026-02-28', amount: '¥200.00', method: '银行转账', status: '已到账', canApply: true }
+        ],
+        invoices: [
+          { no: 'APR-INV-001', appliedAt: '2026-03-19', amount: '¥500.00', type: '增值税普通', status: '已开票' },
+          { no: 'APR-INV-002', appliedAt: '2026-03-10', amount: '¥300.00', type: '增值税专用', status: '审批中' },
+          { no: 'APR-INV-003', appliedAt: '2026-02-01', amount: '¥200.00', type: '增值税普通', status: '已拒绝' }
+        ],
+        invoiceStatusClass(status) {
+          return { '已开票': 'bg-green-100 text-green-700', '审批中': 'bg-blue-100 text-blue-700', '已拒绝': 'bg-red-100 text-red-700' }[status] || 'bg-gray-100 text-gray-500';
+        },
+        submitInvoiceApply() {
+          this.showInvoiceApply = false;
+          this.toast('开票申请已提交，财务审批中', 'success');
+          this.tab = 'invoices';
+        },
+        get toastClass() {
+          return { success: 'bg-gray-900', info: 'bg-blue-600', error: 'bg-red-500' }[this.toastType] || 'bg-gray-900';
+        },
+        toast(msg, type = 'success') {
+          this.toastMsg = msg;
+          this.toastType = type;
+          this.showToast = true;
+          clearTimeout(this.toastTimer);
+          this.toastTimer = setTimeout(() => this.showToast = false, 2400);
+        }
+      }
+    }
+  </script>
+</body>
+</html>

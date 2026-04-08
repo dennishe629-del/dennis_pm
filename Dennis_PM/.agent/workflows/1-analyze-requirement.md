@@ -84,5 +84,5 @@ description: 阶段1：需求洞察 - 拒绝伪需求，把一句话需求转化
 
 ## 步骤 3: 归档 (Archive)
 
-将生成的RDD保存到 `drafts/YYYY-MM-DD-需求分析/RDD.md`，并询问用户是否进入下一阶段（方案架构）。
+将生成的RDD保存到 `drafts/YYYY-MM-DD-{module}/{module}-rdd.md`（如 `drafts/2026-04-08-contract/contract-rdd.md`），同一功能的所有草稿归入同一文件夹。询问用户是否进入下一阶段（方案架构）。
  

@@ -7,8 +7,138 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js"></script>
 <style>
-  body { font-family: -apple-system, 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif; }
-  .sidebar-item.active { background: rgba(59,130,246,0.1); border-left: 3px solid #3B82F6; color: white; }
+  :root {
+    --primary: #3B82F6;
+    --primary-dark: #2563EB;
+    --page-bg: #F9FAFB;
+    --card-bg: #FFFFFF;
+    --border: #E5E7EB;
+    --text-main: #1F2937;
+    --text-sub: #6B7280;
+    --text-muted: #9CA3AF;
+    --success: #10B981;
+    --error: #EF4444;
+  }
+  body { font-family: -apple-system, 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif; color: var(--text-main); }
+  [x-cloak] { display: none !important; }
+  .sidebar-item.active { background: rgba(59,130,246,0.1); border-left: 3px solid var(--primary); color: white; }
+  .focus-ring:focus-visible,
+  .sidebar-item:focus-visible,
+  .table-link:focus-visible,
+  .upload-dropzone:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.16);
+    border-radius: 6px;
+  }
+  .field-control {
+    min-height: 38px;
+    border: 1px solid #D1D5DB;
+    border-radius: 6px;
+    padding: 0 12px;
+    background: #FFFFFF;
+    font-size: 14px;
+    color: var(--text-main);
+    transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+  }
+  .field-control:hover { border-color: #9CA3AF; }
+  .field-control:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+  }
+  .field-control:disabled {
+    background: #F3F4F6;
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+  .btn {
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all .2s ease;
+  }
+  .btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.16);
+  }
+  .btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+  }
+  .btn-primary { background: var(--primary); color: #FFFFFF; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+  .btn-secondary { background: #FFFFFF; border: 1px solid var(--primary); color: var(--primary); }
+  .btn-secondary:hover:not(:disabled) { background: #EFF6FF; }
+  .btn-danger { background: var(--error); color: #FFFFFF; }
+  .btn-danger:hover:not(:disabled) { background: #DC2626; }
+  .btn-text {
+    min-height: auto;
+    padding: 0;
+    border-radius: 4px;
+    color: #2563EB;
+    background: transparent;
+    font-size: 14px;
+  }
+  .btn-text:hover:not(:disabled) { color: #1D4ED8; }
+  .btn-text-danger { color: #EF4444; }
+  .btn-text-danger:hover:not(:disabled) { color: #DC2626; }
+  .status-tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .table-link { color: #2563EB; font-weight: 500; }
+  .table-link:hover { color: #1D4ED8; }
+  .modal-panel {
+    background: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+  }
+  .modal-md { width: 520px; }
+  .modal-lg { width: 600px; }
+  .upload-dropzone {
+    border: 2px dashed #60A5FA;
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    color: var(--primary);
+    transition: border-color .2s ease, background-color .2s ease;
+  }
+  .upload-dropzone:hover { border-color: var(--primary); background: #EFF6FF; }
+  .state-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 48px 24px;
+    text-align: center;
+  }
+  .toast {
+    min-width: 220px;
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
+  }
+  .skeleton-line {
+    height: 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #E5E7EB 25%, #F3F4F6 37%, #E5E7EB 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: 0 0; }
+  }
 </style>
 </head>
 <body class="bg-gray-50" x-data="app()">
@@ -16,11 +146,11 @@
 <!-- System Tab Switcher -->
 <div class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 flex items-center px-6 h-10 gap-4 text-sm">
   <span class="text-gray-400 text-xs mr-2">Demo 切换:</span>
-  <button @click="system = 'admin'" class="px-3 py-1 rounded-full text-xs font-medium transition"
+  <button @click="system = 'admin'" class="focus-ring px-3 py-1 rounded-full text-xs font-medium transition"
     :class="system === 'admin' ? 'bg-blue-500 text-white' : 'text-gray-500 hover:bg-gray-100'">
     Admin 合同管理
   </button>
-  <button @click="system = 'oms'" class="px-3 py-1 rounded-full text-xs font-medium transition"
+  <button @click="system = 'oms'" class="focus-ring px-3 py-1 rounded-full text-xs font-medium transition"
     :class="system === 'oms' ? 'bg-blue-500 text-white' : 'text-gray-500 hover:bg-gray-100'">
     OMS 客户合同
   </button>
@@ -28,7 +158,7 @@
 </div>
 
 <!-- ==================== ADMIN SYSTEM ==================== -->
-<div x-show="system === 'admin'" class="pt-10">
+<div x-show="system === 'admin'" class="pt-10" x-cloak>
 <div class="flex min-h-screen">
   <!-- Sidebar -->
   <aside class="w-56 fixed top-10 left-0 bottom-0 text-gray-300 text-sm" style="background: #1A1F2E;">
@@ -41,16 +171,16 @@
         <span class="text-xs text-gray-500" x-text="menuCustomer ? '▾' : '▸'"></span>
       </button>
       <div x-show="menuCustomer" x-transition class="ml-3">
-        <a href="#" class="sidebar-item block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">客户列表</a>
-        <a href="#" class="sidebar-item active block px-5 py-2 text-xs">合同管理</a>
+        <a href="#" class="sidebar-item focus-ring block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">客户列表</a>
+        <a href="#" class="sidebar-item focus-ring active block px-5 py-2 text-xs">合同管理</a>
       </div>
       <button @click="menuFinance = !menuFinance" class="w-full flex items-center justify-between px-5 py-2.5 text-sm text-gray-200 hover:bg-gray-700/50 transition mt-1">
         <span>财务</span>
         <span class="text-xs text-gray-500" x-text="menuFinance ? '▾' : '▸'"></span>
       </button>
       <div x-show="menuFinance" x-transition class="ml-3">
-        <a href="#" class="sidebar-item block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">审批管理</a>
-        <a href="#" class="sidebar-item block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">账单</a>
+        <a href="#" class="sidebar-item focus-ring block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">审批管理</a>
+        <a href="#" class="sidebar-item focus-ring block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">账单</a>
       </div>
     </nav>
   </aside>
@@ -65,32 +195,63 @@
       </div>
     </header>
 
-    <main class="pt-14 p-6">
-      <!-- Page Header -->
-      <div class="flex items-center justify-between mb-5">
-        <h1 class="text-xl font-semibold text-gray-800">合同管理</h1>
-        <button @click="openModal('create')" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md text-sm font-medium transition">+ 新建合同</button>
-      </div>
-
-      <!-- Filters -->
+    <main class="pt-[72px] px-6 pb-6">
+      <!-- Filters + Action -->
       <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-center">
-        <select class="border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none">
+        <select class="field-control min-w-[150px]">
           <option>客户: 全部</option><option>深圳XX贸易</option><option>广州YY科技</option><option>上海ZZ电商</option>
         </select>
-        <select class="border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none">
+        <select class="field-control min-w-[130px]">
           <option>类型: 全部</option><option>新签</option><option>续签</option>
         </select>
-        <select x-model="adminFilter" class="border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none">
+        <select x-model="adminFilter" class="field-control min-w-[130px]">
           <option value="all">状态: 全部</option><option value="draft">草稿</option><option value="pending">审批中</option><option value="active">已生效</option><option value="rejected">已拒绝</option><option value="expired">已过期</option>
         </select>
-        <input type="date" class="border border-gray-300 rounded-md px-3 py-2 text-sm outline-none">
+        <select x-model="adminViewState" class="field-control min-w-[140px]">
+          <option value="default">演示状态: 默认</option>
+          <option value="loading">演示状态: 加载中</option>
+          <option value="empty">演示状态: 空态</option>
+          <option value="no-result">演示状态: 无结果</option>
+          <option value="error">演示状态: 错误</option>
+        </select>
+        <input type="date" class="field-control">
         <span class="text-gray-400">~</span>
-        <input type="date" class="border border-gray-300 rounded-md px-3 py-2 text-sm outline-none">
-        <button class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md text-sm">搜索</button>
+        <input type="date" class="field-control">
+        <button @click="search('admin')" class="btn btn-primary">搜索</button>
+        <button @click="clearAdminFilters()" class="btn btn-secondary">重置</button>
+        <span class="flex-1"></span>
+        <button @click="openModal('create')" class="btn btn-primary">+ 新建合同</button>
+      </div>
+
+      <!-- Loading -->
+      <div x-show="adminDisplayState === 'loading'" x-cloak class="bg-white rounded-lg border border-gray-200 p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="skeleton-line w-40"></div>
+          <div class="skeleton-line w-24"></div>
+        </div>
+        <template x-for="i in 5" :key="i">
+          <div class="grid grid-cols-7 gap-4">
+            <div class="skeleton-line h-10"></div>
+            <div class="skeleton-line h-10"></div>
+            <div class="skeleton-line h-10"></div>
+            <div class="skeleton-line h-10"></div>
+            <div class="skeleton-line h-10"></div>
+            <div class="skeleton-line h-10"></div>
+            <div class="skeleton-line h-10"></div>
+          </div>
+        </template>
+      </div>
+
+      <!-- Error -->
+      <div x-show="adminDisplayState === 'error'" x-cloak class="state-card">
+        <div class="text-4xl mb-3">⚠️</div>
+        <p class="text-gray-700 text-base font-medium">合同列表加载失败</p>
+        <p class="text-gray-400 text-sm mt-2 mb-5">请检查网络或稍后重试，本页需保留错误态示例。</p>
+        <button @click="retryPage('admin')" class="btn btn-secondary">重新加载</button>
       </div>
 
       <!-- Table -->
-      <div class="bg-white rounded-lg border border-gray-200 overflow-hidden" x-show="adminFiltered.length > 0">
+      <div class="bg-white rounded-lg border border-gray-200 overflow-hidden" x-show="adminDisplayState === 'table'" x-cloak>
         <table class="w-full">
           <thead>
             <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
@@ -106,26 +267,28 @@
           <tbody class="divide-y divide-gray-100">
             <template x-for="c in adminFiltered" :key="c.id">
               <tr class="hover:bg-gray-50 transition">
-                <td class="px-4 py-3 text-sm font-medium text-blue-600 cursor-pointer" @click="openDetail(c)" x-text="c.no"></td>
+                <td class="px-4 py-3 text-sm">
+                  <button @click="openDetail(c)" class="table-link focus-ring" x-text="c.no"></button>
+                </td>
                 <td class="px-4 py-3 text-sm text-gray-700" x-text="c.customer"></td>
                 <td class="px-4 py-3 text-sm text-gray-600" x-text="c.type"></td>
                 <td class="px-4 py-3 text-sm text-gray-600" x-text="c.period"></td>
                 <td class="px-4 py-3">
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-medium" :class="statusClass(c.status)" x-text="c.status_label"></span>
+                  <span class="status-tag" :class="statusClass(c.status)" x-text="c.status_label"></span>
                 </td>
                 <td class="px-4 py-3 text-sm text-gray-600" x-text="c.created_by"></td>
                 <td class="px-4 py-3 text-right">
                   <template x-if="c.status === 'draft'">
                     <div class="flex justify-end gap-2">
-                      <button @click="openModal('edit', c)" class="text-sm text-blue-600 hover:text-blue-800">编辑</button>
-                      <button @click="deleteTarget = c; showDelete = true" class="text-sm text-red-500 hover:text-red-700">删除</button>
+                      <button @click="openModal('edit', c)" class="btn btn-text">编辑</button>
+                      <button @click="deleteTarget = c; showDelete = true" class="btn btn-text btn-text-danger">删除</button>
                     </div>
                   </template>
                   <template x-if="c.status === 'rejected'">
-                    <button @click="openModal('edit', c)" class="text-sm text-blue-600 hover:text-blue-800">修改重提</button>
+                    <button @click="openModal('edit', c)" class="btn btn-text">修改重提</button>
                   </template>
                   <template x-if="c.status !== 'draft' && c.status !== 'rejected'">
-                    <button @click="openDetail(c)" class="text-sm text-blue-600 hover:text-blue-800">查看</button>
+                    <button @click="openDetail(c)" class="btn btn-text">查看</button>
                   </template>
                 </td>
               </tr>
@@ -135,16 +298,24 @@
         <div class="px-4 py-3 border-t border-gray-100 flex items-center justify-between text-sm text-gray-500">
           <span>共 <span x-text="adminFiltered.length"></span> 条</span>
           <div class="flex gap-1">
-            <button class="px-3 py-1 bg-blue-500 text-white rounded text-xs">1</button>
+            <button class="btn btn-primary min-h-[30px] px-3 text-xs">1</button>
           </div>
         </div>
       </div>
 
       <!-- Empty -->
-      <div x-show="adminFiltered.length === 0" class="bg-white rounded-lg border border-gray-200 p-12 text-center">
+      <div x-show="adminDisplayState === 'empty'" x-cloak class="state-card">
         <div class="text-gray-400 text-4xl mb-3">📋</div>
         <p class="text-gray-500 mb-4">暂无合同数据</p>
-        <button @click="openModal('create')" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md text-sm">新建合同</button>
+        <button @click="openModal('create')" class="btn btn-primary">新建合同</button>
+      </div>
+
+      <!-- No Result -->
+      <div x-show="adminDisplayState === 'no-result'" x-cloak class="state-card">
+        <div class="text-gray-400 text-4xl mb-3">🔎</div>
+        <p class="text-gray-700 text-base font-medium">未找到符合条件的合同</p>
+        <p class="text-gray-400 text-sm mt-2 mb-5">请调整筛选条件后重试，或切换回默认演示状态。</p>
+        <button @click="clearAdminFilters()" class="btn btn-secondary">重置筛选</button>
       </div>
     </main>
   </div>
@@ -152,7 +323,7 @@
 </div>
 
 <!-- ==================== OMS SYSTEM ==================== -->
-<div x-show="system === 'oms'" class="pt-10">
+<div x-show="system === 'oms'" class="pt-10" x-cloak>
 <div class="flex min-h-screen">
   <!-- Sidebar -->
   <aside class="w-56 fixed top-10 left-0 bottom-0 text-gray-300 text-sm" style="background: #1A1F2E;">
@@ -165,18 +336,18 @@
         <span class="text-xs text-gray-500" x-text="menuOrder ? '▾' : '▸'"></span>
       </button>
       <div x-show="menuOrder" x-transition class="ml-3">
-        <a href="#" class="sidebar-item block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">订单列表</a>
-        <a href="#" class="sidebar-item block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">发货计划</a>
+        <a href="#" class="sidebar-item focus-ring block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">订单列表</a>
+        <a href="#" class="sidebar-item focus-ring block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">发货计划</a>
       </div>
-      <a href="#" class="block px-5 py-2.5 text-sm text-gray-200 hover:bg-gray-700/50 transition">库存查询</a>
+      <a href="#" class="focus-ring block px-5 py-2.5 text-sm text-gray-200 hover:bg-gray-700/50 transition">库存查询</a>
       <button @click="menuAccount = !menuAccount" class="w-full flex items-center justify-between px-5 py-2.5 text-sm text-gray-200 hover:bg-gray-700/50 transition mt-1">
         <span>账户</span>
         <span class="text-xs text-gray-500" x-text="menuAccount ? '▾' : '▸'"></span>
       </button>
       <div x-show="menuAccount" x-transition class="ml-3">
-        <a href="#" class="sidebar-item active block px-5 py-2 text-xs">我的合同</a>
-        <a href="#" class="sidebar-item block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">计费</a>
-        <a href="#" class="sidebar-item block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">设置</a>
+        <a href="#" class="sidebar-item focus-ring active block px-5 py-2 text-xs">我的合同</a>
+        <a href="#" class="sidebar-item focus-ring block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">计费</a>
+        <a href="#" class="sidebar-item focus-ring block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">设置</a>
       </div>
     </nav>
   </aside>
@@ -190,20 +361,49 @@
       </div>
     </header>
 
-    <main class="pt-14 p-6">
+    <main class="pt-[72px] px-6 pb-6">
       <!-- Filters -->
-      <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex gap-3 items-center">
-        <select x-model="omsFilter" class="border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none">
+      <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-center">
+        <select x-model="omsFilter" class="field-control min-w-[130px]">
           <option value="all">状态: 全部</option><option value="active">生效中</option><option value="expired">已过期</option>
         </select>
-        <input type="date" class="border border-gray-300 rounded-md px-3 py-2 text-sm outline-none">
+        <select x-model="omsViewState" class="field-control min-w-[140px]">
+          <option value="default">演示状态: 默认</option>
+          <option value="loading">演示状态: 加载中</option>
+          <option value="empty">演示状态: 空态</option>
+          <option value="no-result">演示状态: 无结果</option>
+          <option value="error">演示状态: 错误</option>
+        </select>
+        <input type="date" class="field-control">
         <span class="text-gray-400">~</span>
-        <input type="date" class="border border-gray-300 rounded-md px-3 py-2 text-sm outline-none">
-        <button class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md text-sm">搜索</button>
+        <input type="date" class="field-control">
+        <button @click="search('oms')" class="btn btn-primary">搜索</button>
+        <button @click="clearOmsFilters()" class="btn btn-secondary">重置</button>
+      </div>
+
+      <!-- Loading -->
+      <div x-show="omsDisplayState === 'loading'" x-cloak class="bg-white rounded-lg border border-gray-200 p-6 space-y-4">
+        <template x-for="i in 4" :key="i">
+          <div class="grid grid-cols-5 gap-4">
+            <div class="skeleton-line h-10"></div>
+            <div class="skeleton-line h-10"></div>
+            <div class="skeleton-line h-10"></div>
+            <div class="skeleton-line h-10"></div>
+            <div class="skeleton-line h-10"></div>
+          </div>
+        </template>
+      </div>
+
+      <!-- Error -->
+      <div x-show="omsDisplayState === 'error'" x-cloak class="state-card">
+        <div class="text-4xl mb-3">⚠️</div>
+        <p class="text-gray-700 text-base font-medium">合同列表暂时无法加载</p>
+        <p class="text-gray-400 text-sm mt-2 mb-5">请稍后重试，OMS 页面同样需要覆盖错误态。</p>
+        <button @click="retryPage('oms')" class="btn btn-secondary">重新加载</button>
       </div>
 
       <!-- Table -->
-      <div class="bg-white rounded-lg border border-gray-200 overflow-hidden" x-show="omsFiltered.length > 0">
+      <div class="bg-white rounded-lg border border-gray-200 overflow-hidden" x-show="omsDisplayState === 'table'" x-cloak>
         <table class="w-full">
           <thead>
             <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
@@ -217,16 +417,18 @@
           <tbody class="divide-y divide-gray-100">
             <template x-for="c in omsFiltered" :key="c.id">
               <tr class="hover:bg-gray-50 transition">
-                <td class="px-4 py-3 text-sm font-medium text-blue-600 cursor-pointer" @click="openOmsDetail(c)" x-text="c.no"></td>
+                <td class="px-4 py-3 text-sm">
+                  <button @click="openOmsDetail(c)" class="table-link focus-ring" x-text="c.no"></button>
+                </td>
                 <td class="px-4 py-3 text-sm text-gray-600" x-text="c.type"></td>
                 <td class="px-4 py-3 text-sm text-gray-600" x-text="c.period"></td>
                 <td class="px-4 py-3">
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-medium"
+                  <span class="status-tag"
                     :class="c.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'"
                     x-text="c.status_label"></span>
                 </td>
                 <td class="px-4 py-3 text-right">
-                  <button @click="openOmsDetail(c)" class="text-sm text-blue-600 hover:text-blue-800">查看</button>
+                  <button @click="openOmsDetail(c)" class="btn btn-text">查看</button>
                 </td>
               </tr>
             </template>
@@ -234,15 +436,23 @@
         </table>
         <div class="px-4 py-3 border-t border-gray-100 flex items-center justify-between text-sm text-gray-500">
           <span>共 <span x-text="omsFiltered.length"></span> 条</span>
-          <button class="px-3 py-1 bg-blue-500 text-white rounded text-xs">1</button>
+          <button class="btn btn-primary min-h-[30px] px-3 text-xs">1</button>
         </div>
       </div>
 
       <!-- Empty -->
-      <div x-show="omsFiltered.length === 0" class="bg-white rounded-lg border border-gray-200 p-12 text-center">
+      <div x-show="omsDisplayState === 'empty'" x-cloak class="state-card">
         <div class="text-gray-400 text-4xl mb-3">📋</div>
         <p class="text-gray-500">暂无合同数据</p>
         <p class="text-gray-400 text-sm mt-1">请联系您的销售经理了解合同信息</p>
+      </div>
+
+      <!-- No Result -->
+      <div x-show="omsDisplayState === 'no-result'" x-cloak class="state-card">
+        <div class="text-gray-400 text-4xl mb-3">🔎</div>
+        <p class="text-gray-700 text-base font-medium">未找到符合条件的合同</p>
+        <p class="text-gray-400 text-sm mt-2 mb-5">请调整筛选条件后重试。</p>
+        <button @click="clearOmsFilters()" class="btn btn-secondary">重置筛选</button>
       </div>
     </main>
   </div>
@@ -254,22 +464,22 @@
 <!-- Admin: Create/Edit Modal -->
 <template x-if="showModal">
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="showModal = false">
-    <div class="bg-white rounded-lg shadow-xl w-[520px] max-h-[85vh] overflow-y-auto">
+    <div class="modal-panel modal-md max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
         <h3 class="text-lg font-semibold text-gray-800" x-text="modalMode === 'create' ? '新建合同' : '编辑合同'"></h3>
-        <button @click="showModal = false" class="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+        <button @click="showModal = false" class="focus-ring text-gray-400 hover:text-gray-600 text-xl">&times;</button>
       </div>
       <div class="px-6 py-4 space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">客户 <span class="text-red-500">*</span></label>
-          <select class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none" :disabled="modalMode === 'edit'">
+          <select class="field-control w-full" :disabled="modalMode === 'edit'">
             <option value="">请选择客户</option><option>深圳XX贸易</option><option selected>广州YY科技</option><option>上海ZZ电商</option>
           </select>
           <p x-show="modalMode === 'edit'" class="text-xs text-gray-400 mt-1">创建后不可变更</p>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">合同编号 <span class="text-red-500">*</span></label>
-          <input type="text" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none" placeholder="请输入合同编号" value="HT-005">
+          <input type="text" class="field-control w-full" placeholder="请输入合同编号" value="HT-005">
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">合同类型 <span class="text-red-500">*</span></label>
@@ -290,38 +500,38 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">生效日期 <span class="text-red-500">*</span></label>
-            <input type="date" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none" value="2027-04-01">
+            <input type="date" class="field-control w-full" value="2027-04-01">
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">失效日期 <span class="text-red-500">*</span></label>
-            <input type="date" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none" value="2028-03-31">
+            <input type="date" class="field-control w-full" value="2028-03-31">
           </div>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">合同附件 <span class="text-red-500">*</span> <span class="font-normal text-gray-400">(PDF/Word/图片, ≤20MB)</span></label>
-          <div class="border-2 border-dashed border-gray-300 rounded-md p-4 text-center hover:border-blue-400 transition cursor-pointer">
+          <button type="button" class="upload-dropzone w-full focus-ring">
             <div class="text-gray-400 text-sm">点击或拖拽上传文件（支持多个）</div>
-          </div>
+          </button>
           <div class="mt-2 space-y-1.5">
             <div class="flex items-center justify-between bg-gray-50 rounded px-3 py-2 text-sm">
               <span class="text-gray-700">📎 contract-HT005.pdf <span class="text-gray-400">(2.3MB)</span></span>
-              <button class="text-red-400 hover:text-red-600 text-xs">删除</button>
+              <button class="btn btn-text btn-text-danger text-xs">删除</button>
             </div>
             <div class="flex items-center justify-between bg-gray-50 rounded px-3 py-2 text-sm">
               <span class="text-gray-700">📎 supplement-01.jpg <span class="text-gray-400">(0.8MB)</span></span>
-              <button class="text-red-400 hover:text-red-600 text-xs">删除</button>
+              <button class="btn btn-text btn-text-danger text-xs">删除</button>
             </div>
           </div>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
-          <textarea class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none" rows="3" placeholder="请输入备注（最多500字）"></textarea>
+          <textarea class="field-control w-full py-2" rows="3" placeholder="请输入备注（最多500字）"></textarea>
         </div>
       </div>
       <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-lg">
-        <button @click="showModal = false" class="px-4 py-2 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-100">取消</button>
-        <button @click="toast('合同已保存为草稿'); showModal = false" class="px-4 py-2 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-100">保存草稿</button>
-        <button @click="toast('合同已提交审批'); showModal = false" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md text-sm font-medium">提交审批</button>
+        <button @click="showModal = false" class="btn btn-secondary">取消</button>
+        <button @click="saveDraft()" class="btn btn-secondary" :disabled="!!busyKey" x-text="busyKey === 'save-draft' ? '保存中...' : '保存草稿'"></button>
+        <button @click="submitContract()" class="btn btn-primary" :disabled="!!busyKey" x-text="busyKey === 'submit-contract' ? '提交中...' : '提交审批'"></button>
       </div>
     </div>
   </div>
@@ -330,14 +540,14 @@
 <!-- Admin: Detail Modal -->
 <template x-if="showAdminDetail">
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="showAdminDetail = false">
-    <div class="bg-white rounded-lg shadow-xl w-[600px] max-h-[85vh] overflow-y-auto">
+    <div class="modal-panel modal-lg max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
         <h3 class="text-lg font-semibold text-gray-800">合同详情 <span class="text-gray-400 font-normal" x-text="detail?.no"></span></h3>
-        <button @click="showAdminDetail = false" class="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+        <button @click="showAdminDetail = false" class="focus-ring text-gray-400 hover:text-gray-600 text-xl">&times;</button>
       </div>
       <div class="px-6 py-4 space-y-5">
         <div>
-          <span class="px-3 py-1 rounded-full text-sm font-medium" :class="statusClass(detail?.status)" x-text="detail?.status_label"></span>
+          <span class="status-tag text-sm min-h-[30px]" :class="statusClass(detail?.status)" x-text="detail?.status_label"></span>
         </div>
         <div class="bg-gray-50 rounded-lg p-4">
           <h4 class="text-sm font-semibold text-gray-600 mb-3">基本信息</h4>
@@ -362,11 +572,11 @@
           <div class="space-y-2">
             <div class="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-2.5">
               <span class="text-sm text-gray-700">📎 contract.pdf <span class="text-gray-400">(2.3MB)</span></span>
-              <button class="text-sm text-blue-600 hover:text-blue-800">下载</button>
+              <button @click="downloadAttachment()" class="btn btn-text">下载</button>
             </div>
             <div class="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-2.5">
               <span class="text-sm text-gray-700">📎 supplement.jpg <span class="text-gray-400">(0.8MB)</span></span>
-              <button class="text-sm text-blue-600 hover:text-blue-800">下载</button>
+              <button @click="downloadAttachment()" class="btn btn-text">下载</button>
             </div>
           </div>
         </div>
@@ -389,8 +599,8 @@
         </div>
       </div>
       <div x-show="detail?.status === 'draft' || detail?.status === 'rejected'" class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-lg">
-        <button @click="openModal('edit', detail); showAdminDetail = false" class="px-4 py-2 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-100">编辑</button>
-        <button @click="toast('合同已提交审批'); showAdminDetail = false" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md text-sm font-medium">提交审批</button>
+        <button @click="openModal('edit', detail); showAdminDetail = false" class="btn btn-secondary">编辑</button>
+        <button @click="submitContractFromDetail()" class="btn btn-primary" :disabled="!!busyKey" x-text="busyKey === 'submit-detail' ? '提交中...' : '提交审批'"></button>
       </div>
     </div>
   </div>
@@ -399,12 +609,12 @@
 <!-- Admin: Delete Confirm -->
 <template x-if="showDelete">
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-    <div class="bg-white rounded-lg shadow-xl w-96 p-6">
+    <div class="modal-panel w-96 p-6">
       <h3 class="text-lg font-semibold text-gray-800 mb-2">确认删除</h3>
       <p class="text-sm text-gray-600 mb-5">确定要删除合同 <span class="font-medium" x-text="deleteTarget?.no"></span> 吗？此操作不可撤销。</p>
       <div class="flex justify-end gap-3">
-        <button @click="showDelete = false" class="px-4 py-2 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-100">取消</button>
-        <button @click="toast('合同已删除'); showDelete = false" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-md text-sm">删除</button>
+        <button @click="showDelete = false" class="btn btn-secondary">取消</button>
+        <button @click="confirmDelete()" class="btn btn-danger" :disabled="!!busyKey" x-text="busyKey === 'delete-contract' ? '删除中...' : '删除'"></button>
       </div>
     </div>
   </div>
@@ -413,14 +623,14 @@
 <!-- OMS: Detail Modal -->
 <template x-if="showOmsDetail">
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="showOmsDetail = false">
-    <div class="bg-white rounded-lg shadow-xl w-[520px] max-h-[85vh] overflow-y-auto">
+    <div class="modal-panel modal-md max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
         <h3 class="text-lg font-semibold text-gray-800">合同详情</h3>
-        <button @click="showOmsDetail = false" class="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+        <button @click="showOmsDetail = false" class="focus-ring text-gray-400 hover:text-gray-600 text-xl">&times;</button>
       </div>
       <div class="px-6 py-4 space-y-5">
         <div>
-          <span class="px-3 py-1 rounded-full text-sm font-medium"
+          <span class="status-tag text-sm min-h-[30px]"
             :class="omsDetail?.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'"
             x-text="omsDetail?.status_label"></span>
         </div>
@@ -437,11 +647,11 @@
           <div class="space-y-2">
             <div class="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-2.5">
               <span class="text-sm text-gray-700">📎 contract.pdf <span class="text-gray-400">(2.3MB)</span></span>
-              <button @click="toast('附件下载中...')" class="text-sm text-blue-600 hover:text-blue-800 font-medium">下载</button>
+              <button @click="downloadAttachment()" class="btn btn-text">下载</button>
             </div>
             <div class="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-2.5">
               <span class="text-sm text-gray-700">📎 supplement.jpg <span class="text-gray-400">(0.8MB)</span></span>
-              <button @click="toast('附件下载中...')" class="text-sm text-blue-600 hover:text-blue-800 font-medium">下载</button>
+              <button @click="downloadAttachment()" class="btn btn-text">下载</button>
             </div>
           </div>
         </div>
@@ -451,8 +661,8 @@
 </template>
 
 <!-- Toast -->
-<div x-show="showToast" x-transition class="fixed top-14 right-6 z-[60] px-5 py-3 rounded-lg shadow-lg text-sm text-white"
-  class="bg-blue-500"
+<div x-show="showToast" x-transition x-cloak class="toast fixed top-14 right-6 z-[60] px-5 py-3 text-sm text-white"
+  :class="toastClass">
   <span x-text="toastMsg"></span>
 </div>
 
@@ -462,35 +672,56 @@ function app() {
     system: 'admin',
     // Admin state
     adminFilter: 'all',
+    adminViewState: 'default',
     showModal: false, modalMode: 'create', formType: 'new',
     showAdminDetail: false, detail: null,
     showDelete: false, deleteTarget: null,
     // OMS state
     omsFilter: 'all',
+    omsViewState: 'default',
     showOmsDetail: false, omsDetail: null,
     // Toast
-    showToast: false, toastMsg: '',
+    showToast: false, toastMsg: '', toastType: 'success',
+    busyKey: '',
+    toastTimer: null,
 
     adminContracts: [
-      { id:1, no:'HT-001', customer:'深圳XX贸易', customer_id:'CUS-001', type:'新签', period:'2026.04 - 2027.03', eff:'2026-04-01', exp:'2027-03-31', status:'active', status_label:'已生效', created_by:'销售张三', created_at:'2026-03-25', remark:'年度物流仓储服务合同' },
-      { id:2, no:'HT-002', customer:'广州YY科技', customer_id:'CUS-002', type:'续签', period:'2026.07 - 2027.06', eff:'2026-07-01', exp:'2027-06-30', status:'pending', status_label:'审批中', created_by:'销售张三', created_at:'2026-04-05', remark:'年度续签合同' },
-      { id:3, no:'HT-003', customer:'上海ZZ电商', customer_id:'CUS-003', type:'新签', period:'2025.01 - 2025.12', eff:'2025-01-01', exp:'2025-12-31', status:'expired', status_label:'已过期', created_by:'销售张三', created_at:'2024-12-15', remark:'' },
+      { id:1, no:'HT-001', customer:'深圳XX贸易', customer_id:'CUS-001', type:'新签', period:'2026-04-01 ~ 2027-03-31', eff:'2026-04-01', exp:'2027-03-31', status:'active', status_label:'已生效', created_by:'销售张三', created_at:'2026-03-25', remark:'年度物流仓储服务合同' },
+      { id:2, no:'HT-002', customer:'广州YY科技', customer_id:'CUS-002', type:'续签', period:'2026-07-01 ~ 2027-06-30', eff:'2026-07-01', exp:'2027-06-30', status:'pending', status_label:'审批中', created_by:'销售张三', created_at:'2026-04-05', remark:'年度续签合同' },
+      { id:3, no:'HT-003', customer:'上海ZZ电商', customer_id:'CUS-003', type:'新签', period:'2025-01-01 ~ 2025-12-31', eff:'2025-01-01', exp:'2025-12-31', status:'expired', status_label:'已过期', created_by:'销售张三', created_at:'2024-12-15', remark:'' },
       { id:4, no:'HT-004', customer:'北京AA物流', customer_id:'CUS-004', type:'新签', period:'', eff:'', exp:'', status:'draft', status_label:'草稿', created_by:'销售张三', created_at:'2026-04-08', remark:'' },
-      { id:5, no:'HT-005', customer:'杭州BB科技', customer_id:'CUS-005', type:'新签', period:'2026.05 - 2027.04', eff:'2026-05-01', exp:'2027-04-30', status:'rejected', status_label:'已拒绝', created_by:'销售张三', created_at:'2026-04-02', remark:'合同金额需修改' },
+      { id:5, no:'HT-005', customer:'杭州BB科技', customer_id:'CUS-005', type:'新签', period:'2026-05-01 ~ 2027-04-30', eff:'2026-05-01', exp:'2027-04-30', status:'rejected', status_label:'已拒绝', created_by:'销售张三', created_at:'2026-04-02', remark:'合同金额需修改' },
     ],
 
     omsContracts: [
-      { id:1, no:'HT-001', type:'新签', period:'2026.04 - 2027.03', eff:'2026-04-01', exp:'2027-03-31', status:'active', status_label:'生效中' },
-      { id:2, no:'HT-000', type:'新签', period:'2025.04 - 2026.03', eff:'2025-04-01', exp:'2026-03-31', status:'expired', status_label:'已过期' },
+      { id:1, no:'HT-001', type:'新签', period:'2026-04-01 ~ 2027-03-31', eff:'2026-04-01', exp:'2027-03-31', status:'active', status_label:'生效中' },
+      { id:2, no:'HT-000', type:'新签', period:'2025-04-01 ~ 2026-03-31', eff:'2025-04-01', exp:'2026-03-31', status:'expired', status_label:'已过期' },
     ],
 
     get adminFiltered() {
       if (this.adminFilter === 'all') return this.adminContracts;
       return this.adminContracts.filter(c => c.status === this.adminFilter);
     },
+    get adminDisplayState() {
+      if (this.adminViewState !== 'default') return this.adminViewState;
+      if (this.adminFiltered.length > 0) return 'table';
+      return this.adminContracts.length > 0 ? 'no-result' : 'empty';
+    },
     get omsFiltered() {
       if (this.omsFilter === 'all') return this.omsContracts;
       return this.omsContracts.filter(c => c.status === this.omsFilter);
+    },
+    get omsDisplayState() {
+      if (this.omsViewState !== 'default') return this.omsViewState;
+      if (this.omsFiltered.length > 0) return 'table';
+      return this.omsContracts.length > 0 ? 'no-result' : 'empty';
+    },
+    get toastClass() {
+      return {
+        success: 'bg-gray-900',
+        info: 'bg-blue-600',
+        error: 'bg-red-500'
+      }[this.toastType] || 'bg-gray-900';
     },
 
     statusClass(s) {
@@ -500,8 +731,55 @@ function app() {
     openModal(mode, c) { this.modalMode = mode; this.formType = c?.type === '续签' ? 'renewal' : 'new'; this.showModal = true; },
     openDetail(c) { this.detail = c; this.showAdminDetail = true; },
     openOmsDetail(c) { this.omsDetail = c; this.showOmsDetail = true; },
-
-    toast(msg) { this.toastMsg = msg; this.showToast = true; setTimeout(() => this.showToast = false, 2500); }
+    search(scope) {
+      this.toast(scope === 'admin' ? '已按当前条件刷新合同列表' : '已按当前条件刷新我的合同', 'info');
+    },
+    retryPage(scope) {
+      if (scope === 'admin') this.adminViewState = 'default';
+      if (scope === 'oms') this.omsViewState = 'default';
+      this.toast('页面已重新加载', 'info');
+    },
+    clearAdminFilters() {
+      this.adminFilter = 'all';
+      this.adminViewState = 'default';
+      this.toast('已重置筛选条件', 'info');
+    },
+    clearOmsFilters() {
+      this.omsFilter = 'all';
+      this.omsViewState = 'default';
+      this.toast('已重置筛选条件', 'info');
+    },
+    runAction(key, msg, type, onDone) {
+      if (this.busyKey) return;
+      this.busyKey = key;
+      setTimeout(() => {
+        if (typeof onDone === 'function') onDone();
+        this.busyKey = '';
+        this.toast(msg, type);
+      }, 700);
+    },
+    saveDraft() {
+      this.runAction('save-draft', '合同已保存为草稿', 'success', () => { this.showModal = false; });
+    },
+    submitContract() {
+      this.runAction('submit-contract', '合同已提交审批', 'success', () => { this.showModal = false; });
+    },
+    submitContractFromDetail() {
+      this.runAction('submit-detail', '合同已提交审批', 'success', () => { this.showAdminDetail = false; });
+    },
+    confirmDelete() {
+      this.runAction('delete-contract', '合同已删除', 'success', () => { this.showDelete = false; });
+    },
+    downloadAttachment() {
+      this.toast('附件下载中...', 'info');
+    },
+    toast(msg, type = 'success') {
+      this.toastMsg = msg;
+      this.toastType = type;
+      this.showToast = true;
+      clearTimeout(this.toastTimer);
+      this.toastTimer = setTimeout(() => this.showToast = false, 2500);
+    }
   }
 }
 </script>

@@ -680,10 +680,10 @@ flowchart TD
 
 | 索引 | 描述 | 备注 |
 |------|------|------|
-| 1 | 审批电子流系统 PRD | prds/approval-workflow/PRD.md（APPROVAL-005 合同生效审批） |
+| 1 | 审批电子流系统 PRD | prds/approval-workflow/approval-workflow-prd.md（APPROVAL-005 合同生效审批） |
 | 2 | 合同管理需求原始文档 | analysis/合同管理功能.md |
-| 3 | Phase 1 需求定义卡片 (RDD) | drafts/2026-04-08-合同管理需求分析/RDD.md |
-| 4 | Phase 2 方案架构设计 | drafts/2026-04-08-合同管理方案设计/Architecture.md |
+| 3 | Phase 1 需求定义卡片 (RDD) | drafts/2026-04-08-contract/contract-rdd.md |
+| 4 | Phase 2 方案架构设计 | drafts/2026-04-08-contract/contract-architecture.md |
 | 5 | PRD 模板 | templates/prd-template-cn.md |
 
 ---
