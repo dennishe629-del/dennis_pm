@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>客户合同管理 Demo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js"></script>
+<style>
+  body { font-family: -apple-system, 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif; }
+  .sidebar-item.active { background: rgba(59,130,246,0.1); border-left: 3px solid #3B82F6; color: white; }
+</style>
+</head>
+<body class="bg-gray-50" x-data="app()">
+
+<!-- System Tab Switcher -->
+<div class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 flex items-center px-6 h-10 gap-4 text-sm">
+  <span class="text-gray-400 text-xs mr-2">Demo 切换:</span>
+  <button @click="system = 'admin'" class="px-3 py-1 rounded-full text-xs font-medium transition"
+    :class="system === 'admin' ? 'bg-blue-500 text-white' : 'text-gray-500 hover:bg-gray-100'">
+    Admin 合同管理
+  </button>
+  <button @click="system = 'oms'" class="px-3 py-1 rounded-full text-xs font-medium transition"
+    :class="system === 'oms' ? 'bg-blue-500 text-white' : 'text-gray-500 hover:bg-gray-100'">
+    OMS 客户合同
+  </button>
+  <span class="ml-auto text-xs text-gray-300">PRD-CONTRACT-001 V1.0</span>
+</div>
+
+<!-- ==================== ADMIN SYSTEM ==================== -->
+<div x-show="system === 'admin'" class="pt-10">
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside class="w-56 fixed top-10 left-0 bottom-0 text-gray-300 text-sm" style="background: #1A1F2E;">
+    <div class="h-14 flex items-center px-5 text-white font-semibold text-base border-b border-gray-700">
+      ShipSage Admin
+    </div>
+    <nav class="mt-4" x-data="{ menuCustomer: true, menuFinance: false }">
+      <button @click="menuCustomer = !menuCustomer" class="w-full flex items-center justify-between px-5 py-2.5 text-sm text-gray-200 hover:bg-gray-700/50 transition">
+        <span>客户管理</span>
+        <span class="text-xs text-gray-500" x-text="menuCustomer ? '▾' : '▸'"></span>
+      </button>
+      <div x-show="menuCustomer" x-transition class="ml-3">
+        <a href="#" class="sidebar-item block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">客户列表</a>
+        <a href="#" class="sidebar-item active block px-5 py-2 text-xs">合同管理</a>
+      </div>
+      <button @click="menuFinance = !menuFinance" class="w-full flex items-center justify-between px-5 py-2.5 text-sm text-gray-200 hover:bg-gray-700/50 transition mt-1">
+        <span>财务</span>
+        <span class="text-xs text-gray-500" x-text="menuFinance ? '▾' : '▸'"></span>
+      </button>
+      <div x-show="menuFinance" x-transition class="ml-3">
+        <a href="#" class="sidebar-item block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">审批管理</a>
+        <a href="#" class="sidebar-item block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">账单</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="ml-56 flex-1">
+    <!-- Topbar -->
+    <header class="h-14 fixed top-10 left-56 right-0 z-10 flex items-center justify-between px-6 border-b border-gray-700" style="background: #1E2330;">
+      <div class="text-white text-sm">客户管理 / <span class="text-gray-400">合同管理</span></div>
+      <div class="flex items-center gap-3 text-gray-300 text-sm">
+        <span>销售张三</span>
+        <div class="w-7 h-7 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs">张</div>
+      </div>
+    </header>
+
+    <main class="pt-14 p-6">
+      <!-- Page Header -->
+      <div class="flex items-center justify-between mb-5">
+        <h1 class="text-xl font-semibold text-gray-800">合同管理</h1>
+        <button @click="openModal('create')" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md text-sm font-medium transition">+ 新建合同</button>
+      </div>
+
+      <!-- Filters -->
+      <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-center">
+        <select class="border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none">
+          <option>客户: 全部</option><option>深圳XX贸易</option><option>广州YY科技</option><option>上海ZZ电商</option>
+        </select>
+        <select class="border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none">
+          <option>类型: 全部</option><option>新签</option><option>续签</option>
+        </select>
+        <select x-model="adminFilter" class="border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none">
+          <option value="all">状态: 全部</option><option value="draft">草稿</option><option value="pending">审批中</option><option value="active">已生效</option><option value="rejected">已拒绝</option><option value="expired">已过期</option>
+        </select>
+        <input type="date" class="border border-gray-300 rounded-md px-3 py-2 text-sm outline-none">
+        <span class="text-gray-400">~</span>
+        <input type="date" class="border border-gray-300 rounded-md px-3 py-2 text-sm outline-none">
+        <button class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md text-sm">搜索</button>
+      </div>
+
+      <!-- Table -->
+      <div class="bg-white rounded-lg border border-gray-200 overflow-hidden" x-show="adminFiltered.length > 0">
+        <table class="w-full">
+          <thead>
+            <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
+              <th class="px-4 py-3 text-left font-semibold">合同编号</th>
+              <th class="px-4 py-3 text-left font-semibold">客户</th>
+              <th class="px-4 py-3 text-left font-semibold">类型</th>
+              <th class="px-4 py-3 text-left font-semibold">有效期</th>
+              <th class="px-4 py-3 text-left font-semibold">状态</th>
+              <th class="px-4 py-3 text-left font-semibold">录入人</th>
+              <th class="px-4 py-3 text-right font-semibold">操作</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <template x-for="c in adminFiltered" :key="c.id">
+              <tr class="hover:bg-gray-50 transition">
+                <td class="px-4 py-3 text-sm font-medium text-blue-600 cursor-pointer" @click="openDetail(c)" x-text="c.no"></td>
+                <td class="px-4 py-3 text-sm text-gray-700" x-text="c.customer"></td>
+                <td class="px-4 py-3 text-sm text-gray-600" x-text="c.type"></td>
+                <td class="px-4 py-3 text-sm text-gray-600" x-text="c.period"></td>
+                <td class="px-4 py-3">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-medium" :class="statusClass(c.status)" x-text="c.status_label"></span>
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-600" x-text="c.created_by"></td>
+                <td class="px-4 py-3 text-right">
+                  <template x-if="c.status === 'draft'">
+                    <div class="flex justify-end gap-2">
+                      <button @click="openModal('edit', c)" class="text-sm text-blue-600 hover:text-blue-800">编辑</button>
+                      <button @click="deleteTarget = c; showDelete = true" class="text-sm text-red-500 hover:text-red-700">删除</button>
+                    </div>
+                  </template>
+                  <template x-if="c.status === 'rejected'">
+                    <button @click="openModal('edit', c)" class="text-sm text-blue-600 hover:text-blue-800">修改重提</button>
+                  </template>
+                  <template x-if="c.status !== 'draft' && c.status !== 'rejected'">
+                    <button @click="openDetail(c)" class="text-sm text-blue-600 hover:text-blue-800">查看</button>
+                  </template>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+        <div class="px-4 py-3 border-t border-gray-100 flex items-center justify-between text-sm text-gray-500">
+          <span>共 <span x-text="adminFiltered.length"></span> 条</span>
+          <div class="flex gap-1">
+            <button class="px-3 py-1 bg-blue-500 text-white rounded text-xs">1</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty -->
+      <div x-show="adminFiltered.length === 0" class="bg-white rounded-lg border border-gray-200 p-12 text-center">
+        <div class="text-gray-400 text-4xl mb-3">📋</div>
+        <p class="text-gray-500 mb-4">暂无合同数据</p>
+        <button @click="openModal('create')" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md text-sm">新建合同</button>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+
+<!-- ==================== OMS SYSTEM ==================== -->
+<div x-show="system === 'oms'" class="pt-10">
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside class="w-56 fixed top-10 left-0 bottom-0 text-gray-300 text-sm" style="background: #1A1F2E;">
+    <div class="h-14 flex items-center px-5 text-white font-semibold text-base border-b border-gray-700">
+      ShipSage OMS
+    </div>
+    <nav class="mt-4" x-data="{ menuOrder: false, menuAccount: true }">
+      <button @click="menuOrder = !menuOrder" class="w-full flex items-center justify-between px-5 py-2.5 text-sm text-gray-200 hover:bg-gray-700/50 transition">
+        <span>订单管理</span>
+        <span class="text-xs text-gray-500" x-text="menuOrder ? '▾' : '▸'"></span>
+      </button>
+      <div x-show="menuOrder" x-transition class="ml-3">
+        <a href="#" class="sidebar-item block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">订单列表</a>
+        <a href="#" class="sidebar-item block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">发货计划</a>
+      </div>
+      <a href="#" class="block px-5 py-2.5 text-sm text-gray-200 hover:bg-gray-700/50 transition">库存查询</a>
+      <button @click="menuAccount = !menuAccount" class="w-full flex items-center justify-between px-5 py-2.5 text-sm text-gray-200 hover:bg-gray-700/50 transition mt-1">
+        <span>账户</span>
+        <span class="text-xs text-gray-500" x-text="menuAccount ? '▾' : '▸'"></span>
+      </button>
+      <div x-show="menuAccount" x-transition class="ml-3">
+        <a href="#" class="sidebar-item active block px-5 py-2 text-xs">我的合同</a>
+        <a href="#" class="sidebar-item block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">计费</a>
+        <a href="#" class="sidebar-item block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">设置</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="ml-56 flex-1">
+    <header class="h-14 fixed top-10 left-56 right-0 z-10 flex items-center justify-between px-6 border-b border-gray-700" style="background: #1E2330;">
+      <div class="text-white text-sm">我的合同</div>
+      <div class="flex items-center gap-3 text-gray-300 text-sm">
+        <span>深圳XX贸易有限公司</span>
+        <div class="w-7 h-7 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs">X</div>
+      </div>
+    </header>
+
+    <main class="pt-14 p-6">
+      <!-- Filters -->
+      <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex gap-3 items-center">
+        <select x-model="omsFilter" class="border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none">
+          <option value="all">状态: 全部</option><option value="active">生效中</option><option value="expired">已过期</option>
+        </select>
+        <input type="date" class="border border-gray-300 rounded-md px-3 py-2 text-sm outline-none">
+        <span class="text-gray-400">~</span>
+        <input type="date" class="border border-gray-300 rounded-md px-3 py-2 text-sm outline-none">
+        <button class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md text-sm">搜索</button>
+      </div>
+
+      <!-- Table -->
+      <div class="bg-white rounded-lg border border-gray-200 overflow-hidden" x-show="omsFiltered.length > 0">
+        <table class="w-full">
+          <thead>
+            <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
+              <th class="px-4 py-3 text-left font-semibold">合同编号</th>
+              <th class="px-4 py-3 text-left font-semibold">类型</th>
+              <th class="px-4 py-3 text-left font-semibold">有效期</th>
+              <th class="px-4 py-3 text-left font-semibold">状态</th>
+              <th class="px-4 py-3 text-right font-semibold">操作</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <template x-for="c in omsFiltered" :key="c.id">
+              <tr class="hover:bg-gray-50 transition">
+                <td class="px-4 py-3 text-sm font-medium text-blue-600 cursor-pointer" @click="openOmsDetail(c)" x-text="c.no"></td>
+                <td class="px-4 py-3 text-sm text-gray-600" x-text="c.type"></td>
+                <td class="px-4 py-3 text-sm text-gray-600" x-text="c.period"></td>
+                <td class="px-4 py-3">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-medium"
+                    :class="c.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'"
+                    x-text="c.status_label"></span>
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <button @click="openOmsDetail(c)" class="text-sm text-blue-600 hover:text-blue-800">查看</button>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+        <div class="px-4 py-3 border-t border-gray-100 flex items-center justify-between text-sm text-gray-500">
+          <span>共 <span x-text="omsFiltered.length"></span> 条</span>
+          <button class="px-3 py-1 bg-blue-500 text-white rounded text-xs">1</button>
+        </div>
+      </div>
+
+      <!-- Empty -->
+      <div x-show="omsFiltered.length === 0" class="bg-white rounded-lg border border-gray-200 p-12 text-center">
+        <div class="text-gray-400 text-4xl mb-3">📋</div>
+        <p class="text-gray-500">暂无合同数据</p>
+        <p class="text-gray-400 text-sm mt-1">请联系您的销售经理了解合同信息</p>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Admin: Create/Edit Modal -->
+<template x-if="showModal">
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="showModal = false">
+    <div class="bg-white rounded-lg shadow-xl w-[520px] max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-800" x-text="modalMode === 'create' ? '新建合同' : '编辑合同'"></h3>
+        <button @click="showModal = false" class="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+      </div>
+      <div class="px-6 py-4 space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">客户 <span class="text-red-500">*</span></label>
+          <select class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none" :disabled="modalMode === 'edit'">
+            <option value="">请选择客户</option><option>深圳XX贸易</option><option selected>广州YY科技</option><option>上海ZZ电商</option>
+          </select>
+          <p x-show="modalMode === 'edit'" class="text-xs text-gray-400 mt-1">创建后不可变更</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">合同编号 <span class="text-red-500">*</span></label>
+          <input type="text" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none" placeholder="请输入合同编号" value="HT-005">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">合同类型 <span class="text-red-500">*</span></label>
+          <div class="flex gap-4">
+            <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+              <input type="radio" name="type" value="new" x-model="formType" class="text-blue-500"> 新签
+            </label>
+            <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+              <input type="radio" name="type" value="renewal" x-model="formType" class="text-blue-500"> 续签
+            </label>
+          </div>
+        </div>
+        <div x-show="formType === 'renewal'" x-transition class="bg-blue-50 border border-blue-200 rounded-md p-3">
+          <div class="text-sm text-blue-700 font-medium mb-1">当前生效合同</div>
+          <div class="text-sm text-blue-600">HT-001 &nbsp; 2026.04.01 - 2027.03.31</div>
+          <div class="text-xs text-blue-500 mt-1">审批通过后此合同将自动调整失效时间</div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">生效日期 <span class="text-red-500">*</span></label>
+            <input type="date" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none" value="2027-04-01">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">失效日期 <span class="text-red-500">*</span></label>
+            <input type="date" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none" value="2028-03-31">
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">合同附件 <span class="text-red-500">*</span> <span class="font-normal text-gray-400">(PDF/Word/图片, ≤20MB)</span></label>
+          <div class="border-2 border-dashed border-gray-300 rounded-md p-4 text-center hover:border-blue-400 transition cursor-pointer">
+            <div class="text-gray-400 text-sm">点击或拖拽上传文件（支持多个）</div>
+          </div>
+          <div class="mt-2 space-y-1.5">
+            <div class="flex items-center justify-between bg-gray-50 rounded px-3 py-2 text-sm">
+              <span class="text-gray-700">📎 contract-HT005.pdf <span class="text-gray-400">(2.3MB)</span></span>
+              <button class="text-red-400 hover:text-red-600 text-xs">删除</button>
+            </div>
+            <div class="flex items-center justify-between bg-gray-50 rounded px-3 py-2 text-sm">
+              <span class="text-gray-700">📎 supplement-01.jpg <span class="text-gray-400">(0.8MB)</span></span>
+              <button class="text-red-400 hover:text-red-600 text-xs">删除</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
+          <textarea class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:border-blue-500 outline-none" rows="3" placeholder="请输入备注（最多500字）"></textarea>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-lg">
+        <button @click="showModal = false" class="px-4 py-2 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-100">取消</button>
+        <button @click="toast('合同已保存为草稿'); showModal = false" class="px-4 py-2 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-100">保存草稿</button>
+        <button @click="toast('合同已提交审批'); showModal = false" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md text-sm font-medium">提交审批</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Admin: Detail Modal -->
+<template x-if="showAdminDetail">
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="showAdminDetail = false">
+    <div class="bg-white rounded-lg shadow-xl w-[600px] max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-800">合同详情 <span class="text-gray-400 font-normal" x-text="detail?.no"></span></h3>
+        <button @click="showAdminDetail = false" class="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+      </div>
+      <div class="px-6 py-4 space-y-5">
+        <div>
+          <span class="px-3 py-1 rounded-full text-sm font-medium" :class="statusClass(detail?.status)" x-text="detail?.status_label"></span>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-4">
+          <h4 class="text-sm font-semibold text-gray-600 mb-3">基本信息</h4>
+          <div class="grid grid-cols-2 gap-y-3 gap-x-6 text-sm">
+            <div><span class="text-gray-400">合同编号:</span> <span class="text-gray-800 ml-2" x-text="detail?.no"></span></div>
+            <div><span class="text-gray-400">合同类型:</span> <span class="text-gray-800 ml-2" x-text="detail?.type"></span></div>
+            <div><span class="text-gray-400">客户:</span> <span class="text-gray-800 ml-2" x-text="detail?.customer"></span></div>
+            <div><span class="text-gray-400">客户ID:</span> <span class="text-gray-800 ml-2" x-text="detail?.customer_id"></span></div>
+            <div><span class="text-gray-400">生效日期:</span> <span class="text-gray-800 ml-2" x-text="detail?.eff"></span></div>
+            <div><span class="text-gray-400">失效日期:</span> <span class="text-gray-800 ml-2" x-text="detail?.exp"></span></div>
+            <div><span class="text-gray-400">录入人:</span> <span class="text-gray-800 ml-2" x-text="detail?.created_by"></span></div>
+            <div><span class="text-gray-400">录入时间:</span> <span class="text-gray-800 ml-2" x-text="detail?.created_at"></span></div>
+          </div>
+        </div>
+        <div x-show="detail?.type === '续签'" class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <h4 class="text-sm font-semibold text-blue-700 mb-2">续签关联</h4>
+          <div class="text-sm text-blue-600">原合同: HT-001 &nbsp; 有效期: 2026-04-01 ~ 2027-03-31</div>
+          <div class="text-xs text-blue-500 mt-1">审批通过后原合同失效时间已调整为 2027-03-31 23:59:59</div>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-gray-600 mb-2">合同附件</h4>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-2.5">
+              <span class="text-sm text-gray-700">📎 contract.pdf <span class="text-gray-400">(2.3MB)</span></span>
+              <button class="text-sm text-blue-600 hover:text-blue-800">下载</button>
+            </div>
+            <div class="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-2.5">
+              <span class="text-sm text-gray-700">📎 supplement.jpg <span class="text-gray-400">(0.8MB)</span></span>
+              <button class="text-sm text-blue-600 hover:text-blue-800">下载</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-gray-600 mb-2">备注</h4>
+          <p class="text-sm text-gray-600" x-text="detail?.remark || '无'"></p>
+        </div>
+        <div x-show="detail?.status !== 'draft'">
+          <h4 class="text-sm font-semibold text-gray-600 mb-2">审批记录</h4>
+          <div class="space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xs mt-0.5">✓</div>
+              <div><div class="text-sm text-gray-800">主管审批 - <span class="text-green-600">已通过</span></div><div class="text-xs text-gray-400">王主管 2026-03-26 10:30 "同意"</div></div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xs mt-0.5">✓</div>
+              <div><div class="text-sm text-gray-800">运营审批 - <span class="text-green-600">已通过</span></div><div class="text-xs text-gray-400">李总监 2026-03-27 14:00 "确认生效"</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div x-show="detail?.status === 'draft' || detail?.status === 'rejected'" class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-lg">
+        <button @click="openModal('edit', detail); showAdminDetail = false" class="px-4 py-2 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-100">编辑</button>
+        <button @click="toast('合同已提交审批'); showAdminDetail = false" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md text-sm font-medium">提交审批</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Admin: Delete Confirm -->
+<template x-if="showDelete">
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+    <div class="bg-white rounded-lg shadow-xl w-96 p-6">
+      <h3 class="text-lg font-semibold text-gray-800 mb-2">确认删除</h3>
+      <p class="text-sm text-gray-600 mb-5">确定要删除合同 <span class="font-medium" x-text="deleteTarget?.no"></span> 吗？此操作不可撤销。</p>
+      <div class="flex justify-end gap-3">
+        <button @click="showDelete = false" class="px-4 py-2 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-100">取消</button>
+        <button @click="toast('合同已删除'); showDelete = false" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-md text-sm">删除</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- OMS: Detail Modal -->
+<template x-if="showOmsDetail">
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="showOmsDetail = false">
+    <div class="bg-white rounded-lg shadow-xl w-[520px] max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-800">合同详情</h3>
+        <button @click="showOmsDetail = false" class="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+      </div>
+      <div class="px-6 py-4 space-y-5">
+        <div>
+          <span class="px-3 py-1 rounded-full text-sm font-medium"
+            :class="omsDetail?.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'"
+            x-text="omsDetail?.status_label"></span>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-4">
+          <div class="grid grid-cols-2 gap-y-3 text-sm">
+            <div><span class="text-gray-400">合同编号:</span> <span class="text-gray-800 ml-2" x-text="omsDetail?.no"></span></div>
+            <div><span class="text-gray-400">合同类型:</span> <span class="text-gray-800 ml-2" x-text="omsDetail?.type"></span></div>
+            <div><span class="text-gray-400">生效日期:</span> <span class="text-gray-800 ml-2" x-text="omsDetail?.eff"></span></div>
+            <div><span class="text-gray-400">失效日期:</span> <span class="text-gray-800 ml-2" x-text="omsDetail?.exp"></span></div>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-gray-600 mb-2">合同附件</h4>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-2.5">
+              <span class="text-sm text-gray-700">📎 contract.pdf <span class="text-gray-400">(2.3MB)</span></span>
+              <button @click="toast('附件下载中...')" class="text-sm text-blue-600 hover:text-blue-800 font-medium">下载</button>
+            </div>
+            <div class="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-2.5">
+              <span class="text-sm text-gray-700">📎 supplement.jpg <span class="text-gray-400">(0.8MB)</span></span>
+              <button @click="toast('附件下载中...')" class="text-sm text-blue-600 hover:text-blue-800 font-medium">下载</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Toast -->
+<div x-show="showToast" x-transition class="fixed top-14 right-6 z-[60] px-5 py-3 rounded-lg shadow-lg text-sm text-white"
+  class="bg-blue-500"
+  <span x-text="toastMsg"></span>
+</div>
+
+<script>
+function app() {
+  return {
+    system: 'admin',
+    // Admin state
+    adminFilter: 'all',
+    showModal: false, modalMode: 'create', formType: 'new',
+    showAdminDetail: false, detail: null,
+    showDelete: false, deleteTarget: null,
+    // OMS state
+    omsFilter: 'all',
+    showOmsDetail: false, omsDetail: null,
+    // Toast
+    showToast: false, toastMsg: '',
+
+    adminContracts: [
+      { id:1, no:'HT-001', customer:'深圳XX贸易', customer_id:'CUS-001', type:'新签', period:'2026.04 - 2027.03', eff:'2026-04-01', exp:'2027-03-31', status:'active', status_label:'已生效', created_by:'销售张三', created_at:'2026-03-25', remark:'年度物流仓储服务合同' },
+      { id:2, no:'HT-002', customer:'广州YY科技', customer_id:'CUS-002', type:'续签', period:'2026.07 - 2027.06', eff:'2026-07-01', exp:'2027-06-30', status:'pending', status_label:'审批中', created_by:'销售张三', created_at:'2026-04-05', remark:'年度续签合同' },
+      { id:3, no:'HT-003', customer:'上海ZZ电商', customer_id:'CUS-003', type:'新签', period:'2025.01 - 2025.12', eff:'2025-01-01', exp:'2025-12-31', status:'expired', status_label:'已过期', created_by:'销售张三', created_at:'2024-12-15', remark:'' },
+      { id:4, no:'HT-004', customer:'北京AA物流', customer_id:'CUS-004', type:'新签', period:'', eff:'', exp:'', status:'draft', status_label:'草稿', created_by:'销售张三', created_at:'2026-04-08', remark:'' },
+      { id:5, no:'HT-005', customer:'杭州BB科技', customer_id:'CUS-005', type:'新签', period:'2026.05 - 2027.04', eff:'2026-05-01', exp:'2027-04-30', status:'rejected', status_label:'已拒绝', created_by:'销售张三', created_at:'2026-04-02', remark:'合同金额需修改' },
+    ],
+
+    omsContracts: [
+      { id:1, no:'HT-001', type:'新签', period:'2026.04 - 2027.03', eff:'2026-04-01', exp:'2027-03-31', status:'active', status_label:'生效中' },
+      { id:2, no:'HT-000', type:'新签', period:'2025.04 - 2026.03', eff:'2025-04-01', exp:'2026-03-31', status:'expired', status_label:'已过期' },
+    ],
+
+    get adminFiltered() {
+      if (this.adminFilter === 'all') return this.adminContracts;
+      return this.adminContracts.filter(c => c.status === this.adminFilter);
+    },
+    get omsFiltered() {
+      if (this.omsFilter === 'all') return this.omsContracts;
+      return this.omsContracts.filter(c => c.status === this.omsFilter);
+    },
+
+    statusClass(s) {
+      return { draft:'bg-gray-100 text-gray-600', pending:'bg-blue-100 text-blue-700', active:'bg-green-100 text-green-700', rejected:'bg-red-100 text-red-700', expired:'bg-gray-100 text-gray-500' }[s] || '';
+    },
+
+    openModal(mode, c) { this.modalMode = mode; this.formType = c?.type === '续签' ? 'renewal' : 'new'; this.showModal = true; },
+    openDetail(c) { this.detail = c; this.showAdminDetail = true; },
+    openOmsDetail(c) { this.omsDetail = c; this.showOmsDetail = true; },
+
+    toast(msg) { this.toastMsg = msg; this.showToast = true; setTimeout(() => this.showToast = false, 2500); }
+  }
+}
+</script>
+</body>
+</html>
