@@ -33,11 +33,28 @@
 
 ### Demo 输出结构
 
+**单文件 vs 多文件判断标准**：
+
+| 维度 | 单文件（Tab 切换） | 多文件（Hub 导航） |
+|------|-------------------|-------------------|
+| 系统数 | ≤ 2 个 | ≥ 3 个 |
+| 总页面数 | ≤ 4 个（列表+详情+弹窗算一个页面） | > 4 个 |
+| 单页面复杂度 | 标准 CRUD（列表/表单/详情） | 复杂交互（设计器/向导/画布） |
+
+**规则**：三个维度任一命中「多文件」列，就拆分为多文件；否则单文件。
+
+**单文件结构**：
 ```
 prds/[模块名]/demo/
-├── index.html       # 主入口
+└── index.html       # 单文件，内部用 Tab 切换系统/页面
+```
+
+**多文件结构**：
+```
+prds/[模块名]/demo/
+├── index.html       # 导航 Hub（必须）
 ├── detail.html      # 详情页
-├── [role].html      # 按角色分页
+├── [role].html      # 按角色/系统分页
 └── studio.html      # 设计器（如有）
 ```
 
@@ -176,9 +193,34 @@ padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
 
 ```css
 width: 220px; background: #1A1F2E; min-height: 100vh;
-.sidebar-nav-item.active {
+```
+
+**菜单层级规范**：
+
+| 层级 | 字号 | 字重 | 缩进 | 交互 |
+|------|------|------|------|------|
+| 一级菜单 | 14px (text-sm) | 400 | px-5 | 可点击展开/收起二级菜单，右侧显示箭头 ▾/▸ |
+| 二级菜单 | 12px (text-xs) | 400 | ml-3 px-5 | 可点击跳转页面 |
+
+**一级菜单字号必须 ≥ 二级菜单**，确保视觉层级正确。
+
+```css
+/* 一级菜单 */
+.sidebar-nav-l1 {
+  font-size: 14px; color: #E5E7EB; padding: 10px 20px;
+  display: flex; justify-content: space-between; align-items: center;
+  cursor: pointer;
+}
+.sidebar-nav-l1:hover { background: rgba(255,255,255,0.05); }
+
+/* 二级菜单 */
+.sidebar-nav-l2 {
+  font-size: 12px; color: #9CA3AF; padding: 8px 20px; margin-left: 12px;
+}
+.sidebar-nav-l2:hover { background: rgba(255,255,255,0.05); }
+.sidebar-nav-l2.active {
   background: rgba(59,130,246,0.1); color: white;
-  border-left: 3px solid #3B82F6; padding-left: 13px;
+  border-left: 3px solid #3B82F6; padding-left: 17px;
 }
 ```
 
@@ -260,13 +302,17 @@ height: 64px; background: #1E2330; position: fixed; top: 0; left: 220px; right: 
 
 ## 八、多系统风格
 
-| 系统 | 主色 | 特征 |
-|------|------|------|
-| Admin（运营后台）| `#3B82F6` | 侧边栏深蓝灰，数据密集 |
-| Merchant（商家后台）| `#008060` | Shopify Polaris 风格 |
-| WMS（仓库操作）| `#FF6B00` | 按钮大，适合触屏/扫码枪 |
-| Design Studio | 品牌色 | 全屏 Canvas 布局 |
-| BI（数据分析）| `#37474F` | 图表为主，筛选器丰富 |
+> 所有系统统一使用 Admin 风格（深蓝灰侧边栏 + 蓝色主色），通过侧边栏标题和菜单内容区分系统，不使用不同配色方案。
+
+| 系统 | 侧边栏标题 | 特征说明 |
+|------|-----------|---------|
+| Admin（运营后台）| ShipSage Admin | 数据密集，功能完整 |
+| Merchant / OMS（商家后台）| ShipSage OMS | 面向客户，功能精简，权限受限 |
+| WMS（仓库操作）| ShipSage WMS | 按钮大，适合触屏/扫码枪 |
+| Design Studio | Design Studio | 全屏 Canvas 布局 |
+| BI（数据分析）| ShipSage BI | 图表为主，筛选器丰富 |
+
+**统一配色**：所有系统均使用第一章定义的颜色规范，主色 `#3B82F6`，侧边栏 `#1A1F2E`，顶栏 `#1E2330`。
 
 ---
 

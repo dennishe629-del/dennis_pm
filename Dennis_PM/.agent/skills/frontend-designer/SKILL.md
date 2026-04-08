@@ -22,13 +22,10 @@ description: 前端Demo生成专家。当需要生成前端Demo、可视化原�
 
 ## 输出结构
 
-```
-prds/[模块名]/demo/
-├── index.html       # 主入口
-├── detail.html      # 详情页
-├── [role].html      # 按角色分页
-└── studio.html      # 设计器（如有）
-```
+**单文件 vs 多文件**：详见 `design/frontend-standards.md` 的判断标准。简要规则：系统≤2个 且 页面≤4个 且 标准CRUD → 单文件 Tab 切换；否则多文件 Hub 导航。
+
+**单文件**：`prds/[模块名]/demo/index.html`
+**多文件**：`prds/[模块名]/demo/` 下 index.html（Hub）+ 各系统独立 HTML
 
 ## 质量检查
 
