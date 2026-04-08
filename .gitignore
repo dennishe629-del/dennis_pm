@@ -1,0 +1,6 @@
+# Secrets / credentials
+.claude/settings.json
+.claude/settings.local.json
+Dennis_PM/upload_confluence.js
+.env
+*.env.local
