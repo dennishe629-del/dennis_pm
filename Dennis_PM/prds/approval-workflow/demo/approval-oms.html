@@ -55,11 +55,7 @@
       </header>
 
       <main class="pt-[72px] px-6 pb-6">
-        <div class="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
-          当前 OMS Demo 已按 PRD 最新定义补齐“付款记录批量申请开票”“开票信息管理”“我的发票进度”，并把客户开票流程扩展为“财务审批 → 出纳确认”两段式处理。
-        </div>
-
-        <div class="bg-white rounded-lg border border-gray-200 p-3 mb-4 flex gap-2">
+<div class="bg-white rounded-lg border border-gray-200 p-3 mb-4 flex gap-2">
           <button @click="tab='payments'" class="tab-btn px-4 py-2 text-sm rounded-md border border-gray-200" :class="{ 'active': tab === 'payments' }">付款记录</button>
           <button @click="tab='profiles'" class="tab-btn px-4 py-2 text-sm rounded-md border border-gray-200" :class="{ 'active': tab === 'profiles' }">开票信息</button>
           <button @click="tab='invoices'" class="tab-btn px-4 py-2 text-sm rounded-md border border-gray-200" :class="{ 'active': tab === 'invoices' }">我的发票</button>
@@ -89,7 +85,13 @@
             <table class="w-full">
               <thead>
                 <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
-                  <th class="px-4 py-3 text-left font-semibold"></th>
+                  <th class="px-4 py-3 text-left font-semibold">
+                    <input type="checkbox" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      :checked="allFilteredPaymentsSelected"
+                      :indeterminate.prop="someFilteredPaymentsSelected"
+                      :disabled="selectableFilteredPayments.length === 0"
+                      @change="toggleSelectAllPayments()">
+                  </th>
                   <th class="px-4 py-3 text-left font-semibold">付款流水号</th>
                   <th class="px-4 py-3 text-left font-semibold">付款日期</th>
                   <th class="px-4 py-3 text-left font-semibold">金额</th>
@@ -496,6 +498,33 @@
         defaultProfile() { return this.invoiceProfiles.find(profile => profile.isDefault) || this.invoiceProfiles[0] || null; },
         paymentByNo(paymentNo) { return this.payments.find(payment => payment.no === paymentNo) || null; },
         canApplyPayment(payment) { return payment.status === '已到账' && !payment.hasActiveRequest; },
+        get selectableFilteredPayments() {
+          return this.filteredPayments.filter(p => this.canApplyPayment(p));
+        },
+        get allFilteredPaymentsSelected() {
+          const selectable = this.selectableFilteredPayments;
+          return selectable.length > 0 && selectable.every(p => this.selectedPaymentNos.includes(p.no));
+        },
+        get someFilteredPaymentsSelected() {
+          const selectable = this.selectableFilteredPayments;
+          return selectable.some(p => this.selectedPaymentNos.includes(p.no)) && !this.allFilteredPaymentsSelected;
+        },
+        toggleSelectAllPayments() {
+          if (this.allFilteredPaymentsSelected) {
+            const selectableNos = this.selectableFilteredPayments.map(p => p.no);
+            this.selectedPaymentNos = this.selectedPaymentNos.filter(no => !selectableNos.includes(no));
+            return;
+          }
+          const selectable = this.selectableFilteredPayments;
+          if (!selectable.length) return;
+          const currentCurrency = this.selectedPaymentNos.length > 0
+            ? this.paymentByNo(this.selectedPaymentNos[0])?.currency
+            : selectable[0]?.currency;
+          const toAdd = selectable.filter(p => p.currency === currentCurrency);
+          const hasMixed = selectable.some(p => p.currency !== currentCurrency);
+          this.selectedPaymentNos = [...new Set([...this.selectedPaymentNos, ...toAdd.map(p => p.no)])];
+          if (hasMixed) this.toast('只支持同币种批量开票，已自动选择 ' + currentCurrency + ' 记录', 'info');
+        },
         applyDefaultProfile() {
           const profile = this.defaultProfile();
           this.applyForm.invoiceType = '增值税普通发票';
