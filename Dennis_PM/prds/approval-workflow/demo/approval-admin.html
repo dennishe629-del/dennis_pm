@@ -98,7 +98,7 @@
             <button @click="toast('已按当前条件刷新全部申请', 'info')" class="btn btn-primary">搜索</button>
             <button @click="toast('已重置筛选条件', 'info')" class="btn btn-secondary">重置</button>
             <span class="flex-1"></span>
-            <button @click="showTemplateModal = true" class="btn btn-primary">+ 发起申请</button>
+            <button @click="openStandaloneForm()" class="btn btn-primary">+ 发起申请</button>
           </div>
 
           <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
@@ -126,25 +126,24 @@
                     <td class="px-4 py-3 text-sm text-gray-600" x-text="request.amount"></td>
                     <td class="px-4 py-3 text-sm text-gray-600" x-text="request.submittedAt"></td>
                     <td class="px-4 py-3 text-right">
-                      <button @click="openDetail(request)" class="btn-text focus-ring" x-text="request.canApprove ? '处理' : '查看'"></button>
+                      <button @click="openDetail(request)" class="btn-text focus-ring" x-text="requestActionLabel(request)"></button>
                     </td>
                   </tr>
                 </template>
               </tbody>
             </table>
             <div class="px-4 py-3 border-t border-gray-100 flex items-center justify-between text-sm text-gray-500">
-              <span>共 4 条</span>
+              <span>共 6 条</span>
               <button class="btn btn-primary min-h-[30px] px-3 text-xs">1</button>
             </div>
           </div>
         </section>
 
         <section x-show="page === 'approvals' && approvalTab === 'pending'" x-cloak>
-          <div class="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-700 mb-4">
-            当前您有生效中的审批委托：2026-04-08 至 2026-04-12 期间，客户开票审批已委托给“王副理”处理。
+          <div x-show="activeDelegationNotice()" x-cloak class="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-700 mb-4" x-text="activeDelegationNotice()">
           </div>
           <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-center">
-            <select class="field-control min-w-[140px]"><option>类型: 全部</option><option>约车付款</option><option>客户开票</option><option>合同生效</option></select>
+            <select class="field-control min-w-[140px]"><option>类型: 全部</option><option>约车付款</option><option>客户开票</option><option>合同生效</option><option>渠道充值</option><option>通用申请</option></select>
             <button @click="toast('已刷新待我审批列表', 'info')" class="btn btn-primary">搜索</button>
             <button @click="toast('已重置筛选条件', 'info')" class="btn btn-secondary">重置</button>
           </div>
@@ -175,13 +174,13 @@
 
         <section x-show="page === 'templates'" x-cloak>
           <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-center">
-            <select class="field-control min-w-[140px]"><option>业务类型: 全部</option><option>约车付款</option><option>客户开票</option><option>合同生效</option><option>渠道充值</option></select>
-            <select class="field-control min-w-[140px]"><option>状态: 全部</option><option>启用</option><option>已停用</option></select>
+            <select class="field-control min-w-[140px]"><option>业务类型: 全部</option><option>约车付款</option><option>客户开票</option><option>合同生效</option></select>
+            <select class="field-control min-w-[140px]"><option>状态: 全部</option><option>已启用</option><option>已停用</option></select>
             <select class="field-control min-w-[140px]"><option>发起模式: 全部</option><option>业务内嵌</option><option>审批中心</option></select>
             <button @click="toast('已刷新模板列表', 'info')" class="btn btn-primary">搜索</button>
             <button @click="toast('已重置筛选条件', 'info')" class="btn btn-secondary">重置</button>
             <span class="flex-1"></span>
-            <button @click="showTemplateEditor = true" class="btn btn-primary">+ 新建模板</button>
+            <button @click="openTemplateEditor()" class="btn btn-primary">+ 新建模板</button>
           </div>
           <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
             <table class="w-full">
@@ -196,17 +195,17 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-100">
-                <template x-for="tpl in templates" :key="tpl.name">
+                <template x-for="tpl in templates" :key="tpl.key">
                   <tr class="hover:bg-gray-50">
                     <td class="px-4 py-3 text-sm font-medium" x-text="tpl.name"></td>
-                    <td class="px-4 py-3 text-sm text-gray-600" x-text="tpl.bizType"></td>
+                    <td class="px-4 py-3 text-sm text-gray-600" x-text="templateBizTypeLabel(tpl)"></td>
                     <td class="px-4 py-3 text-sm text-gray-600" x-text="tpl.mode"></td>
                     <td class="px-4 py-3 text-sm text-gray-600" x-text="tpl.nodes"></td>
-                    <td class="px-4 py-3"><span class="status-tag" :class="tpl.enabled ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'" x-text="tpl.enabled ? '启用' : '已停用'"></span></td>
+                    <td class="px-4 py-3"><span class="status-tag" :class="tpl.enabled ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'" x-text="tpl.enabled ? '已启用' : '已停用'"></span></td>
                     <td class="px-4 py-3 text-right">
                       <div class="flex justify-end gap-3">
-                        <button @click="showTemplateEditor = true" class="btn-text focus-ring">编辑</button>
-                        <button class="btn-text focus-ring" :class="tpl.enabled ? 'text-red-500 hover:text-red-700' : ''" x-text="tpl.enabled ? '停用' : '查看'"></button>
+                        <button @click="openTemplateEditor(tpl)" class="btn-text focus-ring">编辑</button>
+                        <button @click="toggleTemplateStatus(tpl)" class="btn-text focus-ring" :class="tpl.enabled ? 'text-red-500 hover:text-red-700' : 'text-blue-600 hover:text-blue-800'" x-text="tpl.enabled ? '停用' : '启用'"></button>
                       </div>
                     </td>
                   </tr>
@@ -218,33 +217,45 @@
 
         <section x-show="page === 'delegation'" x-cloak>
           <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-center">
-            <select class="field-control min-w-[140px]"><option>状态: 全部</option><option>有效</option><option>已过期</option><option>已撤销</option></select>
+            <select class="field-control min-w-[140px]" x-model="delegationStatusFilter">
+              <option>全部</option>
+              <option>有效</option>
+              <option>已过期</option>
+              <option>已撤销</option>
+            </select>
             <button @click="toast('已刷新委托列表', 'info')" class="btn btn-primary">搜索</button>
-            <button @click="toast('已重置筛选条件', 'info')" class="btn btn-secondary">重置</button>
+            <button @click="delegationStatusFilter = '全部'; toast('已重置筛选条件', 'info')" class="btn btn-secondary">重置</button>
             <span class="flex-1"></span>
-            <button @click="showDelegationModal = true" class="btn btn-primary">+ 新建委托</button>
+            <button @click="openDelegationModal()" class="btn btn-primary">+ 新建委托</button>
           </div>
           <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
             <table class="w-full">
               <thead>
                 <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
+                  <th class="px-4 py-3 text-left font-semibold">委托人</th>
                   <th class="px-4 py-3 text-left font-semibold">委托给</th>
                   <th class="px-4 py-3 text-left font-semibold">委托类型</th>
                   <th class="px-4 py-3 text-left font-semibold">开始时间</th>
                   <th class="px-4 py-3 text-left font-semibold">结束时间</th>
+                  <th class="px-4 py-3 text-left font-semibold">创建时间</th>
                   <th class="px-4 py-3 text-left font-semibold">状态</th>
                   <th class="px-4 py-3 text-right font-semibold">操作</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-100">
-                <template x-for="delegation in delegations" :key="delegation.to + delegation.start">
+                <template x-for="delegation in filteredDelegations" :key="delegation.id">
                   <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-sm font-medium" x-text="delegation.delegator"></td>
                     <td class="px-4 py-3 text-sm font-medium" x-text="delegation.to"></td>
-                    <td class="px-4 py-3 text-sm text-gray-600" x-text="delegation.scope"></td>
+                    <td class="px-4 py-3 text-sm text-gray-600" x-text="delegationScopeLabel(delegation)"></td>
                     <td class="px-4 py-3 text-sm text-gray-600" x-text="delegation.start"></td>
                     <td class="px-4 py-3 text-sm text-gray-600" x-text="delegation.end"></td>
+                    <td class="px-4 py-3 text-sm text-gray-600" x-text="delegation.createdAt"></td>
                     <td class="px-4 py-3"><span class="status-tag" :class="delegationStatusClass(delegation.status)" x-text="delegation.status"></span></td>
-                    <td class="px-4 py-3 text-right"><button class="btn-text focus-ring" x-show="delegation.status === '有效'">撤销</button></td>
+                    <td class="px-4 py-3 text-right">
+                      <button @click="revokeDelegation(delegation)" class="btn-text focus-ring text-red-500 hover:text-red-700" x-show="delegation.status === '有效'">撤销</button>
+                      <span x-show="delegation.status !== '有效'" x-cloak class="text-sm text-gray-300">-</span>
+                    </td>
                   </tr>
                 </template>
               </tbody>
@@ -256,87 +267,6 @@
     </div>
   </div>
 
-  <template x-if="showTemplateModal">
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="showTemplateModal = false">
-      <div class="modal-panel w-[560px] p-6">
-        <div class="flex items-center justify-between mb-5">
-          <h3 class="text-lg font-semibold">选择审批类型</h3>
-          <button @click="showTemplateModal = false" class="focus-ring text-gray-400 text-xl">&times;</button>
-        </div>
-        <div class="space-y-3">
-          <button @click="showTemplateModal = false; showChannelForm = true" class="w-full text-left rounded-lg border border-gray-200 p-4 hover:border-blue-300 hover:bg-blue-50">
-            <div class="font-semibold">渠道充值审批</div>
-            <div class="text-sm text-gray-500 mt-1">物流渠道账号充值审批，可补充当前余额作为审批参考</div>
-          </button>
-          <button @click="showTemplateModal = false; showCommonForm = true" class="w-full text-left rounded-lg border border-gray-200 p-4 hover:border-blue-300 hover:bg-blue-50">
-            <div class="font-semibold">通用审批申请</div>
-            <div class="text-sm text-gray-500 mt-1">适用于其他临时审批事项，可填写标题、金额、说明和附件</div>
-          </button>
-        </div>
-      </div>
-    </div>
-  </template>
-
-  <template x-if="showChannelForm">
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="showChannelForm = false">
-      <div class="modal-panel w-[620px] max-h-[85vh] overflow-y-auto">
-        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-          <h3 class="text-lg font-semibold">渠道充值审批</h3>
-          <button @click="showChannelForm = false" class="focus-ring text-gray-400 text-xl">&times;</button>
-        </div>
-        <div class="px-6 py-5 space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">审批类型</label>
-            <div class="rounded-lg bg-gray-50 border border-gray-200 px-4 py-3 text-sm text-gray-700">渠道充值审批</div>
-          </div>
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">渠道名称 <span class="required-mark">*</span></label>
-              <select class="field-control w-full"><option>FedEx</option><option>UPS</option><option>USPS</option></select>
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">当前余额（选填）</label>
-              <input class="field-control w-full" value="80.00" placeholder="如已知可填写">
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">充值金额 <span class="required-mark">*</span></label>
-              <input class="field-control w-full" value="500.00">
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">币种</label>
-              <select class="field-control w-full"><option>USD</option></select>
-            </div>
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">充值原因 <span class="required-mark">*</span></label>
-            <textarea class="field-control w-full py-2 min-h-[96px]">月度例行充值，补充渠道可用额度，保障后续发货安排。</textarea>
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">附件（选填）</label>
-            <button @click="mockAddChannelAttachment()" type="button" class="w-full rounded-lg border border-dashed border-blue-300 bg-blue-50/40 px-4 py-4 text-sm text-blue-700 text-center hover:bg-blue-50">
-              点击上传附件（支持 PDF / 图片 / Excel，最多 5 个，单个 ≤ 20MB）
-            </button>
-            <div class="mt-2 space-y-2" x-show="channelAttachments.length > 0">
-              <template x-for="file in channelAttachments" :key="file.id">
-                <div class="flex items-center justify-between rounded-lg bg-gray-50 border border-gray-200 px-3 py-2 text-sm">
-                  <span>📎 <span x-text="file.name"></span> <span class="text-gray-400">(<span x-text="file.size"></span>)</span></span>
-                  <button @click="removeChannelAttachment(file.id)" type="button" class="btn-text text-red-500 hover:text-red-700">删除</button>
-                </div>
-              </template>
-            </div>
-            <p class="mt-2 text-xs text-gray-500">附件仅作为审批参考，不影响提交必填校验。</p>
-          </div>
-        </div>
-        <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-xl">
-          <button @click="showChannelForm = false" class="btn btn-secondary">取消</button>
-          <button @click="showChannelForm = false; toast('渠道充值审批已提交', 'success')" class="btn btn-primary">提交申请</button>
-        </div>
-      </div>
-    </div>
-  </template>
-
   <template x-if="showCommonForm">
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="showCommonForm = false">
       <div class="modal-panel w-[620px] max-h-[85vh] overflow-y-auto">
@@ -346,26 +276,30 @@
         </div>
         <div class="px-6 py-5 space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">审批类型</label>
-            <div class="rounded-lg bg-gray-50 border border-gray-200 px-4 py-3 text-sm text-gray-700">通用审批申请</div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">审批类型 <span class="required-mark">*</span></label>
+            <select class="field-control w-full" x-model="selectedStandaloneType" @change="applyStandalonePreset(selectedStandaloneType)">
+              <template x-for="type in standaloneTemplateOptions()" :key="type">
+                <option :value="type" x-text="type"></option>
+              </template>
+            </select>
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">申请标题 <span class="required-mark">*</span></label>
-            <input class="field-control w-full" value="XX部门采购申请">
+            <input class="field-control w-full" x-model="standaloneForm.title">
           </div>
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">申请金额</label>
-              <input class="field-control w-full" value="2000.00">
+              <input class="field-control w-full" x-model="standaloneForm.amount">
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">币种</label>
-              <select class="field-control w-full"><option>USD</option><option>CNY</option></select>
+              <select class="field-control w-full" x-model="standaloneForm.currency"><option>USD</option><option>CNY</option></select>
             </div>
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">申请说明 <span class="required-mark">*</span></label>
-            <textarea class="field-control w-full py-2 min-h-[120px]">采购办公设备，包括显示器 10 台、键盘鼠标 20 套，用于新团队办公位配置。</textarea>
+            <textarea class="field-control w-full py-2 min-h-[120px]" x-model="standaloneForm.description"></textarea>
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">附件</label>
@@ -382,35 +316,43 @@
         </div>
         <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-xl">
           <button @click="showCommonForm = false" class="btn btn-secondary">取消</button>
-          <button @click="showCommonForm = false; toast('通用审批申请已提交', 'success')" class="btn btn-primary">提交申请</button>
+          <button @click="submitStandaloneApply()" class="btn btn-primary">提交申请</button>
         </div>
       </div>
     </div>
   </template>
 
   <template x-if="showTemplateEditor">
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="showTemplateEditor = false; activeAssigneePicker = null">
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="closeTemplateEditor()">
       <div class="modal-panel w-[780px] max-h-[88vh] overflow-y-auto">
         <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-          <h3 class="text-lg font-semibold">新建审批流模板</h3>
-          <button @click="showTemplateEditor = false; activeAssigneePicker = null" class="focus-ring text-gray-400 text-xl">&times;</button>
+          <h3 class="text-lg font-semibold" x-text="templateEditorLocked ? '编辑审批流模板' : '新建审批流模板'"></h3>
+          <button @click="closeTemplateEditor()" class="focus-ring text-gray-400 text-xl">&times;</button>
         </div>
         <div class="px-6 py-5 space-y-5">
-          <div class="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-700">
-            变更仅影响后续新发起的申请，已在审批中的申请仍按原流程继续流转。
+          <div class="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-700" x-show="templateEditorLocked" x-cloak>
+            发起模式和业务类型创建后不可修改。
           </div>
-          <div class="grid grid-cols-3 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">模板名称 <span class="required-mark">*</span></label>
-              <input class="field-control w-full" value="约车付款审批">
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">业务类型 <span class="required-mark">*</span></label>
-              <select class="field-control w-full"><option>约车付款</option><option>客户开票</option><option>合同生效</option><option>渠道充值</option></select>
-            </div>
+          <div class="grid gap-4" :class="templateForm.mode === '业务内嵌' ? 'md:grid-cols-3' : 'md:grid-cols-2'">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">发起模式 <span class="required-mark">*</span></label>
-              <select class="field-control w-full"><option>业务内嵌</option><option>审批中心</option></select>
+              <select class="field-control w-full" x-model="templateForm.mode" :disabled="templateEditorLocked" :class="templateEditorLocked ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : ''">
+                <option>业务内嵌</option>
+                <option>审批中心</option>
+              </select>
+            </div>
+            <div x-show="templateForm.mode === '业务内嵌'" x-cloak>
+              <label class="block text-sm font-medium text-gray-700 mb-1">业务类型 <span class="required-mark">*</span></label>
+              <select class="field-control w-full" x-model="templateForm.bizType" :disabled="templateEditorLocked" :class="templateEditorLocked ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : ''">
+                <template x-for="bizType in embeddedBizTypeOptions" :key="bizType">
+                  <option :value="bizType" x-text="bizType"></option>
+                </template>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">模板名称 <span class="required-mark">*</span></label>
+              <input class="field-control w-full" x-model="templateForm.name" :placeholder="templateForm.mode === '审批中心' ? '例如：渠道充值审批' : '请输入模板名称'">
+              <p class="mt-2 text-xs text-gray-400" x-show="templateForm.mode === '审批中心'" x-cloak>模板名称会直接作为审批中心的审批类型。</p>
             </div>
           </div>
           <div class="border border-gray-200 rounded-lg p-4">
@@ -547,46 +489,69 @@
           </div>
         </div>
         <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-xl">
-          <button @click="showTemplateEditor = false; activeAssigneePicker = null" class="btn btn-secondary">取消</button>
-          <button @click="showTemplateEditor = false; activeAssigneePicker = null; toast('模板已保存并启用', 'success')" class="btn btn-primary">保存启用</button>
+          <button @click="closeTemplateEditor()" class="btn btn-secondary">取消</button>
+          <button @click="saveTemplateEditor()" class="btn btn-primary" x-text="templateEditorLocked ? '保存变更' : '保存并启用'"></button>
         </div>
       </div>
     </div>
   </template>
 
   <template x-if="showDelegationModal">
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="showDelegationModal = false">
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="closeDelegationModal()">
       <div class="modal-panel w-[520px]">
         <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
           <h3 class="text-lg font-semibold">新建审批委托</h3>
-          <button @click="showDelegationModal = false" class="focus-ring text-gray-400 text-xl">&times;</button>
+          <button @click="closeDelegationModal()" class="focus-ring text-gray-400 text-xl">&times;</button>
         </div>
         <div class="px-6 py-5 space-y-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">委托给 <span class="required-mark">*</span></label>
-            <select class="field-control w-full"><option>王副理</option><option>李会计</option></select>
+            <select class="field-control w-full" x-model="delegationForm.delegateTo" @change="validateDelegationTarget()">
+              <option value="">请选择用户</option>
+              <template x-for="user in delegationCandidateUsers()" :key="user">
+                <option :value="user" x-text="user"></option>
+              </template>
+            </select>
+            <p x-show="delegationTargetError" x-cloak class="mt-2 text-xs text-red-500" x-text="delegationTargetError"></p>
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">委托业务类型 <span class="required-mark">*</span></label>
-            <div class="space-y-2 text-sm">
-              <label class="flex items-center gap-2"><input type="radio" checked> 全部审批类型</label>
-              <label class="flex items-center gap-2"><input type="radio"> 指定类型：约车付款 / 客户开票 / 合同生效 / 渠道充值</label>
+            <div class="rounded-lg border border-gray-200 bg-gray-50 p-3 space-y-3 text-sm">
+              <label class="flex items-center gap-2">
+                <input type="checkbox" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500" :checked="isDelegationScopeAllSelected()" @change="toggleDelegationScopeAll($event.target.checked)">
+                <span>全选</span>
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <template x-for="type in delegationTypeOptions()" :key="type">
+                  <label class="flex items-center gap-2 rounded-lg bg-white border border-gray-200 px-3 py-2">
+                    <input type="checkbox" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500" :checked="delegationForm.selectedTypes.includes(type)" @change="toggleDelegationType(type)">
+                    <span class="text-gray-700" x-text="type"></span>
+                  </label>
+                </template>
+              </div>
             </div>
+            <p class="mt-2 text-xs text-gray-400" x-text="delegationForm.selectedTypes.length ? `已选择 ${delegationForm.selectedTypes.length} 个审批类型` : '至少选择 1 个审批类型'"></p>
+            <p x-show="delegationFormError && delegationFormError.includes('审批类型')" x-cloak class="mt-2 text-xs text-red-500" x-text="delegationFormError"></p>
           </div>
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">开始时间 <span class="required-mark">*</span></label>
-              <input type="date" class="field-control w-full" value="2026-04-08">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">委托时间 <span class="required-mark">*</span></label>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">开始时间</label>
+                <input type="datetime-local" step="1" class="field-control w-full" x-model="delegationForm.startAt" :min="delegationMinStartAt()">
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">结束时间</label>
+                <input type="datetime-local" step="1" class="field-control w-full" x-model="delegationForm.endAt" :min="delegationForm.startAt || delegationMinStartAt()">
+              </div>
             </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">结束时间 <span class="required-mark">*</span></label>
-              <input type="date" class="field-control w-full" value="2026-04-12">
-            </div>
+            <p class="mt-2 text-xs text-gray-400">时间精确到秒，开始时间不可早于当前时刻，结束时间需晚于开始时间。</p>
+            <p x-show="delegationFormError && !delegationFormError.includes('审批类型')" x-cloak class="mt-2 text-xs text-red-500" x-text="delegationFormError"></p>
           </div>
         </div>
         <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-xl">
-          <button @click="showDelegationModal = false" class="btn btn-secondary">取消</button>
-          <button @click="showDelegationModal = false; toast('审批委托已创建', 'success')" class="btn btn-primary">确认创建</button>
+          <button @click="closeDelegationModal()" class="btn btn-secondary">取消</button>
+          <button @click="saveDelegation()" class="btn btn-primary">确认创建</button>
         </div>
       </div>
     </div>
@@ -617,9 +582,12 @@
                       </div>
                       <div class="mt-4 min-w-0">
                         <p class="text-base font-semibold leading-6 text-gray-800 break-keep" x-text="node.name"></p>
-                        <p class="mt-1 text-xs font-medium" :class="stepHintClass(node)" x-text="stepHint(node)"></p>
                       </div>
-                      <p class="mt-3 text-sm leading-6" :class="stepDescClass(node)" x-text="node.desc"></p>
+                      <div class="mt-3 space-y-1.5">
+                        <p class="text-sm leading-5 text-gray-700" x-text="stepActor(node)"></p>
+                        <p class="text-sm leading-5 text-gray-500" x-text="stepDate(node)"></p>
+                        <p class="text-sm leading-5" :class="stepActionClass(node)" x-text="stepAction(node)"></p>
+                      </div>
                     </div>
                     <div x-show="index !== detail.progress.length - 1" x-cloak class="hidden h-px w-7 shrink-0 rounded-full lg:block" :class="stepConnectorClass(node)"></div>
                   </div>
@@ -631,27 +599,102 @@
           <section class="rounded-lg border border-gray-200 p-4">
             <h4 class="text-sm font-semibold text-gray-700 mb-3">业务快照区</h4>
             <template x-if="detail.bizType === 'truck'">
-              <div class="grid md:grid-cols-2 gap-4 text-sm">
-                <div class="rounded-lg bg-gray-50 p-4">
-                  <p class="font-semibold mb-2">约车信息</p>
-                  <p>约车单号: TRK-2026031901</p><p>约车平台: 满帮平台</p><p>路线: 上海仓 → 深圳客户仓</p><p>提货日期: 2026-03-18</p>
+              <div class="space-y-4 text-sm">
+                <div class="rounded-lg bg-gray-50 border border-gray-200 p-4">
+                  <div class="flex items-center justify-between gap-3">
+                    <p class="font-semibold text-gray-800" x-text="`约车单明细（共${detail.truckSnapshot?.bookings?.length || 0}单）`"></p>
+                    <span class="text-xs text-gray-400">只读快照，提交时自动锁定</span>
+                  </div>
+                  <div class="mt-3 overflow-hidden rounded-lg border border-gray-200">
+                    <table class="w-full text-sm">
+                      <thead class="bg-white text-xs uppercase tracking-wide text-gray-400">
+                        <tr>
+                          <th class="px-3 py-2 text-left font-semibold">约车单号</th>
+                          <th class="px-3 py-2 text-left font-semibold">账单编号</th>
+                          <th class="px-3 py-2 text-left font-semibold">客户ID</th>
+                          <th class="px-3 py-2 text-left font-semibold">约车平台</th>
+                          <th class="px-3 py-2 text-left font-semibold">约车费</th>
+                          <th class="px-3 py-2 text-left font-semibold">客户收费</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-gray-100 bg-gray-50">
+                        <template x-for="booking in detail.truckSnapshot?.bookings || []" :key="booking.bookingNo">
+                          <tr>
+                            <td class="px-3 py-2 text-gray-700" x-text="booking.bookingNo"></td>
+                            <td class="px-3 py-2 text-gray-700" x-text="booking.billNo"></td>
+                            <td class="px-3 py-2 text-gray-700" x-text="booking.customerId"></td>
+                            <td class="px-3 py-2 text-gray-700" x-text="booking.platform"></td>
+                            <td class="px-3 py-2 text-gray-700" x-text="booking.bookingCost"></td>
+                            <td class="px-3 py-2 text-gray-700" x-text="booking.customerCharge"></td>
+                          </tr>
+                        </template>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-                <div class="rounded-lg bg-gray-50 p-4">
-                  <p class="font-semibold mb-2">费用明细</p>
-                  <p>运输费: $750.00</p><p>燃油附加费: $50.00</p><p>客户账单: BILL-202603-88</p><p>毛利: $120.00</p>
+                <div class="grid gap-4 md:grid-cols-[1.2fr_0.8fr]">
+                  <div class="rounded-lg bg-gray-50 border border-gray-200 p-4">
+                    <p class="font-semibold mb-2 text-gray-800">付款说明</p>
+                    <p class="whitespace-pre-line leading-6 text-gray-700" x-text="detail.truckSnapshot?.paymentNote || '-'"></p>
+                  </div>
+                  <div class="rounded-lg bg-gray-50 border border-gray-200 p-4">
+                    <p class="font-semibold mb-3 text-gray-800">合计信息</p>
+                    <div class="space-y-2 text-gray-700">
+                      <p>约车费合计: <span x-text="detail.truckSnapshot?.totals?.bookingCost || '-'"></span></p>
+                      <p>客户收费合计: <span x-text="detail.truckSnapshot?.totals?.customerCharge || '-'"></span></p>
+                      <p>毛利: <span class="text-green-600 font-medium" x-text="detail.truckSnapshot?.totals?.grossProfit || '-'"></span></p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </template>
             <template x-if="detail.bizType === 'invoice'">
-              <div class="grid md:grid-cols-2 gap-4 text-sm">
-                <div class="rounded-lg bg-gray-50 p-4">
-                  <p class="font-semibold mb-2">充值记录</p>
-                  <p>流水号: PAY-20260318001</p><p>付款日期: 2026-03-18</p><p>付款方式: 银行转账</p><p>实付金额: ¥500.00</p>
+              <div class="space-y-4 text-sm">
+                <div class="rounded-lg bg-gray-50 border border-gray-200 p-4">
+                  <p class="font-semibold mb-3 text-gray-800" x-text="`充值记录（共${detail.invoiceSnapshot?.payments?.length || 0}笔，${detail.invoiceSnapshot?.currency || '-'}）`"></p>
+                  <div class="overflow-hidden rounded-lg border border-gray-200 bg-white">
+                    <table class="w-full">
+                      <thead class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
+                        <tr>
+                          <th class="px-3 py-2 text-left font-semibold">付款流水号</th>
+                          <th class="px-3 py-2 text-left font-semibold">付款日期</th>
+                          <th class="px-3 py-2 text-left font-semibold">金额</th>
+                          <th class="px-3 py-2 text-left font-semibold">付款方式</th>
+                          <th class="px-3 py-2 text-left font-semibold">转账凭证</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-gray-100">
+                        <template x-for="payment in detail.invoiceSnapshot?.payments || []" :key="payment.no">
+                          <tr>
+                            <td class="px-3 py-2 text-gray-700" x-text="payment.no"></td>
+                            <td class="px-3 py-2 text-gray-700" x-text="payment.date"></td>
+                            <td class="px-3 py-2 text-gray-700" x-text="payment.amount"></td>
+                            <td class="px-3 py-2 text-gray-700" x-text="payment.method"></td>
+                            <td class="px-3 py-2 text-gray-700">
+                              <span x-text="payment.proofName"></span>
+                              <button @click="toast('正在打开转账凭证预览（模拟）', 'info')" class="btn-text ml-2 text-xs">查看</button>
+                            </td>
+                          </tr>
+                        </template>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="mt-3 text-gray-700">开票金额合计: <span class="font-semibold" x-text="detail.invoiceSnapshot?.totalAmount || '-'"></span></p>
                 </div>
-                <div class="rounded-lg bg-gray-50 p-4">
-                  <p class="font-semibold mb-2">开票信息</p>
-                  <p>发票类型: 增值税普通发票</p><p>抬头: 深圳XX贸易有限公司</p><p>税号: 91440300XXXXXXXX</p><p>开户行: 招商银行深圳分行</p>
-                  <p class="mt-2">发票文件: <span :class="detail.invoiceFileUploaded ? 'text-green-600' : 'text-amber-600'" x-text="detail.invoiceFileUploaded ? '已上传' : '待上传'"></span></p>
+                <div class="rounded-lg bg-gray-50 border border-gray-200 p-4">
+                  <p class="font-semibold mb-3 text-gray-800">开票信息</p>
+                  <div class="grid gap-3 md:grid-cols-2">
+                    <p>发票类型: <span x-text="detail.invoiceSnapshot?.invoiceType || '-'"></span></p>
+                    <p>抬头: <span x-text="detail.invoiceSnapshot?.profile?.companyName || '-'"></span></p>
+                    <p>税号: <span x-text="detail.invoiceSnapshot?.profile?.taxId || '-'"></span></p>
+                    <p>地址: <span x-text="detail.invoiceSnapshot?.profile?.address || '-'"></span></p>
+                    <p>开户行: <span x-text="detail.invoiceSnapshot?.profile?.bankName || '-'"></span></p>
+                    <p>账号: <span x-text="detail.invoiceSnapshot?.profile?.bankAccount || '-'"></span></p>
+                  </div>
+                  <p class="mt-3">发票文件: <span :class="detail.invoiceFileUploaded ? 'text-green-600' : 'text-amber-600'" x-text="detail.invoiceFileUploaded ? '已上传' : '待上传'"></span></p>
+                  <template x-if="detail.invoiceFileUploaded">
+                    <p class="mt-2 text-gray-600">附件: <span x-text="detail.invoiceFileName || '-'"></span></p>
+                  </template>
                 </div>
               </div>
             </template>
@@ -667,15 +710,28 @@
                 </div>
               </div>
             </template>
-            <template x-if="detail.bizType === 'channel'">
+            <template x-if="detail.bizType === 'channel' || detail.bizType === 'common'">
               <div class="grid md:grid-cols-2 gap-4 text-sm">
                 <div class="rounded-lg bg-gray-50 p-4">
-                  <p class="font-semibold mb-2">渠道信息</p>
-                  <p>渠道名称: FedEx</p><p>渠道类型: 快递</p><p>当前余额: $80.00（申请人填写）</p>
+                  <p class="font-semibold mb-2">申请信息</p>
+                  <p>申请标题: <span x-text="detail.title"></span></p>
+                  <p>申请金额: <span x-text="detail.requestedAmount"></span></p>
+                  <p>申请人: <span x-text="detail.applicant"></span></p>
+                  <p>提交时间: <span x-text="detail.submittedAt"></span></p>
                 </div>
                 <div class="rounded-lg bg-gray-50 p-4">
-                  <p class="font-semibold mb-2">充值申请</p>
-                  <p>充值金额: $500.00 USD</p><p>充值原因: 月度例行充值</p><p>执行状态: 待执行</p>
+                  <p class="font-semibold mb-2">申请说明与附件</p>
+                  <p class="whitespace-pre-line leading-6 text-gray-700" x-text="detail.description"></p>
+                  <template x-if="detail.attachments?.length">
+                    <div class="mt-3 space-y-2">
+                      <template x-for="file in detail.attachments" :key="file.name">
+                        <p>📎 <span x-text="file.name"></span> <span class="text-gray-400">(<span x-text="file.size"></span>)</span></p>
+                      </template>
+                    </div>
+                  </template>
+                  <template x-if="!detail.attachments?.length">
+                    <p class="mt-3 text-gray-500">未上传附件</p>
+                  </template>
                 </div>
               </div>
             </template>
@@ -688,19 +744,50 @@
               <div class="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm">
                 <div class="flex items-center justify-between gap-3">
                   <div>
-                    <p class="font-semibold text-blue-700">发票文件（必填）</p>
-                    <p class="text-blue-600 mt-1">客户开票审批点击「通过」前，需先上传发票（PDF/OFD，≤20MB）</p>
+                    <p class="font-semibold text-blue-700" x-text="detail.invoiceApprovalStage === 'finance' ? '发票文件（必填）' : '出纳确认（必填）'"></p>
+                    <p class="text-blue-600 mt-1" x-text="detail.invoiceApprovalStage === 'finance' ? '财务审批点击「通过」前，需先上传发票（PDF/OFD，≤20MB）' : '出纳节点需确认已收款且已完成开票后，才可通过。'"></p>
                   </div>
-                  <button @click="mockUploadInvoice()" class="btn btn-secondary">上传/替换发票</button>
+                  <button x-show="detail.invoiceApprovalStage === 'finance'" @click="mockUploadInvoice()" class="btn btn-secondary">上传/替换发票</button>
                 </div>
-                <template x-if="detail.invoiceFileUploaded">
+                <template x-if="detail.invoiceFileUploaded && detail.invoiceApprovalStage === 'finance'">
                   <div class="mt-3 rounded-lg bg-white border border-blue-200 px-3 py-2 text-sm text-gray-700">
                     <span>📎 <span x-text="detail.invoiceFileName"></span>（<span x-text="detail.invoiceFileSize"></span>）</span>
                     <span class="text-gray-400 ml-2">上传人：<span x-text="detail.invoiceUploadedBy"></span>，时间：<span x-text="detail.invoiceUploadedAt"></span></span>
                   </div>
                 </template>
-                <template x-if="!detail.invoiceFileUploaded">
+                <template x-if="!detail.invoiceFileUploaded && detail.invoiceApprovalStage === 'finance'">
                   <p class="mt-3 text-sm text-red-600">未上传发票，暂不可通过</p>
+                </template>
+                <template x-if="detail.invoiceApprovalStage === 'cashier'">
+                  <div class="mt-3 space-y-2 text-sm text-gray-700">
+                    <label class="flex items-center gap-2"><input type="checkbox" x-model="detail.cashierReceiptConfirmed"> 已确认客户收款到账</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" x-model="detail.cashierInvoiceConfirmed"> 已确认发票已开具并可下载</label>
+                    <div class="rounded-lg bg-white border border-blue-200 px-3 py-2">
+                      <span>📎 <span x-text="detail.invoiceFileName || 'invoice-preview.pdf'"></span></span>
+                      <span class="text-gray-400 ml-2">财务已上传，可供出纳核对</span>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </template>
+
+            <template x-if="detail.bizType === 'truck' && detail.truckApprovalStage === 'cashier'">
+              <div class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-semibold text-emerald-700">出纳付款凭证（必填）</p>
+                    <p class="text-emerald-600 mt-1">出纳付款节点点击「通过」前，需先上传付款水单，完成付款确认。</p>
+                  </div>
+                  <button @click="mockUploadRemittance()" class="btn btn-secondary">上传/替换水单</button>
+                </div>
+                <template x-if="detail.remittanceUploaded">
+                  <div class="mt-3 rounded-lg bg-white border border-emerald-200 px-3 py-2 text-sm text-gray-700">
+                    <span>📎 <span x-text="detail.remittanceFileName"></span>（<span x-text="detail.remittanceFileSize"></span>）</span>
+                    <span class="text-gray-400 ml-2">上传人：<span x-text="detail.remittanceUploadedBy"></span>，时间：<span x-text="detail.remittanceUploadedAt"></span></span>
+                  </div>
+                </template>
+                <template x-if="!detail.remittanceUploaded">
+                  <p class="mt-3 text-sm text-red-600">未上传付款水单，暂不可通过</p>
                 </template>
               </div>
             </template>
@@ -725,19 +812,61 @@
       return {
         page: 'approvals',
         approvalTab: 'all',
-        showTemplateModal: false,
-        showChannelForm: false,
         showCommonForm: false,
         showTemplateEditor: false,
         showDelegationModal: false,
         detail: null,
-        channelAttachments: [
-          { id: 1, name: 'recharge-proof.pdf', size: '1.1MB' }
-        ],
         commonAttachments: [
           { id: 1, name: '报价单.pdf', size: '1.2MB' },
           { id: 2, name: '截图.png', size: '0.5MB' }
         ],
+        embeddedBizTypeOptions: ['约车付款', '客户开票', '合同生效'],
+        standalonePresets: {
+          '渠道充值审批': {
+            title: 'UPS 渠道充值申请',
+            amount: '1200.00',
+            currency: 'USD',
+            description: '渠道名称：UPS\n当前余额：$120.00\n充值原因：旺季前补充可用额度，避免面单下发中断。',
+            attachments: [
+              { id: 1, name: 'recharge-proof.pdf', size: '1.1MB' }
+            ]
+          },
+          '通用审批申请': {
+            title: 'XX部门采购申请',
+            amount: '2000.00',
+            currency: 'USD',
+            description: '采购办公设备，包括显示器 10 台、键盘鼠标 20 套，用于新团队办公位配置。',
+            attachments: [
+              { id: 1, name: '报价单.pdf', size: '1.2MB' },
+              { id: 2, name: '截图.png', size: '0.5MB' }
+            ]
+          }
+        },
+        selectedStandaloneType: '渠道充值审批',
+        standaloneForm: {
+          title: '',
+          amount: '',
+          currency: 'USD',
+          description: ''
+        },
+        templateForm: {
+          editKey: null,
+          name: '',
+          mode: '业务内嵌',
+          bizType: '约车付款'
+        },
+        templateEditorLocked: false,
+        currentUserName: '张三',
+        delegationStatusFilter: '全部',
+        delegationForm: {
+          delegateTo: '',
+          selectedTypes: [],
+          startAt: '',
+          endAt: ''
+        },
+        delegationTargetError: '',
+        delegationFormError: '',
+        internalUsers: ['张三', '王副理', '李会计', '赵主管', '运营王五', '法务周宁'],
         showToast: false,
         toastMsg: '',
         toastType: 'success',
@@ -752,26 +881,28 @@
         ],
         templateNodeSeed: 3,
         requests: [
-          { no: 'APR-20260408-001', type: '约车付款', applicant: '客服张三', currentHandler: '财务李四', status: 'pending', statusLabel: '审批中', amount: '$800.00', submittedAt: '2026-04-08 10:20', bizType: 'truck', canApprove: true, progress: [ { name: '开始节点', tag: '已完成', tagClass: 'bg-green-100 text-green-700', desc: '客服张三 2026-04-08 10:20 提交申请' }, { name: '节点1: 主管审批', tag: '已通过', tagClass: 'bg-green-100 text-green-700', desc: '王主管 2026-04-08 10:40 “费用合理”' }, { name: '节点2: 财务审批', tag: '当前节点', tagClass: 'bg-blue-100 text-blue-700', desc: '待财务处理' }, { name: '结束节点', tag: '待到达', tagClass: 'bg-gray-100 text-gray-500', desc: '流程完成后自动到达' } ] },
-          { no: 'APR-20260408-002', type: '客户开票', applicant: '深圳XX贸易', currentHandler: '-', status: 'approved', statusLabel: '已开票', amount: '¥500.00', submittedAt: '2026-04-08 09:10', bizType: 'invoice', canApprove: false, invoiceFileUploaded: true, invoiceFileName: 'invoice-APR-20260408-002.pdf', invoiceFileSize: '1.8MB', invoiceUploadedAt: '2026-04-08 09:38', invoiceUploadedBy: '李会计', progress: [ { name: '开始节点', tag: '已完成', tagClass: 'bg-green-100 text-green-700', desc: '深圳XX贸易 2026-04-08 09:10 提交申请' }, { name: '节点1: 财务审批', tag: '已通过', tagClass: 'bg-green-100 text-green-700', desc: '李会计 2026-04-08 09:40 “信息无误，发票已上传”' }, { name: '结束节点', tag: '已完成', tagClass: 'bg-green-100 text-green-700', desc: '流程完成 2026-04-08 09:40' } ] },
-          { no: 'APR-20260408-003', type: '合同生效', applicant: '销售李四', currentHandler: '-', status: 'rejected', statusLabel: '已拒绝', amount: '-', submittedAt: '2026-04-08 08:45', bizType: 'contract', canApprove: false, progress: [ { name: '开始节点', tag: '已完成', tagClass: 'bg-green-100 text-green-700', desc: '销售李四 2026-04-08 08:45 提交申请' }, { name: '节点1: 主管审批', tag: '已拒绝', tagClass: 'bg-red-100 text-red-700', desc: '王主管 2026-04-08 09:00 “附件需补充签章页”' }, { name: '结束节点', tag: '已完成', tagClass: 'bg-green-100 text-green-700', desc: '流程结束（拒绝）2026-04-08 09:00' } ] },
-          { no: 'APR-20260408-004', type: '渠道充值', applicant: '运营王五', currentHandler: '赵主管', status: 'pending', statusLabel: '审批中', amount: '$500.00', submittedAt: '2026-04-08 11:05', bizType: 'channel', canApprove: true, progress: [ { name: '开始节点', tag: '已完成', tagClass: 'bg-green-100 text-green-700', desc: '运营王五 2026-04-08 11:05 提交申请' }, { name: '节点1: 运营主管', tag: '当前节点', tagClass: 'bg-blue-100 text-blue-700', desc: '待审批' }, { name: '结束节点', tag: '待到达', tagClass: 'bg-gray-100 text-gray-500', desc: '流程完成后自动到达' } ] },
-          { no: 'APR-20260408-005', type: '客户开票', applicant: '广州YY科技', currentHandler: '王副理（委托）', status: 'pending', statusLabel: '审批中', amount: '¥680.00', submittedAt: '2026-04-08 11:28', bizType: 'invoice', canApprove: true, invoiceFileUploaded: false, progress: [ { name: '开始节点', tag: '已完成', tagClass: 'bg-green-100 text-green-700', desc: '广州YY科技 2026-04-08 11:28 提交申请' }, { name: '节点1: 财务审批', tag: '当前节点', tagClass: 'bg-blue-100 text-blue-700', desc: '待上传发票并审批通过' }, { name: '结束节点', tag: '待到达', tagClass: 'bg-gray-100 text-gray-500', desc: '流程完成后自动到达' } ] }
+          { no: 'APR-20260408-001', type: '约车付款', applicant: '产品张三', currentHandler: '出纳陈七', status: 'pending', statusLabel: '审批中', amount: '$1,400.00', submittedAt: '2026-04-08 10:20', bizType: 'truck', canApprove: true, truckApprovalStage: 'cashier', remittanceUploaded: false, remittanceFileName: '', remittanceFileSize: '', remittanceUploadedAt: '', remittanceUploadedBy: '', truckSnapshot: { bookings: [ { bookingNo: 'TRK001', billNo: 'BL-2026031', customerId: '1008', platform: '满帮', bookingCost: '$800.00', customerCharge: '$900.00' }, { bookingNo: 'TRK002', billNo: 'BL-2026032', customerId: '1012', platform: '货拉拉', bookingCost: '$600.00', customerCharge: '$700.00' } ], totals: { bookingCost: '$1,400.00', customerCharge: '$1,600.00', grossProfit: '$200.00' }, paymentNote: '3月第2批次约车费用，2 单均已送达，申请统一付款并同步核对毛利。' }, progress: [ { name: '开始节点', tag: '已完成', tagClass: 'bg-green-100 text-green-700', actor: '提交人：产品张三', date: '2026-04-08 10:20', action: '提交申请' }, { name: '节点1: 产品主管审批', tag: '已通过', tagClass: 'bg-green-100 text-green-700', actor: '审批角色：产品主管 / 审批人：王主管', date: '2026-04-08 10:40', action: '通过：批次信息完整，可提交财务付款' }, { name: '节点2: 财务审批', tag: '已通过', tagClass: 'bg-green-100 text-green-700', actor: '审批角色：财务 / 审批人：财务李四', date: '2026-04-08 11:05', action: '通过：费用核对无误，流转出纳付款' }, { name: '节点3: 出纳付款', tag: '当前节点', tagClass: 'bg-blue-100 text-blue-700', actor: '审批角色：财务出纳 / 当前审批人：出纳陈七', date: '待处理', action: '待确认付款并上传水单' }, { name: '结束节点', tag: '待到达', tagClass: 'bg-gray-100 text-gray-500', actor: '系统节点', date: '-', action: '待流程完成后更新' } ] },
+          { no: 'APR-20260408-002', type: '客户开票', applicant: '深圳XX贸易', currentHandler: '-', status: 'approved', statusLabel: '已开票', amount: '$800.00', submittedAt: '2026-04-08 09:10', bizType: 'invoice', canApprove: false, invoiceApprovalStage: 'completed', invoiceFileUploaded: true, invoiceFileName: 'invoice-APR-20260408-002.pdf', invoiceFileSize: '1.8MB', invoiceUploadedAt: '2026-04-08 09:38', invoiceUploadedBy: '李会计', cashierReceiptConfirmed: true, cashierInvoiceConfirmed: true, invoiceSnapshot: { currency: 'USD', totalAmount: '$800.00 USD', invoiceType: '增值税普通发票', payments: [ { no: 'PAY-20260318001', date: '2026-03-18', amount: '$500.00', method: '银行转账', proofName: 'proof-18001.jpg' }, { no: 'PAY-20260315001', date: '2026-03-15', amount: '$300.00', method: '银行转账', proofName: 'proof-15001.jpg' } ], profile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园 XX 路', bankName: '招商银行深圳分行', bankAccount: '0000111122223333' } }, progress: [ { name: '开始节点', tag: '已完成', tagClass: 'bg-green-100 text-green-700', actor: '提交人：深圳XX贸易', date: '2026-04-08 09:10', action: '提交申请' }, { name: '节点1: 财务审批', tag: '已通过', tagClass: 'bg-green-100 text-green-700', actor: '审批角色：财务 / 审批人：李会计', date: '2026-04-08 09:40', action: '通过：信息无误，发票已上传' }, { name: '节点2: 出纳确认', tag: '已通过', tagClass: 'bg-green-100 text-green-700', actor: '审批角色：财务出纳 / 审批人：出纳陈七', date: '2026-04-08 09:55', action: '通过：已确认收款并确认开票' }, { name: '结束节点', tag: '已完成', tagClass: 'bg-green-100 text-green-700', actor: '系统节点', date: '2026-04-08 09:55', action: '流程完成' } ] },
+          { no: 'APR-20260408-003', type: '合同生效', applicant: '销售李四', currentHandler: '-', status: 'rejected', statusLabel: '已拒绝', amount: '-', submittedAt: '2026-04-08 08:45', bizType: 'contract', canApprove: false, progress: [ { name: '开始节点', tag: '已完成', tagClass: 'bg-green-100 text-green-700', actor: '提交人：销售李四', date: '2026-04-08 08:45', action: '提交申请' }, { name: '节点1: 主管审批', tag: '已拒绝', tagClass: 'bg-red-100 text-red-700', actor: '审批角色：销售主管 / 审批人：王主管', date: '2026-04-08 09:00', action: '拒绝：附件需补充签章页' }, { name: '结束节点', tag: '已完成', tagClass: 'bg-green-100 text-green-700', actor: '系统节点', date: '2026-04-08 09:00', action: '流程结束（拒绝）' } ] },
+          { no: 'APR-20260408-004', type: '渠道充值', applicant: '运营王五', currentHandler: '赵主管', status: 'pending', statusLabel: '审批中', amount: '$500.00', submittedAt: '2026-04-08 11:05', bizType: 'channel', canApprove: true, title: 'FedEx 渠道充值申请', requestedAmount: '$500.00 USD', description: '渠道名称：FedEx\n当前余额：$80.00\n充值原因：月度例行充值，保障 4 月中旬出库。', attachments: [ { name: 'recharge-proof.pdf', size: '1.1MB' } ], progress: [ { name: '开始节点', tag: '已完成', tagClass: 'bg-green-100 text-green-700', actor: '提交人：运营王五', date: '2026-04-08 11:05', action: '提交申请' }, { name: '节点1: 运营主管审批', tag: '当前节点', tagClass: 'bg-blue-100 text-blue-700', actor: '审批角色：运营主管 / 当前审批人：赵主管', date: '待处理', action: '待审批' }, { name: '结束节点', tag: '待到达', tagClass: 'bg-gray-100 text-gray-500', actor: '系统节点', date: '-', action: '待流程完成后更新' } ] },
+          { no: 'APR-20260408-005', type: '客户开票', applicant: '广州YY科技', currentHandler: '王副理（委托）', status: 'pending', statusLabel: '审批中', amount: '$680.00', submittedAt: '2026-04-08 11:28', bizType: 'invoice', canApprove: true, invoiceApprovalStage: 'finance', invoiceFileUploaded: false, invoiceFileName: '', invoiceFileSize: '', invoiceUploadedAt: '', invoiceUploadedBy: '', cashierReceiptConfirmed: false, cashierInvoiceConfirmed: false, invoiceSnapshot: { currency: 'USD', totalAmount: '$680.00 USD', invoiceType: '增值税专用发票', payments: [ { no: 'PAY-20260401001', date: '2026-04-01', amount: '$380.00', method: '银行转账', proofName: 'proof-4001.jpg' }, { no: 'PAY-20260405001', date: '2026-04-05', amount: '$300.00', method: '银行转账', proofName: 'proof-4005.jpg' } ], profile: { companyName: '广州YY科技有限公司', taxId: '91440101XXXXXXXX', address: '广州市天河区软件路 88 号', bankName: '中国银行广州分行', bankAccount: '6222000012345678' } }, progress: [ { name: '开始节点', tag: '已完成', tagClass: 'bg-green-100 text-green-700', actor: '提交人：广州YY科技', date: '2026-04-08 11:28', action: '提交申请' }, { name: '节点1: 财务审批', tag: '当前节点', tagClass: 'bg-blue-100 text-blue-700', actor: '审批角色：财务 / 当前审批人：王副理（委托）', date: '待处理', action: '待上传发票并审批通过' }, { name: '节点2: 出纳确认', tag: '待到达', tagClass: 'bg-gray-100 text-gray-500', actor: '审批角色：财务出纳', date: '-', action: '待财务审批通过后更新' }, { name: '结束节点', tag: '待到达', tagClass: 'bg-gray-100 text-gray-500', actor: '系统节点', date: '-', action: '待流程完成后更新' } ] },
+          { no: 'APR-20260408-006', type: '通用申请', applicant: '行政赵敏', currentHandler: '-', status: 'approved', statusLabel: '已通过', amount: '$2,000.00', submittedAt: '2026-04-08 09:40', bizType: 'common', canApprove: false, title: 'XX部门采购申请', requestedAmount: '$2,000.00 USD', description: '采购办公设备，包括显示器 10 台、键盘鼠标 20 套，用于新团队办公位配置。', attachments: [ { name: '报价单.pdf', size: '1.2MB' }, { name: '截图.png', size: '0.5MB' } ], progress: [ { name: '开始节点', tag: '已完成', tagClass: 'bg-green-100 text-green-700', actor: '提交人：行政赵敏', date: '2026-04-08 09:40', action: '提交申请' }, { name: '节点1: 行政主管审批', tag: '已通过', tagClass: 'bg-green-100 text-green-700', actor: '审批角色：行政主管 / 审批人：王主管', date: '2026-04-08 10:05', action: '通过：预算合理，同意采购' }, { name: '结束节点', tag: '已完成', tagClass: 'bg-green-100 text-green-700', actor: '系统节点', date: '2026-04-08 10:05', action: '流程完成' } ] }
         ],
         pendingItems: [
-          { no: 'P1', title: '约车付款申请 #APR-20260408-001', applicant: '客服张三', node: '财务审批', submittedAt: '2026-04-08 10:20', summary: '约车单 TRK-2026031901，申请金额 $800.00，需核对路线与毛利。', detailRef: null },
+          { no: 'P1', title: '约车付款申请 #APR-20260408-001', applicant: '产品张三', node: '出纳付款', submittedAt: '2026-04-08 10:20', summary: '共 2 单约车费用，约车费合计 $1,400.00，待出纳确认付款并上传水单。', detailRef: null },
           { no: 'P2', title: '渠道充值申请 #APR-20260408-004', applicant: '运营王五', node: '运营主管审批', submittedAt: '2026-04-08 11:05', summary: 'FedEx 渠道充值申请，申请充值 $500.00。', detailRef: null },
           { no: 'P3', title: '客户开票申请 #APR-20260408-005', applicant: '广州YY科技', node: '财务审批', submittedAt: '2026-04-08 11:28', summary: '开票金额 ¥680.00，需先上传发票文件后方可审批通过。', detailRef: null }
         ],
         templates: [
-          { name: '约车付款审批', bizType: '约车付款', mode: '业务内嵌', nodes: 2, enabled: true },
-          { name: '客户开票审批', bizType: '客户开票', mode: '业务内嵌', nodes: 1, enabled: true },
-          { name: '合同生效审批', bizType: '合同生效', mode: '业务内嵌', nodes: 2, enabled: true },
-          { name: '渠道充值审批', bizType: '渠道充值', mode: '审批中心', nodes: 1, enabled: true }
+          { key: 'tpl-truck', name: '约车付款审批', bizType: '约车付款', mode: '业务内嵌', nodes: 3, enabled: true },
+          { key: 'tpl-invoice', name: '客户开票审批', bizType: '客户开票', mode: '业务内嵌', nodes: 2, enabled: true },
+          { key: 'tpl-contract', name: '合同生效审批', bizType: '合同生效', mode: '业务内嵌', nodes: 2, enabled: true },
+          { key: 'tpl-channel', name: '渠道充值审批', bizType: '', mode: '审批中心', nodes: 1, enabled: true },
+          { key: 'tpl-general', name: '通用审批申请', bizType: '', mode: '审批中心', nodes: 2, enabled: true }
         ],
         delegations: [
-          { to: '王副理', scope: '全部', start: '2026-04-08', end: '2026-04-12', status: '有效' },
-          { to: '李会计', scope: '客户开票', start: '2026-03-20', end: '2026-03-25', status: '已过期' }
+          { id: 'dlg-1', delegator: '张三', to: '王副理', selectedTypes: ['约车付款', '客户开票'], start: '2026-04-08 09:00:00', end: '2026-04-12 18:00:00', createdAt: '2026-04-08 08:30:00', status: '有效' },
+          { id: 'dlg-2', delegator: '张三', to: '李会计', selectedTypes: ['客户开票'], start: '2026-03-20 09:00:00', end: '2026-03-25 18:00:00', createdAt: '2026-03-19 20:10:00', status: '已过期' }
         ],
         get pageTitle() {
           return {
@@ -780,13 +911,195 @@
             delegation: '审批委托'
           }[this.page] || '审批管理';
         },
+        get filteredDelegations() {
+          if (this.delegationStatusFilter === '全部') return this.delegations;
+          return this.delegations.filter(delegation => delegation.status === this.delegationStatusFilter);
+        },
         get activeTemplateNode() {
           return this.findTemplateNode(this.activeTemplateNodeId) || this.templateNodes[0] || null;
         },
         init() {
-          this.pendingItems[0].detailRef = this.requests[0];
-          this.pendingItems[1].detailRef = this.requests[3];
-          this.pendingItems[2].detailRef = this.requests[4];
+          this.syncSelectedStandaloneType();
+          this.applyStandalonePreset(this.selectedStandaloneType);
+          this.resetDelegationForm();
+          this.pendingItems[0].detailRef = this.findRequest('APR-20260408-001');
+          this.pendingItems[1].detailRef = this.findRequest('APR-20260408-004');
+          this.pendingItems[2].detailRef = this.findRequest('APR-20260408-005');
+        },
+        standaloneTemplateOptions() {
+          return this.templates
+            .filter(tpl => tpl.mode === '审批中心' && tpl.enabled)
+            .map(tpl => tpl.name);
+        },
+        delegationTypeOptions() {
+          const types = this.templates
+            .filter(tpl => tpl.enabled)
+            .map(tpl => tpl.mode === '审批中心' ? tpl.name : tpl.bizType)
+            .filter(Boolean);
+          return [...new Set(types)];
+        },
+        delegationCandidateUsers() {
+          return this.internalUsers.filter(user => user !== this.currentUserName);
+        },
+        formatDateTime(date) {
+          const pad = value => String(value).padStart(2, '0');
+          return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+        },
+        formatDateTimeInputValue(date) {
+          return this.formatDateTime(date).replace(' ', 'T');
+        },
+        parseDateTime(value) {
+          if (!value) return null;
+          return new Date(value.includes('T') ? value : value.replace(' ', 'T'));
+        },
+        addHours(date, hours) {
+          return new Date(date.getTime() + hours * 60 * 60 * 1000);
+        },
+        delegationMinStartAt() {
+          return this.formatDateTimeInputValue(new Date());
+        },
+        delegationScopeLabel(delegation) {
+          if (!delegation) return '-';
+          const allTypes = this.delegationTypeOptions();
+          const selectedTypes = delegation.selectedTypes || [];
+          if (selectedTypes.length === allTypes.length && allTypes.length > 0) return '全部';
+          return selectedTypes.join('、') || '-';
+        },
+        activeDelegationNotice() {
+          const activeDelegation = this.delegations.find(delegation => delegation.delegator === this.currentUserName && delegation.status === '有效');
+          if (!activeDelegation) return '';
+          return `当前您有生效中的审批委托：${activeDelegation.start} 至 ${activeDelegation.end} 期间，${this.delegationScopeLabel(activeDelegation)}已委托给“${activeDelegation.to}”处理。`;
+        },
+        resetDelegationForm() {
+          const startDate = this.addHours(new Date(), 1);
+          const endDate = this.addHours(startDate, 72);
+          const types = this.delegationTypeOptions();
+          this.delegationForm = {
+            delegateTo: '',
+            selectedTypes: [...types],
+            startAt: this.formatDateTimeInputValue(startDate),
+            endAt: this.formatDateTimeInputValue(endDate)
+          };
+          this.delegationTargetError = '';
+          this.delegationFormError = '';
+        },
+        openDelegationModal() {
+          this.resetDelegationForm();
+          this.showDelegationModal = true;
+        },
+        closeDelegationModal() {
+          this.showDelegationModal = false;
+          this.delegationTargetError = '';
+          this.delegationFormError = '';
+        },
+        isDelegationScopeAllSelected() {
+          const options = this.delegationTypeOptions();
+          return options.length > 0 && this.delegationForm.selectedTypes.length === options.length;
+        },
+        toggleDelegationScopeAll(checked) {
+          this.delegationForm.selectedTypes = checked ? [...this.delegationTypeOptions()] : [];
+          this.delegationFormError = '';
+        },
+        toggleDelegationType(type) {
+          if (this.delegationForm.selectedTypes.includes(type)) {
+            this.delegationForm.selectedTypes = this.delegationForm.selectedTypes.filter(item => item !== type);
+          } else {
+            this.delegationForm.selectedTypes = [...this.delegationForm.selectedTypes, type];
+          }
+          this.delegationFormError = '';
+        },
+        validateDelegationTarget() {
+          if (!this.delegationForm.delegateTo) {
+            this.delegationTargetError = '';
+            return true;
+          }
+          if (this.delegationForm.delegateTo === this.currentUserName) {
+            this.delegationTargetError = '不可委托给自己';
+            return false;
+          }
+          const reverseDelegation = this.delegations.find(delegation => delegation.delegator === this.delegationForm.delegateTo && delegation.to === this.currentUserName && delegation.status === '有效');
+          if (reverseDelegation) {
+            this.delegationTargetError = '存在反向委托，无法创建';
+            return false;
+          }
+          this.delegationTargetError = '';
+          return true;
+        },
+        hasDelegationTimeConflict(startAt, endAt) {
+          const startDate = this.parseDateTime(startAt);
+          const endDate = this.parseDateTime(endAt);
+          return this.delegations.some(delegation => {
+            if (delegation.delegator !== this.currentUserName || delegation.status !== '有效') return false;
+            const delegationStart = this.parseDateTime(delegation.start);
+            const delegationEnd = this.parseDateTime(delegation.end);
+            return startDate < delegationEnd && endDate > delegationStart;
+          });
+        },
+        saveDelegation() {
+          this.delegationFormError = '';
+          if (!this.validateDelegationTarget()) return;
+          if (!this.delegationForm.delegateTo) {
+            this.delegationFormError = '请选择被委托人';
+            return;
+          }
+          if (this.delegationForm.selectedTypes.length === 0) {
+            this.delegationFormError = '请至少选择 1 个审批类型';
+            return;
+          }
+
+          const startDate = this.parseDateTime(this.delegationForm.startAt);
+          const endDate = this.parseDateTime(this.delegationForm.endAt);
+          const now = new Date();
+          if (!startDate || !endDate) {
+            this.delegationFormError = '请选择完整的委托时间';
+            return;
+          }
+          if (startDate < now) {
+            this.delegationFormError = '开始时间不可早于当前时刻';
+            return;
+          }
+          if (endDate <= startDate) {
+            this.delegationFormError = '结束时间必须晚于开始时间';
+            return;
+          }
+          if (this.delegations.some(delegation => delegation.delegator === this.currentUserName && delegation.status === '有效')) {
+            this.delegationFormError = '当前已有有效委托，请先撤销后再新建';
+            return;
+          }
+          if (this.hasDelegationTimeConflict(this.delegationForm.startAt, this.delegationForm.endAt)) {
+            this.delegationFormError = '委托时间与现有有效委托重叠';
+            return;
+          }
+
+          const createdAt = this.formatDateTime(new Date());
+          this.delegations.unshift({
+            id: `dlg-${Date.now()}`,
+            delegator: this.currentUserName,
+            to: this.delegationForm.delegateTo,
+            selectedTypes: [...this.delegationForm.selectedTypes],
+            start: this.delegationForm.startAt.replace('T', ' '),
+            end: this.delegationForm.endAt.replace('T', ' '),
+            createdAt,
+            status: '有效'
+          });
+          this.closeDelegationModal();
+          this.toast('审批委托已创建', 'success');
+        },
+        revokeDelegation(delegation) {
+          if (!delegation) return;
+          if (!window.confirm(`确认撤销“${delegation.to}”的审批委托吗？`)) return;
+          delegation.status = '已撤销';
+          this.toast('审批委托已撤销', 'success');
+        },
+        syncSelectedStandaloneType(preferredType = this.selectedStandaloneType) {
+          const options = this.standaloneTemplateOptions();
+          if (!options.length) {
+            this.selectedStandaloneType = '';
+            this.standaloneForm = { title: '', amount: '', currency: 'USD', description: '' };
+            this.commonAttachments = [];
+            return;
+          }
+          this.selectedStandaloneType = options.includes(preferredType) ? preferredType : options[0];
         },
         statusClass(status) {
           return { pending: 'bg-blue-100 text-blue-700', approved: 'bg-green-100 text-green-700', rejected: 'bg-red-100 text-red-700', withdrawn: 'bg-gray-100 text-gray-500' }[status] || 'bg-gray-100 text-gray-500';
@@ -807,6 +1120,206 @@
         currentHandlerLabel(request) {
           if (!request) return '-';
           return request.status === 'pending' ? (request.currentHandler || '-') : '-';
+        },
+        requestActionLabel(request) {
+          if (!request) return '查看';
+          if (request.canApprove) return '处理';
+          return '查看';
+        },
+        templateBizTypeLabel(tpl) {
+          if (!tpl) return '-';
+          return tpl.mode === '审批中心' ? '—' : (tpl.bizType || '-');
+        },
+        defaultTemplateForm() {
+          return {
+            editKey: null,
+            name: '',
+            mode: '业务内嵌',
+            bizType: this.embeddedBizTypeOptions[0]
+          };
+        },
+        defaultTemplateNodes(count = 2) {
+          const nodeTemplates = [
+            { name: '主管审批', type: '会签', assigneeMode: 'role', selections: { role: ['客服主管'], user: [] }, amountCondition: '无条件', amountThreshold: '', timeoutHours: '24' },
+            { name: '财务审批', type: '或签', assigneeMode: 'user', selections: { role: [], user: ['李会计', '王主管'] }, amountCondition: '大于指定金额', amountThreshold: '1000', timeoutHours: '24' }
+          ];
+          const nodeCount = Math.max(1, count);
+          return Array.from({ length: nodeCount }, (_, index) => {
+            const baseNode = nodeTemplates[index] || {
+              name: `审批节点${index + 1}`,
+              type: '或签',
+              assigneeMode: 'role',
+              selections: { role: [], user: [] },
+              amountCondition: '无条件',
+              amountThreshold: '',
+              timeoutHours: '24'
+            };
+            return {
+              id: `node-${index + 1}`,
+              name: baseNode.name,
+              type: baseNode.type,
+              assigneeMode: baseNode.assigneeMode,
+              selections: {
+                role: [...(baseNode.selections?.role || [])],
+                user: [...(baseNode.selections?.user || [])]
+              },
+              amountCondition: baseNode.amountCondition,
+              amountThreshold: baseNode.amountThreshold,
+              timeoutHours: baseNode.timeoutHours
+            };
+          });
+        },
+        openTemplateEditor(tpl = null) {
+          if (tpl) {
+            this.templateForm = {
+              editKey: tpl.key,
+              name: tpl.name,
+              mode: tpl.mode,
+              bizType: tpl.bizType || this.embeddedBizTypeOptions[0]
+            };
+            this.templateEditorLocked = true;
+          } else {
+            this.templateForm = this.defaultTemplateForm();
+            this.templateEditorLocked = false;
+          }
+          this.templateNodes = this.defaultTemplateNodes(tpl?.nodes || 2);
+          this.templateNodeSeed = this.templateNodes.length + 1;
+          this.activeTemplateNodeId = this.templateNodes[0]?.id || null;
+          this.activeAssigneePicker = null;
+          this.showTemplateEditor = true;
+        },
+        closeTemplateEditor() {
+          this.showTemplateEditor = false;
+          this.activeAssigneePicker = null;
+        },
+        templateConflictMessage(form, editKey = null) {
+          if (form.mode === '业务内嵌') {
+            const conflict = this.templates.find(tpl => tpl.key !== editKey && tpl.mode === '业务内嵌' && tpl.enabled && tpl.bizType === form.bizType);
+            return conflict ? `已存在启用中的${form.bizType}模板` : '';
+          }
+          const conflict = this.templates.find(tpl => tpl.key !== editKey && tpl.mode === '审批中心' && tpl.enabled && tpl.name === form.name);
+          return conflict ? '已存在同名且启用中的审批中心模板' : '';
+        },
+        toggleTemplateStatus(tpl) {
+          if (!tpl) return;
+          if (tpl.enabled && !window.confirm(`确认停用“${tpl.name}”吗？`)) return;
+          if (!tpl.enabled) {
+            const conflictMessage = this.templateConflictMessage({
+              name: tpl.name,
+              mode: tpl.mode,
+              bizType: tpl.bizType || ''
+            }, tpl.key);
+            if (conflictMessage) {
+              this.toast(conflictMessage, 'error');
+              return;
+            }
+          }
+          tpl.enabled = !tpl.enabled;
+          this.syncSelectedStandaloneType();
+          this.applyStandalonePreset(this.selectedStandaloneType);
+          this.toast(`${tpl.name}已${tpl.enabled ? '启用' : '停用'}`, 'success');
+        },
+        standaloneTypeLabel(typeKey = this.selectedStandaloneType) {
+          return typeKey || '审批申请';
+        },
+        applyStandalonePreset(typeKey) {
+          if (!typeKey) {
+            this.standaloneForm = { title: '', amount: '', currency: 'USD', description: '' };
+            this.commonAttachments = [];
+            return;
+          }
+          const preset = this.standalonePresets[typeKey];
+          if (!preset) {
+            this.standaloneForm = {
+              title: `${typeKey}示例申请`,
+              amount: '',
+              currency: 'USD',
+              description: ''
+            };
+            this.commonAttachments = [];
+            return;
+          }
+          this.standaloneForm = {
+            title: preset.title,
+            amount: preset.amount,
+            currency: preset.currency,
+            description: preset.description
+          };
+          this.commonAttachments = preset.attachments.map((file, index) => ({
+            id: `${typeKey}-${index + 1}`,
+            name: file.name,
+            size: file.size
+          }));
+        },
+        openStandaloneForm(typeKey = '') {
+          this.syncSelectedStandaloneType(typeKey);
+          if (!this.selectedStandaloneType) {
+            this.toast('暂无已启用的审批中心模板', 'error');
+            return;
+          }
+          this.applyStandalonePreset(this.selectedStandaloneType);
+          this.showCommonForm = true;
+        },
+        submitStandaloneApply() {
+          if (!this.selectedStandaloneType) {
+            this.toast('请先启用至少一个审批中心模板', 'error');
+            return;
+          }
+          this.showCommonForm = false;
+          this.toast(`${this.standaloneTypeLabel()}已提交`, 'success');
+        },
+        saveTemplateEditor() {
+          const form = {
+            editKey: this.templateForm.editKey,
+            name: (this.templateForm.name || '').trim(),
+            mode: this.templateForm.mode,
+            bizType: this.templateForm.mode === '业务内嵌' ? this.templateForm.bizType : ''
+          };
+          if (!form.name) {
+            this.toast('请输入模板名称', 'error');
+            return;
+          }
+          if (form.mode === '业务内嵌' && !form.bizType) {
+            this.toast('请选择业务类型', 'error');
+            return;
+          }
+          const conflictMessage = this.templateConflictMessage(form, form.editKey);
+          if (conflictMessage) {
+            this.toast(conflictMessage, 'error');
+            return;
+          }
+
+          const currentType = this.selectedStandaloneType;
+          const original = form.editKey ? this.templates.find(tpl => tpl.key === form.editKey) : null;
+          const originalName = original?.name || '';
+          if (original) {
+            original.name = form.name;
+            original.nodes = this.templateNodes.length;
+          } else {
+            this.templates.unshift({
+              key: `tpl-${Date.now()}`,
+              name: form.name,
+              bizType: form.bizType,
+              mode: form.mode,
+              nodes: this.templateNodes.length,
+              enabled: true
+            });
+          }
+
+          if (original && original.mode === '审批中心' && currentType === originalName) {
+            this.syncSelectedStandaloneType(form.name);
+          } else {
+            this.syncSelectedStandaloneType(currentType);
+          }
+          this.applyStandalonePreset(this.selectedStandaloneType);
+          this.closeTemplateEditor();
+          this.toast(`模板已${original ? '保存' : '保存并启用'}`, 'success');
+        },
+        findRequest(requestNo) {
+          return this.requests.find(request => request.no === requestNo) || null;
+        },
+        removePendingItem(requestNo) {
+          this.pendingItems = this.pendingItems.filter(item => item.detailRef?.no !== requestNo);
         },
         findTemplateNode(nodeKey) {
           return this.templateNodes.find(node => node.id === nodeKey) || null;
@@ -922,23 +1435,31 @@
             upcoming: String(index + 1)
           }[this.stepState(node)] || String(index + 1);
         },
-        stepHint(node) {
-          return {
-            done: '已完成处理',
-            current: '当前处理节点',
-            rejected: '流程在此结束',
-            upcoming: '等待流程到达'
-          }[this.stepState(node)] || '等待流程到达';
+        stepActor(node) {
+          const rawActor = node?.actor || '';
+          if (!rawActor) return '-';
+
+          const currentApproverMatch = rawActor.match(/当前审批人：([^/]+)/);
+          if (currentApproverMatch) return currentApproverMatch[1].trim();
+
+          const approverMatch = rawActor.match(/审批人：([^/]+)/);
+          if (approverMatch) return approverMatch[1].trim();
+
+          const applicantMatch = rawActor.match(/提交人：(.+)/);
+          if (applicantMatch) return applicantMatch[1].trim();
+
+          const roleMatch = rawActor.match(/审批角色：([^/]+)/);
+          if (roleMatch) return roleMatch[1].trim();
+
+          return rawActor;
         },
-        stepHintClass(node) {
-          return {
-            done: 'text-green-700',
-            current: 'text-blue-700',
-            rejected: 'text-red-600',
-            upcoming: 'text-gray-400'
-          }[this.stepState(node)] || 'text-gray-400';
+        stepDate(node) {
+          return node?.date || '-';
         },
-        stepDescClass(node) {
+        stepAction(node) {
+          return node?.action || '-';
+        },
+        stepActionClass(node) {
           return this.stepState(node) === 'upcoming' ? 'text-gray-500' : 'text-gray-700';
         },
         stepConnectorClass(node) {
@@ -952,7 +1473,9 @@
         openDetail(request) { this.detail = request; },
         isApproveDisabled() {
           if (!this.detail || !this.detail.canApprove) return true;
-          if (this.detail.bizType === 'invoice' && !this.detail.invoiceFileUploaded) return true;
+          if (this.detail.bizType === 'invoice' && this.detail.invoiceApprovalStage === 'finance' && !this.detail.invoiceFileUploaded) return true;
+          if (this.detail.bizType === 'invoice' && this.detail.invoiceApprovalStage === 'cashier' && (!this.detail.cashierReceiptConfirmed || !this.detail.cashierInvoiceConfirmed)) return true;
+          if (this.detail.bizType === 'truck' && this.detail.truckApprovalStage === 'cashier' && !this.detail.remittanceUploaded) return true;
           return false;
         },
         mockUploadInvoice() {
@@ -964,24 +1487,83 @@
           this.detail.invoiceUploadedAt = '2026-04-08 12:10';
           this.toast('发票文件已上传，可执行通过操作', 'success');
         },
+        mockUploadRemittance() {
+          if (!this.detail || this.detail.bizType !== 'truck') return;
+          this.detail.remittanceUploaded = true;
+          this.detail.remittanceFileName = `${this.detail.no}-water-slip.pdf`;
+          this.detail.remittanceFileSize = '0.9MB';
+          this.detail.remittanceUploadedBy = '出纳陈七';
+          this.detail.remittanceUploadedAt = '2026-04-08 12:18';
+          this.toast('付款水单已上传，可执行通过操作', 'success');
+        },
         approveDetail() {
           if (!this.detail || !this.detail.canApprove) return;
-          if (this.detail.bizType === 'invoice' && !this.detail.invoiceFileUploaded) {
+          if (this.detail.bizType === 'invoice' && this.detail.invoiceApprovalStage === 'finance' && !this.detail.invoiceFileUploaded) {
             this.toast('请先上传发票文件后再通过', 'error');
             return;
           }
-          const endNode = this.detail.progress.find(node => node.name === '结束节点');
-          if (endNode) {
-            endNode.tag = '已完成';
-            endNode.tagClass = 'bg-green-100 text-green-700';
-            endNode.desc = `流程完成 ${new Date().toLocaleString('zh-CN', { hour12: false })}`;
+          if (this.detail.bizType === 'truck' && this.detail.truckApprovalStage === 'cashier' && !this.detail.remittanceUploaded) {
+            this.toast('请先上传付款水单后再通过', 'error');
+            return;
           }
-          if (this.detail.bizType === 'invoice') {
+          const now = new Date().toLocaleString('zh-CN', { hour12: false });
+          const currentNode = this.detail.progress.find(node => node.tag === '当前节点');
+          const currentIndex = this.detail.progress.findIndex(node => node.tag === '当前节点');
+          const nextNode = this.detail.progress[currentIndex + 1];
+          const endNode = this.detail.progress.find(node => node.name === '结束节点');
+          if (currentNode) {
+            currentNode.tag = '已通过';
+            currentNode.tagClass = 'bg-green-100 text-green-700';
+          }
+          if (this.detail.bizType === 'invoice' && this.detail.invoiceApprovalStage === 'finance') {
+            this.removePendingItem(this.detail.no);
+            this.detail.invoiceApprovalStage = 'cashier';
+            this.detail.currentHandler = '出纳陈七';
+            if (currentNode) {
+              currentNode.date = now;
+              currentNode.action = '通过：已上传发票，流转出纳确认';
+            }
+            if (nextNode) {
+              nextNode.tag = '当前节点';
+              nextNode.tagClass = 'bg-blue-100 text-blue-700';
+              nextNode.date = '待处理';
+              nextNode.action = '待确认收款并确认开票';
+            }
+            this.toast('财务审批已通过，已流转至出纳确认节点', 'success');
+          } else if (this.detail.bizType === 'invoice') {
+            this.removePendingItem(this.detail.no);
             this.detail.status = 'approved';
             this.detail.statusLabel = '已开票';
             this.detail.currentHandler = '-';
+            if (currentNode) {
+              currentNode.date = now;
+              currentNode.action = '通过：已确认收款并确认开票';
+            }
+            if (endNode) {
+              endNode.tag = '已完成';
+              endNode.tagClass = 'bg-green-100 text-green-700';
+              endNode.date = now;
+              endNode.action = '流程完成';
+            }
             this.toast('申请已通过并通知客户下载发票', 'success');
+          } else if (this.detail.bizType === 'truck' && this.detail.truckApprovalStage === 'cashier') {
+            this.removePendingItem(this.detail.no);
+            this.detail.status = 'approved';
+            this.detail.statusLabel = '已付款';
+            this.detail.currentHandler = '-';
+            if (currentNode) {
+              currentNode.date = now;
+              currentNode.action = '通过：已确认付款并上传水单';
+            }
+            if (endNode) {
+              endNode.tag = '已完成';
+              endNode.tagClass = 'bg-green-100 text-green-700';
+              endNode.date = now;
+              endNode.action = '流程完成';
+            }
+            this.toast('申请已审批通过，批量约车单状态已更新为已付款', 'success');
           } else {
+            this.removePendingItem(this.detail.no);
             this.detail.status = 'approved';
             this.detail.statusLabel = '已通过';
             this.detail.currentHandler = '-';
@@ -991,38 +1573,32 @@
         },
         rejectDetail() {
           if (this.detail) {
+            this.removePendingItem(this.detail.no);
             const endNode = this.detail.progress.find(node => node.name === '结束节点');
+            const currentNode = this.detail.progress.find(node => node.tag === '当前节点');
             if (endNode) {
               endNode.tag = '已完成';
               endNode.tagClass = 'bg-green-100 text-green-700';
-              endNode.desc = `流程结束（拒绝）${new Date().toLocaleString('zh-CN', { hour12: false })}`;
+              endNode.date = new Date().toLocaleString('zh-CN', { hour12: false });
+              endNode.action = '流程结束（拒绝）';
+            }
+            if (currentNode) {
+              currentNode.tag = '已拒绝';
+              currentNode.tagClass = 'bg-red-100 text-red-700';
+              currentNode.date = new Date().toLocaleString('zh-CN', { hour12: false });
+              currentNode.action = '拒绝：需补充后重新发起';
             }
             this.detail.status = 'rejected';
             this.detail.statusLabel = '已拒绝';
             this.detail.currentHandler = '-';
           }
-          this.toast('申请已拒绝', 'error');
-          this.detail = null;
-        },
-        mockAddChannelAttachment() {
-          if (this.channelAttachments.length >= 5) {
-            this.toast('最多上传 5 个附件', 'error');
+          if (this.detail?.bizType === 'truck') {
+            this.toast('申请已拒绝，批量约车单状态已回退为已送达', 'error');
+            this.detail = null;
             return;
           }
-          const presets = [
-            { name: 'topup-receipt.png', size: '0.8MB' },
-            { name: 'bank-slip.pdf', size: '1.4MB' },
-            { name: 'channel-note.xlsx', size: '0.6MB' },
-            { name: 'recharge-contract.jpg', size: '0.9MB' }
-          ];
-          const pick = presets[this.channelAttachments.length % presets.length];
-          const nextId = Date.now() + Math.floor(Math.random() * 1000);
-          this.channelAttachments.push({ id: nextId, name: pick.name, size: pick.size });
-          this.toast('附件已添加（模拟）', 'success');
-        },
-        removeChannelAttachment(fileId) {
-          this.channelAttachments = this.channelAttachments.filter(file => file.id !== fileId);
-          this.toast('附件已删除', 'info');
+          this.toast('申请已拒绝', 'error');
+          this.detail = null;
         },
         mockAddCommonAttachment() {
           if (this.commonAttachments.length >= 5) {

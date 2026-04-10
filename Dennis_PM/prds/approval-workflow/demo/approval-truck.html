@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>约车付款申请 Demo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<style>
+  :root {
+    --primary: #0f766e;
+    --primary-dark: #115e59;
+    --page-bg: #f3f7f6;
+    --card-bg: #ffffff;
+    --border: #d7e4e1;
+    --text-main: #1f2937;
+    --text-sub: #6b7280;
+  }
+  body { font-family: -apple-system, 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif; background: radial-gradient(circle at top left, #dff5ef 0, transparent 32%), var(--page-bg); color: var(--text-main); }
+  [x-cloak] { display: none !important; }
+  .field-control {
+    min-height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    padding: 0 14px;
+    font-size: 14px;
+    color: var(--text-main);
+  }
+  .btn-primary, .btn-secondary {
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-secondary { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+  .btn-secondary:hover { background: #f0fdfa; }
+  .btn-text { color: var(--primary); font-size: 14px; font-weight: 600; }
+  .status-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .modal-panel {
+    border-radius: 20px;
+    background: var(--card-bg);
+    border: 1px solid rgba(255,255,255,0.6);
+    box-shadow: 0 24px 60px rgba(15, 118, 110, 0.18);
+  }
+</style>
+</head>
+<body x-data="truckDemo()" class="min-h-screen">
+  <main class="max-w-7xl mx-auto px-6 py-10">
+    <div class="flex flex-wrap items-start justify-between gap-4 mb-8">
+      <div>
+        <p class="text-sm font-semibold text-teal-700 tracking-wide uppercase">Truck Module Demo</p>
+        <h1 class="text-3xl font-semibold mt-2">约车付款申请</h1>
+        <p class="mt-3 max-w-3xl text-sm text-gray-500">
+          轻量演示 PRD 中“约车单列表单条 / 批量发起审批”的业务内嵌流程。仅“已送达”且无审批中申请的约车单可勾选，提交后整批生成一条审批申请。
+        </p>
+      </div>
+      <div class="flex gap-3">
+        <a href="./approval-hub.html" class="btn-secondary">返回 Hub</a>
+        <a href="./approval-admin.html" class="btn-primary">查看 Admin 审批结果</a>
+      </div>
+    </div>
+
+    <section class="rounded-2xl border border-teal-100 bg-teal-50/80 px-5 py-4 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-sm font-semibold text-teal-800">批量规则</p>
+          <p class="mt-1 text-sm text-teal-700">一批约车单只生成一条审批申请，系统自动写入约车单明细、合计和付款说明作为业务快照。</p>
+        </div>
+        <div class="rounded-full bg-white px-4 py-2 text-sm text-teal-700 border border-teal-100" x-text="selectedEligibleRows.length ? `已选 ${selectedEligibleRows.length} 单` : '未选择约车单'"></div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+      <div class="flex flex-wrap gap-3 items-center mb-5">
+        <select class="field-control min-w-[140px]" x-model="statusFilter">
+          <option>全部状态</option>
+          <option>已送达</option>
+          <option>审批中</option>
+          <option>已付款</option>
+        </select>
+        <select class="field-control min-w-[140px]" x-model="platformFilter">
+          <option>全部平台</option>
+          <option>满帮</option>
+          <option>货拉拉</option>
+          <option>快狗打车</option>
+        </select>
+        <button @click="toast('已按当前条件刷新约车单列表', 'success')" class="btn-primary">搜索</button>
+        <button @click="resetFilters()" class="btn-secondary">重置</button>
+        <span class="flex-1"></span>
+        <button @click="openApplyModal()" class="btn-primary" :disabled="selectedEligibleRows.length === 0" :class="selectedEligibleRows.length === 0 ? 'opacity-50 cursor-not-allowed' : ''">批量发起审批</button>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-gray-200">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-xs uppercase tracking-wide text-gray-400">
+            <tr>
+              <th class="px-4 py-3 text-left font-semibold">
+                <input type="checkbox" class="rounded border-gray-300 text-teal-600 focus:ring-teal-500" :checked="isAllEligibleSelected()" @change="toggleSelectAll($event.target.checked)">
+              </th>
+              <th class="px-4 py-3 text-left font-semibold">约车单号</th>
+              <th class="px-4 py-3 text-left font-semibold">账单编号</th>
+              <th class="px-4 py-3 text-left font-semibold">客户ID</th>
+              <th class="px-4 py-3 text-left font-semibold">约车平台</th>
+              <th class="px-4 py-3 text-left font-semibold">约车费</th>
+              <th class="px-4 py-3 text-left font-semibold">客户收费</th>
+              <th class="px-4 py-3 text-left font-semibold">状态</th>
+              <th class="px-4 py-3 text-right font-semibold">操作</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <template x-for="row in filteredRows" :key="row.bookingNo">
+              <tr class="hover:bg-gray-50">
+                <td class="px-4 py-3">
+                  <input type="checkbox" class="rounded border-gray-300 text-teal-600 focus:ring-teal-500" :disabled="!canApply(row)" :checked="selectedIds.includes(row.bookingNo)" @change="toggleSelection(row.bookingNo)">
+                </td>
+                <td class="px-4 py-3 font-medium text-gray-800" x-text="row.bookingNo"></td>
+                <td class="px-4 py-3 text-gray-600" x-text="row.billNo"></td>
+                <td class="px-4 py-3 text-gray-600" x-text="row.customerId"></td>
+                <td class="px-4 py-3 text-gray-600" x-text="row.platform"></td>
+                <td class="px-4 py-3 text-gray-600" x-text="row.bookingCost"></td>
+                <td class="px-4 py-3 text-gray-600" x-text="row.customerCharge"></td>
+                <td class="px-4 py-3">
+                  <span class="status-tag" :class="statusClass(row.status)" x-text="row.status"></span>
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <button x-show="canApply(row)" @click="openApplyModal([row.bookingNo])" class="btn-text">发起审批</button>
+                  <span x-show="!canApply(row)" x-cloak class="text-gray-300">-</span>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-xs text-gray-400">复选框与“发起审批”按钮仅对状态为“已送达”且无审批中申请的约车单开放。</p>
+    </section>
+
+    <section class="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+      <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <h2 class="text-lg font-semibold">最近生成的审批申请</h2>
+          <span class="text-xs text-gray-400">提交后同步写入业务快照</span>
+        </div>
+        <template x-if="latestApproval">
+          <div class="rounded-xl border border-teal-100 bg-teal-50/70 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-semibold text-gray-800" x-text="latestApproval.no"></p>
+                <p class="mt-1 text-sm text-gray-500" x-text="latestApproval.summary"></p>
+              </div>
+              <span class="status-tag bg-blue-100 text-blue-700">审批中</span>
+            </div>
+            <div class="mt-4 grid gap-3 md:grid-cols-3 text-sm text-gray-600">
+              <p>提交时间: <span x-text="latestApproval.submittedAt"></span></p>
+              <p>约车费合计: <span x-text="latestApproval.totalBookingCost"></span></p>
+              <p>毛利: <span class="text-green-600 font-medium" x-text="latestApproval.grossProfit"></span></p>
+            </div>
+            <p class="mt-3 whitespace-pre-line text-sm text-gray-700" x-text="latestApproval.paymentNote"></p>
+          </div>
+        </template>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+        <h2 class="text-lg font-semibold mb-4">PRD 对齐点</h2>
+        <ul class="space-y-3 text-sm text-gray-600">
+          <li>单条和批量共用同一弹窗，标题动态显示“共 X 单”。</li>
+          <li>约车单明细、合计、毛利全部只读，申请人仅补充付款说明。</li>
+          <li>提交后整批状态改为“审批中”，审批通过后再由 Admin 侧联动为“已付款”。</li>
+          <li>审批拒绝时整批回退为“已送达”，可再次发起审批。</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <template x-if="showApplyModal">
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45" @click.self="closeApplyModal()">
+      <div class="modal-panel w-[880px] max-h-[88vh] overflow-y-auto">
+        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+          <h3 class="text-lg font-semibold" x-text="`发起付款申请（共${modalRows.length}单）`"></h3>
+          <button @click="closeApplyModal()" class="text-2xl text-gray-400 leading-none">&times;</button>
+        </div>
+        <div class="px-6 py-5 space-y-5">
+          <section class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <p class="font-semibold text-gray-800">约车单明细（只读，自动带入）</p>
+              <span class="text-xs text-gray-400">提交时将写入 biz_snapshot</span>
+            </div>
+            <div class="overflow-hidden rounded-lg border border-gray-200 bg-white">
+              <table class="w-full text-sm">
+                <thead class="bg-gray-50 text-xs uppercase tracking-wide text-gray-400">
+                  <tr>
+                    <th class="px-3 py-2 text-left font-semibold">约车单号</th>
+                    <th class="px-3 py-2 text-left font-semibold">账单编号</th>
+                    <th class="px-3 py-2 text-left font-semibold">客户ID</th>
+                    <th class="px-3 py-2 text-left font-semibold">约车平台</th>
+                    <th class="px-3 py-2 text-left font-semibold">约车费</th>
+                    <th class="px-3 py-2 text-left font-semibold">客户收费</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  <template x-for="row in modalRows" :key="row.bookingNo">
+                    <tr>
+                      <td class="px-3 py-2 text-gray-700" x-text="row.bookingNo"></td>
+                      <td class="px-3 py-2 text-gray-700" x-text="row.billNo"></td>
+                      <td class="px-3 py-2 text-gray-700" x-text="row.customerId"></td>
+                      <td class="px-3 py-2 text-gray-700" x-text="row.platform"></td>
+                      <td class="px-3 py-2 text-gray-700" x-text="row.bookingCost"></td>
+                      <td class="px-3 py-2 text-gray-700" x-text="row.customerCharge"></td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+            <div class="mt-4 grid gap-3 md:grid-cols-3 text-sm">
+              <div class="rounded-lg bg-white border border-gray-200 px-4 py-3">
+                <p class="text-xs text-gray-400 mb-1">约车费合计</p>
+                <p class="font-semibold text-gray-800" x-text="modalTotals.bookingCost"></p>
+              </div>
+              <div class="rounded-lg bg-white border border-gray-200 px-4 py-3">
+                <p class="text-xs text-gray-400 mb-1">客户收费合计</p>
+                <p class="font-semibold text-gray-800" x-text="modalTotals.customerCharge"></p>
+              </div>
+              <div class="rounded-lg bg-white border border-gray-200 px-4 py-3">
+                <p class="text-xs text-gray-400 mb-1">毛利</p>
+                <p class="font-semibold text-green-600" x-text="modalTotals.grossProfit"></p>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <label class="block text-sm font-medium text-gray-700 mb-2">付款说明 <span class="text-red-500">*</span></label>
+            <textarea class="field-control w-full min-h-[120px] py-3" x-model="paymentNote" placeholder="请输入本批次付款说明，例如：3月第2批次约车费用，2单均已送达，申请统一付款。"></textarea>
+            <p x-show="applyError" x-cloak class="mt-2 text-xs text-red-500" x-text="applyError"></p>
+          </section>
+        </div>
+        <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-[20px]">
+          <button @click="closeApplyModal()" class="btn-secondary">取消</button>
+          <button @click="submitApplication()" class="btn-primary">提交申请</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <div x-show="showToast" x-transition x-cloak class="fixed top-8 right-8 z-[60] rounded-xl px-5 py-3 text-sm text-white shadow-lg" :class="toastType === 'success' ? 'bg-teal-600' : 'bg-red-500'">
+    <span x-text="toastMsg"></span>
+  </div>
+
+  <script>
+    function truckDemo() {
+      return {
+        statusFilter: '全部状态',
+        platformFilter: '全部平台',
+        rows: [
+          { bookingNo: 'TRK001', billNo: 'BL-2026031', customerId: '1008', platform: '满帮', bookingCost: '$800.00', customerCharge: '$900.00', bookingCostValue: 800, customerChargeValue: 900, status: '已送达', hasPendingApproval: false },
+          { bookingNo: 'TRK002', billNo: 'BL-2026032', customerId: '1012', platform: '货拉拉', bookingCost: '$600.00', customerCharge: '$700.00', bookingCostValue: 600, customerChargeValue: 700, status: '已送达', hasPendingApproval: false },
+          { bookingNo: 'TRK003', billNo: 'BL-2026033', customerId: '1008', platform: '满帮', bookingCost: '$500.00', customerCharge: '$580.00', bookingCostValue: 500, customerChargeValue: 580, status: '审批中', hasPendingApproval: true },
+          { bookingNo: 'TRK004', billNo: 'BL-2026034', customerId: '1015', platform: '快狗打车', bookingCost: '$700.00', customerCharge: '$800.00', bookingCostValue: 700, customerChargeValue: 800, status: '已付款', hasPendingApproval: false }
+        ],
+        selectedIds: [],
+        showApplyModal: false,
+        modalIds: [],
+        paymentNote: '',
+        applyError: '',
+        latestApproval: {
+          no: 'APR-TRK-20260408-001',
+          submittedAt: '2026-04-08 10:20:00',
+          totalBookingCost: '$1,400.00',
+          grossProfit: '$200.00',
+          summary: '共 2 单约车费用，已同步进入 Admin 审批流。',
+          paymentNote: '3月第2批次约车费用，2 单均已送达，申请统一付款并同步核对毛利。'
+        },
+        showToast: false,
+        toastMsg: '',
+        toastType: 'success',
+        toastTimer: null,
+        get filteredRows() {
+          return this.rows.filter(row => {
+            const matchStatus = this.statusFilter === '全部状态' || row.status === this.statusFilter;
+            const matchPlatform = this.platformFilter === '全部平台' || row.platform === this.platformFilter;
+            return matchStatus && matchPlatform;
+          });
+        },
+        get selectedEligibleRows() {
+          return this.rows.filter(row => this.selectedIds.includes(row.bookingNo) && this.canApply(row));
+        },
+        get modalRows() {
+          return this.rows.filter(row => this.modalIds.includes(row.bookingNo));
+        },
+        get modalTotals() {
+          const totals = this.modalRows.reduce((acc, row) => {
+            acc.bookingCost += row.bookingCostValue;
+            acc.customerCharge += row.customerChargeValue;
+            return acc;
+          }, { bookingCost: 0, customerCharge: 0 });
+          const grossProfit = totals.customerCharge - totals.bookingCost;
+          return {
+            bookingCost: this.formatMoney(totals.bookingCost),
+            customerCharge: this.formatMoney(totals.customerCharge),
+            grossProfit: this.formatMoney(grossProfit)
+          };
+        },
+        canApply(row) {
+          return row.status === '已送达' && !row.hasPendingApproval;
+        },
+        statusClass(status) {
+          return {
+            '已送达': 'bg-emerald-100 text-emerald-700',
+            '审批中': 'bg-blue-100 text-blue-700',
+            '已付款': 'bg-gray-100 text-gray-600'
+          }[status] || 'bg-gray-100 text-gray-600';
+        },
+        toggleSelection(bookingNo) {
+          if (this.selectedIds.includes(bookingNo)) {
+            this.selectedIds = this.selectedIds.filter(id => id !== bookingNo);
+            return;
+          }
+          this.selectedIds = [...this.selectedIds, bookingNo];
+        },
+        isAllEligibleSelected() {
+          const eligibleIds = this.filteredRows.filter(row => this.canApply(row)).map(row => row.bookingNo);
+          return eligibleIds.length > 0 && eligibleIds.every(id => this.selectedIds.includes(id));
+        },
+        toggleSelectAll(checked) {
+          const eligibleIds = this.filteredRows.filter(row => this.canApply(row)).map(row => row.bookingNo);
+          this.selectedIds = checked ? [...new Set([...this.selectedIds, ...eligibleIds])] : this.selectedIds.filter(id => !eligibleIds.includes(id));
+        },
+        openApplyModal(bookingIds = []) {
+          const targetIds = bookingIds.length ? bookingIds : this.selectedEligibleRows.map(row => row.bookingNo);
+          if (!targetIds.length) {
+            this.toast('请先选择可发起审批的约车单', 'error');
+            return;
+          }
+          this.modalIds = targetIds;
+          this.paymentNote = `3月第2批次约车费用，${targetIds.length} 单均已送达，申请统一付款。`;
+          this.applyError = '';
+          this.showApplyModal = true;
+        },
+        closeApplyModal() {
+          this.showApplyModal = false;
+          this.modalIds = [];
+          this.paymentNote = '';
+          this.applyError = '';
+        },
+        submitApplication() {
+          if (!this.paymentNote.trim()) {
+            this.applyError = '请输入付款说明';
+            return;
+          }
+          const submittedAt = this.formatDateTime(new Date());
+          const summary = `共 ${this.modalRows.length} 单约车费用，约车费合计 ${this.modalTotals.bookingCost}，客户收费 ${this.modalTotals.customerCharge}。`;
+          this.rows = this.rows.map(row => {
+            if (!this.modalIds.includes(row.bookingNo)) return row;
+            return {
+              ...row,
+              status: '审批中',
+              hasPendingApproval: true
+            };
+          });
+          this.latestApproval = {
+            no: `APR-TRK-${submittedAt.slice(0, 10).replace(/-/g, '')}-001`,
+            submittedAt,
+            totalBookingCost: this.modalTotals.bookingCost,
+            grossProfit: this.modalTotals.grossProfit,
+            summary,
+            paymentNote: this.paymentNote.trim()
+          };
+          this.selectedIds = this.selectedIds.filter(id => !this.modalIds.includes(id));
+          this.closeApplyModal();
+          this.toast('付款申请已提交，选中约车单状态已更新为审批中', 'success');
+        },
+        resetFilters() {
+          this.statusFilter = '全部状态';
+          this.platformFilter = '全部平台';
+          this.toast('已重置筛选条件', 'success');
+        },
+        formatMoney(value) {
+          return `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        },
+        formatDateTime(date) {
+          const pad = value => String(value).padStart(2, '0');
+          return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+        },
+        toast(message, type = 'success') {
+          this.toastMsg = message;
+          this.toastType = type;
+          this.showToast = true;
+          clearTimeout(this.toastTimer);
+          this.toastTimer = setTimeout(() => {
+            this.showToast = false;
+          }, 2200);
+        }
+      };
+    }
+  </script>
+</body>
+</html>
