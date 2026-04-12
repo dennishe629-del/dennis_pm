@@ -70,11 +70,7 @@
               <option>状态: 全部</option>
               <option>状态: 已到账</option>
             </select>
-            <select class="field-control min-w-[140px]" x-model="paymentCurrencyFilter">
-              <option>币种: 全部</option>
-              <option>币种: USD</option>
-              <option>币种: CNY</option>
-            </select>
+            <!-- 客户开票仅支持人民币，币种筛选已移除 -->
             <button @click="toast('已刷新付款记录', 'info')" class="btn btn-primary">搜索</button>
             <button @click="resetPaymentFilters()" class="btn btn-secondary">重置</button>
             <span class="flex-1"></span>
@@ -417,11 +413,11 @@
               </div>
               <div class="flex items-start gap-3">
                 <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs mt-0.5" :class="detail.currentStage === 'finance' ? 'bg-blue-100 text-blue-600' : 'bg-green-100 text-green-600'" x-text="detail.currentStage === 'finance' ? '◉' : '✓'"></div>
-                <div><div class="text-gray-800">财务审批</div><div class="text-xs text-gray-400" x-text="detail.currentStage === 'finance' ? '当前节点：待财务上传发票并审批通过' : '已完成：财务已审核并上传发票文件'"></div></div>
+                <div><div class="text-gray-800">财务审批</div><div class="text-xs text-gray-400" x-text="detail.currentStage === 'finance' ? '当前节点：待财务审批通过' : '已完成：财务已审核通过'"></div></div>
               </div>
               <div class="flex items-start gap-3">
                 <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs mt-0.5" :class="detail.currentStage === 'cashier' ? 'bg-blue-100 text-blue-600' : (detail.status === '已开票' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400')" x-text="detail.currentStage === 'cashier' ? '◉' : (detail.status === '已开票' ? '✓' : '○')"></div>
-                <div><div class="text-gray-800">出纳确认</div><div class="text-xs text-gray-400" x-text="detail.currentStage === 'cashier' ? '当前节点：待出纳确认收款并确认开票' : (detail.status === '已开票' ? '已完成：出纳已确认收款与开票' : '待到达出纳节点')"></div></div>
+                <div><div class="text-gray-800">出纳确认</div><div class="text-xs text-gray-400" x-text="detail.currentStage === 'cashier' ? '当前节点：待出纳确认收款并上传发票' : (detail.status === '已开票' ? '已完成：出纳已确认收款并上传发票' : '待到达出纳节点')"></div></div>
               </div>
               <div class="flex items-start gap-3">
                 <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs mt-0.5" :class="detail.status === '已开票' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400'" x-text="detail.status === '已开票' ? '✓' : '○'"></div>
@@ -465,21 +461,20 @@
         invoices: [],
         init() {
           this.payments = [
-            { no: 'PAY-20260408001', date: '2026-04-08', amount: '$520.00', amountValue: 520, currency: 'USD', method: '银行转账', status: '已到账', hasActiveRequest: false },
-            { no: 'PAY-20260407001', date: '2026-04-07', amount: '$280.00', amountValue: 280, currency: 'USD', method: '银行转账', status: '已到账', hasActiveRequest: false },
-            { no: 'PAY-20260318001', date: '2026-03-18', amount: '$500.00', amountValue: 500, currency: 'USD', method: '银行转账', status: '已到账', hasActiveRequest: true },
-            { no: 'PAY-20260315001', date: '2026-03-15', amount: '$300.00', amountValue: 300, currency: 'USD', method: '银行转账', status: '已到账', hasActiveRequest: true },
+            { no: 'PAY-20260408001', date: '2026-04-08', amount: '¥3,600.00', amountValue: 3600, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: false },
+            { no: 'PAY-20260407001', date: '2026-04-07', amount: '¥1,800.00', amountValue: 1800, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: false },
+            { no: 'PAY-20260318001', date: '2026-03-18', amount: '¥3,600.00', amountValue: 3600, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: true },
+            { no: 'PAY-20260315001', date: '2026-03-15', amount: '¥1,800.00', amountValue: 1800, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: true },
             { no: 'PAY-20260310001', date: '2026-03-10', amount: '¥2,000.00', amountValue: 2000, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: false },
-            { no: 'PAY-20260228001', date: '2026-02-28', amount: '$200.00', amountValue: 200, currency: 'USD', method: '银行转账', status: '已到账', hasActiveRequest: true }
+            { no: 'PAY-20260228001', date: '2026-02-28', amount: '¥1,200.00', amountValue: 1200, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: true }
           ];
           this.invoiceProfiles = [
-            { id: 1, companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园 XX 路', bankName: '招商银行深圳分行', bankAccount: '0000111122223333', isDefault: true },
-            { id: 2, companyName: '香港XX公司', taxId: 'HK12345.8899', address: '香港九龙观塘道 XX 号', bankName: '汇丰银行', bankAccount: 'HK-0099123456', isDefault: false }
+            { id: 1, companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333', isDefault: true }
           ];
           this.invoices = [
-            { no: 'APR-INV-001', appliedAt: '2026-03-19', amount: '$800.00 USD', type: '增值税普通', status: '已开票', currentStage: 'completed', currency: 'USD', invoiceType: '增值税普通发票', paymentNos: ['PAY-20260318001', 'PAY-20260315001'], paymentRecords: [ { no: 'PAY-20260318001', date: '2026-03-18', amount: '$500.00', method: '银行转账', proofName: 'proof-18001.jpg' }, { no: 'PAY-20260315001', date: '2026-03-15', amount: '$300.00', method: '银行转账', proofName: 'proof-15001.jpg' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园 XX 路', bankName: '招商银行深圳分行', bankAccount: '0000111122223333' } },
-            { no: 'APR-INV-002', appliedAt: '2026-03-21', amount: '$200.00 USD', type: '增值税专用', status: '审批中', currentStage: 'cashier', currency: 'USD', invoiceType: '增值税专用发票', paymentNos: ['PAY-20260228001'], paymentRecords: [ { no: 'PAY-20260228001', date: '2026-02-28', amount: '$200.00', method: '银行转账', proofName: 'proof-228001.jpg' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园 XX 路', bankName: '招商银行深圳分行', bankAccount: '0000111122223333' } },
-            { no: 'APR-INV-003', appliedAt: '2026-02-01', amount: '¥2,000.00 CNY', type: '增值税普通', status: '已拒绝', currentStage: 'rejected', currency: 'CNY', invoiceType: '增值税普通发票', paymentNos: ['PAY-20260310001'], paymentRecords: [ { no: 'PAY-20260310001', date: '2026-03-10', amount: '¥2,000.00', method: '银行转账', proofName: 'proof-310001.pdf' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园 XX 路', bankName: '招商银行深圳分行', bankAccount: '0000111122223333' } }
+            { no: 'APR-INV-001', appliedAt: '2026-03-19', amount: '¥5,400.00 CNY', type: '增值税普通', status: '已开票', currentStage: 'completed', currency: 'CNY', invoiceType: '增值税普通发票', paymentNos: ['PAY-20260318001', 'PAY-20260315001'], paymentRecords: [ { no: 'PAY-20260318001', date: '2026-03-18', amount: '¥3,600.00', method: '银行转账', proofName: 'proof-18001.jpg' }, { no: 'PAY-20260315001', date: '2026-03-15', amount: '¥1,800.00', method: '银行转账', proofName: 'proof-15001.jpg' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333' } },
+            { no: 'APR-INV-002', appliedAt: '2026-03-21', amount: '¥1,200.00 CNY', type: '增值税专用', status: '审批中', currentStage: 'cashier', currency: 'CNY', invoiceType: '增值税专用发票', paymentNos: ['PAY-20260228001'], paymentRecords: [ { no: 'PAY-20260228001', date: '2026-02-28', amount: '¥1,200.00', method: '银行转账', proofName: 'proof-228001.jpg' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333' } },
+            { no: 'APR-INV-003', appliedAt: '2026-02-01', amount: '¥2,000.00 CNY', type: '增值税普通', status: '已拒绝', currentStage: 'rejected', currency: 'CNY', invoiceType: '增值税普通发票', paymentNos: ['PAY-20260310001'], paymentRecords: [ { no: 'PAY-20260310001', date: '2026-03-10', amount: '¥2,000.00', method: '银行转账', proofName: 'proof-310001.pdf' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333' } }
           ];
           this.applyDefaultProfile();
         },
