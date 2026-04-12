@@ -12,6 +12,34 @@
   [x-cloak] { display:none !important; }
   .sidebar-item.active { background:rgba(59,130,246,.1); border-left:3px solid var(--primary); color:#fff; }
   .field-control { min-height:38px; border:1px solid #d1d5db; border-radius:6px; padding:0 12px; background:#fff; font-size:14px; color:#1f2937; }
+  .filter-shell {
+    position:relative; min-width:148px; min-height:44px; border:1px solid #d1d5db; border-radius:6px; background:#fff;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .filter-shell:focus-within,
+  .filter-shell.is-active { border-color:#bfdbfe; }
+  .filter-shell:focus-within { box-shadow:0 0 0 3px rgba(59,130,246,.12); }
+  .filter-shell-label {
+    position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:14px; color:#9ca3af;
+    pointer-events:none; transition:all .18s ease; z-index:1;
+  }
+  .filter-shell.is-active .filter-shell-label,
+  .filter-shell:focus-within .filter-shell-label {
+    top:0; transform:translateY(-50%); font-size:12px; color:#6b7280; background:#fff; padding:0 6px; line-height:1;
+  }
+  .filter-shell-control {
+    width:100%; min-height:44px; border:none; background:transparent; color:#1f2937; font-size:14px;
+    padding:12px 12px 8px; outline:none;
+  }
+  .filter-shell-control::placeholder { color:transparent; }
+  .filter-shell-select { appearance:none; padding-right:34px; }
+  .filter-shell-date::-webkit-calendar-picker-indicator { opacity:.8; cursor:pointer; }
+  .filter-shell-date::-webkit-datetime-edit { color:transparent; }
+  .filter-shell-date.has-value::-webkit-datetime-edit,
+  .filter-shell:focus-within .filter-shell-date::-webkit-datetime-edit { color:#1f2937; }
+  .filter-select-arrow {
+    position:absolute; right:12px; top:50%; transform:translateY(-50%); color:#9ca3af; font-size:12px; pointer-events:none;
+  }
   .btn { min-height:38px; padding:0 16px; border-radius:6px; font-size:14px; font-weight:500; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:all .2s ease; }
   .btn-primary { background:var(--primary); color:#fff; }
   .btn-primary:hover { background:var(--primary-dark); }
@@ -58,10 +86,16 @@
       <main class="pt-[72px] px-6 pb-6">
         <section x-show="tab === 'payments'" x-cloak>
           <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-center">
-            <input type="date" class="field-control">
+            <div class="filter-shell min-w-[200px]" :class="{ 'is-active': hasFilterValue(paymentStartDate) }">
+              <label class="filter-shell-label">开始时间</label>
+              <input type="datetime-local" step="1" class="filter-shell-control filter-shell-date" :class="{ 'has-value': hasFilterValue(paymentStartDate) }" x-model="paymentStartDate">
+            </div>
             <span class="text-gray-400">~</span>
-            <input type="date" class="field-control">
-            <button @click="toast('已刷新付款记录', 'info')" class="btn btn-primary">搜索</button>
+            <div class="filter-shell min-w-[200px]" :class="{ 'is-active': hasFilterValue(paymentEndDate) }">
+              <label class="filter-shell-label">结束时间</label>
+              <input type="datetime-local" step="1" class="filter-shell-control filter-shell-date" :class="{ 'has-value': hasFilterValue(paymentEndDate) }" x-model="paymentEndDate">
+            </div>
+            <button @click="searchPaymentFilters()" class="btn btn-primary">搜索</button>
             <button @click="resetPaymentFilters()" class="btn btn-secondary">重置</button>
             <span class="flex-1"></span>
             <button @click="openInvoiceApply()" class="btn btn-primary" :disabled="selectedPaymentNos.length === 0" :class="selectedPaymentNos.length === 0 ? 'opacity-60 cursor-not-allowed' : ''">批量申请开票</button>
@@ -79,7 +113,7 @@
                       @change="toggleSelectAllPayments()">
                   </th>
                   <th class="px-4 py-3 text-left font-semibold">付款流水号</th>
-                  <th class="px-4 py-3 text-left font-semibold">付款日期</th>
+                  <th class="px-4 py-3 text-left font-semibold">付款时间</th>
                   <th class="px-4 py-3 text-left font-semibold">金额</th>
                   <th class="px-4 py-3 text-left font-semibold">币种</th>
                   <th class="px-4 py-3 text-left font-semibold">方式</th>
@@ -218,7 +252,7 @@
               <thead>
                 <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
                   <th class="px-4 py-3 text-left font-semibold">申请单号</th>
-                  <th class="px-4 py-3 text-left font-semibold">申请日期</th>
+                  <th class="px-4 py-3 text-left font-semibold">申请时间</th>
                   <th class="px-4 py-3 text-left font-semibold">申请金额</th>
                   <th class="px-4 py-3 text-left font-semibold">实际金额</th>
                   <th class="px-4 py-3 text-left font-semibold">状态</th>
@@ -249,18 +283,28 @@
 
         <section x-show="tab === 'invoices'" x-cloak>
           <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-center">
-            <select class="field-control min-w-[140px]" x-model="invoiceStatusFilter">
-              <option>状态: 全部</option>
-              <option>状态: 审批中</option>
-              <option>状态: 已撤回</option>
-              <option>状态: 已开票</option>
-              <option>状态: 已拒绝</option>
-            </select>
-            <input type="date" class="field-control">
+            <div class="filter-shell is-active" :class="{ 'is-active': hasFilterValue(invoiceStatusFilter) }">
+              <label class="filter-shell-label">状态</label>
+              <select class="filter-shell-control filter-shell-select" x-model="invoiceStatusFilter">
+                <option value="all">全部</option>
+                <option value="审批中">审批中</option>
+                <option value="已撤回">已撤回</option>
+                <option value="已开票">已开票</option>
+                <option value="已拒绝">已拒绝</option>
+              </select>
+              <span class="filter-select-arrow">▾</span>
+            </div>
+            <div class="filter-shell min-w-[200px]" :class="{ 'is-active': hasFilterValue(invoiceStartDate) }">
+              <label class="filter-shell-label">开始时间</label>
+              <input type="datetime-local" step="1" class="filter-shell-control filter-shell-date" :class="{ 'has-value': hasFilterValue(invoiceStartDate) }" x-model="invoiceStartDate">
+            </div>
             <span class="text-gray-400">~</span>
-            <input type="date" class="field-control">
-            <button @click="toast('已刷新我的发票', 'info')" class="btn btn-primary">搜索</button>
-            <button @click="invoiceStatusFilter = '状态: 全部'; toast('已重置筛选条件', 'info')" class="btn btn-secondary">重置</button>
+            <div class="filter-shell min-w-[200px]" :class="{ 'is-active': hasFilterValue(invoiceEndDate) }">
+              <label class="filter-shell-label">结束时间</label>
+              <input type="datetime-local" step="1" class="filter-shell-control filter-shell-date" :class="{ 'has-value': hasFilterValue(invoiceEndDate) }" x-model="invoiceEndDate">
+            </div>
+            <button @click="searchInvoiceFilters()" class="btn btn-primary">搜索</button>
+            <button @click="resetInvoiceFilters()" class="btn btn-secondary">重置</button>
           </div>
 
           <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
@@ -268,7 +312,7 @@
               <thead>
                 <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
                   <th class="px-4 py-3 text-left font-semibold">申请单号</th>
-                  <th class="px-4 py-3 text-left font-semibold">申请日期</th>
+                  <th class="px-4 py-3 text-left font-semibold">申请时间</th>
                   <th class="px-4 py-3 text-left font-semibold">金额</th>
                   <th class="px-4 py-3 text-left font-semibold">类型</th>
                   <th class="px-4 py-3 text-left font-semibold">状态</th>
@@ -316,7 +360,7 @@
                 <thead class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
                   <tr>
                     <th class="px-3 py-2 text-left font-semibold">付款流水号</th>
-                    <th class="px-3 py-2 text-left font-semibold">付款日期</th>
+                    <th class="px-3 py-2 text-left font-semibold">付款时间</th>
                     <th class="px-3 py-2 text-left font-semibold">金额</th>
                     <th class="px-3 py-2 text-left font-semibold">付款方式</th>
                     <th class="px-3 py-2 text-left font-semibold">转账凭证</th>
@@ -540,7 +584,7 @@
             <div class="flex flex-wrap items-center gap-4 text-sm">
               <span>申请单号: <span class="font-medium" x-text="detail.no"></span></span>
               <span>状态: <span class="status-tag" :class="invoiceStatusClass(detail.status)" x-text="detail.status"></span></span>
-              <span>申请日期: <span x-text="detail.appliedAt"></span></span>
+              <span>申请时间: <span x-text="detail.appliedAt"></span></span>
             </div>
           </div>
           <section class="rounded-lg border border-gray-200 p-4 text-sm">
@@ -550,7 +594,7 @@
                 <thead class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
                   <tr>
                     <th class="px-3 py-2 text-left font-semibold">付款流水号</th>
-                    <th class="px-3 py-2 text-left font-semibold">付款日期</th>
+                    <th class="px-3 py-2 text-left font-semibold">付款时间</th>
                     <th class="px-3 py-2 text-left font-semibold">金额</th>
                     <th class="px-3 py-2 text-left font-semibold">付款方式</th>
                     <th class="px-3 py-2 text-left font-semibold">转账凭证</th>
@@ -620,7 +664,7 @@
             <div class="flex flex-wrap items-center gap-4 text-sm">
               <span>申请单号: <span class="font-medium" x-text="refundDetail.no"></span></span>
               <span>状态: <span class="status-tag" :class="requestStatusClass(refundDetail.status)" x-text="refundDetail.status"></span></span>
-              <span>申请日期: <span x-text="refundDetail.appliedAt"></span></span>
+              <span>申请时间: <span x-text="refundDetail.appliedAt"></span></span>
             </div>
           </div>
 
@@ -702,8 +746,11 @@
         editingProfileId: null,
         detail: null,
         refundDetail: null,
-        paymentCurrencyFilter: '币种: 全部',
-        invoiceStatusFilter: '状态: 全部',
+        paymentStartDate: '',
+        paymentEndDate: '',
+        invoiceStatusFilter: 'all',
+        invoiceStartDate: '',
+        invoiceEndDate: '',
         selectedPaymentNos: [],
         modalPaymentNos: [],
         showToast: false,
@@ -746,26 +793,26 @@
             { id: 4, date: '2026-04-01', type: '扣费', amount: '-$180.00', amountValue: -180, currency: 'USD', remark: '尾程派送费' }
           ];
           this.payments = [
-            { no: 'PAY-20260408001', date: '2026-04-08', amount: '¥3,600.00', amountValue: 3600, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: false },
-            { no: 'PAY-20260407001', date: '2026-04-07', amount: '¥1,800.00', amountValue: 1800, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: false },
-            { no: 'PAY-20260318001', date: '2026-03-18', amount: '¥3,600.00', amountValue: 3600, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: true },
-            { no: 'PAY-20260315001', date: '2026-03-15', amount: '¥1,800.00', amountValue: 1800, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: true },
-            { no: 'PAY-20260310001', date: '2026-03-10', amount: '¥2,000.00', amountValue: 2000, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: false },
-            { no: 'PAY-20260228001', date: '2026-02-28', amount: '¥1,200.00', amountValue: 1200, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: true }
+            { no: 'PAY-20260408001', date: '2026-04-08 09:15:26', amount: '¥3,600.00', amountValue: 3600, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: false },
+            { no: 'PAY-20260407001', date: '2026-04-07 16:42:11', amount: '¥1,800.00', amountValue: 1800, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: false },
+            { no: 'PAY-20260318001', date: '2026-03-18 10:08:35', amount: '¥3,600.00', amountValue: 3600, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: true },
+            { no: 'PAY-20260315001', date: '2026-03-15 14:26:40', amount: '¥1,800.00', amountValue: 1800, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: true },
+            { no: 'PAY-20260310001', date: '2026-03-10 11:32:08', amount: '¥2,000.00', amountValue: 2000, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: false },
+            { no: 'PAY-20260228001', date: '2026-02-28 08:47:53', amount: '¥1,200.00', amountValue: 1200, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: true }
           ];
           this.invoiceProfiles = [
             { id: 1, companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333', isDefault: true }
           ];
           this.invoices = [
-            { no: 'APR-INV-001', appliedAt: '2026-03-19', amount: '¥5,400.00 CNY', type: '增值税普通', status: '已开票', currentStage: 'completed', currency: 'CNY', invoiceType: '增值税普通发票', paymentNos: ['PAY-20260318001', 'PAY-20260315001'], paymentRecords: [ { no: 'PAY-20260318001', date: '2026-03-18', amount: '¥3,600.00', method: '银行转账', proofName: 'proof-18001.jpg' }, { no: 'PAY-20260315001', date: '2026-03-15', amount: '¥1,800.00', method: '银行转账', proofName: 'proof-15001.jpg' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333' } },
-            { no: 'APR-INV-002', appliedAt: '2026-03-21', amount: '¥1,200.00 CNY', type: '增值税专用', status: '审批中', currentStage: 'cashier', canWithdraw: false, currency: 'CNY', invoiceType: '增值税专用发票', paymentNos: ['PAY-20260228001'], paymentRecords: [ { no: 'PAY-20260228001', date: '2026-02-28', amount: '¥1,200.00', method: '银行转账', proofName: 'proof-228001.jpg' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333' } },
-            { no: 'APR-INV-003', appliedAt: '2026-02-01', amount: '¥2,000.00 CNY', type: '增值税普通', status: '已拒绝', currentStage: 'rejected', canWithdraw: false, currency: 'CNY', invoiceType: '增值税普通发票', paymentNos: ['PAY-20260310001'], paymentRecords: [ { no: 'PAY-20260310001', date: '2026-03-10', amount: '¥2,000.00', method: '银行转账', proofName: 'proof-310001.pdf' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333' } },
-            { no: 'APR-INV-004', appliedAt: '2026-04-10', amount: '¥5,400.00 CNY', type: '增值税普通', status: '审批中', currentStage: 'finance', canWithdraw: true, currency: 'CNY', invoiceType: '增值税普通发票', paymentNos: ['PAY-20260408001', 'PAY-20260407001'], paymentRecords: [ { no: 'PAY-20260408001', date: '2026-04-08', amount: '¥3,600.00', method: '银行转账', proofName: 'proof-408001.jpg' }, { no: 'PAY-20260407001', date: '2026-04-07', amount: '¥1,800.00', method: '银行转账', proofName: 'proof-407001.jpg' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333' } }
+            { no: 'APR-INV-001', appliedAt: '2026-03-19 09:42:18', amount: '¥5,400.00 CNY', type: '增值税普通', status: '已开票', currentStage: 'completed', currency: 'CNY', invoiceType: '增值税普通发票', paymentNos: ['PAY-20260318001', 'PAY-20260315001'], paymentRecords: [ { no: 'PAY-20260318001', date: '2026-03-18 10:08:35', amount: '¥3,600.00', method: '银行转账', proofName: 'proof-18001.jpg' }, { no: 'PAY-20260315001', date: '2026-03-15 14:26:40', amount: '¥1,800.00', method: '银行转账', proofName: 'proof-15001.jpg' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333' } },
+            { no: 'APR-INV-002', appliedAt: '2026-03-21 15:06:44', amount: '¥1,200.00 CNY', type: '增值税专用', status: '审批中', currentStage: 'cashier', canWithdraw: false, currency: 'CNY', invoiceType: '增值税专用发票', paymentNos: ['PAY-20260228001'], paymentRecords: [ { no: 'PAY-20260228001', date: '2026-02-28 08:47:53', amount: '¥1,200.00', method: '银行转账', proofName: 'proof-228001.jpg' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333' } },
+            { no: 'APR-INV-003', appliedAt: '2026-02-01 11:20:05', amount: '¥2,000.00 CNY', type: '增值税普通', status: '已拒绝', currentStage: 'rejected', canWithdraw: false, currency: 'CNY', invoiceType: '增值税普通发票', paymentNos: ['PAY-20260310001'], paymentRecords: [ { no: 'PAY-20260310001', date: '2026-03-10 11:32:08', amount: '¥2,000.00', method: '银行转账', proofName: 'proof-310001.pdf' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333' } },
+            { no: 'APR-INV-004', appliedAt: '2026-04-10 13:18:27', amount: '¥5,400.00 CNY', type: '增值税普通', status: '审批中', currentStage: 'finance', canWithdraw: true, currency: 'CNY', invoiceType: '增值税普通发票', paymentNos: ['PAY-20260408001', 'PAY-20260407001'], paymentRecords: [ { no: 'PAY-20260408001', date: '2026-04-08 09:15:26', amount: '¥3,600.00', method: '银行转账', proofName: 'proof-408001.jpg' }, { no: 'PAY-20260407001', date: '2026-04-07 16:42:11', amount: '¥1,800.00', method: '银行转账', proofName: 'proof-407001.jpg' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333' } }
           ];
           this.refundApplications = [
             {
               no: 'APR-REF-001',
-              appliedAt: '2026-03-12',
+              appliedAt: '2026-03-12 10:16:39',
               requestedAmount: '$1,850.00 USD',
               actualAmount: '$1,800.00 USD',
               status: '已拒绝',
@@ -778,7 +825,7 @@
             },
             {
               no: 'APR-REF-002',
-              appliedAt: '2026-02-08',
+              appliedAt: '2026-02-08 17:05:12',
               requestedAmount: '$1,200.00 USD',
               actualAmount: '$1,200.00 USD',
               status: '已完成',
@@ -796,12 +843,24 @@
         tabLabel() { return { payments: '付款记录', balance: '余额', profiles: '开票信息', invoices: '我的发票' }[this.tab] || '付款记录'; },
         get filteredPayments() {
           return this.payments.filter(payment => {
-            const currencyMatch = this.paymentCurrencyFilter === '币种: 全部' || payment.currency === this.paymentCurrencyFilter.replace('币种: ', '');
-            return currencyMatch;
+            const paymentTime = this.parseDateTime(payment.date);
+            const startTime = this.parseDateTime(this.paymentStartDate);
+            const endTime = this.parseDateTime(this.paymentEndDate);
+            const startMatch = !startTime || (paymentTime && paymentTime >= startTime);
+            const endMatch = !endTime || (paymentTime && paymentTime <= endTime);
+            return startMatch && endMatch;
           });
         },
         get filteredInvoices() {
-          return this.invoices.filter(invoice => this.invoiceStatusFilter === '状态: 全部' || invoice.status === this.invoiceStatusFilter.replace('状态: ', ''));
+          return this.invoices.filter(invoice => {
+            const statusMatch = this.invoiceStatusFilter === 'all' || invoice.status === this.invoiceStatusFilter;
+            const appliedTime = this.parseDateTime(invoice.appliedAt);
+            const startTime = this.parseDateTime(this.invoiceStartDate);
+            const endTime = this.parseDateTime(this.invoiceEndDate);
+            const startMatch = !startTime || (appliedTime && appliedTime >= startTime);
+            const endMatch = !endTime || (appliedTime && appliedTime <= endTime);
+            return statusMatch && startMatch && endMatch;
+          });
         },
         get modalPayments() { return this.payments.filter(payment => this.modalPaymentNos.includes(payment.no)); },
         get refundApplyDisabled() {
@@ -819,6 +878,17 @@
         },
         wait(ms = 400) {
           return new Promise(resolve => setTimeout(resolve, ms));
+        },
+        parseDateTime(value) {
+          if (!value) return null;
+          return new Date(String(value).replace(' ', 'T'));
+        },
+        formatDateTime(date = new Date()) {
+          const pad = value => String(value).padStart(2, '0');
+          return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+        },
+        hasFilterValue(value) {
+          return value !== null && value !== undefined && String(value).trim() !== '';
         },
         openPaymentInvoiceDetail(payment) {
           const invoice = payment ? this.invoiceByPaymentNo(payment.no) : null;
@@ -960,7 +1030,7 @@
             }
             const createdInvoice = {
               no: `APR-INV-${String(Date.now()).slice(-6)}`,
-              appliedAt: new Date().toLocaleDateString('zh-CN').replace(/\//g, '-'),
+              appliedAt: this.formatDateTime(),
               amount: `${this.modalAmountLabel()} ${this.modalCurrency()}`,
               type: this.shortInvoiceType(this.applyForm.invoiceType),
               status: '审批中',
@@ -1135,7 +1205,7 @@
             const requestNo = `APR-REF-${String(Date.now()).slice(-6)}`;
             this.refundApplications.unshift({
               no: requestNo,
-              appliedAt: new Date().toLocaleDateString('zh-CN').replace(/\//g, '-'),
+              appliedAt: this.formatDateTime(),
               requestedAmount: this.formatCurrency(this.refundForm.currency, amount),
               actualAmount: '',
               status: '审批中',
@@ -1264,8 +1334,21 @@
           this.toast('开票信息已删除', 'success');
         },
         resetPaymentFilters() {
-          this.paymentCurrencyFilter = '币种: 全部';
+          this.paymentStartDate = '';
+          this.paymentEndDate = '';
           this.selectedPaymentNos = [];
+          this.toast('已重置筛选条件', 'info');
+        },
+        searchPaymentFilters() {
+          this.toast(`已筛选出 ${this.filteredPayments.length} 条付款记录`, 'info');
+        },
+        searchInvoiceFilters() {
+          this.toast(`已筛选出 ${this.filteredInvoices.length} 条发票申请`, 'info');
+        },
+        resetInvoiceFilters() {
+          this.invoiceStatusFilter = 'all';
+          this.invoiceStartDate = '';
+          this.invoiceEndDate = '';
           this.toast('已重置筛选条件', 'info');
         },
         invoiceStatusClass(status) { return { '已开票': 'bg-green-100 text-green-700', '审批中': 'bg-blue-100 text-blue-700', '已拒绝': 'bg-red-100 text-red-700', '已撤回': 'bg-gray-100 text-gray-500' }[status] || 'bg-gray-100 text-gray-500'; },
