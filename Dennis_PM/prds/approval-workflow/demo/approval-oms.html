@@ -39,6 +39,7 @@
         <button class="w-full flex items-center justify-between px-5 py-2.5 text-sm text-gray-200 hover:bg-gray-700/50"><span>计费</span><span class="text-xs text-gray-500">▾</span></button>
         <div class="ml-3">
           <button @click="tab='payments'" class="sidebar-item block w-full text-left px-5 py-2 text-xs hover:bg-gray-700/50" :class="{ 'active': tab === 'payments', 'text-gray-400': tab !== 'payments' }">付款记录</button>
+          <button @click="tab='balance'" class="sidebar-item block w-full text-left px-5 py-2 text-xs hover:bg-gray-700/50" :class="{ 'active': tab === 'balance', 'text-gray-400': tab !== 'balance' }">余额</button>
           <button @click="tab='profiles'" class="sidebar-item block w-full text-left px-5 py-2 text-xs hover:bg-gray-700/50" :class="{ 'active': tab === 'profiles', 'text-gray-400': tab !== 'profiles' }">开票信息</button>
           <button @click="tab='invoices'" class="sidebar-item block w-full text-left px-5 py-2 text-xs hover:bg-gray-700/50" :class="{ 'active': tab === 'invoices', 'text-gray-400': tab !== 'invoices' }">我的发票</button>
         </div>
@@ -55,22 +56,11 @@
       </header>
 
       <main class="pt-[72px] px-6 pb-6">
-<div class="bg-white rounded-lg border border-gray-200 p-3 mb-4 flex gap-2">
-          <button @click="tab='payments'" class="tab-btn px-4 py-2 text-sm rounded-md border border-gray-200" :class="{ 'active': tab === 'payments' }">付款记录</button>
-          <button @click="tab='profiles'" class="tab-btn px-4 py-2 text-sm rounded-md border border-gray-200" :class="{ 'active': tab === 'profiles' }">开票信息</button>
-          <button @click="tab='invoices'" class="tab-btn px-4 py-2 text-sm rounded-md border border-gray-200" :class="{ 'active': tab === 'invoices' }">我的发票</button>
-        </div>
-
         <section x-show="tab === 'payments'" x-cloak>
           <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-center">
             <input type="date" class="field-control">
             <span class="text-gray-400">~</span>
             <input type="date" class="field-control">
-            <select class="field-control min-w-[140px]" x-model="paymentStatusFilter">
-              <option>状态: 全部</option>
-              <option>状态: 已到账</option>
-            </select>
-            <!-- 客户开票仅支持人民币，币种筛选已移除 -->
             <button @click="toast('已刷新付款记录', 'info')" class="btn btn-primary">搜索</button>
             <button @click="resetPaymentFilters()" class="btn btn-secondary">重置</button>
             <span class="flex-1"></span>
@@ -94,6 +84,7 @@
                   <th class="px-4 py-3 text-left font-semibold">币种</th>
                   <th class="px-4 py-3 text-left font-semibold">方式</th>
                   <th class="px-4 py-3 text-left font-semibold">状态</th>
+                  <th class="px-4 py-3 text-left font-semibold">申请单号</th>
                   <th class="px-4 py-3 text-right font-semibold">操作</th>
                 </tr>
               </thead>
@@ -109,6 +100,10 @@
                     <td class="px-4 py-3 text-sm text-gray-600" x-text="payment.currency"></td>
                     <td class="px-4 py-3 text-sm text-gray-600" x-text="payment.method"></td>
                     <td class="px-4 py-3"><span class="status-tag bg-green-100 text-green-700" x-text="payment.status"></span></td>
+                    <td class="px-4 py-3 text-sm">
+                      <button x-show="invoiceByPaymentNo(payment.no)" @click="openPaymentInvoiceDetail(payment)" class="btn-text" x-text="invoiceByPaymentNo(payment.no)?.no"></button>
+                      <span x-show="!invoiceByPaymentNo(payment.no)" class="text-gray-400">-</span>
+                    </td>
                     <td class="px-4 py-3 text-right">
                       <button x-show="canApplyPayment(payment)" @click="openInvoiceApply([payment.no])" class="btn btn-secondary">申请开票</button>
                       <button x-show="!canApplyPayment(payment)" class="btn btn-secondary opacity-60 cursor-not-allowed" disabled>已申请</button>
@@ -118,12 +113,10 @@
               </tbody>
             </table>
           </div>
-          <p class="mt-3 text-xs text-gray-400">仅“已到账且无非撤回开票申请”的记录可勾选。批量申请时系统会校验选中记录币种一致。</p>
         </section>
 
         <section x-show="tab === 'profiles'" x-cloak>
           <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex items-center gap-3">
-            <span class="text-sm text-gray-500">管理客户已保存的开票信息，第一条新增记录会自动设为默认。</span>
             <span class="flex-1"></span>
             <button @click="openProfileModal()" class="btn btn-primary">+ 新增开票信息</button>
           </div>
@@ -162,11 +155,104 @@
           </div>
         </section>
 
+        <section x-show="tab === 'balance'" x-cloak>
+          <div class="grid gap-4 md:grid-cols-2 mb-4">
+            <template x-for="balance in balances" :key="balance.currency">
+              <div class="bg-white rounded-lg border border-gray-200 p-5">
+                <p class="text-sm text-gray-500 mb-2">美元余额</p>
+                <p class="text-2xl font-semibold text-gray-900" x-text="balance.amount"></p>
+              </div>
+            </template>
+          </div>
+
+          <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex items-center gap-3">
+            <div>
+              <p class="text-sm font-medium text-gray-800">余额退款</p>
+            </div>
+            <button
+              @click="openRefundApply()"
+              class="btn btn-primary"
+              :disabled="refundApplyDisabled"
+              :class="refundApplyDisabled ? 'opacity-60 cursor-not-allowed' : ''"
+            >申请退款</button>
+          </div>
+
+          <div class="bg-white rounded-lg border border-gray-200 p-3 mb-4 flex gap-2">
+            <button @click="balanceTab = 'activity'" class="tab-btn px-4 py-2 text-sm rounded-md border border-gray-200" :class="{ 'active': balanceTab === 'activity' }">余额变动记录</button>
+            <button @click="balanceTab = 'refunds'" class="tab-btn px-4 py-2 text-sm rounded-md border border-gray-200" :class="{ 'active': balanceTab === 'refunds' }">退款申请记录</button>
+          </div>
+
+          <div x-show="balanceTab === 'activity'" x-cloak class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div class="px-4 py-3 border-b border-gray-200 bg-gray-50">
+              <h3 class="text-sm font-semibold text-gray-800">余额变动记录</h3>
+            </div>
+            <table class="w-full">
+              <thead>
+                <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
+                  <th class="px-4 py-3 text-left font-semibold">日期</th>
+                  <th class="px-4 py-3 text-left font-semibold">类型</th>
+                  <th class="px-4 py-3 text-left font-semibold">金额</th>
+                  <th class="px-4 py-3 text-left font-semibold">币种</th>
+                  <th class="px-4 py-3 text-left font-semibold">说明</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                <template x-for="record in balanceRecords" :key="record.id">
+                  <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-sm text-gray-700" x-text="record.date"></td>
+                    <td class="px-4 py-3 text-sm text-gray-700" x-text="record.type"></td>
+                    <td class="px-4 py-3 text-sm" :class="record.amountValue >= 0 ? 'text-green-600' : 'text-red-500'" x-text="record.amount"></td>
+                    <td class="px-4 py-3 text-sm text-gray-600" x-text="record.currency"></td>
+                    <td class="px-4 py-3 text-sm text-gray-600" x-text="record.remark"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+
+          <div x-show="balanceTab === 'refunds'" x-cloak class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex items-center justify-between gap-3">
+              <h3 class="text-sm font-semibold text-gray-800">退款申请记录</h3>
+            </div>
+            <table class="w-full">
+              <thead>
+                <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
+                  <th class="px-4 py-3 text-left font-semibold">申请单号</th>
+                  <th class="px-4 py-3 text-left font-semibold">申请日期</th>
+                  <th class="px-4 py-3 text-left font-semibold">申请金额</th>
+                  <th class="px-4 py-3 text-left font-semibold">实际金额</th>
+                  <th class="px-4 py-3 text-left font-semibold">状态</th>
+                  <th class="px-4 py-3 text-right font-semibold">操作</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                <template x-for="refund in refundApplications" :key="refund.no">
+                  <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-sm"><button @click="openRefundDetail(refund)" class="btn-text" x-text="refund.no"></button></td>
+                    <td class="px-4 py-3 text-sm text-gray-700" x-text="refund.appliedAt"></td>
+                    <td class="px-4 py-3 text-sm text-gray-700" x-text="refund.requestedAmount"></td>
+                    <td class="px-4 py-3 text-sm text-gray-700" x-text="refund.actualAmount || '-'"></td>
+                    <td class="px-4 py-3"><span class="status-tag" :class="requestStatusClass(refund.status)" x-text="refund.status"></span></td>
+                    <td class="px-4 py-3 text-right">
+                      <div class="flex justify-end gap-3">
+                        <button @click="openRefundDetail(refund)" class="btn-text">查看进度</button>
+                        <button x-show="canWithdrawRefund(refund)" @click="withdrawRefund(refund)" class="btn-text text-red-500 hover:text-red-700">撤回申请</button>
+                        <button x-show="refund.status === '已拒绝'" @click="reapplyRefund(refund)" class="btn-text">重新申请</button>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <section x-show="tab === 'invoices'" x-cloak>
           <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-center">
             <select class="field-control min-w-[140px]" x-model="invoiceStatusFilter">
               <option>状态: 全部</option>
               <option>状态: 审批中</option>
+              <option>状态: 已撤回</option>
               <option>状态: 已开票</option>
               <option>状态: 已拒绝</option>
             </select>
@@ -181,6 +267,7 @@
             <table class="w-full">
               <thead>
                 <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
+                  <th class="px-4 py-3 text-left font-semibold">申请单号</th>
                   <th class="px-4 py-3 text-left font-semibold">申请日期</th>
                   <th class="px-4 py-3 text-left font-semibold">金额</th>
                   <th class="px-4 py-3 text-left font-semibold">类型</th>
@@ -191,14 +278,18 @@
               <tbody class="divide-y divide-gray-100">
                 <template x-for="invoice in filteredInvoices" :key="invoice.no">
                   <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-sm"><button @click="openInvoiceDetail(invoice)" class="btn-text" x-text="invoice.no"></button></td>
                     <td class="px-4 py-3 text-sm text-gray-700" x-text="invoice.appliedAt"></td>
                     <td class="px-4 py-3 text-sm text-gray-700" x-text="invoice.amount"></td>
                     <td class="px-4 py-3 text-sm text-gray-600" x-text="invoice.type"></td>
                     <td class="px-4 py-3"><span class="status-tag" :class="invoiceStatusClass(invoice.status)" x-text="invoice.status"></span></td>
                     <td class="px-4 py-3 text-right">
-                      <button x-show="invoice.status === '已开票'" @click="toast('正在生成安全下载链接（1小时有效）', 'info')" class="btn-text">下载发票</button>
-                      <button x-show="invoice.status === '审批中'" @click="openInvoiceDetail(invoice)" class="btn-text">查看进度</button>
-                      <button x-show="invoice.status === '已拒绝'" @click="reapplyInvoice(invoice)" class="btn-text">重新申请</button>
+                      <div class="flex justify-end gap-3">
+                        <button x-show="invoice.status === '已开票'" @click="toast('正在生成安全下载链接（1小时有效）', 'info')" class="btn-text">下载发票</button>
+                        <button x-show="invoice.status === '审批中'" @click="openInvoiceDetail(invoice)" class="btn-text">查看进度</button>
+                        <button x-show="canWithdrawInvoice(invoice)" @click="withdrawInvoice(invoice)" class="btn-text text-red-500 hover:text-red-700">撤回申请</button>
+                        <button x-show="invoice.status === '已拒绝' || invoice.status === '已撤回'" @click="reapplyInvoice(invoice)" class="btn-text">重新申请</button>
+                      </div>
                     </td>
                   </tr>
                 </template>
@@ -219,7 +310,7 @@
         </div>
         <div class="px-6 py-5 space-y-5">
           <section class="rounded-lg bg-gray-50 border border-gray-200 p-4 text-sm">
-            <p class="font-semibold mb-3">充值记录（只读，自动带入）</p>
+            <p class="font-semibold mb-3">充值记录</p>
             <div class="overflow-hidden rounded-lg border border-gray-200 bg-white">
               <table class="w-full">
                 <thead class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
@@ -299,13 +390,12 @@
                 <input class="field-control w-full" x-model="applyForm.bankAccount">
               </div>
             </div>
-            <p class="mt-3 text-xs text-gray-400">无已保存开票信息时，首次提交会自动保存为默认开票信息。</p>
             <p x-show="applyError" x-cloak class="mt-2 text-xs text-red-500" x-text="applyError"></p>
           </section>
         </div>
         <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-xl">
           <button @click="closeInvoiceApply()" class="btn btn-secondary">取消</button>
-          <button @click="submitInvoiceApply()" class="btn btn-primary">提交申请</button>
+          <button @click="submitInvoiceApply()" class="btn btn-primary" :disabled="submitState.invoiceApply" :class="submitState.invoiceApply ? 'opacity-60 cursor-not-allowed' : ''" x-text="submitState.invoiceApply ? '提交中...' : '提交申请'"></button>
         </div>
       </div>
     </div>
@@ -344,7 +434,95 @@
         </div>
         <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-xl">
           <button @click="closeProfileModal()" class="btn btn-secondary">取消</button>
-          <button @click="saveProfile()" class="btn btn-primary">保存</button>
+          <button @click="saveProfile()" class="btn btn-primary" :disabled="submitState.profileSave" :class="submitState.profileSave ? 'opacity-60 cursor-not-allowed' : ''" x-text="submitState.profileSave ? '保存中...' : '保存'"></button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template x-if="showRefundApply">
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="closeRefundApply()">
+      <div class="modal-panel w-[720px] max-h-[88vh] overflow-y-auto">
+        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+          <h3 class="text-lg font-semibold">申请退款</h3>
+          <button @click="closeRefundApply()" class="text-gray-400 text-xl">&times;</button>
+        </div>
+        <div class="px-6 py-5 space-y-5">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">退款原因 *</label>
+            <textarea class="field-control w-full min-h-[110px] py-3" x-model="refundForm.reason" placeholder="请填写退款原因（例如：不再合作，余额结清）"></textarea>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-[1fr_180px]">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">退款金额 *</label>
+              <input type="number" min="0" step="0.01" class="field-control w-full" x-model="refundForm.amount">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">退款币种 *</label>
+              <div class="field-control w-full flex items-center text-gray-600">USD</div>
+            </div>
+          </div>
+
+          <section class="rounded-lg border border-gray-200 p-4">
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <p class="font-semibold text-gray-800">退款账号信息</p>
+              <div x-show="invoiceProfiles.length" x-cloak class="flex items-center gap-2">
+                <span class="text-xs text-gray-400">切换</span>
+                <select class="field-control !min-h-[34px]" x-model="refundForm.selectedProfileId" @change="selectRefundProfile(refundForm.selectedProfileId)">
+                  <template x-for="profile in invoiceProfiles" :key="`refund-profile-${profile.id}`">
+                    <option :value="String(profile.id)" x-text="profile.isDefault ? `${profile.companyName}（默认）` : profile.companyName"></option>
+                  </template>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">抬头 *</label>
+                <input class="field-control w-full" x-model="refundForm.account.companyName">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">税号 *</label>
+                <input class="field-control w-full" x-model="refundForm.account.taxId">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">地址</label>
+                <input class="field-control w-full" x-model="refundForm.account.address">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">开户行</label>
+                <input class="field-control w-full" x-model="refundForm.account.bankName">
+              </div>
+              <div class="col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">账号</label>
+                <input class="field-control w-full" x-model="refundForm.account.bankAccount">
+              </div>
+            </div>
+          </section>
+
+          <section class="rounded-lg border border-gray-200 p-4">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <p class="font-semibold text-gray-800">附件</p>
+              <span class="text-xs text-gray-400">最多 5 个，单个 ≤ 20MB</span>
+            </div>
+            <div class="flex flex-wrap gap-3 mb-3">
+              <button @click="mockAddRefundAttachment()" class="btn btn-secondary !min-h-[32px] !px-3 text-xs">+ 上传附件</button>
+            </div>
+            <div class="space-y-2 text-sm" x-show="refundAttachments.length" x-cloak>
+              <template x-for="file in refundAttachments" :key="file.id">
+                <div class="flex items-center justify-between gap-3 rounded-lg bg-gray-50 border border-gray-200 px-3 py-2">
+                  <span class="text-gray-700" x-text="`${file.name} (${file.size})`"></span>
+                  <button @click="removeRefundAttachment(file.id)" class="btn-text text-red-500 hover:text-red-700">删除</button>
+                </div>
+              </template>
+            </div>
+          </section>
+
+          <p x-show="refundError" x-cloak class="text-xs text-red-500" x-text="refundError"></p>
+        </div>
+        <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-xl">
+          <button @click="closeRefundApply()" class="btn btn-secondary">取消</button>
+          <button @click="submitRefundApply()" class="btn btn-primary" :disabled="submitState.refundApply" :class="submitState.refundApply ? 'opacity-60 cursor-not-allowed' : ''" x-text="submitState.refundApply ? '提交中...' : '提交申请'"></button>
         </div>
       </div>
     </div>
@@ -430,6 +608,85 @@
     </div>
   </template>
 
+  <template x-if="refundDetail">
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="refundDetail = null">
+      <div class="modal-panel w-[780px] max-h-[88vh] overflow-y-auto">
+        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+          <h3 class="text-lg font-semibold">退款申请进度</h3>
+          <button @click="refundDetail = null" class="text-gray-400 text-xl">&times;</button>
+        </div>
+        <div class="px-6 py-5 space-y-5">
+          <div class="rounded-lg bg-gray-50 border border-gray-200 p-4">
+            <div class="flex flex-wrap items-center gap-4 text-sm">
+              <span>申请单号: <span class="font-medium" x-text="refundDetail.no"></span></span>
+              <span>状态: <span class="status-tag" :class="requestStatusClass(refundDetail.status)" x-text="refundDetail.status"></span></span>
+              <span>申请日期: <span x-text="refundDetail.appliedAt"></span></span>
+            </div>
+          </div>
+
+          <section class="rounded-lg border border-gray-200 p-4 text-sm">
+            <p class="font-semibold mb-3">退款申请信息</p>
+            <div class="grid gap-3 md:grid-cols-2">
+              <p>退款原因: <span x-text="refundDetail.reason"></span></p>
+              <p>申请退款金额: <span x-text="refundDetail.requestedAmount"></span></p>
+              <p x-show="refundDetail.actualAmount" x-cloak class="md:col-span-2">实际退款金额: <span class="font-medium text-blue-600" x-text="refundDetail.actualAmount"></span></p>
+            </div>
+          </section>
+
+          <section class="rounded-lg border border-gray-200 p-4 text-sm">
+            <p class="font-semibold mb-3">退款账号信息</p>
+            <div class="grid gap-3 md:grid-cols-2">
+              <p>抬头: <span x-text="refundDetail.account.companyName"></span></p>
+              <p>税号: <span x-text="refundDetail.account.taxId"></span></p>
+              <p>地址: <span x-text="refundDetail.account.address || '-'"></span></p>
+              <p>开户行: <span x-text="refundDetail.account.bankName || '-'"></span></p>
+              <p class="md:col-span-2">账号: <span x-text="refundDetail.account.bankAccount || '-'"></span></p>
+            </div>
+          </section>
+
+          <section class="rounded-lg border border-gray-200 p-4 text-sm">
+            <p class="font-semibold mb-3">附件</p>
+            <div class="space-y-2" x-show="refundDetail.attachments.length" x-cloak>
+              <template x-for="file in refundDetail.attachments" :key="file.id || file.name">
+                <div class="flex items-center justify-between gap-3 rounded-lg bg-gray-50 border border-gray-200 px-3 py-2">
+                  <span x-text="`${file.name} (${file.size})`"></span>
+                  <button @click="toast('正在生成附件下载链接（模拟）', 'info')" class="btn-text text-xs">下载</button>
+                </div>
+              </template>
+            </div>
+            <p x-show="!refundDetail.attachments.length" x-cloak class="text-xs text-gray-400">当前申请未上传附件。</p>
+          </section>
+
+          <section class="rounded-lg border border-gray-200 p-4">
+            <h4 class="font-semibold mb-3">审批进度</h4>
+            <div class="space-y-3 text-sm">
+              <div class="flex items-start gap-3">
+                <div class="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xs mt-0.5">✓</div>
+                <div><div class="text-gray-800">开始节点</div><div class="text-xs text-gray-400">提交申请：客户已提交退款申请</div></div>
+              </div>
+              <div class="flex items-start gap-3">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs mt-0.5" :class="refundStageClass(refundDetail, 'product')" x-text="refundStageIcon(refundDetail, 'product')"></div>
+                <div><div class="text-gray-800">产品组对账</div><div class="text-xs text-gray-400" x-text="refundStageText(refundDetail, 'product')"></div></div>
+              </div>
+              <div class="flex items-start gap-3">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs mt-0.5" :class="refundStageClass(refundDetail, 'finance')" x-text="refundStageIcon(refundDetail, 'finance')"></div>
+                <div><div class="text-gray-800">财务审批</div><div class="text-xs text-gray-400" x-text="refundStageText(refundDetail, 'finance')"></div></div>
+              </div>
+              <div class="flex items-start gap-3">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs mt-0.5" :class="refundStageClass(refundDetail, 'cashier')" x-text="refundStageIcon(refundDetail, 'cashier')"></div>
+                <div><div class="text-gray-800">USD出纳付款</div><div class="text-xs text-gray-400" x-text="refundStageText(refundDetail, 'cashier')"></div></div>
+              </div>
+              <div class="flex items-start gap-3">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs mt-0.5" :class="refundStageClass(refundDetail, 'completed')" x-text="refundStageIcon(refundDetail, 'completed')"></div>
+                <div><div class="text-gray-800">结束节点</div><div class="text-xs text-gray-400" x-text="refundStageText(refundDetail, 'completed')"></div></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </template>
+
   <div x-show="showToast" x-transition x-cloak class="fixed top-14 right-6 z-[60] px-5 py-3 rounded-lg shadow-lg text-sm text-white" :class="toastClass">
     <span x-text="toastMsg"></span>
   </div>
@@ -438,11 +695,13 @@
     function approvalOms() {
       return {
         tab: 'payments',
+        balanceTab: 'activity',
         showInvoiceApply: false,
+        showRefundApply: false,
         showProfileModal: false,
         editingProfileId: null,
         detail: null,
-        paymentStatusFilter: '状态: 全部',
+        refundDetail: null,
         paymentCurrencyFilter: '币种: 全部',
         invoiceStatusFilter: '状态: 全部',
         selectedPaymentNos: [],
@@ -451,15 +710,41 @@
         toastMsg: '',
         toastType: 'success',
         toastTimer: null,
+        submitState: {
+          invoiceApply: false,
+          profileSave: false,
+          refundApply: false
+        },
         applyError: '',
+        refundError: '',
         profileError: '',
         profileForm: { companyName: '', taxId: '', address: '', bankName: '', bankAccount: '', isDefault: false },
         applyForm: { selectedProfileId: '', invoiceType: '增值税普通发票', companyName: '', taxId: '', address: '', bankName: '', bankAccount: '' },
+        refundForm: {
+          reason: '',
+          amount: '',
+          currency: 'USD',
+          selectedProfileId: '',
+          account: { companyName: '', taxId: '', address: '', bankName: '', bankAccount: '' }
+        },
         proofFiles: {},
+        refundAttachments: [],
         payments: [],
+        balances: [],
+        balanceRecords: [],
         invoiceProfiles: [],
         invoices: [],
+        refundApplications: [],
         init() {
+          this.balances = [
+            { currency: 'USD', amount: '$3,200.00', amountValue: 3200 }
+          ];
+          this.balanceRecords = [
+            { id: 1, date: '2026-04-08', type: '充值', amount: '+$1,200.00', amountValue: 1200, currency: 'USD', remark: '电汇到账' },
+            { id: 2, date: '2026-04-05', type: '扣费', amount: '-$260.00', amountValue: -260, currency: 'USD', remark: '仓储费' },
+            { id: 3, date: '2026-04-03', type: '充值', amount: '+$900.00', amountValue: 900, currency: 'USD', remark: '客户补款' },
+            { id: 4, date: '2026-04-01', type: '扣费', amount: '-$180.00', amountValue: -180, currency: 'USD', remark: '尾程派送费' }
+          ];
           this.payments = [
             { no: 'PAY-20260408001', date: '2026-04-08', amount: '¥3,600.00', amountValue: 3600, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: false },
             { no: 'PAY-20260407001', date: '2026-04-07', amount: '¥1,800.00', amountValue: 1800, currency: 'CNY', method: '银行转账', status: '已到账', hasActiveRequest: false },
@@ -473,26 +758,72 @@
           ];
           this.invoices = [
             { no: 'APR-INV-001', appliedAt: '2026-03-19', amount: '¥5,400.00 CNY', type: '增值税普通', status: '已开票', currentStage: 'completed', currency: 'CNY', invoiceType: '增值税普通发票', paymentNos: ['PAY-20260318001', 'PAY-20260315001'], paymentRecords: [ { no: 'PAY-20260318001', date: '2026-03-18', amount: '¥3,600.00', method: '银行转账', proofName: 'proof-18001.jpg' }, { no: 'PAY-20260315001', date: '2026-03-15', amount: '¥1,800.00', method: '银行转账', proofName: 'proof-15001.jpg' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333' } },
-            { no: 'APR-INV-002', appliedAt: '2026-03-21', amount: '¥1,200.00 CNY', type: '增值税专用', status: '审批中', currentStage: 'cashier', currency: 'CNY', invoiceType: '增值税专用发票', paymentNos: ['PAY-20260228001'], paymentRecords: [ { no: 'PAY-20260228001', date: '2026-02-28', amount: '¥1,200.00', method: '银行转账', proofName: 'proof-228001.jpg' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333' } },
-            { no: 'APR-INV-003', appliedAt: '2026-02-01', amount: '¥2,000.00 CNY', type: '增值税普通', status: '已拒绝', currentStage: 'rejected', currency: 'CNY', invoiceType: '增值税普通发票', paymentNos: ['PAY-20260310001'], paymentRecords: [ { no: 'PAY-20260310001', date: '2026-03-10', amount: '¥2,000.00', method: '银行转账', proofName: 'proof-310001.pdf' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333' } }
+            { no: 'APR-INV-002', appliedAt: '2026-03-21', amount: '¥1,200.00 CNY', type: '增值税专用', status: '审批中', currentStage: 'cashier', canWithdraw: false, currency: 'CNY', invoiceType: '增值税专用发票', paymentNos: ['PAY-20260228001'], paymentRecords: [ { no: 'PAY-20260228001', date: '2026-02-28', amount: '¥1,200.00', method: '银行转账', proofName: 'proof-228001.jpg' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333' } },
+            { no: 'APR-INV-003', appliedAt: '2026-02-01', amount: '¥2,000.00 CNY', type: '增值税普通', status: '已拒绝', currentStage: 'rejected', canWithdraw: false, currency: 'CNY', invoiceType: '增值税普通发票', paymentNos: ['PAY-20260310001'], paymentRecords: [ { no: 'PAY-20260310001', date: '2026-03-10', amount: '¥2,000.00', method: '银行转账', proofName: 'proof-310001.pdf' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333' } },
+            { no: 'APR-INV-004', appliedAt: '2026-04-10', amount: '¥5,400.00 CNY', type: '增值税普通', status: '审批中', currentStage: 'finance', canWithdraw: true, currency: 'CNY', invoiceType: '增值税普通发票', paymentNos: ['PAY-20260408001', 'PAY-20260407001'], paymentRecords: [ { no: 'PAY-20260408001', date: '2026-04-08', amount: '¥3,600.00', method: '银行转账', proofName: 'proof-408001.jpg' }, { no: 'PAY-20260407001', date: '2026-04-07', amount: '¥1,800.00', method: '银行转账', proofName: 'proof-407001.jpg' } ], invoiceProfile: { companyName: '深圳XX贸易有限公司', taxId: '91440300XXXXXXXX', address: '深圳市南山区科技园科苑路XX号', bankName: '招商银行深圳南山支行', bankAccount: '7559111112222333' } }
+          ];
+          this.refundApplications = [
+            {
+              no: 'APR-REF-001',
+              appliedAt: '2026-03-12',
+              requestedAmount: '$1,850.00 USD',
+              actualAmount: '$1,800.00 USD',
+              status: '已拒绝',
+              currentStage: 'rejected',
+              canWithdraw: false,
+              currency: 'USD',
+              reason: '业务收缩，申请结清美元余额',
+              account: { companyName: 'Shenzhen XX Trading Co., Ltd.', taxId: 'US-ACCOUNT-5566', address: 'Nanshan Shenzhen', bankName: 'HSBC Shenzhen Branch', bankAccount: '100022334455' },
+              attachments: [{ id: 1, name: 'statement.pdf', size: '0.8MB' }]
+            },
+            {
+              no: 'APR-REF-002',
+              appliedAt: '2026-02-08',
+              requestedAmount: '$1,200.00 USD',
+              actualAmount: '$1,200.00 USD',
+              status: '已完成',
+              currentStage: 'completed',
+              canWithdraw: false,
+              currency: 'USD',
+              reason: '账号切换，退回剩余美元余额',
+              account: { companyName: 'Shenzhen XX Trading Co., Ltd.', taxId: 'US-ACCOUNT-8890', address: 'Nanshan Shenzhen', bankName: 'HSBC Shenzhen Branch', bankAccount: '622233440099' },
+              attachments: [{ id: 2, name: 'refund-slip.pdf', size: '1.1MB' }]
+            }
           ];
           this.applyDefaultProfile();
+          this.resetRefundForm();
         },
-        tabLabel() { return { payments: '付款记录', profiles: '开票信息', invoices: '我的发票' }[this.tab] || '付款记录'; },
+        tabLabel() { return { payments: '付款记录', balance: '余额', profiles: '开票信息', invoices: '我的发票' }[this.tab] || '付款记录'; },
         get filteredPayments() {
           return this.payments.filter(payment => {
-            const statusMatch = this.paymentStatusFilter === '状态: 全部' || payment.status === this.paymentStatusFilter.replace('状态: ', '');
             const currencyMatch = this.paymentCurrencyFilter === '币种: 全部' || payment.currency === this.paymentCurrencyFilter.replace('币种: ', '');
-            return statusMatch && currencyMatch;
+            return currencyMatch;
           });
         },
         get filteredInvoices() {
           return this.invoices.filter(invoice => this.invoiceStatusFilter === '状态: 全部' || invoice.status === this.invoiceStatusFilter.replace('状态: ', ''));
         },
         get modalPayments() { return this.payments.filter(payment => this.modalPaymentNos.includes(payment.no)); },
+        get refundApplyDisabled() {
+          return !this.balances.some(balance => balance.amountValue > 0) || this.hasActiveRefundRequest();
+        },
         defaultProfile() { return this.invoiceProfiles.find(profile => profile.isDefault) || this.invoiceProfiles[0] || null; },
         paymentByNo(paymentNo) { return this.payments.find(payment => payment.no === paymentNo) || null; },
+        invoiceByPaymentNo(paymentNo) { return this.invoices.find(invoice => invoice.paymentNos.includes(paymentNo)) || null; },
+        balanceByCurrency(currency) { return this.balances.find(balance => balance.currency === currency) || null; },
         canApplyPayment(payment) { return payment.status === '已到账' && !payment.hasActiveRequest; },
+        canWithdrawInvoice(invoice) { return invoice.status === '审批中' && !!invoice.canWithdraw; },
+        canWithdrawRefund(refund) { return refund.status === '审批中' && !!refund.canWithdraw; },
+        hasActiveRefundRequest() {
+          return this.refundApplications.some(refund => refund.status === '审批中');
+        },
+        wait(ms = 400) {
+          return new Promise(resolve => setTimeout(resolve, ms));
+        },
+        openPaymentInvoiceDetail(payment) {
+          const invoice = payment ? this.invoiceByPaymentNo(payment.no) : null;
+          if (invoice) this.openInvoiceDetail(invoice);
+        },
         get selectableFilteredPayments() {
           return this.filteredPayments.filter(p => this.canApplyPayment(p));
         },
@@ -599,7 +930,7 @@
           this.proofFiles[paymentNo] = { name: `${paymentNo}-proof.png`, size: '0.8MB' };
           this.toast('转账凭证已上传（模拟）', 'success');
         },
-        submitInvoiceApply() {
+        async submitInvoiceApply() {
           this.applyError = '';
           if (!this.modalPayments.length) {
             this.applyError = '请选择要申请开票的付款记录';
@@ -613,53 +944,237 @@
             this.applyError = '请填写完整的开票信息';
             return;
           }
-          if (!this.invoiceProfiles.length) {
-            this.invoiceProfiles.push({
-              id: Date.now(),
-              companyName: this.applyForm.companyName.trim(),
-              taxId: this.applyForm.taxId.trim(),
-              address: this.applyForm.address.trim(),
-              bankName: this.applyForm.bankName.trim(),
-              bankAccount: this.applyForm.bankAccount.trim(),
-              isDefault: true
-            });
-          }
-          const createdInvoice = {
-            no: `APR-INV-${String(Date.now()).slice(-6)}`,
-            appliedAt: new Date().toLocaleDateString('zh-CN').replace(/\//g, '-'),
-            amount: `${this.modalAmountLabel()} ${this.modalCurrency()}`,
-            type: this.shortInvoiceType(this.applyForm.invoiceType),
-            status: '审批中',
-            currentStage: 'finance',
-            currency: this.modalCurrency(),
-            invoiceType: this.applyForm.invoiceType,
-            paymentNos: [...this.modalPaymentNos],
-            paymentRecords: this.modalPayments.map(payment => ({
-              no: payment.no,
-              date: payment.date,
-              amount: payment.amount,
-              method: payment.method,
-              proofName: this.proofFiles[payment.no]?.name || '-'
-            })),
-            invoiceProfile: {
-              companyName: this.applyForm.companyName.trim(),
-              taxId: this.applyForm.taxId.trim(),
-              address: this.applyForm.address.trim(),
-              bankName: this.applyForm.bankName.trim(),
-              bankAccount: this.applyForm.bankAccount.trim()
+          this.submitState.invoiceApply = true;
+          await this.wait();
+          try {
+            if (!this.invoiceProfiles.length) {
+              this.invoiceProfiles.push({
+                id: Date.now(),
+                companyName: this.applyForm.companyName.trim(),
+                taxId: this.applyForm.taxId.trim(),
+                address: this.applyForm.address.trim(),
+                bankName: this.applyForm.bankName.trim(),
+                bankAccount: this.applyForm.bankAccount.trim(),
+                isDefault: true
+              });
             }
-          };
-          this.invoices.unshift(createdInvoice);
-          this.payments = this.payments.map(payment => this.modalPaymentNos.includes(payment.no) ? { ...payment, hasActiveRequest: true } : payment);
-          this.selectedPaymentNos = this.selectedPaymentNos.filter(no => !this.modalPaymentNos.includes(no));
-          this.closeInvoiceApply();
-          this.toast('开票申请已提交，已进入财务审批', 'success');
-          this.tab = 'invoices';
+            const createdInvoice = {
+              no: `APR-INV-${String(Date.now()).slice(-6)}`,
+              appliedAt: new Date().toLocaleDateString('zh-CN').replace(/\//g, '-'),
+              amount: `${this.modalAmountLabel()} ${this.modalCurrency()}`,
+              type: this.shortInvoiceType(this.applyForm.invoiceType),
+              status: '审批中',
+              currentStage: 'finance',
+              currency: this.modalCurrency(),
+              invoiceType: this.applyForm.invoiceType,
+              paymentNos: [...this.modalPaymentNos],
+              paymentRecords: this.modalPayments.map(payment => ({
+                no: payment.no,
+                date: payment.date,
+                amount: payment.amount,
+                method: payment.method,
+                proofName: this.proofFiles[payment.no]?.name || '-'
+              })),
+              invoiceProfile: {
+                companyName: this.applyForm.companyName.trim(),
+                taxId: this.applyForm.taxId.trim(),
+                address: this.applyForm.address.trim(),
+                bankName: this.applyForm.bankName.trim(),
+                bankAccount: this.applyForm.bankAccount.trim()
+              }
+            };
+            this.invoices.unshift(createdInvoice);
+            this.payments = this.payments.map(payment => this.modalPaymentNos.includes(payment.no) ? { ...payment, hasActiveRequest: true } : payment);
+            this.selectedPaymentNos = this.selectedPaymentNos.filter(no => !this.modalPaymentNos.includes(no));
+            this.closeInvoiceApply();
+            this.toast('开票申请已提交，已进入财务审批', 'success');
+            this.tab = 'invoices';
+          } finally {
+            this.submitState.invoiceApply = false;
+          }
         },
         openInvoiceDetail(invoice) { this.detail = invoice; },
+        withdrawInvoice(invoice) {
+          if (!invoice || !this.canWithdrawInvoice(invoice)) {
+            this.toast('当前申请已有人处理，无法撤回', 'error');
+            return;
+          }
+          if (!window.confirm(`确认撤回开票申请「${invoice.no}」吗？`)) return;
+          invoice.status = '已撤回';
+          invoice.currentStage = 'withdrawn';
+          invoice.canWithdraw = false;
+          this.payments = this.payments.map(payment => invoice.paymentNos.includes(payment.no)
+            ? { ...payment, hasActiveRequest: false }
+            : payment);
+          this.toast('开票申请已撤回，相关付款记录已恢复可申请状态', 'success');
+        },
         reapplyInvoice(invoice) {
           if (!invoice) return;
           this.openInvoiceApply(invoice.paymentNos);
+        },
+        resetRefundForm() {
+          this.refundForm = {
+            reason: '',
+            amount: String(this.balanceByCurrency('USD')?.amountValue || ''),
+            currency: 'USD',
+            selectedProfileId: '',
+            account: { companyName: '', taxId: '', address: '', bankName: '', bankAccount: '' }
+          };
+          this.refundAttachments = [];
+          this.refundError = '';
+          this.applyDefaultRefundProfile();
+        },
+        syncRefundAmount() {
+          const balance = this.balanceByCurrency(this.refundForm.currency);
+          this.refundForm.amount = balance ? String(balance.amountValue) : '';
+        },
+        applyDefaultRefundProfile() {
+          const profile = this.defaultProfile();
+          if (!profile) {
+            this.refundForm.selectedProfileId = '';
+            this.refundForm.account = { companyName: '', taxId: '', address: '', bankName: '', bankAccount: '' };
+            return;
+          }
+          this.selectRefundProfile(profile.id);
+        },
+        selectRefundProfile(profileId) {
+          const profile = this.invoiceProfiles.find(item => String(item.id) === String(profileId));
+          if (!profile) return;
+          this.refundForm.selectedProfileId = String(profile.id);
+          this.refundForm.account = {
+            companyName: profile.companyName || '',
+            taxId: profile.taxId || '',
+            address: profile.address || '',
+            bankName: profile.bankName || '',
+            bankAccount: profile.bankAccount || ''
+          };
+        },
+        openRefundApply(seed = null) {
+          if (!this.balances.some(balance => balance.amountValue > 0)) {
+            this.toast('余额不足，暂不可申请退款', 'error');
+            return;
+          }
+          if (this.hasActiveRefundRequest()) {
+            this.toast('当前已有退款申请处理中，请等待处理完成', 'error');
+            return;
+          }
+          this.resetRefundForm();
+          if (seed) {
+            this.refundForm.reason = seed.reason || '';
+            this.refundForm.currency = seed.currency || 'USD';
+            this.syncRefundAmount();
+            this.refundForm.amount = (seed.requestedAmount || '').replace(/[^0-9.]/g, '') || this.refundForm.amount;
+            this.refundForm.selectedProfileId = '';
+            this.refundForm.account = {
+              companyName: seed.account?.companyName || '',
+              taxId: seed.account?.taxId || '',
+              address: seed.account?.address || '',
+              bankName: seed.account?.bankName || '',
+              bankAccount: seed.account?.bankAccount || ''
+            };
+          }
+          this.showRefundApply = true;
+        },
+        closeRefundApply() {
+          this.showRefundApply = false;
+          this.refundError = '';
+        },
+        mockAddRefundAttachment() {
+          if (this.refundAttachments.length >= 5) {
+            this.refundError = '最多上传 5 个附件';
+            return;
+          }
+          const presets = [
+            { name: 'statement.pdf', size: '0.8MB' },
+            { name: 'account-proof.png', size: '0.5MB' },
+            { name: 'refund-note.zip', size: '1.4MB' }
+          ];
+          const pick = presets[this.refundAttachments.length % presets.length];
+          this.refundAttachments.push({ id: Date.now() + this.refundAttachments.length, name: pick.name, size: pick.size });
+          this.refundError = '';
+          this.toast('退款附件已上传（模拟）', 'success');
+        },
+        removeRefundAttachment(fileId) {
+          this.refundAttachments = this.refundAttachments.filter(file => file.id !== fileId);
+          this.toast('退款附件已删除', 'info');
+        },
+        async submitRefundApply() {
+          this.refundError = '';
+          const amount = parseFloat(this.refundForm.amount);
+          const balance = this.balanceByCurrency(this.refundForm.currency);
+          if (!this.refundForm.reason.trim()) {
+            this.refundError = '请填写退款原因';
+            return;
+          }
+          if (!amount || isNaN(amount) || amount <= 0) {
+            this.refundError = '退款金额必须大于 0';
+            return;
+          }
+          if (!balance || amount > balance.amountValue) {
+            this.refundError = '退款金额不可超过当前余额';
+            return;
+          }
+          if (!this.refundForm.account.companyName.trim() || !this.refundForm.account.taxId.trim()) {
+            this.refundError = '请填写完整的退款账号信息';
+            return;
+          }
+          this.submitState.refundApply = true;
+          await this.wait();
+          try {
+            if (!this.invoiceProfiles.length) {
+              this.invoiceProfiles.push({
+                id: Date.now(),
+                companyName: this.refundForm.account.companyName.trim(),
+                taxId: this.refundForm.account.taxId.trim(),
+                address: this.refundForm.account.address.trim(),
+                bankName: this.refundForm.account.bankName.trim(),
+                bankAccount: this.refundForm.account.bankAccount.trim(),
+                isDefault: true
+              });
+            }
+            const requestNo = `APR-REF-${String(Date.now()).slice(-6)}`;
+            this.refundApplications.unshift({
+              no: requestNo,
+              appliedAt: new Date().toLocaleDateString('zh-CN').replace(/\//g, '-'),
+              requestedAmount: this.formatCurrency(this.refundForm.currency, amount),
+              actualAmount: '',
+              status: '审批中',
+              currentStage: 'product',
+              canWithdraw: true,
+              currency: this.refundForm.currency,
+              reason: this.refundForm.reason.trim(),
+              account: {
+                companyName: this.refundForm.account.companyName.trim(),
+                taxId: this.refundForm.account.taxId.trim(),
+                address: this.refundForm.account.address.trim(),
+                bankName: this.refundForm.account.bankName.trim(),
+                bankAccount: this.refundForm.account.bankAccount.trim()
+              },
+              attachments: this.refundAttachments.map(file => ({ ...file }))
+            });
+            this.closeRefundApply();
+            this.tab = 'balance';
+            this.balanceTab = 'refunds';
+            this.toast('退款申请已提交，已进入产品组对账节点', 'success');
+          } finally {
+            this.submitState.refundApply = false;
+          }
+        },
+        openRefundDetail(refund) { this.refundDetail = refund; },
+        withdrawRefund(refund) {
+          if (!refund || !this.canWithdrawRefund(refund)) {
+            this.toast('当前退款申请已有人处理，无法撤回', 'error');
+            return;
+          }
+          if (!window.confirm(`确认撤回退款申请「${refund.no}」吗？`)) return;
+          refund.status = '已撤回';
+          refund.currentStage = 'withdrawn';
+          refund.canWithdraw = false;
+          this.toast('退款申请已撤回', 'success');
+        },
+        reapplyRefund(refund) {
+          if (!refund) return;
+          this.openRefundApply(refund);
         },
         openProfileModal(profile = null) {
           if (profile) {
@@ -687,45 +1202,51 @@
           this.showProfileModal = true;
         },
         closeProfileModal() { this.showProfileModal = false; this.profileError = ''; },
-        saveProfile() {
+        async saveProfile() {
           this.profileError = '';
           if (!this.profileForm.companyName.trim() || !this.profileForm.taxId.trim()) {
             this.profileError = '请填写抬头和税号';
             return;
           }
-          if (this.editingProfileId) {
-            this.invoiceProfiles = this.invoiceProfiles.map(profile => profile.id === this.editingProfileId ? {
-              ...profile,
-              companyName: this.profileForm.companyName.trim(),
-              taxId: this.profileForm.taxId.trim(),
-              address: this.profileForm.address.trim(),
-              bankName: this.profileForm.bankName.trim(),
-              bankAccount: this.profileForm.bankAccount.trim(),
-              isDefault: this.profileForm.isDefault
-            } : {
-              ...profile,
-              isDefault: this.profileForm.isDefault ? false : profile.isDefault
-            });
-          } else {
-            const newProfile = {
-              id: Date.now(),
-              companyName: this.profileForm.companyName.trim(),
-              taxId: this.profileForm.taxId.trim(),
-              address: this.profileForm.address.trim(),
-              bankName: this.profileForm.bankName.trim(),
-              bankAccount: this.profileForm.bankAccount.trim(),
-              isDefault: this.profileForm.isDefault || this.invoiceProfiles.length === 0
-            };
-            if (newProfile.isDefault) {
-              this.invoiceProfiles = this.invoiceProfiles.map(profile => ({ ...profile, isDefault: false }));
+          this.submitState.profileSave = true;
+          await this.wait();
+          try {
+            if (this.editingProfileId) {
+              this.invoiceProfiles = this.invoiceProfiles.map(profile => profile.id === this.editingProfileId ? {
+                ...profile,
+                companyName: this.profileForm.companyName.trim(),
+                taxId: this.profileForm.taxId.trim(),
+                address: this.profileForm.address.trim(),
+                bankName: this.profileForm.bankName.trim(),
+                bankAccount: this.profileForm.bankAccount.trim(),
+                isDefault: this.profileForm.isDefault
+              } : {
+                ...profile,
+                isDefault: this.profileForm.isDefault ? false : profile.isDefault
+              });
+            } else {
+              const newProfile = {
+                id: Date.now(),
+                companyName: this.profileForm.companyName.trim(),
+                taxId: this.profileForm.taxId.trim(),
+                address: this.profileForm.address.trim(),
+                bankName: this.profileForm.bankName.trim(),
+                bankAccount: this.profileForm.bankAccount.trim(),
+                isDefault: this.profileForm.isDefault || this.invoiceProfiles.length === 0
+              };
+              if (newProfile.isDefault) {
+                this.invoiceProfiles = this.invoiceProfiles.map(profile => ({ ...profile, isDefault: false }));
+              }
+              this.invoiceProfiles.unshift(newProfile);
             }
-            this.invoiceProfiles.unshift(newProfile);
+            if (!this.invoiceProfiles.some(profile => profile.isDefault) && this.invoiceProfiles.length) {
+              this.invoiceProfiles[0].isDefault = true;
+            }
+            this.closeProfileModal();
+            this.toast('开票信息已保存', 'success');
+          } finally {
+            this.submitState.profileSave = false;
           }
-          if (!this.invoiceProfiles.some(profile => profile.isDefault) && this.invoiceProfiles.length) {
-            this.invoiceProfiles[0].isDefault = true;
-          }
-          this.closeProfileModal();
-          this.toast('开票信息已保存', 'success');
         },
         setDefaultProfile(profileId) {
           this.invoiceProfiles = this.invoiceProfiles.map(profile => ({ ...profile, isDefault: profile.id === profileId }));
@@ -743,12 +1264,62 @@
           this.toast('开票信息已删除', 'success');
         },
         resetPaymentFilters() {
-          this.paymentStatusFilter = '状态: 全部';
           this.paymentCurrencyFilter = '币种: 全部';
           this.selectedPaymentNos = [];
           this.toast('已重置筛选条件', 'info');
         },
-        invoiceStatusClass(status) { return { '已开票': 'bg-green-100 text-green-700', '审批中': 'bg-blue-100 text-blue-700', '已拒绝': 'bg-red-100 text-red-700' }[status] || 'bg-gray-100 text-gray-500'; },
+        invoiceStatusClass(status) { return { '已开票': 'bg-green-100 text-green-700', '审批中': 'bg-blue-100 text-blue-700', '已拒绝': 'bg-red-100 text-red-700', '已撤回': 'bg-gray-100 text-gray-500' }[status] || 'bg-gray-100 text-gray-500'; },
+        requestStatusClass(status) { return { '审批中': 'bg-blue-100 text-blue-700', '已拒绝': 'bg-red-100 text-red-700', '已完成': 'bg-green-100 text-green-700', '已撤回': 'bg-gray-100 text-gray-500' }[status] || 'bg-gray-100 text-gray-500'; },
+        refundStageClass(refund, stage) {
+          if (refund.status === '已撤回') {
+            return stage === 'completed' ? 'bg-gray-100 text-gray-400' : (refund.currentStage === 'withdrawn' && stage === 'product' ? 'bg-gray-100 text-gray-500' : 'bg-gray-100 text-gray-400');
+          }
+          if (refund.status === '已拒绝') {
+            if (stage === 'completed') return 'bg-gray-100 text-gray-400';
+            if (stage === refund.currentStage) return 'bg-red-100 text-red-600';
+          }
+          if (refund.status === '已完成') {
+            return 'bg-green-100 text-green-600';
+          }
+          if (stage === 'completed') return 'bg-gray-100 text-gray-400';
+          if (refund.currentStage === stage) return 'bg-blue-100 text-blue-600';
+          const order = ['product', 'finance', 'cashier'];
+          return order.indexOf(stage) < order.indexOf(refund.currentStage) ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400';
+        },
+        refundStageIcon(refund, stage) {
+          const cls = this.refundStageClass(refund, stage);
+          if (cls.includes('green')) return '✓';
+          if (cls.includes('blue')) return '◉';
+          if (cls.includes('red')) return '!';
+          return '○';
+        },
+        refundStageText(refund, stage) {
+          if (refund.status === '已撤回') {
+            return stage === 'product' ? '申请人已在当前节点无人处理前撤回申请' : '流程已终止';
+          }
+          if (refund.status === '已拒绝') {
+            if (stage === refund.currentStage) return '该节点已拒绝，客户可重新发起退款申请';
+            return '流程已终止';
+          }
+          if (refund.status === '已完成') {
+            return stage === 'completed' ? '流程完成，系统已关闭公司状态并停止计费' : '已完成';
+          }
+          if (stage === refund.currentStage) {
+            return {
+              product: '当前节点：待产品组对账并确认实际退款金额',
+              finance: '当前节点：待财务审批',
+              cashier: '当前节点：待出纳确认付款并上传水单',
+              completed: '待流程完成后更新'
+            }[stage];
+          }
+          const order = ['product', 'finance', 'cashier'];
+          if (stage === 'completed') return '待流程完成后更新';
+          return order.indexOf(stage) < order.indexOf(refund.currentStage) ? '已完成' : '待到达该节点';
+        },
+        formatCurrency(currency, amount) {
+          const value = Number(amount) || 0;
+          return `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
+        },
         get toastClass() { return { success: 'bg-gray-900', info: 'bg-blue-600', error: 'bg-red-500' }[this.toastType] || 'bg-gray-900'; },
         toast(msg, type = 'success') {
           this.toastMsg = msg;

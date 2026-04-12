@@ -50,33 +50,11 @@
       <p class="text-sm text-blue-600 font-semibold mb-2">Approval Workflow Demo</p>
       <h1 class="text-3xl font-semibold mb-3">审批电子流系统 Demo 入口</h1>
       <p class="text-sm text-gray-500 max-w-3xl">
-        基于 `approval-workflow-prd.md` 与现行前端规范生成。本套 demo 现按业务入口拆分为 Truck / Admin / OMS 三个主文件，并通过本页快速进入关键场景。
+        基于 `approval-workflow-prd.md` 与现行前端规范生成。本套 demo 现收敛为 Admin / OMS 两个主文件，约车业务侧入口已并入 Admin 的“服务 / 约车记录”菜单。
       </p>
     </div>
 
-    <div class="grid lg:grid-cols-3 gap-6 mb-8">
-      <section class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-        <div class="flex items-start justify-between gap-4 mb-4">
-          <div>
-            <p class="text-xs text-amber-600 font-semibold tracking-wide uppercase">Truck</p>
-            <h2 class="text-xl font-semibold mt-1">约车业务侧发起入口</h2>
-          </div>
-          <span class="px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700">业务内嵌</span>
-        </div>
-        <p class="text-sm text-gray-500 mb-5">
-          轻量演示约车单列表中的单条 / 批量发起审批入口，覆盖只读批量明细、合计区、付款说明，以及提交后状态改为“审批中”的关键链路。
-        </p>
-        <ul class="text-sm text-gray-600 space-y-2 mb-6">
-          <li>约车单列表：仅“已送达”且无审批中申请的记录可勾选</li>
-          <li>发起付款申请：单条 / 批量共用弹窗，自动带入明细与合计</li>
-          <li>提交联动：一批生成一条审批申请，选中约车单更新为“审批中”</li>
-          <li>业务快照：批量明细、客户收费、毛利、付款说明全部锁定</li>
-        </ul>
-        <div class="flex gap-3">
-          <a href="./approval-truck.html" class="btn-primary">打开 Truck Demo</a>
-        </div>
-      </section>
-
+    <div class="grid lg:grid-cols-2 gap-6 mb-8">
       <section class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
         <div class="flex items-start justify-between gap-4 mb-4">
           <div>
@@ -86,13 +64,14 @@
           <span class="px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700">多场景</span>
         </div>
         <p class="text-sm text-gray-500 mb-5">
-          包含全部申请、待我审批、申请详情壳、模板配置、审批委托，以及约车付款 / 客户开票 / 合同生效 / 渠道充值的关键审批与配置场景。
+          包含服务侧约车记录、全部申请、待我审批、申请详情壳、模板配置、审批委托，以及约车付款 / 客户开票 / 合同生效 / 渠道充值的关键审批与配置场景。
         </p>
         <ul class="text-sm text-gray-600 space-y-2 mb-6">
+          <li>服务入口：约车记录支持单条 / 批量发起审批，并回写申请单号</li>
           <li>审批中心：全部申请 / 待我审批 / 发起申请</li>
           <li>审批详情：通用壳 + 多业务快照面板，约车与开票都切为批量业务快照</li>
           <li>设置中心：审批流模板配置 / 审批委托</li>
-          <li>业务内嵌：承接约车出纳付款、客户开票财务/出纳节点；审批中心：统一通用表单发起 standalone 审批</li>
+          <li>业务内嵌：承接约车付款、客户开票财务/出纳节点；审批中心：统一通用表单发起独立审批</li>
         </ul>
         <div class="flex gap-3">
           <a href="./approval-admin.html" class="btn-primary">打开 Admin Demo</a>
@@ -126,8 +105,8 @@
       <h3 class="text-lg font-semibold mb-4">建议查看顺序</h3>
       <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-4 text-sm">
         <div class="rounded-lg bg-gray-50 border border-gray-100 p-4">
-          <p class="font-semibold mb-2">1. 约车业务入口</p>
-          <p class="text-gray-500">先看 Truck Demo，确认约车单列表支持单条 / 批量发起审批，弹窗自动带入批量明细、合计和付款说明。</p>
+          <p class="font-semibold mb-2">1. Admin 服务入口</p>
+          <p class="text-gray-500">先看 Admin Demo 的“服务 / 约车记录”，确认约车单列表支持单条 / 批量发起审批，弹窗自动带入批量明细、合计和付款说明。</p>
         </div>
         <div class="rounded-lg bg-gray-50 border border-gray-100 p-4">
           <p class="font-semibold mb-2">2. Admin 审批详情</p>
