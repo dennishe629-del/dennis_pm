@@ -52,7 +52,8 @@
       "Bash(node upload_confluence.js \"d:/code/Dennis_PM/prds/approval-workflow/approval-workflow-prd.md\")",
       "Bash(powershell -Command ':*)",
       "Bash(git add:*)",
-      "Bash(git commit -m ':*)"
+      "Bash(git commit -m ':*)",
+      "Bash(grep -l \"HandlingFee\\\\|OperationFee\\\\|handling_fee\\\\|operation\" /d/code/Code_Repository/app.gaatu.com/app/Modules/DB/APP/Repositories/*.php)"
     ]
   }
 }
