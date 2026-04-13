@@ -51,6 +51,52 @@
     color: var(--text-muted);
     cursor: not-allowed;
   }
+  .filter-shell {
+    position: relative; min-width: 148px; min-height: 44px; border: 1px solid #D1D5DB; border-radius: 6px; background: #fff;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .filter-shell:focus-within,
+  .filter-shell.is-active {
+    border-color: #BFDBFE;
+  }
+  .filter-shell:focus-within {
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+  }
+  .filter-shell-label {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #9CA3AF;
+    pointer-events: none; transition: all .18s ease; z-index: 1;
+  }
+  .filter-shell.is-active .filter-shell-label,
+  .filter-shell:focus-within .filter-shell-label {
+    top: 0; transform: translateY(-50%); font-size: 12px; color: #6B7280; background: #fff; padding: 0 6px; line-height: 1;
+  }
+  .filter-shell-control {
+    width: 100%; min-height: 44px; border: none; background: transparent; color: var(--text-main); font-size: 14px;
+    padding: 12px 12px 8px; outline: none;
+  }
+  .filter-shell-control::placeholder { color: transparent; }
+  .filter-shell-select {
+    appearance: none; padding-right: 34px;
+  }
+  .filter-shell:not(.is-active):not(:focus-within) .filter-shell-select {
+    color: transparent;
+  }
+  .filter-shell-select option {
+    color: var(--text-main);
+  }
+  .filter-shell-date::-webkit-calendar-picker-indicator {
+    opacity: .8; cursor: pointer;
+  }
+  .filter-shell-date::-webkit-datetime-edit {
+    color: transparent;
+  }
+  .filter-shell-date.has-value::-webkit-datetime-edit,
+  .filter-shell:focus-within .filter-shell-date::-webkit-datetime-edit {
+    color: var(--text-main);
+  }
+  .filter-select-arrow {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 12px; pointer-events: none;
+  }
   .btn {
     min-height: 38px;
     padding: 0 16px;
@@ -165,22 +211,13 @@
     <div class="h-14 flex items-center px-5 text-white font-semibold text-base border-b border-gray-700">
       ShipSage Admin
     </div>
-    <nav class="mt-4" x-data="{ menuCustomer: true, menuFinance: false }">
+    <nav class="mt-4" x-data="{ menuCustomer: true }">
       <button @click="menuCustomer = !menuCustomer" class="w-full flex items-center justify-between px-5 py-2.5 text-sm text-gray-200 hover:bg-gray-700/50 transition">
         <span>客户管理</span>
         <span class="text-xs text-gray-500" x-text="menuCustomer ? '▾' : '▸'"></span>
       </button>
       <div x-show="menuCustomer" x-transition class="ml-3">
-        <a href="#" class="sidebar-item focus-ring block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">客户列表</a>
         <a href="#" class="sidebar-item focus-ring active block px-5 py-2 text-xs">合同管理</a>
-      </div>
-      <button @click="menuFinance = !menuFinance" class="w-full flex items-center justify-between px-5 py-2.5 text-sm text-gray-200 hover:bg-gray-700/50 transition mt-1">
-        <span>财务</span>
-        <span class="text-xs text-gray-500" x-text="menuFinance ? '▾' : '▸'"></span>
-      </button>
-      <div x-show="menuFinance" x-transition class="ml-3">
-        <a href="#" class="sidebar-item focus-ring block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">审批管理</a>
-        <a href="#" class="sidebar-item focus-ring block px-5 py-2 text-xs hover:bg-gray-700/50 text-gray-400">账单</a>
       </div>
     </nav>
   </aside>
@@ -198,29 +235,61 @@
     <main class="pt-[72px] px-6 pb-6">
       <!-- Filters + Action -->
       <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-center">
-        <select class="field-control min-w-[150px]">
-          <option>客户: 全部</option><option>深圳XX贸易</option><option>广州YY科技</option><option>上海ZZ电商</option>
-        </select>
-        <select class="field-control min-w-[130px]">
-          <option>类型: 全部</option><option>新签</option><option>续签</option>
-        </select>
-        <select x-model="adminFilter" class="field-control min-w-[130px]">
-          <option value="all">状态: 全部</option><option value="draft">草稿</option><option value="pending">审批中</option><option value="active">已生效</option><option value="rejected">已拒绝</option><option value="expired">已过期</option>
-        </select>
-        <select x-model="adminViewState" class="field-control min-w-[140px]">
-          <option value="default">演示状态: 默认</option>
-          <option value="loading">演示状态: 加载中</option>
-          <option value="empty">演示状态: 空态</option>
-          <option value="no-result">演示状态: 无结果</option>
-          <option value="error">演示状态: 错误</option>
-        </select>
-        <input type="date" class="field-control">
+        <div class="filter-shell is-active" :class="{ 'is-active': hasFilterValue(adminCustomerFilter) }">
+          <label class="filter-shell-label">客户</label>
+          <select class="filter-shell-control filter-shell-select" x-model="adminCustomerFilter">
+            <option value="all">全部</option>
+            <option value="深圳XX贸易">深圳XX贸易</option>
+            <option value="广州YY科技">广州YY科技</option>
+            <option value="上海ZZ电商">上海ZZ电商</option>
+          </select>
+          <span class="filter-select-arrow">▾</span>
+        </div>
+        <div class="filter-shell is-active" :class="{ 'is-active': hasFilterValue(adminTypeFilter) }">
+          <label class="filter-shell-label">类型</label>
+          <select class="filter-shell-control filter-shell-select" x-model="adminTypeFilter">
+            <option value="all">全部</option>
+            <option value="新签">新签</option>
+            <option value="续签">续签</option>
+          </select>
+          <span class="filter-select-arrow">▾</span>
+        </div>
+        <div class="filter-shell is-active" :class="{ 'is-active': hasFilterValue(adminFilter) }">
+          <label class="filter-shell-label">状态</label>
+          <select class="filter-shell-control filter-shell-select" x-model="adminFilter">
+            <option value="all">全部</option>
+            <option value="draft">草稿</option>
+            <option value="pending">审批中</option>
+            <option value="active">已生效</option>
+            <option value="rejected">已拒绝</option>
+            <option value="expired">已过期</option>
+          </select>
+          <span class="filter-select-arrow">▾</span>
+        </div>
+        <div class="filter-shell is-active" :class="{ 'is-active': hasFilterValue(adminViewState) }">
+          <label class="filter-shell-label">演示状态</label>
+          <select class="filter-shell-control filter-shell-select" x-model="adminViewState">
+            <option value="default">默认</option>
+            <option value="loading">加载中</option>
+            <option value="empty">空态</option>
+            <option value="no-result">无结果</option>
+            <option value="error">错误</option>
+          </select>
+          <span class="filter-select-arrow">▾</span>
+        </div>
+        <div class="filter-shell min-w-[200px]" :class="{ 'is-active': hasFilterValue(adminStartDate) }">
+          <label class="filter-shell-label">开始时间</label>
+          <input type="date" class="filter-shell-control filter-shell-date" :class="{ 'has-value': hasFilterValue(adminStartDate) }" x-model="adminStartDate">
+        </div>
         <span class="text-gray-400">~</span>
-        <input type="date" class="field-control">
+        <div class="filter-shell min-w-[200px]" :class="{ 'is-active': hasFilterValue(adminEndDate) }">
+          <label class="filter-shell-label">结束时间</label>
+          <input type="date" class="filter-shell-control filter-shell-date" :class="{ 'has-value': hasFilterValue(adminEndDate) }" x-model="adminEndDate">
+        </div>
         <button @click="search('admin')" class="btn btn-primary">搜索</button>
         <button @click="clearAdminFilters()" class="btn btn-secondary">重置</button>
         <span class="flex-1"></span>
-        <button @click="openModal('create')" class="btn btn-primary">+ 新建合同</button>
+        <button @click="openCreateModal()" class="btn btn-primary">+ 新建合同</button>
       </div>
 
       <!-- Loading -->
@@ -280,12 +349,12 @@
                 <td class="px-4 py-3 text-right">
                   <template x-if="c.status === 'draft'">
                     <div class="flex justify-end gap-2">
-                      <button @click="openModal('edit', c)" class="btn btn-text">编辑</button>
+                      <button @click="openEditModal(c)" class="btn btn-text">编辑</button>
                       <button @click="deleteTarget = c; showDelete = true" class="btn btn-text btn-text-danger">删除</button>
                     </div>
                   </template>
                   <template x-if="c.status === 'rejected'">
-                    <button @click="openModal('edit', c)" class="btn btn-text">修改重提</button>
+                    <button @click="openEditModal(c)" class="btn btn-text">修改重提</button>
                   </template>
                   <template x-if="c.status !== 'draft' && c.status !== 'rejected'">
                     <button @click="openDetail(c)" class="btn btn-text">查看</button>
@@ -307,7 +376,7 @@
       <div x-show="adminDisplayState === 'empty'" x-cloak class="state-card">
         <div class="text-gray-400 text-4xl mb-3">📋</div>
         <p class="text-gray-500 mb-4">暂无合同数据</p>
-        <button @click="openModal('create')" class="btn btn-primary">新建合同</button>
+        <button @click="openCreateModal()" class="btn btn-primary">新建合同</button>
       </div>
 
       <!-- No Result -->
@@ -364,19 +433,35 @@
     <main class="pt-[72px] px-6 pb-6">
       <!-- Filters -->
       <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-center">
-        <select x-model="omsFilter" class="field-control min-w-[130px]">
-          <option value="all">状态: 全部</option><option value="active">生效中</option><option value="expired">已过期</option>
-        </select>
-        <select x-model="omsViewState" class="field-control min-w-[140px]">
-          <option value="default">演示状态: 默认</option>
-          <option value="loading">演示状态: 加载中</option>
-          <option value="empty">演示状态: 空态</option>
-          <option value="no-result">演示状态: 无结果</option>
-          <option value="error">演示状态: 错误</option>
-        </select>
-        <input type="date" class="field-control">
+        <div class="filter-shell is-active" :class="{ 'is-active': hasFilterValue(omsFilter) }">
+          <label class="filter-shell-label">状态</label>
+          <select class="filter-shell-control filter-shell-select" x-model="omsFilter">
+            <option value="all">全部</option>
+            <option value="active">生效中</option>
+            <option value="expired">已过期</option>
+          </select>
+          <span class="filter-select-arrow">▾</span>
+        </div>
+        <div class="filter-shell is-active" :class="{ 'is-active': hasFilterValue(omsViewState) }">
+          <label class="filter-shell-label">演示状态</label>
+          <select class="filter-shell-control filter-shell-select" x-model="omsViewState">
+            <option value="default">默认</option>
+            <option value="loading">加载中</option>
+            <option value="empty">空态</option>
+            <option value="no-result">无结果</option>
+            <option value="error">错误</option>
+          </select>
+          <span class="filter-select-arrow">▾</span>
+        </div>
+        <div class="filter-shell min-w-[200px]" :class="{ 'is-active': hasFilterValue(omsStartDate) }">
+          <label class="filter-shell-label">开始时间</label>
+          <input type="date" class="filter-shell-control filter-shell-date" :class="{ 'has-value': hasFilterValue(omsStartDate) }" x-model="omsStartDate">
+        </div>
         <span class="text-gray-400">~</span>
-        <input type="date" class="field-control">
+        <div class="filter-shell min-w-[200px]" :class="{ 'is-active': hasFilterValue(omsEndDate) }">
+          <label class="filter-shell-label">结束时间</label>
+          <input type="date" class="filter-shell-control filter-shell-date" :class="{ 'has-value': hasFilterValue(omsEndDate) }" x-model="omsEndDate">
+        </div>
         <button @click="search('oms')" class="btn btn-primary">搜索</button>
         <button @click="clearOmsFilters()" class="btn btn-secondary">重置</button>
       </div>
@@ -461,21 +546,88 @@
 
 <!-- ==================== MODALS ==================== -->
 
-<!-- Admin: Create/Edit Modal -->
-<template x-if="showModal">
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="showModal = false">
+<!-- Admin: Create Modal -->
+<template x-if="showCreateModal">
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="showCreateModal = false">
     <div class="modal-panel modal-md max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-        <h3 class="text-lg font-semibold text-gray-800" x-text="modalMode === 'create' ? '新建合同' : '编辑合同'"></h3>
-        <button @click="showModal = false" class="focus-ring text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+        <h3 class="text-lg font-semibold text-gray-800">新建合同</h3>
+        <button @click="showCreateModal = false" class="focus-ring text-gray-400 hover:text-gray-600 text-xl">&times;</button>
       </div>
       <div class="px-6 py-4 space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">客户 <span class="text-red-500">*</span></label>
-          <select class="field-control w-full" :disabled="modalMode === 'edit'">
+          <select class="field-control w-full">
+            <option value="" selected>请选择客户</option>
+            <option>深圳XX贸易</option>
+            <option>广州YY科技</option>
+            <option>上海ZZ电商</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">合同编号 <span class="text-red-500">*</span></label>
+          <input type="text" class="field-control w-full" placeholder="请输入合同编号" value="">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">合同类型 <span class="text-red-500">*</span></label>
+          <div class="flex gap-4">
+            <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+              <input type="radio" name="create_type" value="new" x-model="formType" class="text-blue-500"> 新签
+            </label>
+            <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+              <input type="radio" name="create_type" value="renewal" x-model="formType" class="text-blue-500"> 续签
+            </label>
+          </div>
+        </div>
+        <div x-show="formType === 'renewal'" x-transition class="bg-blue-50 border border-blue-200 rounded-md p-3">
+          <div class="text-sm text-blue-700 font-medium mb-1">当前生效合同</div>
+          <div class="text-sm text-blue-600">关联客户后自动显示</div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">生效日期 <span class="text-red-500">*</span></label>
+            <input type="date" class="field-control w-full" value="">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">失效日期 <span class="text-red-500">*</span></label>
+            <input type="date" class="field-control w-full" value="">
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">合同附件 <span class="text-red-500">*</span> <span class="font-normal text-gray-400">(PDF/Word/图片, ≤20MB)</span></label>
+          <button type="button" class="upload-dropzone w-full focus-ring">
+            <div class="text-gray-400 text-sm">点击或拖拽上传文件（支持多个）</div>
+          </button>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
+          <textarea class="field-control w-full py-2" rows="3" placeholder="请输入备注（最多500字）"></textarea>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-lg">
+        <button @click="showCreateModal = false" class="btn btn-secondary">取消</button>
+        <button @click="saveDraft('create')" class="btn btn-secondary" :disabled="!!busyKey" x-text="busyKey === 'save-draft-create' ? '保存中...' : '保存草稿'"></button>
+        <button @click="submitContract('create')" class="btn btn-primary" :disabled="!!busyKey" x-text="busyKey === 'submit-contract-create' ? '提交中...' : '提交审批'"></button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Admin: Edit Modal -->
+<template x-if="showEditModal">
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="showEditModal = false">
+    <div class="modal-panel modal-md max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-800">编辑合同</h3>
+        <button @click="showEditModal = false" class="focus-ring text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+      </div>
+      <div class="px-6 py-4 space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">客户 <span class="text-red-500">*</span></label>
+          <select class="field-control w-full" disabled>
             <option value="">请选择客户</option><option>深圳XX贸易</option><option selected>广州YY科技</option><option>上海ZZ电商</option>
           </select>
-          <p x-show="modalMode === 'edit'" class="text-xs text-gray-400 mt-1">创建后不可变更</p>
+          <p class="text-xs text-gray-400 mt-1">创建后不可变更</p>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">合同编号 <span class="text-red-500">*</span></label>
@@ -485,10 +637,10 @@
           <label class="block text-sm font-medium text-gray-700 mb-1">合同类型 <span class="text-red-500">*</span></label>
           <div class="flex gap-4">
             <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-              <input type="radio" name="type" value="new" x-model="formType" class="text-blue-500"> 新签
+              <input type="radio" name="edit_type" value="new" x-model="formType" class="text-blue-500"> 新签
             </label>
             <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-              <input type="radio" name="type" value="renewal" x-model="formType" class="text-blue-500"> 续签
+              <input type="radio" name="edit_type" value="renewal" x-model="formType" class="text-blue-500"> 续签
             </label>
           </div>
         </div>
@@ -529,9 +681,9 @@
         </div>
       </div>
       <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-lg">
-        <button @click="showModal = false" class="btn btn-secondary">取消</button>
-        <button @click="saveDraft()" class="btn btn-secondary" :disabled="!!busyKey" x-text="busyKey === 'save-draft' ? '保存中...' : '保存草稿'"></button>
-        <button @click="submitContract()" class="btn btn-primary" :disabled="!!busyKey" x-text="busyKey === 'submit-contract' ? '提交中...' : '提交审批'"></button>
+        <button @click="showEditModal = false" class="btn btn-secondary">取消</button>
+        <button @click="saveDraft('edit')" class="btn btn-secondary" :disabled="!!busyKey" x-text="busyKey === 'save-draft-edit' ? '保存中...' : '保存草稿'"></button>
+        <button @click="submitContract('edit')" class="btn btn-primary" :disabled="!!busyKey" x-text="busyKey === 'submit-contract-edit' ? '提交中...' : '提交审批'"></button>
       </div>
     </div>
   </div>
@@ -599,7 +751,7 @@
         </div>
       </div>
       <div x-show="detail?.status === 'draft' || detail?.status === 'rejected'" class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-lg">
-        <button @click="openModal('edit', detail); showAdminDetail = false" class="btn btn-secondary">编辑</button>
+        <button @click="openEditModal(detail); showAdminDetail = false" class="btn btn-secondary">编辑</button>
         <button @click="submitContractFromDetail()" class="btn btn-primary" :disabled="!!busyKey" x-text="busyKey === 'submit-detail' ? '提交中...' : '提交审批'"></button>
       </div>
     </div>
@@ -671,19 +823,29 @@ function app() {
   return {
     system: 'admin',
     // Admin state
+    adminCustomerFilter: 'all',
+    adminTypeFilter: 'all',
     adminFilter: 'all',
     adminViewState: 'default',
-    showModal: false, modalMode: 'create', formType: 'new',
+    adminStartDate: '',
+    adminEndDate: '',
+    showCreateModal: false, showEditModal: false, formType: 'new',
     showAdminDetail: false, detail: null,
     showDelete: false, deleteTarget: null,
     // OMS state
     omsFilter: 'all',
     omsViewState: 'default',
+    omsStartDate: '',
+    omsEndDate: '',
     showOmsDetail: false, omsDetail: null,
     // Toast
     showToast: false, toastMsg: '', toastType: 'success',
     busyKey: '',
     toastTimer: null,
+
+    hasFilterValue(val) {
+      return val !== '' && val !== 'all' && val !== 'default';
+    },
 
     adminContracts: [
       { id:1, no:'HT-001', customer:'深圳XX贸易', customer_id:'CUS-001', type:'新签', period:'2026-04-01 ~ 2027-03-31', eff:'2026-04-01', exp:'2027-03-31', status:'active', status_label:'已生效', created_by:'销售张三', created_at:'2026-03-25', remark:'年度物流仓储服务合同' },
@@ -728,7 +890,8 @@ function app() {
       return { draft:'bg-gray-100 text-gray-600', pending:'bg-blue-100 text-blue-700', active:'bg-green-100 text-green-700', rejected:'bg-red-100 text-red-700', expired:'bg-gray-100 text-gray-500' }[s] || '';
     },
 
-    openModal(mode, c) { this.modalMode = mode; this.formType = c?.type === '续签' ? 'renewal' : 'new'; this.showModal = true; },
+    openCreateModal() { this.formType = 'new'; this.showCreateModal = true; },
+    openEditModal(c) { this.formType = c?.type === '续签' ? 'renewal' : 'new'; this.showEditModal = true; },
     openDetail(c) { this.detail = c; this.showAdminDetail = true; },
     openOmsDetail(c) { this.omsDetail = c; this.showOmsDetail = true; },
     search(scope) {
@@ -740,13 +903,19 @@ function app() {
       this.toast('页面已重新加载', 'info');
     },
     clearAdminFilters() {
+      this.adminCustomerFilter = 'all';
+      this.adminTypeFilter = 'all';
       this.adminFilter = 'all';
       this.adminViewState = 'default';
+      this.adminStartDate = '';
+      this.adminEndDate = '';
       this.toast('已重置筛选条件', 'info');
     },
     clearOmsFilters() {
       this.omsFilter = 'all';
       this.omsViewState = 'default';
+      this.omsStartDate = '';
+      this.omsEndDate = '';
       this.toast('已重置筛选条件', 'info');
     },
     runAction(key, msg, type, onDone) {
@@ -758,11 +927,19 @@ function app() {
         this.toast(msg, type);
       }, 700);
     },
-    saveDraft() {
-      this.runAction('save-draft', '合同已保存为草稿', 'success', () => { this.showModal = false; });
+    saveDraft(mode) {
+      const key = `save-draft-${mode}`;
+      this.runAction(key, '合同已保存为草稿', 'success', () => { 
+        if (mode === 'create') this.showCreateModal = false;
+        if (mode === 'edit') this.showEditModal = false;
+      });
     },
-    submitContract() {
-      this.runAction('submit-contract', '合同已提交审批', 'success', () => { this.showModal = false; });
+    submitContract(mode) {
+      const key = `submit-contract-${mode}`;
+      this.runAction(key, '合同已提交审批', 'success', () => { 
+        if (mode === 'create') this.showCreateModal = false;
+        if (mode === 'edit') this.showEditModal = false;
+      });
     },
     submitContractFromDetail() {
       this.runAction('submit-detail', '合同已提交审批', 'success', () => { this.showAdminDetail = false; });
