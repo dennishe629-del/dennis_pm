@@ -269,7 +269,7 @@ linear-gradient(135deg,#1a4ff5,#45c49d)}
 </head>
 <body>
 <div class="layout">
-<aside class="side"><div class="brand"><b>ShipSage POD</b><span>Seller Design Studio Demo</span></div><div class="nav"><div class="navGroup"><div class="navTitle">OMS POD 管理</div><button data-view="podCatalogs" onclick="setView('podCatalogs')">POD产品管理</button><button data-view="baseTemplates" onclick="setView('baseTemplates')">底板管理</button><button data-view="scheme" onclick="setView('scheme')">设计方案中心</button><button class="active" data-view="podProducts" onclick="setView('podProducts')">POD 商品管理</button></div></div><div class="tip">MVP Demo：当前仅保留 OMS POD 管理链路，聚焦 POD产品、底板、设计方案与POD商品。</div></aside>
+<aside class="side"><div class="brand"><b>ShipSage POD</b><span>Design Studio Demo</span></div><div class="nav"><div class="navGroup"><div class="navTitle">ADMIN POD 管理</div><button data-view="adminPodCatalogs" onclick="setView('adminPodCatalogs')">POD 产品管理</button><button data-view="baseTemplates" onclick="setView('baseTemplates')">底板管理</button></div><div class="navGroup"><div class="navTitle">OMS POD 管理（卖家端）</div><button data-view="podCatalogs" onclick="setView('podCatalogs')">POD 产品管理</button><button data-view="scheme" onclick="setView('scheme')">设计方案中心</button><button class="active" data-view="podProducts" onclick="setView('podProducts')">POD 商品管理</button></div></div><div class="tip">Demo 同时展示 ADMIN 端和 OMS 卖家端。ADMIN 管理底板和查看全量产品；OMS 卖家管理自己的产品、设计和商品。</div></aside>
 <main class="main">
 <section class="top"><div><div class="crumb" id="crumb">OMS / POD 商品</div><h1 id="ttl">POD 商品管理</h1></div></section>
 <section class="view" id="scheme"><div class="filter"><input class="input grow" id="search" placeholder="搜索方案名 / 底板 / 颜色" /><select class="select" id="status"><option value="ALL">状态：全部</option><option value="active">Active</option><option value="draft">Draft</option></select><select class="select" id="color"><option value="ALL">颜色：全部</option><option>White</option><option>Gray</option><option>Black</option><option>Red</option></select><button class="btn sec" id="runFilter">查询</button><button class="btn txt" id="resetFilter">重置</button></div><div class="card" style="padding:18px"><div class="row" style="justify-content:flex-end;margin-bottom:14px"><button class="btn pri" id="openWizard">新建方案</button></div><div class="table"><table><thead><tr><th>方案名称</th><th>底板</th><th>印刷面</th><th>适用颜色</th><th>引用次数</th><th>状态</th><th>更新时间</th><th style="text-align:right">操作</th></tr></thead><tbody id="schemeBody"></tbody></table></div></div></section>
@@ -361,13 +361,13 @@ linear-gradient(135deg,#1a4ff5,#45c49d)}
   <div class="card" style="padding:18px">
     <div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:14px">
       <div>
-        <h3 style="margin:0 0 6px">POD产品列表</h3>
+        <h3 style="margin:0 0 6px">我的 POD 产品</h3>
+        <div class="sub">仅显示当前公司的 POD 产品。底板关联由 Admin 统一管理。</div>
       </div>
       <div class="row">
         <button class="btn pri" id="openCreatePodCatalog">+ 新建POD产品</button>
         <button class="btn sec" id="podCatalogImportBtn">批量导入</button>
         <button class="btn sec" id="podCatalogBarcodeBtn">打印条码</button>
-        <button class="btn sec" id="podCatalogBindBtn">批量关联底板</button>
         <button class="btn sec" id="podCatalogExportBtn">导出</button>
       </div>
     </div>
@@ -388,6 +388,65 @@ linear-gradient(135deg,#1a4ff5,#45c49d)}
           </tr>
         </thead>
         <tbody id="podCatalogBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== ADMIN: POD 产品管理（全量） ==================== -->
+<section class="view" id="adminPodCatalogs">
+  <div class="filter">
+    <select class="select" id="adminPcCompanyFilter">
+      <option value="ALL">Company ID：全部</option>
+      <option value="101">101</option>
+      <option value="205">205</option>
+      <option value="318">318</option>
+    </select>
+    <input class="input grow" id="adminPcSearchInput" placeholder="搜索 customer sku / 产品名称 / 颜色 / 尺码" />
+    <select class="select" id="adminPcCategoryFilter">
+      <option value="ALL">品类：全部</option>
+      <option value="T-Shirt">T-Shirt</option>
+      <option value="Hoodie">Hoodie</option>
+      <option value="Cap">Cap</option>
+      <option value="Tote Bag">Tote Bag</option>
+    </select>
+    <select class="select" id="adminPcBindFilter">
+      <option value="ALL">底板关联：全部</option>
+      <option value="bound">已关联</option>
+      <option value="unbound">未关联</option>
+    </select>
+    <button class="btn sec" onclick="filterAdminPodCatalogs()">查询</button>
+    <button class="btn txt" onclick="resetAdminPodCatalogFilter()">重置</button>
+  </div>
+
+  <div class="card" style="padding:18px">
+    <div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+      <div>
+        <h3 style="margin:0 0 6px">全量 POD 产品</h3>
+        <div class="sub">查看所有客户的 POD 产品，并为产品关联底板。关联后卖家可在 OMS 端使用该底板创建设计方案和 POD 商品。</div>
+      </div>
+      <div class="row">
+        <button class="btn pri" id="adminPcBindBtn" onclick="openAdminBindModal()">批量关联底板</button>
+        <button class="btn sec" onclick="exportAdminPodCatalogs()">导出</button>
+      </div>
+    </div>
+    <div class="table">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:38px"><input type="checkbox" id="adminPcCheckAll" onchange="toggleAllAdminPodCatalogs(this.checked)" /></th>
+            <th>Company ID</th>
+            <th>Customer SKU</th>
+            <th>产品名称</th>
+            <th>颜色</th>
+            <th>尺码</th>
+            <th>重量(kg)</th>
+            <th>状态</th>
+            <th>关联底板</th>
+            <th style="text-align:right">操作</th>
+          </tr>
+        </thead>
+        <tbody id="adminPcBody"></tbody>
       </table>
     </div>
   </div>
@@ -772,8 +831,8 @@ linear-gradient(135deg,#1a4ff5,#45c49d)}
   <div class="modal" style="max-width:900px">
     <div class="mh">
       <div>
-        <h2 style="margin:0">关联底衫产品</h2>
-        <div class="sub" style="margin-top:4px" id="btSkuLinkSub">为底板「<b id="btSkuLinkName">—</b>」关联底衫 Customer SKU，并指定颜色尺码。</div>
+        <h2 style="margin:0">关联客户 POD 产品</h2>
+        <div class="sub" style="margin-top:4px" id="btSkuLinkSub">为底板「<b id="btSkuLinkName">—</b>」关联客户 POD 产品。关联后该客户可在 OMS 端看到此底板。</div>
       </div>
       <button class="x" id="closeBaseTemplateSkuLink">✕</button>
     </div>
@@ -784,16 +843,22 @@ linear-gradient(135deg,#1a4ff5,#45c49d)}
         <div class="emptyState" style="padding:12px">暂无已关联的 SKU</div>
       </div>
       
-      <!-- 搜索添加新 SKU -->
-      <div class="sectionLabel" style="margin-bottom:10px">添加关联 SKU</div>
+      <!-- 搜索添加客户产品 -->
+      <div class="sectionLabel" style="margin-bottom:10px">添加关联产品</div>
       <div class="skuSearchBox" style="margin-bottom:12px">
         <div class="skuSearchBar">
-          <select class="select" id="btSkuFilterCategory" style="width:150px">
+          <select class="select" id="btSkuFilterCompany" style="width:130px">
+            <option value="">全部客户</option>
+            <option value="101">101</option>
+            <option value="205">205</option>
+            <option value="318">318</option>
+          </select>
+          <select class="select" id="btSkuFilterCategory" style="width:130px">
             <option value="">全部品类</option>
             <option>T-Shirt</option>
             <option>Hoodie</option>
             <option>Mug</option>
-            <option>Tote</option>
+            <option>Tote Bag</option>
           </select>
           <input class="input grow" id="btSkuSearchInput" placeholder="搜索 Customer SKU / 产品名称..." />
           <button class="btn sec" id="btSkuSearchBtn">搜索</button>
@@ -804,21 +869,21 @@ linear-gradient(135deg,#1a4ff5,#45c49d)}
             <option value="unlinked">仅显示未关联</option>
             <option value="all">显示全部</option>
           </select>
-          <span class="sub" style="font-size:12px">提示：SKU 本身不包含颜色/尺码属性，请在下方为选中的 SKU 指定</span>
+          <span class="sub" style="font-size:12px">从客户的 POD 产品中选择要关联到此底板的记录</span>
         </div>
       </div>
-      
+
       <!-- 搜索结果列表 -->
       <div class="table" style="margin-bottom:12px">
         <table>
           <thead>
             <tr>
               <th style="width:40px"></th>
+              <th>Company ID</th>
               <th>Customer SKU</th>
               <th>产品名称</th>
-              <th>品类</th>
-              <th>颜色（关联时指定）</th>
-              <th>尺码（关联时指定）</th>
+              <th>颜色</th>
+              <th>尺码</th>
               <th>状态</th>
             </tr>
           </thead>
@@ -827,9 +892,9 @@ linear-gradient(135deg,#1a4ff5,#45c49d)}
           </tbody>
         </table>
       </div>
-      
+
       <div class="note">
-        <b>关联流程说明：</b>1) 按品类搜索并勾选要关联的 SKU；2) 为每个 SKU 指定颜色和尺码；3) 点击确认关联。颜色和尺码信息将与 SKU 一起存储在此底板的关联记录中。
+        <b>关联流程说明：</b>1) 按客户/品类搜索并勾选要关联的 POD 产品；2) 点击确认关联。关联后该客户可在 OMS 端看到此底板并用于创建设计方案。
       </div>
     </div>
     <div class="mf">
@@ -839,6 +904,44 @@ linear-gradient(135deg,#1a4ff5,#45c49d)}
   </div>
 </div>
 
+<!-- =============================================
+     Admin: 为已选产品选择底板关联弹窗
+     ============================================= -->
+<div class="ov" id="adminBindBaseOv">
+  <div class="modal" style="max-width:720px">
+    <div class="mh">
+      <div>
+        <h2 style="margin:0">选择底板进行关联</h2>
+        <div class="sub" style="margin-top:4px">已选中 <b id="adminBindCount">0</b> 个 POD 产品，请选择要关联的目标底板。</div>
+      </div>
+      <button class="x" onclick="closeAdminBindBase()">✕</button>
+    </div>
+    <div class="mb">
+      <div class="sectionLabel" style="margin-bottom:10px">已选产品</div>
+      <div id="adminBindSelectedList" style="margin-bottom:14px;max-height:160px;overflow:auto"></div>
+
+      <div class="sectionLabel" style="margin-bottom:10px">选择目标底板</div>
+      <div class="skuSearchBox">
+        <div class="skuSearchBar" style="margin-bottom:10px">
+          <select class="select" id="adminBindBtCategory" style="width:140px" onchange="renderAdminBindBaseList()">
+            <option value="ALL">品类：全部</option>
+            <option>T-Shirt</option>
+            <option>Hoodie</option>
+            <option>Sweatshirt</option>
+            <option>Mug</option>
+            <option>Tote Bag</option>
+          </select>
+          <input class="input grow" id="adminBindBtSearch" placeholder="搜索底板名称 / 编号" oninput="renderAdminBindBaseList()" />
+        </div>
+        <div id="adminBindBaseCards" style="display:grid;gap:8px;max-height:260px;overflow:auto"></div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn txt" onclick="closeAdminBindBase()">取消</button>
+      <button class="btn pri" onclick="confirmAdminBindBase()">确认关联</button>
+    </div>
+  </div>
+</div>
 
 </main></div>
 <div class="ov" id="createPodOv"><div class="modal" style="max-width:860px">
@@ -1087,7 +1190,7 @@ linear-gradient(135deg,#1a4ff5,#45c49d)}
 // 全局错误处理
 window.onerror=function(msg,url,line,col,err){ console.error('JS Error:',msg,'at line',line); return false; };
 const profile={name:"Bella Canvas 3001 Crew Neck",sizes:{XS:{front:[24,28],back:[24,28],sleeve:[8,10]},S:{front:[26,30],back:[26,30],sleeve:[9,11]},M:{front:[28,32],back:[28,32],sleeve:[10,12]},L:{front:[30,34],back:[30,34],sleeve:[11,13]},XL:{front:[32,36],back:[32,36],sleeve:[12,14]},"2XL":{front:[34,38],back:[34,38],sleeve:[13,15]}}}; const adminProfiles=[{company:"ABC Trading Co.",name:"Bella Canvas 3001 Crew Neck",brand:"Bella Canvas",model:"3001",category:"T-Shirt",faces:["front","back","left_sleeve","right_sleeve"],heat:"170°C / 15s / Medium",colors:["White","Gray","Black","Red","Navy","Beige","Pink","Green"],sizes:profile.sizes},{company:"ABC Trading Co.",name:"Bella Canvas 3413 Triblend",brand:"Bella Canvas",model:"3413",category:"T-Shirt",faces:["front","back","left_sleeve","right_sleeve"],heat:"165°C / 14s / Medium",colors:["White","Gray","Black"],sizes:{XS:{front:[23,27],back:[23,27],sleeve:[8,10]},S:{front:[25,29],back:[25,29],sleeve:[9,11]},M:{front:[27,31],back:[27,31],sleeve:[10,12]},L:{front:[29,33],back:[29,33],sleeve:[11,13]},XL:{front:[31,35],back:[31,35],sleeve:[12,14]},"2XL":{front:[33,37],back:[33,37],sleeve:[13,15]}}},{company:"XYZ Fashion LLC",name:"Gildan 18500 Heavy Blend",brand:"Gildan",model:"18500",category:"Hoodie",faces:["front","back"],heat:"160°C / 13s / Medium",colors:["Black","Gray","Blue"],sizes:{XS:{front:[26,30],back:[26,30],sleeve:[0,0]},S:{front:[28,32],back:[28,32],sleeve:[0,0]},M:{front:[30,34],back:[30,34],sleeve:[0,0]},L:{front:[32,36],back:[32,36],sleeve:[0,0]},XL:{front:[34,38],back:[34,38],sleeve:[0,0]},"2XL":{front:[36,40],back:[36,40],sleeve:[0,0]}}}];
-const faceMeta={front:{label:"正面",code:"F"},back:{label:"背面",code:"B"},left_sleeve:{label:"左袖",code:"LS"},right_sleeve:{label:"右袖",code:"RS"}}; const pages={podCatalogs:["OMS / 产品 / POD产品","POD产品管理","创建和管理可做 POD 的基础物理产品，维护颜色/尺码扩展属性，并支持条码打印和批量关联底板。"],scheme:["OMS / POD 设计方案","设计方案中心","管理可复用的设计方案，为底板创建独立设计。方案在创建POD商品时被引用。"],designer:["OMS / POD 设计器 / Designer","多面设计器","按 PRD 的多区域设计器布局还原：正面 / 背面 / 左袖 / 右袖独立编辑，支持颜色切换、相对坐标和 3D 同步预览。"],download:["OMS / POD 设计器 / 下载中心","下载中心","卖家可查看统一生成的四角度高清母版，并按平台即时转换下载规格后打包导出 ZIP。"],flow:["OMS / POD 设计器 / OMS Flow","订单匹配状态","演示从方案匹配到印刷文件生成、订单状态更新的数据主链路。"],podProducts:["OMS / POD 商品","POD 商品管理","按最新 PRD 口径创建和管理 POD商品：固定款可直接复用现有设计，也可从底板开始新建设计；定制款使用空白设计，并自动带出已关联的 POD产品。"],baseTemplates:["OMS / POD / 底板管理","底板管理","创建和管理底板，关联系统内置 3D 模型，选择适用颜色/尺码，并基于 3D 模型查看锁定印刷区域和 360° 预览。"]};
+const faceMeta={front:{label:"正面",code:"F"},back:{label:"背面",code:"B"},left_sleeve:{label:"左袖",code:"LS"},right_sleeve:{label:"右袖",code:"RS"}}; const pages={adminPodCatalogs:["ADMIN / POD / 产品管理","POD 产品管理（ADMIN）","查看所有客户的 POD 产品，并为产品关联底板。关联后卖家可在 OMS 端看到该底板并用于创建设计方案和 POD 商品。"],podCatalogs:["OMS / POD / 我的产品","我的 POD 产品","管理当前公司的 POD 产品，维护颜色/尺码扩展属性。底板关联由 Admin 统一管理。"],scheme:["OMS / POD 设计方案","设计方案中心","管理可复用的设计方案，为底板创建独立设计。方案在创建POD商品时被引用。"],designer:["OMS / POD 设计器 / Designer","多面设计器","按 PRD 的多区域设计器布局还原：正面 / 背面 / 左袖 / 右袖独立编辑，支持颜色切换、相对坐标和 3D 同步预览。"],download:["OMS / POD 设计器 / 下载中心","下载中心","卖家可查看统一生成的四角度高清母版，并按平台即时转换下载规格后打包导出 ZIP。"],flow:["OMS / POD 设计器 / OMS Flow","订单匹配状态","演示从方案匹配到印刷文件生成、订单状态更新的数据主链路。"],podProducts:["OMS / POD 商品","POD 商品管理","按最新 PRD 口径创建和管理 POD商品：固定款可直接复用现有设计，也可从底板开始新建设计；定制款使用空白设计，并自动带出已关联的 POD产品。"],baseTemplates:["ADMIN / POD / 底板管理","底板管理（ADMIN）","创建和管理底板，关联系统内置 3D 模型，选择适用颜色/尺码，并为客户 POD 产品关联底板。关联后卖家可在 OMS 端看到该底板。"]};
 const downloadPlatforms={TEMU:{label:"TEMU",resolution:"1600 × 1600px",format:"JPG/PNG",background:"纯白背景",note:"下载时从 2400 透明 PNG 母版即时缩放并加白底，适合作为上架主图"},TikTok:{label:"TikTok Shop",resolution:"1200 × 1200px",format:"JPG/PNG",background:"纯白背景",note:"下载时直接做轻量缩放和背景转换，适合快速比较短视频电商规格"},Amazon:{label:"Amazon",resolution:"2000 × 2000px",format:"JPG/PNG",background:"纯白背景",note:"保留更高分辨率细节，下载瞬间完成白底和格式转换"},HD:{label:"通用高清",resolution:"2400 × 2400px",format:"PNG",background:"透明背景",note:"直接下载原始母版文件，无需再次转换"}};
 const fixedAngles=[{id:"front",label:"正面",sub:"0° 正视",face:"front",rotation:0},{id:"back",label:"背面",sub:"180° 后视",face:"back",rotation:180},{id:"left",label:"左侧",sub:"90° 左视",face:"left_sleeve",rotation:90},{id:"right",label:"右侧",sub:"-90° 右视",face:"right_sleeve",rotation:-90}];
 const shirt={White:"#f6f7f9",Gray:"#c8ced8",Black:"#303744",Red:"#d35b5b",Navy:"#2d4263",Beige:"#d8c3a5",Pink:"#d7a6b8",Green:"#6f8f72"}; const items=[{sku:"CT-WHT-XS",product:"Classic Tee",color:"White",size:"XS",id:1001},{sku:"CT-WHT-S",product:"Classic Tee",color:"White",size:"S",id:1002},{sku:"CT-WHT-M",product:"Classic Tee",color:"White",size:"M",id:1003},{sku:"CT-WHT-L",product:"Classic Tee",color:"White",size:"L",id:1004},{sku:"CT-WHT-XL",product:"Classic Tee",color:"White",size:"XL",id:1005},{sku:"CT-GRY-M",product:"Classic Tee",color:"Gray",size:"M",id:1103},{sku:"CT-GRY-L",product:"Classic Tee",color:"Gray",size:"L",id:1104},{sku:"CT-BLK-M",product:"Street Tee",color:"Black",size:"M",id:1203},{sku:"CT-BLK-L",product:"Street Tee",color:"Black",size:"L",id:1204},{sku:"CT-RED-M",product:"Holiday Tee",color:"Red",size:"M",id:1303},{sku:"CT-RED-L",product:"Holiday Tee",color:"Red",size:"L",id:1304}];
@@ -1110,6 +1213,8 @@ const state={view:"podProducts",schemeId:"DS-001",face:"front",size:"M",color:"G
   nsSelectedBase:null, nsBaseSearch:"", nsCategoryFilter:"ALL", nsSourceFilter:"ALL",
   // POD商品选中状态
   podProductSelected:[],
+  // Admin 批量关联底板
+  adminBindSelected:[], adminBindTargetBt:null,
 };
 
 // =============================================
@@ -2417,11 +2522,12 @@ function openBaseTemplateSkuLink(id){
   // 已关联列表
   renderBtLinkedSkuList(id);
   // 初始化搜索条件
+  if($("btSkuFilterCompany")) $("btSkuFilterCompany").value="";
   $("btSkuFilterCategory").value="";
   $("btSkuSearchInput").value="";
   $("btSkuFilterStatus").value="unlinked";
   // 搜索结果清空
-  $("btSkuSearchBody").innerHTML=`<tr><td colspan="7"><div class="emptyState" style="padding:12px">请选择品类或输入关键词搜索底衫 SKU</div></td></tr>`;
+  $("btSkuSearchBody").innerHTML=`<tr><td colspan="7"><div class="emptyState" style="padding:12px">请选择客户或输入关键词搜索 POD 产品</div></td></tr>`;
   $("btSelectedCount").textContent="0";
   $("baseTemplateSkuLinkOv").classList.add("show");
 }
@@ -2438,7 +2544,7 @@ function renderBtLinkedSkuList(btId){
     $("btLinkedSkuList").innerHTML=`<div class="emptyState" style="padding:12px">暂无已关联的 SKU</div>`;
     return;
   }
-  $("btLinkedSkuList").innerHTML=`<div class="table"><table><thead><tr><th>Customer SKU</th><th>产品名称</th><th>品类</th><th>颜色</th><th>尺码</th><th></th></tr></thead><tbody>${linked.map((s,i)=>`<tr><td><span style="font-family:monospace;font-size:12px">${s.sku}</span></td><td>${s.name}</td><td><span class="miniChip">${s.category||"-"}</span></td><td><span class="miniChip" style="background:var(--p10);color:var(--p)">${s.color}</span></td><td>${s.size}</td><td style="text-align:right"><button class="btn txt" style="height:28px;padding:0 8px;font-size:12px;color:var(--bad)" onclick="btUnlinkSku('${btId}','${i}')">解除</button></td></tr>`).join("")}</tbody></table></div>`;
+  $("btLinkedSkuList").innerHTML=`<div class="table"><table><thead><tr><th>Company ID</th><th>Customer SKU</th><th>产品名称</th><th>颜色</th><th>尺码</th><th></th></tr></thead><tbody>${linked.map((s,i)=>`<tr><td><b>${s.companyId||"-"}</b></td><td><span style="font-family:monospace;font-size:12px">${s.sku}</span></td><td>${s.name}</td><td><span class="miniChip">${s.color}</span></td><td>${s.size}</td><td style="text-align:right"><button class="btn txt" style="height:28px;padding:0 8px;font-size:12px;color:var(--bad)" onclick="btUnlinkSku('${btId}','${i}')">解除</button></td></tr>`).join("")}</tbody></table></div>`;
 }
 function btUnlinkSku(btId,idx){
   const linked=baseTemplateSkuLinks[btId]||[];
@@ -2446,8 +2552,13 @@ function btUnlinkSku(btId,idx){
   baseTemplateSkuLinks[btId]=linked;
   const bt=baseTemplates.find(x=>x.id===btId);
   if(bt) bt.linkedSkuCount=linked.length;
+  // 清除 podCatalogList 中对应产品的 baseTemplateId
+  if(removed[0]){
+    const catItem=podCatalogList.find(x=>x.customerSku===removed[0].sku);
+    if(catItem) catItem.baseTemplateId="";
+  }
   renderBtLinkedSkuList(btId);
-  toast(`已解除 SKU「${removed[0]?.sku||""}」的关联`);
+  toast(`已解除产品「${removed[0]?.sku||""}」的关联`);
 }
 
 // =============================================
@@ -2863,79 +2974,62 @@ state.btSkuLinkSelections={}; // {sku: {sku, color, size}}
 
 function searchBtSku(){
   const kw=($("btSkuSearchInput")?.value||"").trim().toLowerCase();
+  const companyFilter=$("btSkuFilterCompany")?.value||"";
   const categoryFilter=$("btSkuFilterCategory")?.value||"";
   const statusFilter=$("btSkuFilterStatus")?.value||"unlinked";
   const btId=state.btSkuLinkId;
   const linked=(baseTemplateSkuLinks[btId]||[]);
   const linkedSkus=new Set(linked.map(x=>x.sku));
-  let results=allGarmentSkus.filter(s=>{
+  // 从 podCatalogList（所有客户的 POD 产品）中搜索
+  let results=podCatalogList.filter(s=>{
+    if(companyFilter&&String(s.companyId)!==companyFilter) return false;
     if(categoryFilter&&s.category!==categoryFilter) return false;
-    if(kw&&!s.sku.toLowerCase().includes(kw)&&!s.name.toLowerCase().includes(kw)) return false;
+    if(kw&&!s.customerSku.toLowerCase().includes(kw)&&!s.productName.toLowerCase().includes(kw)) return false;
     return true;
   });
-  if(statusFilter==="unlinked") results=results.filter(s=>!linkedSkus.has(s.sku));
+  if(statusFilter==="unlinked") results=results.filter(s=>!linkedSkus.has(s.customerSku));
   $("btSkuSearchBody").innerHTML=results.length?results.map(s=>{
-    const alreadyLinked=linkedSkus.has(s.sku);
-    const selection=state.btSkuLinkSelections[s.sku]||{};
+    const alreadyLinked=linkedSkus.has(s.customerSku);
+    const selection=state.btSkuLinkSelections[s.customerSku]||{};
     const checked=selection.selected||alreadyLinked?"checked":"";
     const disabled=alreadyLinked?"disabled":"";
-    // 构建颜色选择下拉框
-    const colorSelect=alreadyLinked?`<span class="miniChip">${linked.find(x=>x.sku===s.sku)?.color||"-"}</span>`:
-      `<select class="select" style="width:100px;padding:4px 8px;font-size:12px" onchange="btUpdateSkuAttr('${s.sku}','color',this.value)" ${!selection.selected?"disabled":""}>
-        <option value="">选择颜色</option>
-        ${availableColors.map(c=>`<option value="${c}" ${selection.color===c?"selected":""}>${c}</option>`).join("")}
-      </select>`;
-    // 构建尺码选择下拉框
-    const sizeSelect=alreadyLinked?`<span>${linked.find(x=>x.sku===s.sku)?.size||"-"}</span>`:
-      `<select class="select" style="width:90px;padding:4px 8px;font-size:12px" onchange="btUpdateSkuAttr('${s.sku}','size',this.value)" ${!selection.selected?"disabled":""}>
-        <option value="">选择尺码</option>
-        ${availableSizes.map(sz=>`<option value="${sz}" ${selection.size===sz?"selected":""}>${sz}</option>`).join("")}
-      </select>`;
     return `<tr>
-      <td><input type="checkbox" class="skuChoice" value="${s.sku}" ${checked} ${disabled} onchange="btToggleSkuSelection('${s.sku}',this.checked)" /></td>
-      <td><span style="font-family:monospace;font-size:12px">${s.sku}</span></td>
-      <td>${s.name}</td>
-      <td><span class="miniChip">${s.category}</span></td>
-      <td>${colorSelect}</td>
-      <td>${sizeSelect}</td>
+      <td><input type="checkbox" class="skuChoice" value="${s.customerSku}" ${checked} ${disabled} onchange="btToggleSkuSelection('${s.customerSku}',this.checked)" /></td>
+      <td><b>${s.companyId}</b></td>
+      <td><span style="font-family:monospace;font-size:12px">${s.customerSku}</span></td>
+      <td>${s.productName}</td>
+      <td><span class="miniChip">${s.color}</span></td>
+      <td>${s.size}</td>
       <td>${alreadyLinked?'<span class="tag ok" style="font-size:11px">已关联</span>':'<span class="tag soft" style="font-size:11px">未关联</span>'}</td>
     </tr>`;
-  }).join(""):`<tr><td colspan="7"><div class="emptyState" style="padding:12px">没有搜索到匹配的 SKU</div></td></tr>`;
+  }).join(""):`<tr><td colspan="7"><div class="emptyState" style="padding:12px">没有搜索到匹配的 POD 产品</div></td></tr>`;
 }
 
-function btUpdateSkuAttr(sku, attr, value){
-  if(!state.btSkuLinkSelections[sku]) state.btSkuLinkSelections[sku]={sku,selected:true};
-  state.btSkuLinkSelections[sku][attr]=value;
-}
 function btToggleSkuSelection(sku,checked){
   if(checked){
-    state.btSkuLinkSelections[sku]={sku,selected:true,color:"",size:""};
+    state.btSkuLinkSelections[sku]={sku,selected:true};
   } else {
     delete state.btSkuLinkSelections[sku];
   }
-  // 重新渲染搜索结果以更新颜色/尺码选择器的可用状态
-  searchBtSku();
-  // 更新计数
   const selectedCount=Object.values(state.btSkuLinkSelections).filter(x=>x.selected).length;
   $("btSelectedCount").textContent=selectedCount;
 }
 function confirmBtSkuLink(){
   const btId=state.btSkuLinkId;
   const selections=Object.values(state.btSkuLinkSelections).filter(x=>x.selected);
-  if(!selections.length) return toast("请先选择要关联的 SKU"),false;
-  // 验证每个选中的SKU都指定了颜色和尺码
-  const incomplete=selections.filter(s=>!s.color||!s.size);
-  if(incomplete.length) return toast(`请为选中的 ${incomplete.length} 个 SKU 指定颜色和尺码`),false;
-  
+  if(!selections.length) return toast("请先选择要关联的产品"),false;
+
   const linked=baseTemplateSkuLinks[btId]||[];
   const linkedSkus=new Set(linked.map(x=>x.sku));
   let added=0;
   selections.forEach(sel=>{
     if(!linkedSkus.has(sel.sku)){
-      const skuData=allGarmentSkus.find(x=>x.sku===sel.sku);
-      if(skuData){
-        // 将颜色/尺码保存到关联记录中
-        linked.push({...skuData,color:sel.color,size:sel.size});
+      // 从 podCatalogList 查找产品数据（颜色/尺码已在产品上）
+      const catItem=podCatalogList.find(x=>x.customerSku===sel.sku);
+      if(catItem){
+        linked.push({sku:catItem.customerSku, name:catItem.productName, category:catItem.category, color:catItem.color, size:catItem.size, companyId:catItem.companyId});
+        // 同时回写产品的 baseTemplateId
+        catItem.baseTemplateId=btId;
         added++;
       }
     }
@@ -2956,12 +3050,17 @@ function confirmBtSkuLink(){
 // POD产品主数据管理
 // =============================================
 const podCatalogList=[
-  {catalogId:"CAT-1001",customerSku:"TSHIRT-BLK-M",productName:"Heavy Cotton Tee",category:"T-Shirt",color:"Black",size:"M",status:"active",baseTemplateId:"BT-00001",weight:"0.24",length:"32",width:"25",height:"2",declareValue:"8.50",description:"经典圆领纯棉 T 恤，适合正反面与袖口印刷。",image:"tee_black_front.jpg",barcodePrintedAt:"2026-03-30 10:12",referencedGoods:2},
-  {catalogId:"CAT-1002",customerSku:"TSHIRT-WHT-L",productName:"Heavy Cotton Tee",category:"T-Shirt",color:"White",size:"L",status:"active",baseTemplateId:"BT-00001",weight:"0.25",length:"33",width:"26",height:"2",declareValue:"8.50",description:"基础白色款，适合固定设计和空白设计商品。",image:"tee_white_front.jpg",barcodePrintedAt:"2026-03-29 15:40",referencedGoods:3},
-  {catalogId:"CAT-1003",customerSku:"HOODIE-GRY-XL",productName:"Pullover Hoodie",category:"Hoodie",color:"Gray",size:"XL",status:"active",baseTemplateId:"BT-00002",weight:"0.63",length:"40",width:"32",height:"5",declareValue:"12.80",description:"加绒连帽卫衣，适合正背双面印刷。",image:"hoodie_gray_front.jpg",barcodePrintedAt:"2026-03-27 11:20",referencedGoods:1},
-  {catalogId:"CAT-1004",customerSku:"CAP-NVY-OS",productName:"Baseball Cap",category:"Cap",color:"Navy",size:"OS",status:"inactive",baseTemplateId:"",weight:"0.11",length:"18",width:"18",height:"12",declareValue:"5.40",description:"六片棒球帽，等待关联帽类底板。",image:"cap_navy_front.jpg",barcodePrintedAt:"",referencedGoods:0},
-  {catalogId:"CAT-1005",customerSku:"TOTE-BEI-ONE",productName:"Canvas Tote Bag",category:"Tote Bag",color:"Beige",size:"ONE",status:"active",baseTemplateId:"",weight:"0.29",length:"38",width:"34",height:"2",declareValue:"6.20",description:"帆布袋空白品，适合大面积正反面设计。",image:"tote_beige_front.jpg",barcodePrintedAt:"2026-03-25 09:10",referencedGoods:0},
-  {catalogId:"CAT-1006",customerSku:"TSHIRT-RED-S",productName:"Street Tee",category:"T-Shirt",color:"Red",size:"S",status:"active",baseTemplateId:"BT-00004",weight:"0.22",length:"30",width:"23",height:"2",declareValue:"8.90",description:"街头版型红色短袖，适合胸前主图设计。",image:"tee_red_front.jpg",barcodePrintedAt:"2026-03-24 17:32",referencedGoods:1}
+  {catalogId:"CAT-1001",companyId:101,customerSku:"TSHIRT-BLK-M",productName:"Heavy Cotton Tee",category:"T-Shirt",color:"Black",size:"M",status:"active",baseTemplateId:"BT-00001",weight:"0.24",length:"32",width:"25",height:"2",declareValue:"8.50",description:"经典圆领纯棉 T 恤，适合正反面与袖口印刷。",image:"tee_black_front.jpg",barcodePrintedAt:"2026-03-30 10:12",referencedGoods:2},
+  {catalogId:"CAT-1002",companyId:101,customerSku:"TSHIRT-WHT-L",productName:"Heavy Cotton Tee",category:"T-Shirt",color:"White",size:"L",status:"active",baseTemplateId:"BT-00001",weight:"0.25",length:"33",width:"26",height:"2",declareValue:"8.50",description:"基础白色款，适合固定设计和空白设计商品。",image:"tee_white_front.jpg",barcodePrintedAt:"2026-03-29 15:40",referencedGoods:3},
+  {catalogId:"CAT-1003",companyId:101,customerSku:"HOODIE-GRY-XL",productName:"Pullover Hoodie",category:"Hoodie",color:"Gray",size:"XL",status:"active",baseTemplateId:"BT-00002",weight:"0.63",length:"40",width:"32",height:"5",declareValue:"12.80",description:"加绒连帽卫衣，适合正背双面印刷。",image:"hoodie_gray_front.jpg",barcodePrintedAt:"2026-03-27 11:20",referencedGoods:1},
+  {catalogId:"CAT-1004",companyId:101,customerSku:"CAP-NVY-OS",productName:"Baseball Cap",category:"Cap",color:"Navy",size:"OS",status:"inactive",baseTemplateId:"",weight:"0.11",length:"18",width:"18",height:"12",declareValue:"5.40",description:"六片棒球帽，等待关联帽类底板。",image:"cap_navy_front.jpg",barcodePrintedAt:"",referencedGoods:0},
+  {catalogId:"CAT-1005",companyId:101,customerSku:"TOTE-BEI-ONE",productName:"Canvas Tote Bag",category:"Tote Bag",color:"Beige",size:"ONE",status:"active",baseTemplateId:"",weight:"0.29",length:"38",width:"34",height:"2",declareValue:"6.20",description:"帆布袋空白品，适合大面积正反面设计。",image:"tote_beige_front.jpg",barcodePrintedAt:"2026-03-25 09:10",referencedGoods:0},
+  {catalogId:"CAT-1006",companyId:101,customerSku:"TSHIRT-RED-S",productName:"Street Tee",category:"T-Shirt",color:"Red",size:"S",status:"active",baseTemplateId:"BT-00004",weight:"0.22",length:"30",width:"23",height:"2",declareValue:"8.90",description:"街头版型红色短袖，适合胸前主图设计。",image:"tee_red_front.jpg",barcodePrintedAt:"2026-03-24 17:32",referencedGoods:1},
+  {catalogId:"CAT-2001",companyId:205,customerSku:"XYZ-TEE-BLK-M",productName:"Premium Cotton Tee",category:"T-Shirt",color:"Black",size:"M",status:"active",baseTemplateId:"BT-00001",weight:"0.26",length:"33",width:"26",height:"2",declareValue:"9.50",description:"XYZ 高端棉质 T 恤。",image:"tee_black_front.jpg",barcodePrintedAt:"2026-04-01 09:00",referencedGoods:1},
+  {catalogId:"CAT-2002",companyId:205,customerSku:"XYZ-TEE-WHT-L",productName:"Premium Cotton Tee",category:"T-Shirt",color:"White",size:"L",status:"active",baseTemplateId:"BT-00001",weight:"0.27",length:"34",width:"27",height:"2",declareValue:"9.50",description:"XYZ 高端白色 T 恤。",image:"tee_white_front.jpg",barcodePrintedAt:"2026-04-01 09:10",referencedGoods:0},
+  {catalogId:"CAT-2003",companyId:205,customerSku:"XYZ-HOOD-GRY-L",productName:"Fleece Hoodie",category:"Hoodie",color:"Gray",size:"L",status:"active",baseTemplateId:"",weight:"0.60",length:"39",width:"31",height:"5",declareValue:"13.00",description:"XYZ 抓绒连帽卫衣，未关联底板。",image:"hoodie_gray_front.jpg",barcodePrintedAt:"",referencedGoods:0},
+  {catalogId:"CAT-3001",companyId:318,customerSku:"QS-TEE-NVY-S",productName:"Classic Round Neck",category:"T-Shirt",color:"Navy",size:"S",status:"active",baseTemplateId:"",weight:"0.23",length:"31",width:"24",height:"2",declareValue:"7.80",description:"Quick Style 经典圆领，等待关联底板。",image:"tee_navy_front.jpg",barcodePrintedAt:"2026-04-02 14:20",referencedGoods:0},
+  {catalogId:"CAT-3002",companyId:318,customerSku:"QS-TEE-NVY-M",productName:"Classic Round Neck",category:"T-Shirt",color:"Navy",size:"M",status:"active",baseTemplateId:"",weight:"0.24",length:"32",width:"25",height:"2",declareValue:"7.80",description:"Quick Style 经典圆领中码。",image:"tee_navy_front.jpg",barcodePrintedAt:"2026-04-02 14:22",referencedGoods:0}
 ];
 
 function getBaseTemplateNameById(id){
@@ -2992,6 +3091,8 @@ function getFilteredPodCatalogs(){
   const category=$("podCatalogCategoryFilter")?.value||"ALL";
   const status=$("podCatalogStatusFilter")?.value||"ALL";
   return podCatalogList.filter(item=>{
+    // OMS 端：仅显示当前公司的产品
+    if(item.companyId!==DEMO_OMS_COMPANY_ID) return false;
     if(category!=="ALL"&&item.category!==category) return false;
     if(status!=="ALL"&&item.status!==status) return false;
     if(keyword&&!`${item.customerSku} ${item.productName} ${item.color} ${item.size}`.toLowerCase().includes(keyword)) return false;
@@ -3054,6 +3155,129 @@ function resetPodCatalogFilter(){
 
 function triggerPodCatalogImport(){ toast("Demo：下载导入模板并上传 POD产品 主数据文件"); }
 function triggerPodCatalogExport(){ toast(`Demo：导出 ${getFilteredPodCatalogs().length} 条 POD产品 数据`); }
+
+// =============================================
+// ADMIN: 全量 POD 产品管理
+// =============================================
+const DEMO_OMS_COMPANY_ID=101;
+
+function getFilteredAdminPodCatalogs(){
+  const companyId=($("adminPcCompanyFilter")?.value||"ALL");
+  const keyword=($("adminPcSearchInput")?.value||"").trim().toLowerCase();
+  const category=$("adminPcCategoryFilter")?.value||"ALL";
+  const bind=$("adminPcBindFilter")?.value||"ALL";
+  return podCatalogList.filter(item=>{
+    if(companyId!=="ALL"&&String(item.companyId)!==companyId) return false;
+    if(category!=="ALL"&&item.category!==category) return false;
+    if(bind==="bound"&&!item.baseTemplateId) return false;
+    if(bind==="unbound"&&item.baseTemplateId) return false;
+    if(keyword&&!`${item.companyId} ${item.customerSku} ${item.productName} ${item.color} ${item.size}`.toLowerCase().includes(keyword)) return false;
+    return true;
+  });
+}
+
+function renderAdminPodCatalogList(){
+  const tbody=$("adminPcBody");
+  if(!tbody) return;
+  const filtered=getFilteredAdminPodCatalogs();
+  tbody.innerHTML=filtered.length?filtered.map(item=>`
+    <tr>
+      <td><input type="checkbox" data-admin-pc="${item.catalogId}" /></td>
+      <td><b>${item.companyId}</b></td>
+      <td><b>${item.customerSku}</b></td>
+      <td>${item.productName}</td>
+      <td><span class="miniChip">${item.color}</span></td>
+      <td>${item.size}</td>
+      <td>${formatCatalogWeight(item)}</td>
+      <td>${item.status==="active"?'<span class="tag ok">Active</span>':'<span class="tag soft">Inactive</span>'}</td>
+      <td>${item.baseTemplateId?`<a href="#" onclick="setView('baseTemplates');return false;" style="color:var(--p);text-decoration:underline">${getBaseTemplateNameById(item.baseTemplateId)}</a>`:`<span class="tag warn">未关联</span>`}</td>
+      <td style="text-align:right"><button class="btn sec" style="height:30px;padding:0 10px" onclick="toast('Admin: 查看产品 ${item.customerSku} 详情')">查看</button></td>
+    </tr>
+  `).join(""):`<tr><td colspan="10"><div class="emptyState">当前筛选条件下没有 POD产品。</div></td></tr>`;
+}
+
+function filterAdminPodCatalogs(){ renderAdminPodCatalogList(); }
+function resetAdminPodCatalogFilter(){
+  if($("adminPcCompanyFilter")) $("adminPcCompanyFilter").value="ALL";
+  if($("adminPcSearchInput")) $("adminPcSearchInput").value="";
+  if($("adminPcCategoryFilter")) $("adminPcCategoryFilter").value="ALL";
+  if($("adminPcBindFilter")) $("adminPcBindFilter").value="ALL";
+  renderAdminPodCatalogList();
+  toast("筛选已重置");
+}
+function toggleAllAdminPodCatalogs(checked){
+  document.querySelectorAll('[data-admin-pc]').forEach(cb=>cb.checked=checked);
+}
+function openAdminBindModal(){
+  const checked=[...document.querySelectorAll('[data-admin-pc]:checked')].map(cb=>cb.dataset.adminPc);
+  if(!checked.length){ toast("请先勾选要关联底板的产品"); return; }
+  state.adminBindSelected=checked;
+  state.adminBindTargetBt=null;
+  $("adminBindCount").textContent=checked.length;
+  // 渲染已选产品列表
+  const items=podCatalogList.filter(x=>checked.includes(x.catalogId));
+  $("adminBindSelectedList").innerHTML=`<div class="table"><table><thead><tr><th>Company ID</th><th>Customer SKU</th><th>产品名称</th><th>颜色</th><th>尺码</th><th>当前底板</th></tr></thead><tbody>${items.map(s=>`<tr><td><b>${s.companyId}</b></td><td style="font-family:monospace;font-size:12px">${s.customerSku}</td><td>${s.productName}</td><td>${s.color}</td><td>${s.size}</td><td>${s.baseTemplateId?getBaseTemplateNameById(s.baseTemplateId):'<span class="tag warn">未关联</span>'}</td></tr>`).join("")}</tbody></table></div>`;
+  // 渲染底板列表
+  if($("adminBindBtCategory")) $("adminBindBtCategory").value="ALL";
+  if($("adminBindBtSearch")) $("adminBindBtSearch").value="";
+  renderAdminBindBaseList();
+  $("adminBindBaseOv").classList.add("show");
+}
+function closeAdminBindBase(){
+  $("adminBindBaseOv").classList.remove("show");
+  state.adminBindSelected=[];
+  state.adminBindTargetBt=null;
+}
+function renderAdminBindBaseList(){
+  const container=$("adminBindBaseCards");
+  if(!container) return;
+  const category=$("adminBindBtCategory")?.value||"ALL";
+  const kw=($("adminBindBtSearch")?.value||"").trim().toLowerCase();
+  const filtered=baseTemplates.filter(bt=>{
+    if(bt.status==="archived") return false;
+    if(category!=="ALL"&&bt.category!==category) return false;
+    if(kw&&!bt.name.toLowerCase().includes(kw)&&!bt.id.toLowerCase().includes(kw)) return false;
+    return true;
+  });
+  container.innerHTML=filtered.length?filtered.map(bt=>{
+    const isSelected=state.adminBindTargetBt===bt.id;
+    const faceLabels=bt.faces.map(f=>btFaceShort[f]||f).join("/");
+    return `<div class="skuOptionCard ${isSelected?"active":""}" onclick="state.adminBindTargetBt='${bt.id}';renderAdminBindBaseList()">
+      <input type="radio" name="adminBindBt" class="skuChoice" ${isSelected?"checked":""} />
+      <div style="flex:1">
+        <b>${bt.name}</b>
+        <div class="sub" style="margin-top:4px">${bt.id} · ${bt.category} · ${faceLabels} · 已关联 ${bt.linkedSkuCount||0} 个产品</div>
+      </div>
+    </div>`;
+  }).join(""):`<div class="emptyState" style="padding:12px">没有匹配的底板</div>`;
+}
+function confirmAdminBindBase(){
+  const btId=state.adminBindTargetBt;
+  if(!btId){ toast("请选择目标底板"); return; }
+  const bt=baseTemplates.find(x=>x.id===btId);
+  if(!bt) return;
+  const linked=baseTemplateSkuLinks[btId]||[];
+  const linkedSkus=new Set(linked.map(x=>x.sku));
+  let added=0;
+  state.adminBindSelected.forEach(catalogId=>{
+    const catItem=podCatalogList.find(x=>x.catalogId===catalogId);
+    if(catItem&&!linkedSkus.has(catItem.customerSku)){
+      linked.push({sku:catItem.customerSku, name:catItem.productName, category:catItem.category, color:catItem.color, size:catItem.size, companyId:catItem.companyId});
+      linkedSkus.add(catItem.customerSku);
+      catItem.baseTemplateId=btId;
+      added++;
+    }
+  });
+  baseTemplateSkuLinks[btId]=linked;
+  bt.linkedSkuCount=linked.length;
+  bt.colors=[...new Set(linked.map(x=>x.color))].filter(Boolean);
+  bt.sizes=[...new Set(linked.map(x=>x.size))].filter(Boolean);
+  closeAdminBindBase();
+  renderAdminPodCatalogList();
+  renderBaseTemplateList();
+  toast(`已将 ${added} 个产品关联到底板「${bt.name}」`);
+}
+function exportAdminPodCatalogs(){ toast(`Demo：导出 ${getFilteredAdminPodCatalogs().length} 条全量 POD 产品数据`); }
 function triggerPodCatalogBarcodePrint(){
   const selected=podCatalogList.filter(item=>state.podCatalogSelected.includes(item.catalogId));
   if(!selected.length) return toast("请先勾选需要打印条码的 POD产品");
@@ -4488,7 +4712,7 @@ function renderWms(){
  if($("wmsHeatTaskView")) $("wmsHeatTaskView").innerHTML=`<div class="taskLayout"><div class="stack"><div class="card" style="padding:16px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="sectionLabel" style="margin-bottom:12px">任务信息</div><h2 style="margin:0">热压任务 #${task.taskId}</h2><div class="sub" style="margin-top:6px">订单：${task.order} · Bin：${task.bin} · 货架：${task.rack} · 热压机：${task.press}</div></div><span class="tag info">${completedFaces}/${task.faces.length} 面已完成</span></div><div class="taskLayout" style="margin-top:14px"><div class="mockCard">${buildMockup(task,taskFace?taskFace.key:task.faces[0].key)}</div><div class="softCard"><div class="summaryRow"><span>设计方案</span><b>${task.scheme}</b></div><div class="summaryRow"><span>空白品</span><b>${task.blankSku}</b></div><div class="summaryRow"><span>当前待热压面</span><b>${taskFace?wmsFaceLabel(taskFace.key):'全部完成'}</b></div><div class="summaryRow"><span>当前热压参数</span><b>${taskFace?taskFace.heat:'待提交质检'}</b></div><div class="summaryRow"><span>操作规则</span><b>从 Bin 直接取膜 + 衣服</b></div></div></div><div class="sectionLabel" style="margin-top:16px">面热压进度</div><div class="faceMatrix" style="margin-top:14px">${task.faces.map((face,index)=>`<div class="faceRow ${face.status==='pressed'?'done':taskFace&&taskFace.key===face.key?'current':''}"><div><span class="tag ${face.status==='pressed'?'ok':taskFace&&taskFace.key===face.key?'info':'soft'}">${index+1}</span></div><div><b>${wmsFaceLabel(face.key)}</b><div class="sub">${face.file}<br/>批次位置：${face.batchPos}</div></div><div><span class="miniChip">${face.size}</span><div class="sub" style="margin-top:6px">${face.heat}</div></div><div><span class="tag ${faceStatusTone(face.status)}">${faceStatusLabel(face.status)}</span><div class="sub" style="margin-top:6px">${face.pressPosition}</div></div></div>`).join("")}</div><div class="sectionLabel" style="margin-top:16px">热压操作</div><div class="actionGroup" style="margin-top:14px"><button class="btn sec" onclick="scanHeatOrder()">扫码匹配订单</button><button class="btn sec" onclick="scanHeatFilm()">扫码匹配膜片</button><button class="btn pri" onclick="completeCurrentHeatFace()" ${taskFace?'':'disabled'}>完成当前面</button></div></div></div><div class="card stickyCard" style="padding:16px"><div class="sectionLabel" style="margin-bottom:14px">质检操作</div><h3 style="margin:0 0 10px">扫描与质检</h3><div class="scanStatus"><div class="scanPill ${state.wmsHeatScanOrder?'ok':''}"><span>订单条码复核</span><b>${state.wmsHeatScanOrder?task.orderBarcode:'待扫码'}</b></div><div class="scanPill ${state.wmsHeatScanFilm?'ok':''}"><span>膜条码复核</span><b>${state.wmsHeatScanFilm&&taskFace?taskFace.barcode:'待扫码'}</b></div></div><div class="qcGrid" style="margin-top:14px"><label><input type="checkbox" ${state.wmsQcChecks.position?'checked':''} onchange="toggleQcCheck('position')" /><span>图案位置偏差 ≤ 5mm</span></label><label><input type="checkbox" ${state.wmsQcChecks.color?'checked':''} onchange="toggleQcCheck('color')" /><span>颜色饱和度正常，无明显色差</span></label><label><input type="checkbox" ${state.wmsQcChecks.integrity?'checked':''} onchange="toggleQcCheck('integrity')" /><span>图案完整，无缺角 / 断裂 / 气泡</span></label><label><input type="checkbox" ${state.wmsQcChecks.peel?'checked':''} onchange="toggleQcCheck('peel')" /><span>PET 膜揭除完整，无残留</span></label><label><input type="checkbox" ${state.wmsQcChecks.garment?'checked':''} onchange="toggleQcCheck('garment')" /><span>衣物无烫伤、污染或变形</span></label><label><input type="checkbox" ${state.wmsQcChecks.barcode?'checked':''} onchange="toggleQcCheck('barcode')" /><span>订单条码与膜条码匹配一致</span></label></div><div class="warnbox" style="margin-top:14px">Fail 会把失败面退回膜任务 / Film Pre-Pick 链路，Pass 会直接进入 Pack 流程。</div><div class="actionGroup" style="margin-top:14px"><button class="btn danger" onclick="submitHeatQc(false)">提交 Fail（重印）</button><button class="btn pri" onclick="submitHeatQc(true)">提交 Pass</button></div></div></div>`;
 }
 function render(){
-try{ renderScheme(); renderList(); renderDesigner(); renderDownload(); renderFlow(); renderPodCatalogList(); renderBaseTemplateList(); renderPodProductList(); renderModals() }catch(e){ console.error("render error:", e) }
+try{ renderScheme(); renderList(); renderDesigner(); renderDownload(); renderFlow(); renderPodCatalogList(); renderAdminPodCatalogList(); renderBaseTemplateList(); renderPodProductList(); renderModals() }catch(e){ console.error("render error:", e) }
 }
 document.addEventListener("pointermove",e=>{ dragMove(e); rotateMove(e); stagePanMove(e); });
 document.addEventListener("pointerup",()=>{ endDrag(); endRotate(); endStagePan(); });
