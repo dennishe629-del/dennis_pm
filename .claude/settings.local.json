@@ -53,7 +53,18 @@
       "Bash(powershell -Command ':*)",
       "Bash(git add:*)",
       "Bash(git commit -m ':*)",
-      "Bash(grep -l \"HandlingFee\\\\|OperationFee\\\\|handling_fee\\\\|operation\" /d/code/Code_Repository/app.gaatu.com/app/Modules/DB/APP/Repositories/*.php)"
+      "Bash(grep -l \"HandlingFee\\\\|OperationFee\\\\|handling_fee\\\\|operation\" /d/code/Code_Repository/app.gaatu.com/app/Modules/DB/APP/Repositories/*.php)",
+      "Bash(grep -A 100 \"CREATE TABLE IF NOT EXISTS \\\\`GT_Catalog\\\\`\" /d/Code_Repository/app.gaatu.com/app/Modules/DB/ERP/database/migrations/2025/01/2025_01_01_01_ERP2025010101.php)",
+      "Bash(find /d/Code_Repository/app.gaatu.com -path \"*Models*\" -name \"*.php\" -exec grep -l \"company_id\" {} \\\\;)",
+      "Bash(grep -A 200 \"CREATE TABLE IF NOT EXISTS \\\\`GT_Catalog\\\\`\" /d/Code_Repository/app.gaatu.com/app/Modules/DB/ERP/database/migrations/2025/01/2025_01_01_01_ERP2025010101.php)",
+      "Bash(grep -A 50 \"CREATE TABLE IF NOT EXISTS \\\\`GT_CatalogBundleBasic\\\\`\" /d/Code_Repository/app.gaatu.com/app/Modules/DB/ERP/database/migrations/2025/01/2025_01_01_01_ERP2025010101.php)",
+      "Bash(grep -r \"class.*Service\" /d/code/Code_Repository/app.gaatu.com/app/Modules/Integration/Amazon/Services/Sp/*.php)",
+      "Bash(grep -r \"OAuth\\\\|credential\\\\|token\" /d/code/Code_Repository/app.gaatu.com/app/Modules/Integration/Amazon/Repositories/Sp/*.php)",
+      "Bash(grep -r \"OAuth\\\\|token\\\\|credential\" /d/code/Code_Repository/app.gaatu.com/app/Modules/Integration/Shopify/Repositories/*.php)",
+      "Bash(ls Services/)",
+      "Bash(ls Repositories/)",
+      "Bash(ls Console/Commands/)",
+      "Bash(ls Models/)"
     ]
   }
 }
