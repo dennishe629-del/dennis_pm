@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POD 商品上架演示</title>
+<style>
+  :root{--primary:#3B82F6;--primary-dark:#2563EB;--primary-lighten:#EFF6FF;--sidebar-bg:#1A1F2E;--topbar-bg:#1E2330;--card-bg:#fff;--page-bg:#F9FAFB;--border:#E5E7EB;--table-header:#F9FAFB;--table-hover:#F3F4F6;--table-selected:#EFF6FF;--success:#10B981;--warning:#F59E0B;--error:#EF4444;--text-main:#1F2937;--text-sub:#6B7280;--font:-apple-system,'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif;--shadow:0 1px 3px rgba(0,0,0,.08)}
+  *{box-sizing:border-box}body{margin:0;background:var(--page-bg);color:var(--text-main);font:14px/1.5 var(--font)}button,input,select,textarea{font:inherit}
+  .sidebar{position:fixed;inset:0 auto 0 0;width:220px;background:var(--sidebar-bg);color:#E5E7EB;padding:18px 0;overflow:auto}.brand{padding:0 20px 18px;border-bottom:1px solid rgba(255,255,255,.08)}.brand-mark{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#3B82F6,#60A5FA);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;margin-bottom:12px}.brand h1{margin:0 0 4px;font-size:18px;color:#fff}.brand p{margin:0;font-size:12px;color:#9CA3AF}
+  .nav-label{padding:14px 20px 10px;font-size:12px;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em}.nav-item{width:100%;border:0;background:transparent;color:#E5E7EB;display:flex;justify-content:space-between;gap:12px;padding:10px 20px;cursor:pointer;text-align:left}.nav-item:hover{background:rgba(255,255,255,.05)}.nav-item.active{background:rgba(59,130,246,.12);border-left:3px solid var(--primary);padding-left:17px;color:#fff}.nav-sub{padding:8px 20px 0;font-size:12px;color:#9CA3AF}
+  .topbar{position:fixed;top:0;left:220px;right:0;height:64px;background:var(--topbar-bg);display:flex;align-items:center;gap:16px;padding:0 24px;z-index:20}.crumb{font-size:12px;color:#9CA3AF}
+  .content{margin-left:220px;padding:80px 24px 24px}.page{display:none}.page.active{display:block}.card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow)}.card+.card{margin-top:16px}.card-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.card-head h2{margin:0;font-size:18px;font-weight:500}.card-head p{margin:6px 0 0;color:var(--text-sub);font-size:13px}.card-body{padding:20px}
+  .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}.metric{padding:18px}.metric .k{color:var(--text-sub);font-size:12px;margin-bottom:8px}.metric .v{font-size:28px;font-weight:600;margin-bottom:6px}.metric .n{font-size:12px;color:var(--text-sub)}
+  .filters,.actions,.chips{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.filters{padding:16px 20px}.field{min-width:170px;flex:1 1 170px;position:relative}.field.grow{flex:1.6 1 260px}.field label{position:absolute;left:12px;top:-8px;padding:0 6px;background:#fff;font-size:12px;color:var(--text-sub)}.input,.select,.textarea{width:100%;min-height:40px;border:1px solid #D1D5DB;border-radius:6px;background:#fff;color:var(--text-main);padding:10px 12px}.textarea{min-height:110px;resize:vertical}.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(59,130,246,.1)}
+  .btn{min-height:36px;border-radius:6px;padding:0 16px;border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark)}.btn-secondary{background:#fff;color:#374151;border-color:#D1D5DB}.btn-secondary:hover{background:#F3F4F6}.btn-text{background:transparent;color:var(--primary);padding:0;min-height:auto}.btn[disabled]{opacity:.55;cursor:not-allowed}
+  .selection{padding:16px 20px;background:var(--primary-lighten);border-top:1px solid var(--border);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}.selection[hidden]{display:none}.selection strong{display:block;margin-bottom:4px}.selection p{margin:0;color:var(--text-sub);font-size:13px}.chip{min-height:28px;display:inline-flex;align-items:center;border-radius:16px;padding:0 10px;border:1px solid var(--border);background:#fff;color:var(--text-sub);font-size:12px}.chip.info{color:#1D4ED8;border-color:#BFDBFE;background:#EFF6FF}.chip.success{color:#065F46;border-color:#A7F3D0;background:#ECFDF5}.chip.warning{color:#92400E;border-color:#FCD34D;background:#FEF3C7}.chip.danger{color:#991B1B;border-color:#FECACA;background:#FEF2F2}
+  .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse}th{background:var(--table-header);color:var(--text-sub);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;padding:12px 16px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}td{padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:middle}tbody tr:hover{background:var(--table-hover)}tr.selected{background:var(--table-selected)}tr.hidden-row{display:none}.td-actions{text-align:right;white-space:nowrap}.td-actions .btn+.btn{margin-left:14px}
+  .thumb{width:60px;height:80px;border-radius:8px;border:1px solid rgba(17,24,39,.08);position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}.thumb:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 16%,rgba(255,255,255,.42),transparent 16%),linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.02) 42%,rgba(17,24,39,.12) 100%)}.thumb:after{content:attr(data-face);position:absolute;left:6px;bottom:6px;padding:2px 6px;border-radius:999px;background:rgba(17,24,39,.74);color:#fff;font-size:10px}
+  .summer-black{background:linear-gradient(135deg,#16181D,#3F444F 46%,#F59E0B 100%)}.summer-white{background:linear-gradient(135deg,#F8FAFC,#D6E6FF 44%,#3B82F6 100%)}.floral{background:linear-gradient(135deg,#FCE7F3,#FDBA74 55%,#A855F7 100%)}.urban{background:linear-gradient(135deg,#111827,#334155 48%,#22C55E 100%)}.coastal{background:linear-gradient(135deg,#DBEAFE,#A7F3D0 52%,#0EA5E9 100%)}
+  .tag{display:inline-flex;align-items:center;min-height:24px;border-radius:16px;padding:0 10px;font-size:12px;font-weight:600}.ok{background:#D1FAE5;color:#065F46}.warn{background:#FEF3C7;color:#92400E}.bad{background:#FEE2E2;color:#991B1B}.info{background:#DBEAFE;color:#1D4ED8}.muted{background:#F3F4F6;color:#6B7280}
+  .two-col{display:grid;grid-template-columns:minmax(0,1.35fr) 360px;gap:16px}.stack{display:grid;gap:16px}.note{padding:16px;border:1px solid var(--border);border-radius:8px;background:#fff}.note h4{margin:0 0 10px;font-size:14px}.note ul{margin:0;padding-left:18px;color:var(--text-sub)}.note li+li{margin-top:8px}
+  .stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.step{padding:12px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text-sub)}.step.active{background:#EFF6FF;border-color:#BFDBFE;color:var(--primary);font-weight:600}.step.done{background:#ECFDF5;border-color:#A7F3D0;color:#047857}
+  .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.full{grid-column:1/-1}.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.box{border:1px solid var(--border);border-radius:8px;background:#fff;padding:16px}.box strong{display:block;margin-bottom:8px}.box p{margin:0;color:var(--text-sub)}
+  .review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.review-item{border:1px solid var(--border);border-radius:8px;background:#F9FAFB;padding:14px}.review-item span{display:block;color:var(--text-sub);font-size:12px;margin-bottom:6px}.review-item strong{display:block;margin:0;font-size:14px}.check-list{display:grid;gap:10px}.check-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:#F9FAFB}.check-row span{color:var(--text-sub)}
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}.images{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.image{border:1px solid var(--border);border-radius:8px;background:#fff;overflow:hidden;position:relative}.image.selected{border-color:#93C5FD;box-shadow:0 0 0 3px rgba(59,130,246,.08)}.image.cover{border-color:#F59E0B;box-shadow:0 0 0 3px rgba(245,158,11,.18)}.image-cover-badge{position:absolute;top:10px;right:10px;z-index:2;display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;background:#F59E0B;color:#fff;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(245,158,11,.28)}.image-stage{height:200px;background:linear-gradient(180deg,#F8FAFC,#E5EDF8);display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--border)}.image-stage .thumb{width:110px;height:150px}.image-meta{padding:14px}.image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .foot{position:sticky;bottom:0;z-index:5;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 20px;background:rgba(255,255,255,.96);border-top:1px solid var(--border);backdrop-filter:blur(10px);border-radius:0 0 8px 8px}.subtle{color:var(--text-sub);font-size:12px}.state{padding:40px 20px;text-align:center;color:var(--text-sub)}.state h3{margin:0 0 8px;color:var(--text-main);font-size:18px}.skeleton{display:grid;gap:12px}.sk{height:52px;border-radius:8px;background:linear-gradient(90deg,#F3F4F6 25%,#E5E7EB 37%,#F3F4F6 63%);background-size:400% 100%;animation:shimmer 1.1s infinite}@keyframes shimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+  .toast{position:fixed;right:20px;bottom:20px;padding:12px 16px;border-radius:8px;background:#111827;color:#fff;box-shadow:0 8px 24px rgba(30,41,59,.12);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .18s,transform .18s;z-index:40}.toast.show{opacity:1;transform:translateY(0)}
+  @media (max-width:1260px){.metrics,.summary,.images,.two-col{grid-template-columns:1fr}}@media (max-width:920px){.sidebar{position:static;width:100%;height:auto}.topbar{position:static;left:0;height:auto;padding:16px;flex-direction:column;align-items:flex-start}.content{margin-left:0;padding:16px}.metrics,.form-grid,.stepper{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">POD</div>
+      <h1>ShipSage OMS</h1>
+      <p>POD 商品上架流程演示</p>
+    </div>
+    <div class="nav-label">POD</div>
+    <button class="nav-item active" data-page="products"><span>已设计商品</span><span>7</span></button>
+    <button class="nav-item"><span>设计方案</span><span class="subtle">beta</span></button>
+    <button class="nav-item"><span>底板模板</span><span class="subtle">28</span></button>
+    <div class="nav-label">上架</div>
+    <button class="nav-item" data-page="listings"><span>上架记录</span><span>4</span></button>
+  </aside>
+
+  <header class="topbar">
+    <div class="crumb" id="crumb">POD / 已设计商品</div>
+  </header>
+
+  <main class="content">
+    <section class="page active" id="productsPage">
+      <div class="card">
+        <div class="filters">
+          <div class="field grow"><label>关键词</label><input class="input" id="productKeyword" placeholder="商品名称 / SKU / 设计方案"></div>
+          <div class="field"><label>设计方案</label><select class="select" id="productScheme"><option value="">全部</option><option value="Summer Vibes">Summer Vibes</option><option value="Floral Series">Floral Series</option><option value="Urban Street">Urban Street</option></select></div>
+          <div class="field"><label>底板模板</label><select class="select" id="productBase"><option value="">全部</option><option value="Heavy Cotton Tee F/B">Heavy Cotton Tee F/B</option><option value="Cap Front">Cap Front</option></select></div>
+          <div class="field"><label>上架状态</label><select class="select" id="productStatus"><option value="">全部</option><option value="未上架">未上架</option><option value="已上架">已上架</option></select></div>
+          <button class="btn btn-primary" id="productSearch">搜索</button>
+          <button class="btn btn-secondary" id="productReset">重置</button>
+          <button class="btn btn-primary" id="publishSelected" disabled>发起上架</button>
+        </div>
+        <div class="selection" id="selectionBar" hidden>
+          <div>
+            <strong id="selectionTitle">已选 0 条商品记录</strong>
+            <p class="subtle" id="selectionHint">系统会按设计方案和底板模板自动合并后，再发起上架。</p>
+          </div>
+          <div class="actions">
+            <button class="btn btn-secondary" id="clearSelection">清空选择</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="productsRegion">
+          <table id="productsTable">
+            <thead><tr><th style="width:40px;"></th><th>预览</th><th>商品名称</th><th>设计方案</th><th>底板模板</th><th>颜色</th><th>尺码</th><th>SKU</th><th>已上架平台</th><th>上架状态</th></tr></thead>
+            <tbody>
+              <tr data-group="summer-tee" data-keyword="summer vibes tee summer vibes pod-ts-blk-s" data-scheme="Summer Vibes" data-base="Heavy Cotton Tee F/B" data-status="未上架"><td><input type="checkbox" class="rowCheck"></td><td><div class="thumb summer-black" data-face="正面"></div></td><td><strong>Summer Vibes Tee</strong></td><td>Summer Vibes</td><td>Heavy Cotton Tee F/B</td><td>Black</td><td>S</td><td>POD-TS-BLK-S</td><td>-</td><td><span class="tag muted">未上架</span></td></tr>
+              <tr data-group="summer-tee" data-keyword="summer vibes tee summer vibes pod-ts-blk-m" data-scheme="Summer Vibes" data-base="Heavy Cotton Tee F/B" data-status="未上架"><td><input type="checkbox" class="rowCheck"></td><td><div class="thumb summer-black" data-face="正面"></div></td><td><strong>Summer Vibes Tee</strong></td><td>Summer Vibes</td><td>Heavy Cotton Tee F/B</td><td>Black</td><td>M</td><td>POD-TS-BLK-M</td><td>-</td><td><span class="tag muted">未上架</span></td></tr>
+              <tr data-group="summer-tee" data-keyword="summer vibes tee summer vibes pod-ts-wht-s" data-scheme="Summer Vibes" data-base="Heavy Cotton Tee F/B" data-status="未上架"><td><input type="checkbox" class="rowCheck"></td><td><div class="thumb summer-white" data-face="正面"></div></td><td><strong>Summer Vibes Tee</strong></td><td>Summer Vibes</td><td>Heavy Cotton Tee F/B</td><td>White</td><td>S</td><td>POD-TS-WHT-S</td><td>-</td><td><span class="tag muted">未上架</span></td></tr>
+              <tr data-group="summer-tee" data-keyword="summer vibes tee summer vibes pod-ts-wht-m" data-scheme="Summer Vibes" data-base="Heavy Cotton Tee F/B" data-status="未上架"><td><input type="checkbox" class="rowCheck"></td><td><div class="thumb summer-white" data-face="正面"></div></td><td><strong>Summer Vibes Tee</strong></td><td>Summer Vibes</td><td>Heavy Cotton Tee F/B</td><td>White</td><td>M</td><td>POD-TS-WHT-M</td><td>-</td><td><span class="tag muted">未上架</span></td></tr>
+              <tr data-group="floral-cap" data-keyword="floral print cap floral series pod-cap-pnk-os" data-scheme="Floral Series" data-base="Cap Front" data-status="已上架"><td><input type="checkbox" class="rowCheck"></td><td><div class="thumb floral" data-face="正面"></div></td><td><strong>Floral Print Cap</strong></td><td>Floral Series</td><td>Cap Front</td><td>Pink</td><td>One Size</td><td>POD-CAP-PNK-OS</td><td>Shopify</td><td><span class="tag ok">已上架</span></td></tr>
+              <tr data-group="urban-cap" data-keyword="urban street cap urban street pod-cap-urb-os" data-scheme="Urban Street" data-base="Cap Front" data-status="未上架"><td><input type="checkbox" class="rowCheck"></td><td><div class="thumb urban" data-face="正面"></div></td><td><strong>Urban Street Cap</strong></td><td>Urban Street</td><td>Cap Front</td><td>Black</td><td>One Size</td><td>POD-CAP-URB-OS</td><td>-</td><td><span class="tag muted">未上架</span></td></tr>
+            </tbody>
+          </table>
+          <div class="state" id="productsLoading" hidden><div class="skeleton"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
+          <div class="state" id="productsEmpty" hidden><h3>暂无已设计商品</h3><p>请先创建已设计商品，生成销售 SKU 后即可从这里发起上架。</p></div>
+          <div class="state" id="productsNoResult" hidden><h3>没有匹配结果</h3><p>当前筛选条件下没有匹配数据，建议重置筛选或切换底板模板。</p></div>
+          <div class="state" id="productsError" hidden><h3>商品列表加载失败</h3><p>POD 商品接口暂时不可用，请稍后重试。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="listingsPage">
+      <div class="card">
+        <div class="filters">
+          <div class="field"><label>上架平台</label><select class="select" id="listingChannel"><option value="">全部平台</option><option value="Shopify">Shopify</option></select></div>
+          <div class="field"><label>店铺</label><select class="select" id="listingStore"><option value="">全部店铺</option><option value="My Tee Store">My Tee Store</option><option value="West Coast Goods">West Coast Goods</option></select></div>
+          <div class="field"><label>上架状态</label><select class="select" id="listingStatus"><option value="">全部</option><option value="待上架">待上架</option><option value="上架中">上架中</option><option value="失败">失败</option><option value="成功">成功</option></select></div>
+          <div class="field"><label>平台商品状态</label><select class="select" id="listingPlatformStatus"><option value="">全部</option><option value="草稿">草稿</option><option value="已上架">已上架</option><option value="已归档">已归档</option></select></div>
+          <div class="field grow"><label>关键词</label><input class="input" id="listingKeyword" placeholder="商品标题 / 设计方案 / 平台商品 ID"></div>
+          <button class="btn btn-primary" id="listingSearch">搜索</button>
+          <button class="btn btn-secondary" id="listingReset">重置</button>
+        </div>
+        <div class="table-wrap" id="listingsRegion">
+          <table id="listingsTable">
+            <thead><tr><th>商品标题</th><th>设计方案</th><th>平台</th><th>店铺</th><th>平台商品 ID</th><th>变体数</th><th>上架状态</th><th>平台商品状态</th><th>最近同步</th><th class="td-actions">操作</th></tr></thead>
+            <tbody>
+              <tr data-listing-id="L1001" data-channel="Shopify" data-store="My Tee Store" data-publish-status="成功" data-platform-status="草稿" data-stage="平台创建完成" data-error="" data-can-cancel="false" data-keyword="summer vibes tee summer vibes #78803211"><td><strong>Summer Vibes Tee</strong><div class="subtle">Heavy Cotton Tee F/B</div></td><td>Summer Vibes</td><td>Shopify</td><td>My Tee Store</td><td>#78803211</td><td>12</td><td><span class="tag ok">成功</span></td><td><span class="tag warn">草稿</span></td><td>2026-04-16 09:15:21</td><td class="td-actions"><button class="btn btn-text quickEdit" data-group="summer-tee">查看</button><button class="btn btn-text" data-toast="已拉取最新平台状态。">同步</button></td></tr>
+              <tr data-listing-id="L1002" data-channel="Shopify" data-store="My Tee Store" data-publish-status="成功" data-platform-status="已上架" data-stage="平台已上架" data-error="" data-can-cancel="false" data-keyword="floral print cap floral series #78803456"><td><strong>Floral Print Cap</strong><div class="subtle">Cap Front</div></td><td>Floral Series</td><td>Shopify</td><td>My Tee Store</td><td>#78803456</td><td>3</td><td><span class="tag ok">成功</span></td><td><span class="tag ok">已上架</span></td><td>2026-04-15 20:06:02</td><td class="td-actions"><button class="btn btn-text quickEdit" data-group="floral-cap">查看</button><button class="btn btn-text" data-toast="已拉取最新平台状态。">同步</button></td></tr>
+              <tr data-listing-id="L1003" data-channel="Shopify" data-store="My Tee Store" data-publish-status="待上架" data-platform-status="" data-stage="校验未通过" data-error="还有 1 个变体缺少重量，尚未进入提交队列。" data-can-cancel="true" data-keyword="urban street cap urban street"><td><strong>Urban Street Cap</strong><div class="subtle">Cap Front</div></td><td>Urban Street</td><td>Shopify</td><td>My Tee Store</td><td>-</td><td>3</td><td><span class="tag info">待上架</span></td><td><span class="subtle">-</span></td><td>等待上架</td><td class="td-actions"><button class="btn btn-text quickEdit" data-group="urban-cap">查看</button><button class="btn btn-text cancelListing">取消</button></td></tr>
+              <tr data-listing-id="L1004" data-channel="Shopify" data-store="West Coast Goods" data-publish-status="失败" data-platform-status="" data-stage="图片处理失败" data-error="Shopify 已返回平台商品 ID，但主图抓取超时，图片未完成处理。" data-can-cancel="false" data-keyword="coastal hoodie coastal line #78804192"><td><strong>Coastal Hoodie</strong><div class="subtle">Hoodie Front/Back</div></td><td>Coastal Line</td><td>Shopify</td><td>West Coast Goods</td><td>#78804192</td><td>8</td><td><span class="tag bad">失败</span></td><td><span class="subtle">-</span></td><td>2026-04-16 07:42:31</td><td class="td-actions"><button class="btn btn-text quickEdit" data-group="coastal-hoodie">查看</button><button class="btn btn-text retryListing">重试</button></td></tr>
+            </tbody>
+          </table>
+          <div class="state" id="listingsLoading" hidden><div class="skeleton"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
+          <div class="state" id="listingsEmpty" hidden><h3>暂无上架记录</h3><p>还没有任何商品提交上架。你可以从已设计商品直接勾选发起。</p></div>
+          <div class="state" id="listingsNoResult" hidden><h3>没有匹配结果</h3><p>当前店铺、上架状态或平台商品状态筛选下没有匹配记录，建议调整筛选条件。</p></div>
+          <div class="state" id="listingsError" hidden><h3>上架记录同步失败</h3><p>本地上架记录读取失败，请稍后重试或检查平台集成服务。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="editorPage">
+      <div class="stepper" id="steps">
+        <div class="step active">1. 上架范围与店铺</div><div class="step">2. 编辑商品信息</div><div class="step">3. 变体与图片</div><div class="step">4. 提交确认</div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-head"><div><h2 id="editorTitle">Summer Vibes Tee</h2><p id="editorSub">Summer Vibes / Heavy Cotton Tee F/B · 共 4 个变体</p></div><div class="chips"><span class="chip info" id="editorSchemeChip">Summer Vibes</span><span class="chip" id="editorBaseChip">Heavy Cotton Tee F/B</span></div></div>
+          <div class="card-body">
+            <div class="box" id="listingStatusPanel" hidden>
+              <div class="actions" style="justify-content:space-between;align-items:flex-start">
+                <div>
+                  <strong id="listingStatusTitle">上架记录详情</strong>
+                  <p class="subtle" id="listingStatusSummary" style="margin:8px 0 0">查看当前上架记录的状态与异常处理动作。</p>
+                </div>
+                <div class="chips">
+                  <span class="chip" id="listingStatusChip">成功</span>
+                  <span class="chip" id="listingPlatformStatusChip">草稿</span>
+                </div>
+              </div>
+              <div class="review-grid" style="margin-top:14px">
+                <div class="review-item"><span>平台商品 ID</span><strong id="listingRecordPlatformId">-</strong></div>
+                <div class="review-item"><span>异常阶段</span><strong id="listingRecordStage">-</strong></div>
+                <div class="review-item"><span>最近同步</span><strong id="listingRecordSync">-</strong></div>
+              </div>
+              <div class="box" id="listingErrorBox" hidden style="margin-top:12px;background:#FEF2F2;border-color:#FECACA">
+                <strong>异常说明</strong>
+                <p id="listingErrorText" style="margin-top:8px"></p>
+                <p class="subtle" id="listingCancelHint" style="margin-top:8px"></p>
+              </div>
+              <div class="actions" style="margin-top:14px">
+                <button class="btn btn-secondary" id="listingContinueAction" hidden>继续完善</button>
+                <button class="btn btn-primary" id="listingRetryAction" hidden>重试上架</button>
+                <button class="btn btn-secondary" id="listingCancelRecord" hidden>取消</button>
+              </div>
+            </div>
+            <div class="editorStep" data-step="1">
+              <div class="form-grid">
+                <div class="field"><label>上架平台 *</label><select class="select" id="editorPlatformSelect"><option>Shopify</option></select></div>
+                <div class="field"><label>店铺 *</label><select class="select" id="editorStoreSelect"><option>My Tee Store</option><option>West Coast Goods</option></select></div>
+                <div class="full box">
+                  <strong>本次上架商品</strong>
+                  <div class="subtle" id="editorSelectionSummary" style="margin-bottom:12px">系统已自动补全同设计、同底板的商品记录，你可以取消不参与本次上架的行。</div>
+                  <div class="table-wrap">
+                    <table>
+                      <thead><tr><th>纳入</th><th>商品名称</th><th>设计方案</th><th>底板模板</th><th>颜色</th><th>尺码</th><th>SKU</th><th>来源</th><th>上架状态</th></tr></thead>
+                      <tbody id="editorScopeBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="editorStep" data-step="2" hidden>
+              <div class="form-grid">
+                <div class="field full"><label>商品标题 *</label><input class="input" value="Summer Vibes Tee"></div>
+                <div class="field"><label>供应商</label><input class="input" value="ShipSage POD"></div>
+                <div class="field"><label>商品类型</label><input class="input" value="T-Shirts"></div>
+                <div class="field full"><label>标签</label><input class="input" value="POD, ShipSage, Summer Drop"></div>
+                <div class="field full"><label>商品描述</label><textarea class="textarea">柔软的 POD T 恤，支持前后效果图展示。默认以草稿方式创建，方便在 Shopify 做最终校对。</textarea></div>
+              </div>
+            </div>
+            <div class="editorStep" data-step="3" hidden>
+              <div class="toolbar">
+                <div class="field" style="min-width:140px;flex:0 1 140px"><label>统一售价</label><input class="input" id="setAllPrice" value="19.99"></div>
+                <button class="btn btn-secondary" id="applyPrice">应用</button>
+                <div class="field" style="min-width:140px;flex:0 1 140px"><label>加价比例 %</label><input class="input" id="markup" value="68"></div>
+                <button class="btn btn-secondary" id="applyMarkup">按比例应用</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>启用</th><th>SKU</th><th>颜色</th><th>尺码</th><th>售价</th><th>划线价</th><th>重量</th></tr></thead>
+                  <tbody id="editorVariantBody"></tbody>
+                </table>
+              </div>
+              <div class="box" style="margin-top:16px">
+                <strong>商品图片编排</strong>
+                <p class="subtle" id="imageAssociationSummary" style="margin:8px 0 16px">系统会按颜色自动关联图片到对应变体，无需为每个尺码单独确认图片。</p>
+                <div class="images" id="editorImages"></div>
+              </div>
+            </div>
+            <div class="editorStep" data-step="4" hidden>
+              <div class="stack">
+                <div class="box">
+                  <strong>上架信息</strong>
+                  <div class="review-grid">
+                    <div class="review-item"><span>上架平台</span><strong id="reviewPlatform">Shopify</strong></div>
+                    <div class="review-item"><span>店铺</span><strong id="reviewStore">My Tee Store</strong></div>
+                    <div class="review-item"><span>商品标题</span><strong id="reviewTitle">Summer Vibes Tee</strong></div>
+                    <div class="review-item"><span>设计方案</span><strong id="reviewScheme">Summer Vibes</strong></div>
+                    <div class="review-item"><span>底板模板</span><strong id="reviewBase">Heavy Cotton Tee F/B</strong></div>
+                    <div class="review-item"><span>纳入变体数</span><strong id="reviewVariantCount">4</strong></div>
+                  </div>
+                </div>
+                <div class="box">
+                  <strong>本次纳入变体</strong>
+                  <div class="table-wrap" style="margin-top:12px">
+                    <table>
+                      <thead><tr><th>SKU</th><th>颜色</th><th>尺码</th><th>售价</th><th>划线价</th><th>重量</th></tr></thead>
+                      <tbody id="reviewVariantBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="box">
+                  <strong>图片与关联</strong>
+                  <p class="subtle" id="reviewImageRule" style="margin:8px 0 12px">按颜色自动关联变体</p>
+                  <div class="table-wrap">
+                    <table>
+                      <thead><tr><th>图片</th><th>关联颜色</th><th>主图</th><th>状态</th></tr></thead>
+                      <tbody id="reviewImageBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="box">
+                  <strong>提交校验</strong>
+                  <div class="check-list" id="reviewChecks" style="margin-top:12px"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="foot">
+            <div class="subtle" id="stepHint"></div>
+            <div class="actions">
+              <button class="btn btn-secondary" id="editorBack">上一步</button>
+              <button class="btn btn-secondary" id="editorSaveDraft" data-toast="本地草稿已保存。">保存本地草稿</button>
+              <button class="btn btn-primary" id="editorNext">下一步</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="batchPage">
+      <div class="card">
+        <div class="card-head"><div><h2>批量上架</h2><p>统一配置平台、店铺和公共字段，再逐个确认商品标题后提交。</p></div><div class="chips"><span class="chip info">3 个待上架商品</span><span class="chip">本次目标平台：Shopify</span></div></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field"><label>上架平台</label><select class="select"><option>Shopify</option></select></div>
+            <div class="field"><label>店铺</label><select class="select"><option>My Tee Store</option><option>West Coast Goods</option></select></div>
+            <div class="field"><label>上架模式</label><select class="select"><option>创建为草稿</option><option>创建并立即上架</option></select></div>
+            <div class="field"><label>供应商</label><input class="input" value="ShipSage POD"></div>
+            <div class="field"><label>统一定价</label><input class="input" value="统一设置 $19.99"></div>
+            <div class="field full"><label>标签</label><input class="input" value="POD, ShipSage, Summer Drop"></div>
+          </div>
+          <div class="box" style="margin:16px 0;background:#FFFBEB;border-color:#FCD34D"><strong>警告</strong><p>Urban Street Cap 缺少 1 个变体重量信息。可继续提交队列，但建议先补齐后重试。</p></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>商品标题</th><th>设计方案</th><th>变体数</th><th>图片数</th><th>状态</th><th class="td-actions">操作</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td><input class="input" value="Summer Vibes Tee"></td><td>Summer Vibes</td><td>12</td><td>6</td><td><span class="tag ok">就绪</span></td><td class="td-actions"><button class="btn btn-text quickEdit" data-group="summer-tee">编辑</button></td></tr>
+                <tr><td>2</td><td><input class="input" value="Floral Print Cap"></td><td>Floral Series</td><td>8</td><td>4</td><td><span class="tag ok">就绪</span></td><td class="td-actions"><button class="btn btn-text quickEdit" data-group="floral-cap">编辑</button></td></tr>
+                <tr><td>3</td><td><input class="input" value="Urban Street Cap"></td><td>Urban Street</td><td>3</td><td>2</td><td><span class="tag warn">警告</span></td><td class="td-actions"><button class="btn btn-text quickEdit" data-group="urban-cap">编辑</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="foot">
+          <div class="subtle">批量提交后会进入上架队列，并回写每个商品的上架状态。</div>
+          <div class="actions">
+            <button class="btn btn-secondary" data-page="products">取消</button>
+            <button class="btn btn-secondary quickEdit" data-group="summer-tee">编辑详情</button>
+            <button class="btn btn-primary" id="submitBatch">全部提交</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+<script>
+  const pages={products:{crumb:'POD / 已设计商品'},listings:{crumb:'POD / 上架 / 上架记录'},editor:{crumb:'POD / 上架 / 发起上架'},batch:{crumb:'POD / 上架 / 批量上架'}};
+  let current='products',editorStep=1,selectionMode='none',currentEditGroup='summer-tee',editorSource='group',editorMode='create',currentListingRecord=null,editorRowsState=[],editorImagesState=[];
+  const crumb=document.getElementById('crumb'),toastEl=document.getElementById('toast');
+  function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.classList.remove('show'),2200)}
+  function showPage(name){current=name;document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id===name+'Page'));document.querySelectorAll('.nav-item[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===name));crumb.textContent=pages[name].crumb}
+  function updateSelectionUI(){const rows=[...document.querySelectorAll('#productsTable tbody tr')];const selectedRows=rows.filter(row=>row.querySelector('.rowCheck').checked);const bar=document.getElementById('selectionBar'),title=document.getElementById('selectionTitle'),hint=document.getElementById('selectionHint'),publishBtn=document.getElementById('publishSelected');rows.forEach(row=>row.classList.toggle('selected',row.querySelector('.rowCheck').checked));if(selectedRows.length===0){selectionMode='none';bar.hidden=true;publishBtn.disabled=true;return}const groups=new Set(selectedRows.map(row=>row.dataset.group));selectionMode=groups.size>1?'batch':'single';title.textContent=`已选 ${selectedRows.length} 条商品记录`;hint.textContent=`系统会按设计方案和底板模板自动合并为 ${groups.size} 个上架商品后，再发起上架。`;bar.hidden=false;publishBtn.disabled=false}
+  function clearSelection(){document.querySelectorAll('.rowCheck').forEach(box=>box.checked=false);updateSelectionUI()}
+  function getSelectedProductRows(){return [...document.querySelectorAll('#productsTable tbody tr')].filter(row=>row.querySelector('.rowCheck').checked)}
+  function getGroupRows(group){return [...document.querySelectorAll(`#productsTable tbody tr[data-group="${group}"]`)]}
+  function extractProductRow(row){return{group:row.dataset.group,name:row.children[2].innerText.trim(),scheme:row.children[3].innerText.trim(),base:row.children[4].innerText.trim(),color:row.children[5].innerText.trim(),size:row.children[6].innerText.trim(),sku:row.children[7].innerText.trim(),status:row.children[9].innerText.trim()}}
+  function defaultWeight(size){return size==='M'?'210':size==='L'?'220':'200'}
+  function getListingRows(group){const map={'summer-tee':['Black','White','Navy'].flatMap(color=>['S','M','L','XL'].map(size=>({group:'summer-tee',name:'Summer Vibes Tee',scheme:'Summer Vibes',base:'Heavy Cotton Tee F/B',color,size,sku:`POD-TS-${color==='Black'?'BLK':color==='White'?'WHT':'NVY'}-${size}`,status:'已上架'}))),'floral-cap':['Pink','Cream','Black'].map((color,i)=>({group:'floral-cap',name:'Floral Print Cap',scheme:'Floral Series',base:'Cap Front',color,size:'One Size',sku:`POD-CAP-${['PNK','CRM','BLK'][i]}-OS`,status:'已上架'})),'urban-cap':['Black','Olive','Khaki'].map((color,i)=>({group:'urban-cap',name:'Urban Street Cap',scheme:'Urban Street',base:'Cap Front',color,size:'One Size',sku:`POD-CAP-URB-${['BLK','OLV','KHK'][i]}`,status:'未上架'})),'coastal-hoodie':['Ocean Blue','Mist Gray'].flatMap(color=>['M','L','XL','2XL'].map(size=>({group:'coastal-hoodie',name:'Coastal Hoodie',scheme:'Coastal Line',base:'Hoodie Front/Back',color,size,sku:`POD-HOOD-${color==='Ocean Blue'?'OCN':'MST'}-${size}`,status:'未上架'})))};return(map[group]||[]).map(item=>({...item}))}
+  function getFallbackRows(group){return getListingRows(group)}
+  function getThumbClass(color,base){const key=(color||'').toLowerCase();if(key.includes('white'))return'summer-white';if(key.includes('pink'))return'floral';if(key.includes('blue'))return'coastal';if(key.includes('black'))return /cap/i.test(base)?'urban':'summer-black';return'coastal'}
+  function getFaces(base){return /cap/i.test(base)?['正面']:['正面','背面']}
+  function getStatusTag(status){if(status==='成功'||status==='已上架')return`<span class="tag ok">${status}</span>`;if(status==='失败')return`<span class="tag bad">${status}</span>`;if(status==='草稿')return`<span class="tag warn">${status}</span>`;if(status==='待上架'||status==='上架中')return`<span class="tag info">${status}</span>`;if(status==='已归档')return`<span class="tag muted">${status}</span>`;return'<span class="subtle">-</span>'}
+  function getChipTone(status){if(status==='成功'||status==='已上架')return'success';if(status==='失败')return'danger';if(status==='待上架'||status==='上架中')return'info';if(status==='草稿')return'warning';return''}
+  function setChip(el,text){const tone=getChipTone(text);el.className=`chip${tone?` ${tone}`:''}`;el.textContent=text||'-'}
+  function buildListingRecord(row){return{id:row.dataset.listingId,group:row.querySelector('.quickEdit').dataset.group||currentEditGroup,title:row.children[0].querySelector('strong').innerText.trim(),base:row.children[0].querySelector('.subtle').innerText.trim(),scheme:row.children[1].innerText.trim(),platform:row.children[2].innerText.trim(),store:row.children[3].innerText.trim(),platformId:row.children[4].innerText.trim(),variants:row.children[5].innerText.trim(),publishStatus:row.dataset.publishStatus,platformStatus:row.dataset.platformStatus||'-',lastSync:row.children[8].innerText.trim(),stage:row.dataset.stage||'-',error:row.dataset.error||'',canCancel:row.dataset.canCancel==='true'}}
+  function setupEditorGroup(group,source='group',listingRecord=null){currentEditGroup=group;editorSource=source;currentListingRecord=listingRecord;editorMode=listingRecord?'detail':'create';const selectedSkus=new Set(getSelectedProductRows().map(row=>row.children[7].innerText.trim()));const productRows=getGroupRows(group).map(extractProductRow);const baseRows=source==='listing'?(getListingRows(group).length?getListingRows(group):(productRows.length?productRows:getFallbackRows(group))):(productRows.length?productRows:getFallbackRows(group));const rows=baseRows.map(item=>({...item,included:true,wasSelected:source==='selection'?selectedSkus.has(item.sku):false,price:'19.99',compareAt:'24.99',weight:defaultWeight(item.size)}));editorRowsState=rows;const platformSelect=document.getElementById('editorPlatformSelect'),storeSelect=document.getElementById('editorStoreSelect');if(listingRecord){if([...platformSelect.options].some(option=>option.value===listingRecord.platform))platformSelect.value=listingRecord.platform;if(listingRecord.store!=='-'&&[...storeSelect.options].some(option=>option.value===listingRecord.store))storeSelect.value=listingRecord.store}syncEditorImagesState(true);renderEditor()}
+  function syncEditorImagesState(reset=false){const rows=editorRowsState.filter(row=>row.included);const first=rows[0];if(!first){editorImagesState=[];return}const colors=[...new Set(rows.map(row=>row.color))];const faces=getFaces(first.base);const previous=new Map(editorImagesState.map(img=>[img.id,img]));editorImagesState=colors.flatMap(color=>faces.map(face=>{const id=`${color}-${face}`;const old=previous.get(id);return{id,label:`${color} · ${face}`,color,face,thumb:getThumbClass(color,first.base),selected:reset?true:(old?old.selected:true),cover:old?old.cover:false}}));if(!editorImagesState.some(img=>img.cover&&img.selected)&&editorImagesState.find(img=>img.selected))editorImagesState.forEach((img,i)=>img.cover=img.selected&&i===0)}
+  function renderListingStatusPanel(){const panel=document.getElementById('listingStatusPanel');if(!currentListingRecord){panel.hidden=true;return}panel.hidden=false;document.getElementById('listingStatusTitle').textContent=`上架记录详情 · ${currentListingRecord.title}`;document.getElementById('listingStatusSummary').textContent=currentListingRecord.publishStatus==='成功'?`${currentListingRecord.title} 已成功写入 ${currentListingRecord.platform}，这里用于查看结果与最近同步状态。`:currentListingRecord.publishStatus==='待上架'?'当前记录尚未提交到平台，可继续完善配置，或直接取消。':`当前记录在${currentListingRecord.stage}发生异常，请先查看原因，再决定是否重试。`;setChip(document.getElementById('listingStatusChip'),currentListingRecord.publishStatus);setChip(document.getElementById('listingPlatformStatusChip'),currentListingRecord.platformStatus==='-'?'平台状态未形成':currentListingRecord.platformStatus);document.getElementById('listingRecordPlatformId').textContent=currentListingRecord.platformId;document.getElementById('listingRecordStage').textContent=currentListingRecord.stage;document.getElementById('listingRecordSync').textContent=currentListingRecord.lastSync;document.getElementById('listingErrorBox').hidden=!currentListingRecord.error;document.getElementById('listingErrorText').textContent=currentListingRecord.error;document.getElementById('listingCancelHint').textContent=currentListingRecord.canCancel?'当前记录尚未形成平台商品，可直接取消。':(currentListingRecord.publishStatus==='失败'&&currentListingRecord.platformId!=='-'?'该失败记录已生成平台商品 ID，当前不建议直接取消，应优先重试或先核对平台侧结果。':'');document.getElementById('listingContinueAction').hidden=!(editorMode==='detail'&&currentListingRecord.publishStatus==='待上架');document.getElementById('listingRetryAction').hidden=!(editorMode==='detail'&&currentListingRecord.publishStatus==='失败');document.getElementById('listingCancelRecord').hidden=!(editorMode==='detail'&&currentListingRecord.canCancel)}
+  function renderEditor(){const title=document.getElementById('editorTitle'),sub=document.getElementById('editorSub'),schemeChip=document.getElementById('editorSchemeChip'),baseChip=document.getElementById('editorBaseChip'),summary=document.getElementById('editorSelectionSummary'),scopeBody=document.getElementById('editorScopeBody'),variantBody=document.getElementById('editorVariantBody'),imagesWrap=document.getElementById('editorImages'),imageSummary=document.getElementById('imageAssociationSummary');if(editorRowsState.length===0)return;const first=editorRowsState[0],includedRows=editorRowsState.filter(row=>row.included),includedColors=[...new Set(includedRows.map(row=>row.color))],autoAdded=editorSource==='selection'?editorRowsState.filter(row=>!row.wasSelected).length:0;title.textContent=currentListingRecord?.title||first.name;sub.textContent=`${currentListingRecord?.scheme||first.scheme} / ${currentListingRecord?.base||first.base} · 共 ${editorRowsState.length} 个变体`;schemeChip.textContent=currentListingRecord?.scheme||first.scheme;baseChip.textContent=currentListingRecord?.base||first.base;summary.textContent=editorSource==='selection'?`已自动补全同设计、同底板的全部 ${editorRowsState.length} 条商品记录，其中补全 ${autoAdded} 条；你可以取消不参与本次上架的行。`:editorSource==='listing'?'这里展示的是当前上架记录纳入的平台商品范围，可用于查看与核对。':`当前商品下共有 ${editorRowsState.length} 条可上架记录，你可以取消不参与本次上架的行。`;scopeBody.innerHTML=editorRowsState.map(row=>`<tr><td><input type="checkbox" class="scopeCheck" data-sku="${row.sku}" ${row.included?'checked':''}></td><td>${row.name}</td><td>${row.scheme}</td><td>${row.base}</td><td>${row.color}</td><td>${row.size}</td><td>${row.sku}</td><td>${editorSource==='selection'?(row.wasSelected?'已勾选':'自动带出'):editorSource==='listing'?'记录明细':'系统带出'}</td><td><span class="tag ${row.status==='已上架'?'ok':'muted'}">${row.status}</span></td></tr>`).join('');variantBody.innerHTML=editorRowsState.map(row=>`<tr><td><input type="checkbox" class="variantToggle" data-sku="${row.sku}" ${row.included?'checked':''}></td><td>${row.sku}</td><td>${row.color}</td><td>${row.size}</td><td><input class="input priceInput" data-sku="${row.sku}" value="${row.price}"></td><td><input class="input compareInput" data-sku="${row.sku}" value="${row.compareAt}"></td><td><input class="input weightInput" data-sku="${row.sku}" value="${row.weight}"></td></tr>`).join('');imageSummary.textContent=includedColors.length?`系统会把图片按颜色自动关联到对应变体：${includedColors.map(color=>`${color} -> ${includedRows.filter(row=>row.color===color).length} 个变体`).join('；')}。`:'请至少保留 1 条商品记录。';imagesWrap.innerHTML=editorImagesState.map(img=>`<div class="image ${img.selected?'selected':''} ${img.cover?'cover':''}">${img.cover?'<div class="image-cover-badge">主图</div>':''}<div class="image-stage"><div class="thumb ${img.thumb}" data-face="${img.face}"></div></div><div class="image-meta"><strong>${img.label}${img.cover?' · 主图':''}</strong><div class="subtle">2000x2000 · PNG · 自动关联 ${img.color} 颜色变体</div><div class="image-actions"><button class="btn btn-secondary imageToggle" data-image-id="${img.id}">${img.selected?'移除':'选择'}</button><button class="btn ${img.cover?'btn-primary':'btn-secondary'} setCover" data-image-id="${img.id}">${img.cover?'当前主图':'设为主图'}</button></div></div></div>`).join('');renderListingStatusPanel();renderReview()}
+  function renderReview(){const includedRows=editorRowsState.filter(row=>row.included),selectedImages=editorImagesState.filter(img=>img.selected),platform=editorMode==='detail'&&currentListingRecord?currentListingRecord.platform:document.getElementById('editorPlatformSelect').value,store=editorMode==='detail'&&currentListingRecord?currentListingRecord.store:document.getElementById('editorStoreSelect').value,reviewChecks=document.getElementById('reviewChecks');document.getElementById('reviewPlatform').textContent=platform;document.getElementById('reviewStore').textContent=store;document.getElementById('reviewTitle').textContent=document.getElementById('editorTitle').textContent;document.getElementById('reviewScheme').textContent=document.getElementById('editorSchemeChip').textContent;document.getElementById('reviewBase').textContent=document.getElementById('editorBaseChip').textContent;document.getElementById('reviewVariantCount').textContent=String(includedRows.length);document.getElementById('reviewVariantBody').innerHTML=includedRows.map(row=>`<tr><td>${row.sku}</td><td>${row.color}</td><td>${row.size}</td><td>$${row.price}</td><td>$${row.compareAt}</td><td>${row.weight} g</td></tr>`).join('')||'<tr><td colspan="6" class="subtle">请至少保留 1 个变体</td></tr>';document.getElementById('reviewImageRule').textContent=selectedImages.length?`商品级图片编排，按颜色自动关联到 ${[...new Set(includedRows.map(row=>row.color))].join(' / ')} 颜色变体。`:'尚未选择图片';document.getElementById('reviewImageBody').innerHTML=selectedImages.map(img=>`<tr><td>${img.label}</td><td>${img.color}</td><td>${img.cover?'是':'-'}</td><td><span class="tag ok">已纳入</span></td></tr>`).join('')||'<tr><td colspan="4" class="subtle">请至少保留 1 张图片</td></tr>';const checks=[{label:'上架平台与店铺',status:platform&&store?'已确认':'缺失',ok:Boolean(platform&&store)},{label:'纳入变体',status:includedRows.length>0?`${includedRows.length} 个变体`:'缺失',ok:includedRows.length>0},{label:'商品图片',status:selectedImages.length>0?`${selectedImages.length} 张图片`:'缺失',ok:selectedImages.length>0},{label:'图片关联方式',status:selectedImages.length?'按颜色自动关联':'待补充',ok:selectedImages.length>0}];reviewChecks.innerHTML=checks.map(item=>`<div class="check-row"><span>${item.label}</span><strong class="${item.ok?'':'subtle'}">${item.status}</strong></div>`).join('')}
+  function updateEditorRowIncluded(sku,checked){editorRowsState=editorRowsState.map(row=>row.sku===sku?{...row,included:checked}:row);syncEditorImagesState();renderEditor()}
+  function updateEditorField(sku,key,value){editorRowsState=editorRowsState.map(row=>row.sku===sku?{...row,[key]:value}:row);renderReview()}
+  function renderSteps(){const nextBtn=document.getElementById('editorNext'),saveBtn=document.getElementById('editorSaveDraft'),backBtn=document.getElementById('editorBack'),hint=document.getElementById('stepHint');document.querySelectorAll('#steps .step').forEach((el,i)=>{const n=i+1;el.classList.toggle('active',n===editorStep);el.classList.toggle('done',n<editorStep)});document.querySelectorAll('.editorStep').forEach(el=>el.hidden=Number(el.dataset.step)!==editorStep);if(editorMode==='detail'){nextBtn.hidden=true;saveBtn.hidden=true;backBtn.textContent='返回上架记录';hint.textContent=currentListingRecord?.publishStatus==='失败'?'请先查看异常说明，再决定是否重试。':currentListingRecord?.publishStatus==='待上架'?'当前记录尚未提交到平台，可继续完善或直接取消。':'当前为上架记录详情视图。'}else{nextBtn.hidden=false;saveBtn.hidden=false;backBtn.textContent=editorStep===1?(currentListingRecord?'返回上架记录':'返回列表'):'上一步';nextBtn.textContent=editorStep===4?'提交上架':'下一步';hint.textContent=editorStep===1?'系统会自动补全同设计、同底板商品，可手动取消某些行。':editorStep===3?'商品图片统一编排，并按颜色自动关联到对应变体。':''}renderListingStatusPanel()}
+  function filterProductTable(){const keyword=document.getElementById('productKeyword').value.trim().toLowerCase();const scheme=document.getElementById('productScheme').value;const base=document.getElementById('productBase').value;const status=document.getElementById('productStatus').value;let visible=0;document.querySelectorAll('#productsTable tbody tr').forEach(row=>{const matchKeyword=!keyword||row.dataset.keyword.includes(keyword);const matchScheme=!scheme||row.dataset.scheme===scheme;const matchBase=!base||row.dataset.base===base;const matchStatus=!status||row.dataset.status===status;const show=matchKeyword&&matchScheme&&matchBase&&matchStatus;row.classList.toggle('hidden-row',!show);if(show)visible++});document.getElementById('productsTable').hidden=visible===0;document.getElementById('productsNoResult').hidden=visible!==0}
+  function resetProductTable(){document.getElementById('productKeyword').value='';document.getElementById('productScheme').value='';document.getElementById('productBase').value='';document.getElementById('productStatus').value='';filterProductTable()}
+  function filterListingTable(){const keyword=document.getElementById('listingKeyword').value.trim().toLowerCase();const channel=document.getElementById('listingChannel').value;const store=document.getElementById('listingStore').value;const publishStatus=document.getElementById('listingStatus').value;const platformStatus=document.getElementById('listingPlatformStatus').value;let visible=0;document.querySelectorAll('#listingsTable tbody tr').forEach(row=>{const matchKeyword=!keyword||row.dataset.keyword.includes(keyword);const matchChannel=!channel||row.dataset.channel===channel;const matchStore=!store||row.dataset.store===store;const matchPublishStatus=!publishStatus||row.dataset.publishStatus===publishStatus;const matchPlatformStatus=!platformStatus||row.dataset.platformStatus===platformStatus;const show=matchKeyword&&matchChannel&&matchStore&&matchPublishStatus&&matchPlatformStatus;row.classList.toggle('hidden-row',!show);if(show)visible++});document.getElementById('listingsTable').hidden=visible===0;document.getElementById('listingsNoResult').hidden=visible!==0}
+  function resetListingTable(){document.getElementById('listingKeyword').value='';document.getElementById('listingChannel').value='';document.getElementById('listingStore').value='';document.getElementById('listingStatus').value='';document.getElementById('listingPlatformStatus').value='';filterListingTable()}
+  function updateListingsCount(){const count=document.querySelectorAll('#listingsTable tbody tr').length;document.querySelector('.nav-item[data-page="listings"] span:last-child').textContent=String(count);document.getElementById('listingsEmpty').hidden=count!==0;if(count===0){document.getElementById('listingsTable').hidden=true;document.getElementById('listingsNoResult').hidden=true}}
+  function getListingRowById(id){return document.querySelector(`#listingsTable tbody tr[data-listing-id="${id}"]`)}
+  function updateListingRowState(row,publishStatus,platformStatus,lastSync){row.dataset.publishStatus=publishStatus;row.dataset.platformStatus=platformStatus&&platformStatus!=='-'?platformStatus:'';row.children[6].innerHTML=getStatusTag(publishStatus);row.children[7].innerHTML=platformStatus&&platformStatus!=='-'?getStatusTag(platformStatus):'<span class="subtle">-</span>';row.children[8].textContent=lastSync}
+  function markListingQueued(row){const actions=row.querySelector('.td-actions');if(!actions)return;const viewBtn=actions.querySelector('.quickEdit');actions.innerHTML='';if(viewBtn)actions.appendChild(viewBtn);const tip=document.createElement('button');tip.className='btn btn-text';tip.setAttribute('data-toast','任务已在队列中，请稍后同步状态。');tip.textContent='处理中';actions.appendChild(tip)}
+  function cancelListingRow(row,fromDetail=false){if(!row)return;row.remove();updateListingsCount();filterListingTable();if(fromDetail){currentListingRecord=null;editorMode='create';showPage('listings')}toast('已取消该上架记录。')}
+  function retryListingRow(row,fromDetail=false){if(!row)return;row.dataset.stage='重试排队';row.dataset.error='';updateListingRowState(row,'上架中',row.dataset.platformStatus||'-','刚刚重试');markListingQueued(row);if(fromDetail){currentListingRecord=null;editorMode='create';showPage('listings')}toast('已重新加入上架队列。')}
+  function openListingDetail(row){if(!row)return;const record=buildListingRecord(row);setupEditorGroup(record.group,'listing',record);showPage('editor');editorStep=4;renderSteps()}
+  document.addEventListener('click',e=>{
+    const pageBtn=e.target.closest('[data-page]');if(pageBtn){showPage(pageBtn.dataset.page);return}
+    const listingQuick=e.target.closest('#listingsTable .quickEdit');if(listingQuick){openListingDetail(listingQuick.closest('tr'));return}
+    if(e.target.classList.contains('cancelListing')){cancelListingRow(e.target.closest('tr'));return}
+    if(e.target.classList.contains('retryListing')){retryListingRow(e.target.closest('tr'));return}
+    const toastBtn=e.target.closest('[data-toast]');if(toastBtn){toast(toastBtn.dataset.toast);return}
+    const quick=e.target.closest('.quickEdit');if(quick){setupEditorGroup(quick.dataset.group||currentEditGroup,'group');showPage('editor');editorStep=1;renderSteps();return}
+    if(e.target.id==='productSearch'){filterProductTable();return}
+    if(e.target.id==='productReset'){resetProductTable();return}
+    if(e.target.id==='listingSearch'){filterListingTable();return}
+    if(e.target.id==='listingReset'){resetListingTable();return}
+    if(e.target.id==='clearSelection'){clearSelection();return}
+    if(e.target.id==='publishSelected'){if(selectionMode==='none'){toast('请先选择要上架的商品。');return}const selectedRows=getSelectedProductRows();const nextGroup=selectedRows[0]?.dataset.group||currentEditGroup;if(selectionMode==='batch'){showPage('batch');return}setupEditorGroup(nextGroup,'selection');showPage('editor');editorStep=1;renderSteps();return}
+    if(e.target.id==='listingContinueAction'){editorMode='create';editorStep=1;renderSteps();toast('已切换为可继续完善的上架配置。');return}
+    if(e.target.id==='listingRetryAction'){retryListingRow(getListingRowById(currentListingRecord?.id),true);return}
+    if(e.target.id==='listingCancelRecord'){cancelListingRow(getListingRowById(currentListingRecord?.id),true);return}
+    if(e.target.id==='editorBack'){if(editorMode==='detail'){showPage('listings');return}if(editorStep>1){editorStep--;renderSteps()}else showPage(currentListingRecord?'listings':'products');return}
+    if(e.target.id==='editorNext'){if(editorStep===1&&editorRowsState.filter(row=>row.included).length===0){toast('请至少保留 1 条商品记录。');return}if(editorStep===3&&editorImagesState.filter(img=>img.selected).length===0){toast('请至少保留 1 张图片。');return}if(editorStep<4){editorStep++;renderSteps();renderReview()}else{if(currentListingRecord){const row=getListingRowById(currentListingRecord.id);if(row){updateListingRowState(row,'上架中','-','刚刚提交');markListingQueued(row)}currentListingRecord=null}showPage('listings');toast('已提交上架。')}return}
+    if(e.target.id==='submitBatch'){showPage('listings');toast('已创建 3 个上架任务。');return}
+    if(e.target.id==='applyPrice'){const value=document.getElementById('setAllPrice').value;editorRowsState=editorRowsState.map(row=>row.included?{...row,price:value}:row);renderEditor();toast('已更新全部启用变体售价。');return}
+    if(e.target.id==='applyMarkup'){const ratio=Number(document.getElementById('markup').value||0);editorRowsState=editorRowsState.map(row=>row.included?{...row,price:(11.9*(1+ratio/100)).toFixed(2)}:row);renderEditor();toast('已按比例更新启用变体价格。');return}
+    if(e.target.classList.contains('imageToggle')){const id=e.target.dataset.imageId;editorImagesState=editorImagesState.map(img=>img.id===id?{...img,selected:!img.selected,cover:img.cover&&img.selected?false:img.cover}:img);if(!editorImagesState.some(img=>img.cover&&img.selected)&&editorImagesState.find(img=>img.selected))editorImagesState=editorImagesState.map((img,i)=>({...img,cover:img.selected&&i===editorImagesState.findIndex(item=>item.selected)}));renderEditor();return}
+    if(e.target.classList.contains('setCover')){const id=e.target.dataset.imageId;editorImagesState=editorImagesState.map(img=>({...img,cover:img.id===id&&img.selected}));renderEditor();toast('主图已更新。');return}
+  });
+  document.addEventListener('change',e=>{if(e.target.classList.contains('scopeCheck')||e.target.classList.contains('variantToggle')){updateEditorRowIncluded(e.target.dataset.sku,e.target.checked);return}if(e.target.classList.contains('priceInput')){updateEditorField(e.target.dataset.sku,'price',e.target.value);return}if(e.target.classList.contains('compareInput')){updateEditorField(e.target.dataset.sku,'compareAt',e.target.value);return}if(e.target.classList.contains('weightInput')){updateEditorField(e.target.dataset.sku,'weight',e.target.value);return}if(e.target.id==='editorStoreSelect'||e.target.id==='editorPlatformSelect'){renderReview();return}if(e.target.classList.contains('rowCheck')){updateSelectionUI();return}});
+  ['productKeyword','productScheme','productBase','productStatus'].forEach(id=>document.getElementById(id).addEventListener(id==='productKeyword'?'input':'change',filterProductTable));
+  ['listingKeyword','listingChannel','listingStore','listingStatus','listingPlatformStatus'].forEach(id=>document.getElementById(id).addEventListener(id==='listingKeyword'?'input':'change',filterListingTable));
+  updateSelectionUI();setupEditorGroup('summer-tee','group');renderSteps();filterProductTable();filterListingTable();showPage('products');
+</script>
+</body>
+</html>
