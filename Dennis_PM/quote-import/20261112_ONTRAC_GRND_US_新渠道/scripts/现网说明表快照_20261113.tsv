@@ -1,0 +1,58 @@
+ADC	Address Correction	地址修正费	ADC		地址修正费	Address Correction
+AHC-2	Additional Handling Charge	操作附加费	AHC	{"is_ahc": 1, "max_zone": 2, "min_zone": 2}	操作附加费：不规则，zone2	Additional Handling Surcharge:Packaging/Other,zone2
+AHC-3T4	Additional Handling Charge	操作附加费	AHC	{"is_ahc": 1, "max_zone": 4, "min_zone": 3}	操作附加费：不规则，zone3-zone4	Additional Handling Surcharge:Packaging/Other,zone3-zone4
+AHC-5T6	Additional Handling Charge	操作附加费	AHC	{"is_ahc": 1, "max_zone": 6, "min_zone": 5}	操作附加费：不规则，zone5-zone6	Additional Handling Surcharge:Packaging/Other,zone5-zone6
+AHC-7T8	Additional Handling Charge	操作附加费	AHC	{"is_ahc": 1, "max_zone": 8, "min_zone": 7}	操作附加费：不规则，zone7-zone8	Additional Handling Surcharge:Packaging/Other,zone7-zone8
+AHL-2	Additional Handling Charge	操作附加费	AHL	{"min_length":"48.01","max_length":"96","min_zone":2,"max_zone":2}	操作附加费：最长边>48英寸，且≤96英寸 ，zone2	Additional Handling Surcharge: Longest side > 48 inches and ≤ 96 inches ，zone2
+AHL-3T4	Additional Handling Charge	操作附加费	AHL	{"min_length":"48.01","max_length":"96","min_zone":3,"max_zone":4}	操作附加费：最长边>48英寸，且≤96英寸 ，zone3-zone4	Additional Handling Surcharge: Longest side > 48 inches and ≤ 96 inches ，zone3-zone4
+AHL-5T6	Additional Handling Charge	操作附加费	AHL	{"min_length":"48.01","max_length":"96","min_zone":5,"max_zone":6}	操作附加费：最长边>48英寸，且≤96英寸 ，zone5-zone6	Additional Handling Surcharge: Longest side > 48 inches and ≤ 96 inches ，zone5-zone6
+AHL-7T8	Additional Handling Charge	操作附加费	AHL	{"min_length":"48.01","max_length":"96","min_zone":7,"max_zone":8}	操作附加费：最长边>48英寸，且≤96英寸 ，zone7-zone8	Additional Handling Surcharge: Longest side > 48 inches and ≤ 96 inches ，zone7-zone8
+AHS-2	Additional Handling Charge	操作附加费	AHS	{"min_width":"30.01","min_zone":2,"max_zone":2}	操作附加费：次长边>30英寸，zone2	Additional Handling Surcharge: Width > 30 inches，zone2
+AHS-3T4	Additional Handling Charge	操作附加费	AHS	{"min_width":"30.01","min_zone":3,"max_zone":4}	操作附加费：次长边>30英寸，zone3-zone4	Additional Handling Surcharge: Width > 30 inches，zone3-zone4
+AHS-5T6	Additional Handling Charge	操作附加费	AHS	{"min_width":"30.01","min_zone":5,"max_zone":6}	操作附加费：次长边>30英寸，zone5-zone6	Additional Handling Surcharge: Width > 30 inches，zone5-zone6
+AHS-7T8	Additional Handling Charge	操作附加费	AHS	{"min_width":"30.01","min_zone":7,"max_zone":8}	操作附加费：次长边>30英寸，zone7-zone8	Additional Handling Surcharge: Width > 30 inches，zone7-zone8
+AHV-2	Additional Handling Charge	操作附加费	AHV	{"min_volume":"10368.01","min_zone":2,"max_zone":2}	操作附加费：体积 > 10368立方英寸，zone2	Additional Handling Surcharge: Volume> 10368 cubic inches,zone2
+AHV-3T4	Additional Handling Charge	操作附加费	AHV	{"min_volume":"10368.01","min_zone":3,"max_zone":4}	操作附加费：体积 > 10368立方英寸，zone3-zone4	Additional Handling Surcharge: Volume> 10368 cubic inches,zone3-zone4
+AHV-5T6	Additional Handling Charge	操作附加费	AHV	{"min_volume":"10368.01","min_zone":5,"max_zone":6}	操作附加费：体积 > 10368立方英寸，zone5-zone6	Additional Handling Surcharge: Volume> 10368 cubic inches,zone5-zone6
+AHV-7T8	Additional Handling Charge	操作附加费	AHV	{"min_volume":"10368.01","min_zone":7,"max_zone":8}	操作附加费：体积 > 10368立方英寸，zone7-zone8	Additional Handling Surcharge: Volume> 10368 cubic inches,zone7-zone8
+AHW-2	Additional Handling Charge	操作附加费	AHW	{"min_weight":"800.01","min_zone":2,"max_zone":2}	操作附加费：实重>50磅 ，zone2	Additional Handling Surcharge: Actual weight > 50 pounds ，zone2
+AHW-3T4	Additional Handling Charge	操作附加费	AHW	{"min_weight":"800.01","min_zone":3,"max_zone":4}	操作附加费：实重>50磅 ，zone3-zone4	Additional Handling Surcharge: Actual weight > 50 pounds ，zone3-zone4
+AHW-5T6	Additional Handling Charge	操作附加费	AHW	{"min_weight":"800.01","min_zone":5,"max_zone":6}	操作附加费：实重>50磅 ，zone5-zone6	Additional Handling Surcharge: Actual weight > 50 pounds ，zone5-zone6
+AHW-7T8	Additional Handling Charge	操作附加费	AHW	{"min_weight":"800.01","min_zone":7,"max_zone":8}	操作附加费：实重>50磅 ，zone7-zone8	Additional Handling Surcharge: Actual weight > 50 pounds ，zone7-zone8
+CSG	Delivery Confirmation Signature Commercial	签名费	CSG	{"signature_type":"direct"}	一般签名	General Signature
+DCS	Delivery Confirmation Signature	签名费	DCS	{"signature_type":"direct"}	一般签名	General Signature
+LDC	Delivery Area Surcharge Commercial - Extended	超偏远地址附加费	LDC	{"AreaSurchargeZip":"LDC"}	超偏远地址附加费-商业	Extend Delivery Area Surcharge-Commercial
+LDR	Delivery Area Surcharge Residential - Extended	超偏远地址附加费	LDR	{"AreaSurchargeZip":"LDR"}	超偏远地址附加费-住宅	Extend Delivery Area Surcharge-Residential
+LLC-2	Large Package Surcharge	大包裹附加费	LLC	{"min_length":"96.01","min_zone":2,"max_zone":2}	大包裹附加费-商业：最长边>96英寸，zone2	Large Package Surcharge-Commercial：Longest side > 96 inches,zone2
+LLC-3T4	Large Package Surcharge	大包裹附加费	LLC	{"min_length":"96.01","min_zone":3,"max_zone":4}	大包裹附加费-商业：最长边>96英寸，zone3-zone4	Large Package Surcharge-Commercial：Longest side > 96 inches,zone3-zone4
+LLC-5T6	Large Package Surcharge	大包裹附加费	LLC	{"min_length":"96.01","min_zone":5,"max_zone":6}	大包裹附加费-商业：最长边>96英寸，zone5-zone6	Large Package Surcharge-Commercial：Longest side > 96 inches,zone5-zone6
+LLC-7T8	Large Package Surcharge	大包裹附加费	LLC	{"min_length":"96.01","min_zone":7,"max_zone":8}	大包裹附加费-商业：最长边>96英寸，zone7-zone8	Large Package Surcharge-Commercial：Longest side > 96 inches,zone7-zone8
+LLR-2	Large Package Surcharge	大包裹附加费	LLR	{"min_length":"96.01","min_zone":2,"max_zone":2}	大包裹附加费-住宅：最长边>96英寸，zone2	Large Package Surcharge-Residential: Longest side > 96 inches,zone2
+LLR-3T4	Large Package Surcharge	大包裹附加费	LLR	{"min_length":"96.01","min_zone":3,"max_zone":4}	大包裹附加费-住宅：最长边>96英寸，zone3-zone4	Large Package Surcharge-Residential: Longest side > 96 inches,zone3-zone4
+LLR-5T6	Large Package Surcharge	大包裹附加费	LLR	{"min_length":"96.01","min_zone":5,"max_zone":6}	大包裹附加费-住宅：最长边>96英寸，zone5-zone6	Large Package Surcharge-Residential: Longest side > 96 inches,zone5-zone6
+LLR-7T8	Large Package Surcharge	大包裹附加费	LLR	{"min_length":"96.01","min_zone":7,"max_zone":8}	大包裹附加费-住宅：最长边>96英寸，zone7-zone8	Large Package Surcharge-Residential: Longest side > 96 inches,zone7-zone8
+LVR-2	Large Package Surcharge	大包裹附加费	LVR	{"min_volume":"17280.01","min_zone":2,"max_zone":2}	大包裹附加费-住宅：体积 > 17280立方英寸，zone2	Large Package Surcharge-Residential: Volume> 17280 cubic inches,zone2
+LVR-3T4	Large Package Surcharge	大包裹附加费	LVR	{"min_volume":"17280.01","min_zone":3,"max_zone":4}	大包裹附加费-住宅：体积 > 17280立方英寸，zone3-zone4	Large Package Surcharge-Residential: Volume> 17280 cubic inches,zone3-zone4
+LVR-5T6	Large Package Surcharge	大包裹附加费	LVR	{"min_volume":"17280.01","min_zone":5,"max_zone":6}	大包裹附加费-住宅：体积 > 17280立方英寸，zone5-zone6	Large Package Surcharge-Residential: Volume> 17280 cubic inches,zone5-zone6
+LVR-7T8	Large Package Surcharge	大包裹附加费	LVR	{"min_volume":"17280.01","min_zone":7,"max_zone":8}	大包裹附加费-住宅：体积 > 17280立方英寸，zone7-zone8	Large Package Surcharge-Residential: Volume> 17280 cubic inches,zone7-zone8
+LVS-2	Large Package Surcharge	大包裹附加费	LVS	{"min_volume":"17280.01","min_zone":2,"max_zone":2}	大包裹附加费-商业：体积 > 17280立方英寸，zone2	Large Package Surcharge-Commercial：Volume> 17280 cubic inches,zone2
+LVS-3T4	Large Package Surcharge	大包裹附加费	LVS	{"min_volume":"17280.01","min_zone":3,"max_zone":4}	大包裹附加费-商业：体积 > 17280立方英寸，zone3-zone4	Large Package Surcharge-Commercial：Volume> 17280 cubic inches,zone3-zone4
+LVS-5T6	Large Package Surcharge	大包裹附加费	LVS	{"min_volume":"17280.01","min_zone":5,"max_zone":6}	大包裹附加费-商业：体积 > 17280立方英寸，zone5-zone6	Large Package Surcharge-Commercial：Volume> 17280 cubic inches,zone5-zone6
+LVS-7T8	Large Package Surcharge	大包裹附加费	LVS	{"min_volume":"17280.01","min_zone":7,"max_zone":8}	大包裹附加费-商业：体积 > 17280立方英寸，zone7-zone8	Large Package Surcharge-Commercial：Volume> 17280 cubic inches,zone7-zone8
+LWR-2	Large Package Surcharge	大包裹附加费	LWR	{"min_weight":"1760.01","min_zone":2,"max_zone":2}	大包裹附加费-住宅：实重大于110磅，zone2	Large Package Surcharge-Residential: weight > 110 lb,zone2
+LWR-3T4	Large Package Surcharge	大包裹附加费	LWR	{"min_weight":"1760.01","min_zone":3,"max_zone":4}	大包裹附加费-住宅：实重大于110磅，zone3-zone4	Large Package Surcharge-Residential: weight > 110 lb,zone3-zone4
+LWR-5T6	Large Package Surcharge	大包裹附加费	LWR	{"min_weight":"1760.01","min_zone":5,"max_zone":6}	大包裹附加费-住宅：实重大于110磅，zone5-zone6	Large Package Surcharge-Residential: weight > 110 lb,zone5-zone6
+LWR-7T8	Large Package Surcharge	大包裹附加费	LWR	{"min_weight":"1760.01","min_zone":7,"max_zone":8}	大包裹附加费-住宅：实重大于110磅，zone7-zone8	Large Package Surcharge-Residential: weight > 110 lb,zone7-zone8
+LWS-2	Large Package Surcharge	大包裹附加费	LWS	{"min_weight":"1760.01","min_zone":2,"max_zone":2}	大包裹附加费-商业：实重大于110磅，zone2	Large Package Surcharge-Commercial：weight > 110 lb,zone2
+LWS-3T4	Large Package Surcharge	大包裹附加费	LWS	{"min_weight":"1760.01","min_zone":3,"max_zone":4}	大包裹附加费-商业：实重大于110磅，zone3-zone4	Large Package Surcharge-Commercial：weight > 110 lb,zone3-zone4
+LWS-5T6	Large Package Surcharge	大包裹附加费	LWS	{"min_weight":"1760.01","min_zone":5,"max_zone":6}	大包裹附加费-商业：实重大于110磅，zone5-zone6	Large Package Surcharge-Commercial：weight > 110 lb,zone5-zone6
+LWS-7T8	Large Package Surcharge	大包裹附加费	LWS	{"min_weight":"1760.01","min_zone":7,"max_zone":8}	大包裹附加费-商业：实重大于110磅，zone7-zone8	Large Package Surcharge-Commercial：weight > 110 lb,zone7-zone8
+OML	Over Maximum	超大尺寸附加费	OML	{"min_length":"108.01"}	超大尺寸附加费：最长边>108英寸	Over Maximum Limits:Longest side > 108 inches
+OVR	Over Maximum	超大尺寸附加费	OVR	{"min_girth":"165.01"}	超大尺寸附加费：长+（宽+高）*2 >165英寸	Over Maximum Limits:Length + 2*Width + 2*Height > 165 inches
+OVX	Over Maximum	超大尺寸附加费	OVX	{"min_weight":"2400.01"}	超大尺寸附加费：实重>150磅	Over Maximum Limits:Actual weight of > 150 pounds
+PSR	Demand Surcharge - Residential	旺季附加费 - 住宅	PSR		旺季附加费 - 住宅	Demand Surcharge - Residential
+RDC	Delivery Area Surcharge Commercial	偏远地址附加费	RDC	{"AreaSurchargeZip":"RDC"}	偏远地址附加费-商业	Delivery Area Surcharge-Commercial
+RDR	Delivery Area Surcharge Residential	偏远地址附加费	RDR	{"AreaSurchargeZip":"RDR"}	偏远地址附加费-住宅	Delivery Area Surcharge-Residential
+RES	Residential Surcharge	住宅地址附加费	RES		住宅地址附加费	Residential Surcharge
+SAH	Demand Surcharge - Additional Handling	旺季附加费 - 操作附加费	SAH		旺季附加费 - 操作附加费	Demand Surcharge - Additional Handling
+SLP	Demand Surcharge - Large Package	旺季附加费 - 大包裹费	SLP		旺季附加费 - 大包裹费	Demand Surcharge - Large Package

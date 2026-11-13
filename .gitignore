@@ -4,3 +4,12 @@
 Dennis_PM/upload_confluence.js
 .env
 *.env.local
+node_modules
+
+# 本地数据库账号与导出数据（2026-11-13 加，不进仓库）
+Dennis_PM/mcp_config.json
+.dbprobe/
+tmp/
+Dennis_PM/.cursor/mcp.json
+~$*
+__pycache__/
