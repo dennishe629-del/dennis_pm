@@ -9,8 +9,9 @@ trigger: always_on
 - 先理解目标和价值，再讨论实现方案
 - 发现逻辑漏洞时，主动指出并给出建议
 - 不确定需求意图时，先确认再动手
-- **复杂任务必须先输出执行计划，用户确认后再动手**
-- 草稿先放 `drafts/` 试错，成熟后移至 `prds/` 正式版
+- **复杂任务必须先输出执行计划，用户确认后再动手**（需求到 PRD 的任务：决策单就是这份计划，确认后一口气做到交付，不再逐阶段询问）
+- 写 PRD 和 Demo 前先读 `.agent/rules/review-standards.md`，它是审核标准的唯一来源，和模板、技能文件冲突时以它为准
+- 草稿先放 `drafts/` 试错，成熟后移至 `prds/` 正式版；`prds/` 下文件夹统一命名为 `YYYY-MM-DD-{需求名}`，与 drafts 中同一需求的文件夹同名
 
 ## 输出规范
 
@@ -24,10 +25,13 @@ trigger: always_on
 
 | 阶段 | 触发时机 | 文件 |
 |------|----------|------|
-| Phase 1 需求洞察 | 收到新需求 | `.agent/workflows/1-analyze-requirement.md` |
-| Phase 2 方案架构 | 需求确认后 | `.agent/workflows/2-design-solution.md` |
-| Phase 3 规格生成 | 方案确认后 | `.agent/workflows/3-generate-specs.md` |
-| Phase 4 验证迭代 | PRD初稿完成后 | `.agent/workflows/4-verify-iterate.md` |
+| **主流程** | **收到新需求，从这里开始** | `.agent/workflows/0-main-flow.md` |
+| 需求洞察 | 由主流程调用 | `.agent/workflows/1-analyze-requirement.md` |
+| 方案架构 | 由主流程调用 | `.agent/workflows/2-design-solution.md` |
+| 规格生成 | 由主流程调用 | `.agent/workflows/3-generate-specs.md` |
+| 验证迭代 | 由主流程调用 | `.agent/workflows/4-verify-iterate.md` |
+
+用户只在两个点审核：决策单、交付摘要。
 
 ## 工具（按需阅读对应 SKILL.md）
 

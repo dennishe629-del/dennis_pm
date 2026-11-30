@@ -16,6 +16,8 @@
 
 | 阶段 | 文件 | 说明 |
 |------|------|------|
+| **主流程** | `.agent/workflows/0-main-flow.md` | 收到新需求从这里开始；决定何时等用户、交付什么 |
+| 四角色协作 | `.agent/workflows/5-review-team.md` | 标准流程用：负责人、产品、架构、测试；问题清单；Demo 真实点击测试 |
 | Phase 1 需求洞察 | `.agent/workflows/1-analyze-requirement.md` | 澄清需求、生成 RDD |
 | Phase 2 方案架构 | `.agent/workflows/2-design-solution.md` | 数据建模、方案设计 |
 | Phase 3 规格生成 | `.agent/workflows/3-generate-specs.md` | 生成 PRD 和 Demo |
@@ -39,6 +41,7 @@
 
 | 工具 | 路径 | 说明 |
 |------|------|------|
+| Demo 检查 | `tools/demo-check/demo-check.js` | 用真实浏览器逐个点击 Demo，查报错、缺失、没反应、标注外露 |
 | Zone Chart 导入生成器 | `tools/shipsage-zone-chart-import/SKILL.md` | 生成区域费率导入文件 |
 | 费用导入生成器 | `tools/fee-import-generator/SKILL.md` | 生成费用导入 Excel |
 | 4PL 仓库报价导入 | `tools/4pl-warehouse-quote-import/SKILL.md` | 生成报价导入文件 |
@@ -47,123 +50,50 @@
 
 ## 文件组织
 
-- `context/` — 业务背景文档（系统功能清单、公司介绍等）
-- `docs/` — 系统技术文档（订单、BI、上下游架构）
-- `drafts/` — 进行中的草稿（按 `YYYY-MM-DD-主题` 命名）
-- `prds/` — 正式 PRD 文档
-- `templates/` — PRD 模板
-- `archive/` — 废弃/历史文档
+**先看 `需求总览.md`**：所有需求的阶段、最后改动、各有哪些文件。它是脚本生成的（`node tools/req-index/build-index.cjs`），不要手改。
+
+顶层只有两份说明：本文件（目录和流程）和 `需求总览.md`（进度）。其余按用途分文件夹：
+
+| 文件夹 | 放什么 |
+|---|---|
+| `drafts/` | 每个需求的工作底稿：调研、决策单、状态记录、证据、问题清单。按 `YYYY-MM-DD-主题` 命名 |
+| `prds/` | 每个需求的正式交付物：PRD、Demo、交付摘要。文件夹名与 drafts 里同一需求相同 |
+| `quote-import/` | 报价导入：流程说明、每批一个文件夹、生成和核对工具 |
+| `.agent/` | 流程：`workflows/` 主流程和各步骤做法，`rules/` 审核标准和前端规范，`skills/` 各步骤调用的方法 |
+| `templates/` | 决策单、状态记录、PRD、交付摘要、问题清单的模板 |
+| `tools/` | 工具：`atlassian/`（上传 Confluence、建 Jira）、`demo-check/`、`req-index/`、各导入生成器、`scripts/` |
+| `context/` | 业务背景（公司介绍、系统菜单清单、FAQ） |
+| `docs/` | 系统技术文档；`docs/使用指南/` 是给人看的操作手册（AI 产品工作指南、Figma 手册） |
+| `archive/` | 历史文件：旧记忆、早期截图、2026 年的日常临时文件 |
+
+`mcp_config.json`、`package.json`、`node_modules/`、`.venv/`、`.markdownlint.jsonc` 是工具运行需要的配置和依赖，位置不能动。
 
 ---
 
 ## 快速开始
 
-收到新需求时，从 Phase 1 开始：
-阅读 `.agent/workflows/1-analyze-requirement.md`，按步骤执行。
+收到新需求时，阅读 `.agent/workflows/0-main-flow.md`，按步骤执行。
+
+写文档和 Demo 前先读 `.agent/rules/review-standards.md`（审核标准的唯一来源）。
 
 ---
 
-## Plan / Agent 模式切换 SOP
+## 流程要点
 
-> 适用于 Cursor 双模式工作场景。核心原则：**先 Plan 定结构，再 Agent 出内容，最后 Plan 做评审**。
+用户只在两个点审核，其余时间 AI 不停下来等确认：
 
-### 模式选择口诀
+1. **调研**（不停）：查代码、数据、现网，分清哪些事要用户拍板。
+2. **决策单**（等用户）：一页，含推荐方案、待拍板问题、要找别人对齐的问题。模板 `templates/decision-brief-cn.md`。
+3. **产出**（不停）：小需求走轻量流程（方案稿 + 一个独立审稿人）；大需求走标准流程（产品、架构、测试三个角色先各自独立判断，再交叉核对，问题记入问题清单，修复后由提出的角色复验）。
+4. **交付摘要**（等用户）：一页，告诉用户怎么验收、做了哪些假设。模板 `templates/delivery-summary-cn.md`。
+5. **修改**：用户攒齐意见一次提，AI 一次改完并同步所有文档；通用意见补进审核标准。
 
-| 你要做的事 | 用哪个模式 |
-|-----------|----------|
-| 不确定做什么、怎么做 | `plan` |
-| 要产出文件、改文档、跑脚本 | `agent` |
-| 要开会汇报、出评审摘要 | `plan` |
+几条容易漏的规则（细节在 `0-main-flow.md`）：
 
----
+- 决策单里必须拍板的事项，用户没回答就是没确认，不按推荐执行。
+- 每个需求一份 `STATUS.md`（模板 `templates/requirement-status-cn.md`），接着做时先读它；不凭文件夹修改时间判断是哪个需求。
+- 关键 SQL 和结果摘要存进需求目录的 `evidence/`。
+- 默认不自动提交；用户对该需求明确授权后才在节点做本地提交，推送另算。
+- 涉及钱、对外口径、难回退或有关键事实未核实的需求按高风险处理，审查加重。
 
-### Phase 0 — 任务初始化（Plan 模式）
-
-**目标**：把需求定义清楚，不急着写文档。
-
-输入：需求背景（口述）+ `prds/*` 历史版本 + `templates/prd-template-cn.md` + `context/*`
-
-输出：
-1. 需求目标（一句话）
-2. 范围 / 非范围
-3. 核心用户流程
-4. 风险和待确认项（最多10条）
-
----
-
-### Phase 1 — 事实取证（Agent 模式）
-
-**目标**：避免"拍脑袋PRD"，所有结论有来源。
-
-动作：
-- 从 `docs/*`、`context/*` 提取系统事实
-- 从历史 `prds/*` 找可复用模块
-- 从 `tools/*` 或脚本确认数据口径
-
-建议输出文件：`prds/<需求名>/facts-v1.md`
-
-格式：事实点 | 来源文件 | 对PRD的影响
-
----
-
-### Phase 2 — PRD大纲确认（Plan 模式）⚠️ 不可跳过
-
-**目标**：在写正文前对齐范围，避免大量返工。
-
-动作：
-- 输出PRD章节目录 + 本次范围内/外 + 需拍板的决策点
-- **等待用户明确确认后**，再进入下一步
-- 用户有修改则调整大纲再次确认
-
----
-
-### Phase 3 — PRD正文生成（Agent 模式）
-
-**目标**：快速成稿，可评审。
-
-动作：
-- 用户确认大纲后，套 `templates/prd-template-cn.md` 生成正文
-- 每个功能模块含：业务规则编号（R01...）、Mermaid流程图、ASCII线框图、验收标准
-
-建议输出文件：`prds/<需求名>/PRD-v1.md`
-
----
-
-### Phase 4 — Demo稿（Agent 模式）
-
-**目标**：支持演示和评审对齐。
-
-动作：
-- 参考 `prds/pod-design-studio/demo-v4/` 的表达结构
-- 输出 3~5 分钟讲解版脚本
-- 如需页面稿：生成 `prds/<需求名>/demo/index.html`
-
-建议输出文件：`prds/<需求名>/demo-script-v1.md`
-
----
-
-### Phase 5 — 质量校验（Agent 模式）
-
-**目标**：减少评审返工。
-
-动作：
-- 跑 `check_prd.js` 做自检
-- 对照验收标准和范围做一致性检查
-- 标出"高风险未定项"
-
-建议输出文件：`prds/<需求名>/check-report-v1.md`
-
----
-
-### Phase 6 — 评审摘要（Plan 模式）
-
-**目标**：给老板/研发/业务快速看懂，控制在一页内。
-
-输出内容：
-1. 目标与价值
-2. 本期范围
-3. 核心流程
-4. 依赖与风险
-5. 需要拍板的3-5个问题
-
-建议输出文件：`prds/<需求名>/review-onepager-v1.md`
+在 Cursor 里：第 1、2 步用 Plan 模式，第 3 步起用 Agent 模式。

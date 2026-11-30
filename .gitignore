@@ -2,6 +2,9 @@
 .claude/settings.json
 .claude/settings.local.json
 Dennis_PM/upload_confluence.js
+Dennis_PM/sync_confluence_rich.js
+Dennis_PM/tools/atlassian/upload_confluence.js
+Dennis_PM/tools/atlassian/sync_confluence_rich.js
 .env
 *.env.local
 node_modules
@@ -12,4 +15,8 @@ Dennis_PM/mcp_config.json
 tmp/
 Dennis_PM/.cursor/mcp.json
 ~$*
+
+# 归档和个人文件（2026-11-30 整理，不进仓库）
+_archive/
+_personal/
 __pycache__/

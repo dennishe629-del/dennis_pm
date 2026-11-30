@@ -5,9 +5,11 @@ description: 前端Demo生成专家。当需要生成前端Demo、可视化原�
 
 # Frontend Designer Skill
 
+> **先读 `.agent/rules/review-standards.md` 第 7 节。** 仿现网 ShipSage 页面的 Demo（绝大多数需求）按那一节做：复制现成的 Vuetify 风格外框、应用列表入口、标注开关。本文件下面的 Tailwind 选型、系统字体、Emoji 图标、彩色状态标签、禁用 `index.html` 等写法，只适用于全新的独立产品。
+
 ## 规范文件（必读）
 
-生成 Demo 前先读取 `design/frontend-standards.md`（统一前端规范 SSOT，包含设计背景、颜色/组件/模板规范与执行 SOP）。
+生成 Demo 前先读取 `.agent/rules/frontend-standards.md`（统一前端规范 SSOT，包含设计背景、颜色/组件/模板规范与执行 SOP）。
 
 ## 技术选型
 
@@ -22,7 +24,7 @@ description: 前端Demo生成专家。当需要生成前端Demo、可视化原�
 
 ## 输出结构
 
-**单文件 vs 多文件**：详见 `design/frontend-standards.md` 的判断标准。简要规则：系统≤2个 且 页面≤4个 且 标准CRUD → 单文件 Tab 切换；否则多文件 Hub 导航。
+**单文件 vs 多文件**：详见 `.agent/rules/frontend-standards.md` 的判断标准。简要规则：系统≤2个 且 页面≤4个 且 标准CRUD → 单文件 Tab 切换；否则多文件 Hub 导航。
 
 **文件命名**：禁止使用 `index.html` 等通用名，必须包含模块名。
 **单文件**：`prds/[模块名]/demo/{module}-demo.html`（如 `contract-demo.html`）

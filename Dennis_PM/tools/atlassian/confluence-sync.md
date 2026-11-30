@@ -2,7 +2,7 @@
 
 ## 脚本位置
 
-- [upload_confluence.js](/d:/code/Dennis_PM/upload_confluence.js)
+- [upload_confluence.js](/d:/code/Dennis_PM/tools/atlassian/upload_confluence.js)
 
 ## 用途
 
@@ -16,15 +16,15 @@
 ## 标准用法
 
 ```powershell
-node d:\code\Dennis_PM\upload_confluence.js <markdown文件路径>
-node d:\code\Dennis_PM\upload_confluence.js <markdown文件路径> "页面标题"
-node d:\code\Dennis_PM\upload_confluence.js <markdown文件路径> "页面标题" "<spaceKey>"
+node d:\code\Dennis_PM\tools\atlassian\upload_confluence.js <markdown文件路径>
+node d:\code\Dennis_PM\tools\atlassian\upload_confluence.js <markdown文件路径> "页面标题"
+node d:\code\Dennis_PM\tools\atlassian\upload_confluence.js <markdown文件路径> "页面标题" "<spaceKey>"
 ```
 
 示例：
 
 ```powershell
-node d:\code\Dennis_PM\upload_confluence.js d:\code\Dennis_PM\prds\approval-workflow\approval-workflow-prd.md
+node d:\code\Dennis_PM\tools\atlassian\upload_confluence.js d:\code\Dennis_PM\prds\2026-03-19-approval-workflow\approval-workflow-prd.md
 ```
 
 ## 默认配置
@@ -47,7 +47,7 @@ node d:\code\Dennis_PM\upload_confluence.js d:\code\Dennis_PM\prds\approval-work
 
 ## 已验证案例
 
-- 文档：[approval-workflow-prd.md](/d:/code/Dennis_PM/prds/approval-workflow/approval-workflow-prd.md)
+- 文档：[approval-workflow-prd.md](/d:/code/Dennis_PM/prds/2026-03-19-approval-workflow/approval-workflow-prd.md)
 - 页面：https://gaatuinc.atlassian.net/wiki/spaces/~712020fdba57015d1d41a3878932925289288f/pages/3747348498/PRD+Approval+Workflow
 
 ## 注意事项

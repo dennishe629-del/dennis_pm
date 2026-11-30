@@ -1,33 +1,42 @@
 ---
-description: 冷启动上下文加载顺序规范，减少无效文件读取
+description: 工作区红线与上下文加载顺序（与 Claude Code 共用同一套流程）
 alwaysApply: true
 ---
 
-# 上下文加载规范
+# 红线（任何任务都适用）
 
-## 冷启动必读（每次新对话开始）
+- 一律用中文回复，分析过程也用中文。文档作者写 dennis.he。
+- **数据库只读**：只用 `d:/code/.dbprobe/` 下带守卫的执行器取数（`node d:/code/.dbprobe/pod_run.js "<SQL>"`，同目录 `stg_tsv.js` / `uat_tsv.js` / `rs_run.js`）。不改库、不读凭据、不另写连库脚本、不在 `node -e` / `python -c` 里连库。
+- **不向公司仓库提交本地资料**；在 app.gaatu.com 等公司仓库做 git 写操作前先问用户。
+- 提交和推送要用户明确说了才做。
 
-按顺序读取，不可跳过：
-1. `MEMORY.md` — 工作记忆（偏好、决策、进展、已踩的坑）
-2. `AGENT.MD` — 工作空间总览、可用 skill 和工具清单
-3. `.agent/rules/project-rule.md` — 核心原则和工作流索引
+完整规则在仓库根目录的 `d:/code/AGENTS.md`，规则只在那里维护；本文件与它冲突时以它为准。
 
-**任务结束时**：如有新的决策、技术选型、踩坑记录或项目进展，主动提示用户更新 `MEMORY.md` 或对应项目的 `CONTEXT.md`。
+# 上下文加载
 
-## 按需加载（根据任务类型）
+## 新对话开始时读
 
-| 任务类型 | 需额外读取 |
-|----------|------------|
-| 收到新需求 | `.agent/workflows/1-analyze-requirement.md` |
-| 设计方案/数据建模 | `.agent/workflows/2-design-solution.md` |
-| 生成 PRD / Demo | `.agent/workflows/3-generate-specs.md` |
-| 前端 Demo / UI 设计 | `design/frontend-standards.md` |
-| 自检/验收 | `.agent/workflows/4-verify-iterate.md` |
-| 涉及具体业务模块 | 参考 `context/docs-index.md` 按需加载对应文档 |
-| 需要工具（Zone Chart/费用导入等）| 对应 `tools/*/SKILL.md` |
+1. `d:/code/AGENTS.md`：共用规则和各项工作的入口
+2. `AGENT.MD`：本目录总览（路径相对 Dennis_PM/）
+3. `.agent/rules/review-standards.md`：审核标准的唯一来源，写文档和 Demo 前必读
 
-## 禁止行为
+## 按任务读
 
-- 禁止在任务开始时一次性读取所有 workflow 文件
-- 禁止重复读取同一文件（同一对话内已读过的文件不再重读）
-- 禁止读取与当前任务无关的 docs/ 文档
+| 任务 | 读什么 |
+|---|---|
+| 新需求、写 PRD、做 Demo、回复决策单、提修改意见 | `d:/code/.claude/skills/prd/SKILL.md`，再按它读 `.agent/workflows/0-main-flow.md`。**不要直接从 1-analyze-requirement.md 开始** |
+| 取数、核对数据 | `d:/code/.claude/skills/db-query/SKILL.md` |
+| 报价导入、报价核对 | `d:/code/.claude/skills/quote-import/SKILL.md` |
+| 涉及具体业务模块 | `context/docs-index.md`，按需读对应文档 |
+| Zone Chart、费用导入等工具 | 对应的 `tools/*/SKILL.md` |
+
+`1-` 到 `5-` 的流程文件由主流程按顺序调用，不要在任务开始时一次全读。
+
+## 关于 MEMORY.md
+
+早期的工作记忆已移到 `archive/MEMORY.md`，2026-03 之后没有维护，里面的进展可能已过时。新对话不需要读它；要查早期背景时可以参考，和上面的文件冲突时以上面的为准。新的决策和踩坑记录写进对应需求的 drafts 文件夹，通用的审核意见补进 `review-standards.md`。
+
+## 不要做
+
+- 不要重复读同一个文件。
+- 不要读与当前任务无关的 docs/ 文档。
