@@ -3,7 +3,7 @@
 > **原始需求**: “针对我们 POD 业务，现在想要对接 Whatnot，获取订单，上架商品”
 > 
 > **关联现状**:
-> - 现有 POD 主方案：`prds/pod-design-studio/6-PRD-20260402-v6-ShipSage-卖家设计器-简化版.md`
+> - 现有 POD 主方案：`prds/2026-03-17-pod-design-studio/6-PRD-20260402-v6-ShipSage-卖家设计器-简化版.md`
 > - 已有外部草稿参考：`d:\ShipSage_Work\Work_B\Project\2026Q2\PRD-001-Whatnot渠道集成.md`
 > - 本文为全新分析稿，不覆盖原有 PRD
 

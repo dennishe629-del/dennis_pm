@@ -354,7 +354,7 @@
                     </div>
                   </template>
                   <template x-if="c.status === 'rejected'">
-                    <button @click="openEditModal(c)" class="btn btn-text">修改重提</button>
+                    <button @click="openEditModal(c)" class="btn btn-text">修改并重新提交</button>
                   </template>
                   <template x-if="c.status !== 'draft' && c.status !== 'rejected'">
                     <button @click="openDetail(c)" class="btn btn-text">查看</button>
@@ -595,9 +595,16 @@
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">合同附件 <span class="text-red-500">*</span> <span class="font-normal text-gray-400">(PDF/Word/图片, ≤20MB)</span></label>
-          <button type="button" class="upload-dropzone w-full focus-ring">
+          <button type="button" @click="createHasFile = true" class="upload-dropzone w-full focus-ring">
             <div class="text-gray-400 text-sm">点击或拖拽上传文件（支持多个）</div>
           </button>
+          <template x-if="createHasFile">
+            <div class="mt-2 flex items-center justify-between bg-gray-50 rounded px-3 py-2 text-sm">
+              <span class="text-gray-700">📎 contract.pdf <span class="text-gray-400">(2.3MB)</span></span>
+              <button @click="createHasFile = false" class="btn btn-text btn-text-danger text-xs">删除</button>
+            </div>
+          </template>
+          <p x-show="!createHasFile" class="text-xs text-gray-400 mt-1">提交审批前需上传至少一个附件；保存草稿可不上传。</p>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
@@ -607,7 +614,9 @@
       <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-lg">
         <button @click="showCreateModal = false" class="btn btn-secondary">取消</button>
         <button @click="saveDraft('create')" class="btn btn-secondary" :disabled="!!busyKey" x-text="busyKey === 'save-draft-create' ? '保存中...' : '保存草稿'"></button>
-        <button @click="submitContract('create')" class="btn btn-primary" :disabled="!!busyKey" x-text="busyKey === 'submit-contract-create' ? '提交中...' : '提交审批'"></button>
+        <button @click="submitContract('create')" class="btn btn-primary" :disabled="!!busyKey || !createHasFile"
+          :title="!createHasFile ? '请先上传合同附件' : ''"
+          x-text="busyKey === 'submit-contract-create' ? '提交中...' : '提交审批'"></button>
       </div>
     </div>
   </div>
@@ -625,13 +634,13 @@
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">客户 <span class="text-red-500">*</span></label>
           <select class="field-control w-full" disabled>
-            <option value="">请选择客户</option><option>深圳XX贸易</option><option selected>广州YY科技</option><option>上海ZZ电商</option>
+            <option x-text="editTarget?.customer"></option>
           </select>
           <p class="text-xs text-gray-400 mt-1">创建后不可变更</p>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">合同编号 <span class="text-red-500">*</span></label>
-          <input type="text" class="field-control w-full" placeholder="请输入合同编号" value="HT-005">
+          <input type="text" class="field-control w-full" placeholder="请输入合同编号" :value="editTarget?.no">
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">合同类型 <span class="text-red-500">*</span></label>
@@ -646,17 +655,22 @@
         </div>
         <div x-show="formType === 'renewal'" x-transition class="bg-blue-50 border border-blue-200 rounded-md p-3">
           <div class="text-sm text-blue-700 font-medium mb-1">当前生效合同</div>
-          <div class="text-sm text-blue-600">HT-001 &nbsp; 2026.04.01 - 2027.03.31</div>
+          <template x-if="editTarget?.prev_no">
+            <div class="text-sm text-blue-600"><span x-text="editTarget.prev_no"></span> &nbsp; <span x-text="editTarget.prev_period"></span></div>
+          </template>
+          <template x-if="!editTarget?.prev_no">
+            <div class="text-sm text-blue-600">将自动关联该客户的当前生效合同</div>
+          </template>
           <div class="text-xs text-blue-500 mt-1">审批通过后此合同将自动调整失效时间</div>
         </div>
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">生效日期 <span class="text-red-500">*</span></label>
-            <input type="date" class="field-control w-full" value="2027-04-01">
+            <input type="date" class="field-control w-full" :value="editTarget?.eff">
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">失效日期 <span class="text-red-500">*</span></label>
-            <input type="date" class="field-control w-full" value="2028-03-31">
+            <input type="date" class="field-control w-full" :value="editTarget?.exp">
           </div>
         </div>
         <div>
@@ -666,7 +680,7 @@
           </button>
           <div class="mt-2 space-y-1.5">
             <div class="flex items-center justify-between bg-gray-50 rounded px-3 py-2 text-sm">
-              <span class="text-gray-700">📎 contract-HT005.pdf <span class="text-gray-400">(2.3MB)</span></span>
+              <span class="text-gray-700">📎 contract.pdf <span class="text-gray-400">(2.3MB)</span></span>
               <button class="btn btn-text btn-text-danger text-xs">删除</button>
             </div>
             <div class="flex items-center justify-between bg-gray-50 rounded px-3 py-2 text-sm">
@@ -716,8 +730,11 @@
         </div>
         <div x-show="detail?.type === '续签'" class="bg-blue-50 border border-blue-200 rounded-lg p-4">
           <h4 class="text-sm font-semibold text-blue-700 mb-2">续签关联</h4>
-          <div class="text-sm text-blue-600">原合同: HT-001 &nbsp; 有效期: 2026-04-01 ~ 2027-03-31</div>
-          <div class="text-xs text-blue-500 mt-1">审批通过后原合同失效时间已调整为 2027-03-31 23:59:59</div>
+          <div class="text-sm text-blue-600">原合同: <span x-text="detail?.prev_no"></span> &nbsp; 有效期: <span x-text="detail?.prev_period"></span></div>
+          <div class="text-xs text-blue-500 mt-1"
+            x-text="detail?.status === 'active' || detail?.status === 'expired'
+              ? ('原合同失效时间已调整为 ' + detail?.prev_adjusted)
+              : ('审批通过后原合同失效时间将调整为 ' + detail?.prev_adjusted)"></div>
         </div>
         <div>
           <h4 class="text-sm font-semibold text-gray-600 mb-2">合同附件</h4>
@@ -739,20 +756,43 @@
         <div x-show="detail?.status !== 'draft'">
           <h4 class="text-sm font-semibold text-gray-600 mb-2">审批记录</h4>
           <div class="space-y-3">
+            <!-- 主管审批：进入审批流后第一关（示例均已通过） -->
             <div class="flex items-start gap-3">
               <div class="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xs mt-0.5">✓</div>
               <div><div class="text-sm text-gray-800">主管审批 - <span class="text-green-600">已通过</span></div><div class="text-xs text-gray-400">王主管 2026-03-26 10:30 "同意"</div></div>
             </div>
-            <div class="flex items-start gap-3">
-              <div class="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xs mt-0.5">✓</div>
-              <div><div class="text-sm text-gray-800">运营审批 - <span class="text-green-600">已通过</span></div><div class="text-xs text-gray-400">李总监 2026-03-27 14:00 "确认生效"</div></div>
-            </div>
+            <!-- 运营审批：随合同状态变化 -->
+            <template x-if="detail?.status === 'active' || detail?.status === 'expired'">
+              <div class="flex items-start gap-3">
+                <div class="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xs mt-0.5">✓</div>
+                <div><div class="text-sm text-gray-800">运营审批 - <span class="text-green-600">已通过</span></div><div class="text-xs text-gray-400">李总监 2026-03-27 14:00 "确认生效"</div></div>
+              </div>
+            </template>
+            <template x-if="detail?.status === 'pending'">
+              <div class="flex items-start gap-3">
+                <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs mt-0.5">…</div>
+                <div><div class="text-sm text-gray-800">运营审批 - <span class="text-blue-600">审批中</span></div><div class="text-xs text-gray-400">李总监 待处理</div></div>
+              </div>
+            </template>
+            <template x-if="detail?.status === 'rejected'">
+              <div class="flex items-start gap-3">
+                <div class="w-6 h-6 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-xs mt-0.5">✕</div>
+                <div><div class="text-sm text-gray-800">运营审批 - <span class="text-red-600">已拒绝</span></div><div class="text-xs text-gray-400">李总监 2026-04-03 11:00 "合同金额需修改，请补充后重新提交"</div></div>
+              </div>
+            </template>
           </div>
         </div>
       </div>
       <div x-show="detail?.status === 'draft' || detail?.status === 'rejected'" class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-lg">
-        <button @click="openEditModal(detail); showAdminDetail = false" class="btn btn-secondary">编辑</button>
-        <button @click="submitContractFromDetail()" class="btn btn-primary" :disabled="!!busyKey" x-text="busyKey === 'submit-detail' ? '提交中...' : '提交审批'"></button>
+        <template x-if="detail?.status === 'draft'">
+          <div class="flex gap-3">
+            <button @click="openEditModal(detail); showAdminDetail = false" class="btn btn-secondary">编辑</button>
+            <button @click="submitContractFromDetail()" class="btn btn-primary" :disabled="!!busyKey" x-text="busyKey === 'submit-detail' ? '提交中...' : '提交审批'"></button>
+          </div>
+        </template>
+        <template x-if="detail?.status === 'rejected'">
+          <button @click="openEditModal(detail); showAdminDetail = false" class="btn btn-primary">修改并重新提交</button>
+        </template>
       </div>
     </div>
   </div>
@@ -829,7 +869,8 @@ function app() {
     adminViewState: 'default',
     adminStartDate: '',
     adminEndDate: '',
-    showCreateModal: false, showEditModal: false, formType: 'new',
+    showCreateModal: false, showEditModal: false, formType: 'new', editTarget: null,
+    createHasFile: false,
     showAdminDetail: false, detail: null,
     showDelete: false, deleteTarget: null,
     // OMS state
@@ -849,7 +890,7 @@ function app() {
 
     adminContracts: [
       { id:1, no:'HT-001', customer:'深圳XX贸易', customer_id:'CUS-001', type:'新签', period:'2026-04-01 ~ 2027-03-31', eff:'2026-04-01', exp:'2027-03-31', status:'active', status_label:'已生效', created_by:'销售张三', created_at:'2026-03-25', remark:'年度物流仓储服务合同' },
-      { id:2, no:'HT-002', customer:'广州YY科技', customer_id:'CUS-002', type:'续签', period:'2026-07-01 ~ 2027-06-30', eff:'2026-07-01', exp:'2027-06-30', status:'pending', status_label:'审批中', created_by:'销售张三', created_at:'2026-04-05', remark:'年度续签合同' },
+      { id:2, no:'HT-002', customer:'广州YY科技', customer_id:'CUS-002', type:'续签', period:'2026-07-01 ~ 2027-06-30', eff:'2026-07-01', exp:'2027-06-30', status:'pending', status_label:'审批中', created_by:'销售张三', created_at:'2026-04-05', remark:'年度续签合同', prev_no:'HT-G01', prev_period:'2025-07-01 ~ 2026-06-30', prev_adjusted:'2026-06-30 23:59:59' },
       { id:3, no:'HT-003', customer:'上海ZZ电商', customer_id:'CUS-003', type:'新签', period:'2025-01-01 ~ 2025-12-31', eff:'2025-01-01', exp:'2025-12-31', status:'expired', status_label:'已过期', created_by:'销售张三', created_at:'2024-12-15', remark:'' },
       { id:4, no:'HT-004', customer:'北京AA物流', customer_id:'CUS-004', type:'新签', period:'', eff:'', exp:'', status:'draft', status_label:'草稿', created_by:'销售张三', created_at:'2026-04-08', remark:'' },
       { id:5, no:'HT-005', customer:'杭州BB科技', customer_id:'CUS-005', type:'新签', period:'2026-05-01 ~ 2027-04-30', eff:'2026-05-01', exp:'2027-04-30', status:'rejected', status_label:'已拒绝', created_by:'销售张三', created_at:'2026-04-02', remark:'合同金额需修改' },
@@ -890,8 +931,8 @@ function app() {
       return { draft:'bg-gray-100 text-gray-600', pending:'bg-blue-100 text-blue-700', active:'bg-green-100 text-green-700', rejected:'bg-red-100 text-red-700', expired:'bg-gray-100 text-gray-500' }[s] || '';
     },
 
-    openCreateModal() { this.formType = 'new'; this.showCreateModal = true; },
-    openEditModal(c) { this.formType = c?.type === '续签' ? 'renewal' : 'new'; this.showEditModal = true; },
+    openCreateModal() { this.formType = 'new'; this.createHasFile = false; this.showCreateModal = true; },
+    openEditModal(c) { this.editTarget = c; this.formType = c?.type === '续签' ? 'renewal' : 'new'; this.showEditModal = true; },
     openDetail(c) { this.detail = c; this.showAdminDetail = true; },
     openOmsDetail(c) { this.omsDetail = c; this.showOmsDetail = true; },
     search(scope) {

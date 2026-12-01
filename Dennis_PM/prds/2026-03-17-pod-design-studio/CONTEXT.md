@@ -8,7 +8,7 @@
 
 - **项目名称**：POD 产品定制设计器（POD Design Studio）
 - **当前版本**：v4（正式版）
-- **PRD 路径**：`prds/pod-design-studio/PRD-v4-final.md`
+- **PRD 路径**：`prds/2026-03-17-pod-design-studio/PRD-v4-final.md`
 - **状态**：PRD 完成，等待开发排期
 - **负责人**：Dennis
 
@@ -43,9 +43,9 @@
 
 | 版本 | 路径 | 说明 |
 |------|------|------|
-| v4（最新）| `prds/pod-design-studio/demo-v4/` | 完整多系统 Demo，含 hub/merchant/admin/wms/bi/studio/embed |
-| v3 | `prds/pod-design-studio/demo-v3/` | 旧版，已被 v4 替代 |
-| Shopify App | `prds/pod-design-studio/shopify-app/` | Shopify Theme Extension 代码 |
+| v4（最新）| `prds/2026-03-17-pod-design-studio/demo-v4/` | 完整多系统 Demo，含 hub/merchant/admin/wms/bi/studio/embed |
+| v3 | `prds/2026-03-17-pod-design-studio/demo-v3/` | 旧版，已被 v4 替代 |
+| Shopify App | `prds/2026-03-17-pod-design-studio/shopify-app/` | Shopify Theme Extension 代码 |
 
 ---
 

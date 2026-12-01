@@ -1,5 +1,7 @@
 # 核心方案设计草稿（Architecture）
 
+> ⚠ **已搁置（2026-10-14）**：本需求并入 [2026-10-14 Billing 优化](../2026-10-14-billing-optimization/billing-optimization-rdd.md)，对应其中 R3（标准报价后台维护）和 R4（客户报价中心），以新文档为准。另：本系列文档中"OMS 已有报价只读页面"的说法与代码不符，OMS 端并没有报价页面。
+
 > **方案ID**: ARCH-BILLING-QUOTE-001\
 > **关联RDD**: RDD-BILLING-QUOTE-001\
 > **创建日期**: 2026-03-21\

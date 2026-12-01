@@ -52,19 +52,19 @@ UNION ALL SELECT '11 附加费条件串在说明表里逐字找得到（有条�
                         WHERE d.deleted = 0 AND d.fee_code = f.fee_code AND BINARY d.fee_type = BINARY f.fee_type)), 53
 
 -- ===== 分区类型 / 偏远类型 / 渠道 =====
-UNION ALL SELECT '12 分区类型 OnTrac-20261113',
-       (SELECT COUNT(*) FROM `app.shipsage.com`.app_shipsage_zone_chart_type WHERE zone_chart_type = 'OnTrac-20261113' AND deleted = 0), 1
-UNION ALL SELECT '13 偏远类型 OnTrac-20261113',
-       (SELECT COUNT(*) FROM `app.shipsage.com`.app_shipsage_area_surcharge_type WHERE type_name = 'OnTrac-20261113' AND deleted = 0), 1
+UNION ALL SELECT '12 分区类型 OnTrac Ground',
+       (SELECT COUNT(*) FROM `app.shipsage.com`.app_shipsage_zone_chart_type WHERE zone_chart_type = 'OnTrac Ground' AND deleted = 0), 1
+UNION ALL SELECT '13 偏远类型 OnTrac Ground',
+       (SELECT COUNT(*) FROM `app.shipsage.com`.app_shipsage_area_surcharge_type WHERE type_name = 'OnTrac Ground' AND deleted = 0), 1
 UNION ALL SELECT '14 偏远类型已挂到渠道 ONTRAC_GRND',
        (SELECT COUNT(*) FROM `app.shipsage.com`.app_shipsage_area_surcharge_type_service_code m
           JOIN `app.shipsage.com`.app_shipsage_area_surcharge_type t ON t.type_id = m.type_id
-         WHERE m.service_code = 'ONTRAC_GRND' AND m.deleted = 0 AND t.type_name = 'OnTrac-20261113'
+         WHERE m.service_code = 'ONTRAC_GRND' AND m.deleted = 0 AND t.type_name = 'OnTrac Ground'
            AND m.start_date <= '2026-11-12 00:00:00' AND m.end_date >= '2099-12-31 00:00:00'), 1
-UNION ALL SELECT '15 渠道 ONTRAC_GRND 的分区类型 = OnTrac-20261113',
+UNION ALL SELECT '15 渠道 ONTRAC_GRND 的分区类型 = OnTrac Ground',
        (SELECT COUNT(*) FROM Production.GT_Shipping_Service_Names n
           JOIN `app.shipsage.com`.app_shipsage_zone_chart_type t ON t.zone_chart_type_id = n.zone_chart_type_id
-         WHERE n.service_code = 'ONTRAC_GRND' AND t.zone_chart_type = 'OnTrac-20261113'), 1
+         WHERE n.service_code = 'ONTRAC_GRND' AND t.zone_chart_type = 'OnTrac Ground'), 1
 
 -- ===== 运费 =====
 UNION ALL SELECT '16 运费 行数',
@@ -112,35 +112,35 @@ UNION ALL SELECT '26b 不参与比价的那 1 行是 ADC',
 -- ===== 分区 =====
 UNION ALL SELECT '27 分区 总行数',
        (SELECT COUNT(*) FROM `app.shipsage.com`.app_shipsage_zone_chart z JOIN `app.shipsage.com`.app_shipsage_zone_chart_type t ON t.zone_chart_type_id = z.zone_chart_type_id
-         WHERE t.zone_chart_type = 'OnTrac-20261113' AND t.deleted = 0 AND z.deleted = 0), 22744
+         WHERE t.zone_chart_type = 'OnTrac Ground' AND t.deleted = 0 AND z.deleted = 0), 22744
 UNION ALL SELECT '28 分区 SG-MDW1 行数',
        (SELECT COUNT(*) FROM `app.shipsage.com`.app_shipsage_zone_chart z JOIN `app.shipsage.com`.app_shipsage_zone_chart_type t ON t.zone_chart_type_id = z.zone_chart_type_id
           JOIN Production.GT_Warehouse w ON w.warehouse_id = z.warehouse_id
-         WHERE t.zone_chart_type = 'OnTrac-20261113' AND t.deleted = 0 AND z.deleted = 0 AND w.warehouse_name = 'SG-MDW1'), 11372
+         WHERE t.zone_chart_type = 'OnTrac Ground' AND t.deleted = 0 AND z.deleted = 0 AND w.warehouse_name = 'SG-MDW1'), 11372
 UNION ALL SELECT '29 分区 SG-ONT5 行数',
        (SELECT COUNT(*) FROM `app.shipsage.com`.app_shipsage_zone_chart z JOIN `app.shipsage.com`.app_shipsage_zone_chart_type t ON t.zone_chart_type_id = z.zone_chart_type_id
           JOIN Production.GT_Warehouse w ON w.warehouse_id = z.warehouse_id
-         WHERE t.zone_chart_type = 'OnTrac-20261113' AND t.deleted = 0 AND z.deleted = 0 AND w.warehouse_name = 'SG-ONT5'), 11372
+         WHERE t.zone_chart_type = 'OnTrac Ground' AND t.deleted = 0 AND z.deleted = 0 AND w.warehouse_name = 'SG-ONT5'), 11372
 UNION ALL SELECT '30 分区 zone 值合计',
        (SELECT SUM(z.zone) FROM `app.shipsage.com`.app_shipsage_zone_chart z JOIN `app.shipsage.com`.app_shipsage_zone_chart_type t ON t.zone_chart_type_id = z.zone_chart_type_id
-         WHERE t.zone_chart_type = 'OnTrac-20261113' AND t.deleted = 0 AND z.deleted = 0), 130389
+         WHERE t.zone_chart_type = 'OnTrac Ground' AND t.deleted = 0 AND z.deleted = 0), 130389
 UNION ALL SELECT '31 分区 日期正确、5 位邮编',
        (SELECT COUNT(*) FROM `app.shipsage.com`.app_shipsage_zone_chart z JOIN `app.shipsage.com`.app_shipsage_zone_chart_type t ON t.zone_chart_type_id = z.zone_chart_type_id
-         WHERE t.zone_chart_type = 'OnTrac-20261113' AND t.deleted = 0 AND z.deleted = 0
+         WHERE t.zone_chart_type = 'OnTrac Ground' AND t.deleted = 0 AND z.deleted = 0
            AND z.start_date = '2026-11-12 00:00:00' AND z.end_date = '2099-12-31 23:59:59' AND z.zip_range_start REGEXP '^[0-9]{5}$' AND z.zip_range_start = z.zip_range_end), 22744
 
 -- ===== 偏远邮编 =====
 UNION ALL SELECT '32 偏远邮编 总行数',
        (SELECT COUNT(*) FROM `app.shipsage.com`.app_shipsage_area_surcharge_zip z JOIN `app.shipsage.com`.app_shipsage_area_surcharge_type t ON t.type_id = z.type_id
-         WHERE t.type_name = 'OnTrac-20261113' AND t.deleted = 0 AND z.deleted = 0), 24653
+         WHERE t.type_name = 'OnTrac Ground' AND t.deleted = 0 AND z.deleted = 0), 24653
 UNION ALL SELECT '33 偏远邮编 DAS（RDC/RDR）',
        (SELECT COUNT(*) FROM `app.shipsage.com`.app_shipsage_area_surcharge_zip z JOIN `app.shipsage.com`.app_shipsage_area_surcharge_type t ON t.type_id = z.type_id
-         WHERE t.type_name = 'OnTrac-20261113' AND t.deleted = 0 AND z.deleted = 0 AND z.fee_code_commercial = 'RDC' AND z.fee_code_residential = 'RDR'), 6766
+         WHERE t.type_name = 'OnTrac Ground' AND t.deleted = 0 AND z.deleted = 0 AND z.fee_code_commercial = 'RDC' AND z.fee_code_residential = 'RDR'), 6766
 UNION ALL SELECT '34 偏远邮编 DAS-E（LDC/LDR）',
        (SELECT COUNT(*) FROM `app.shipsage.com`.app_shipsage_area_surcharge_zip z JOIN `app.shipsage.com`.app_shipsage_area_surcharge_type t ON t.type_id = z.type_id
-         WHERE t.type_name = 'OnTrac-20261113' AND t.deleted = 0 AND z.deleted = 0 AND z.fee_code_commercial = 'LDC' AND z.fee_code_residential = 'LDR'), 17887
+         WHERE t.type_name = 'OnTrac Ground' AND t.deleted = 0 AND z.deleted = 0 AND z.fee_code_commercial = 'LDC' AND z.fee_code_residential = 'LDR'), 17887
 UNION ALL SELECT '35 偏远邮编 日期正确、5 位邮编、不重复',
        (SELECT COUNT(DISTINCT z.zip_code) FROM `app.shipsage.com`.app_shipsage_area_surcharge_zip z JOIN `app.shipsage.com`.app_shipsage_area_surcharge_type t ON t.type_id = z.type_id
-         WHERE t.type_name = 'OnTrac-20261113' AND t.deleted = 0 AND z.deleted = 0
+         WHERE t.type_name = 'OnTrac Ground' AND t.deleted = 0 AND z.deleted = 0
            AND z.start_date = '2026-11-12 00:00:00' AND z.end_date = '2099-12-31 23:59:59' AND z.zip_code REGEXP '^[0-9]{5}$'), 24653
 ) t;

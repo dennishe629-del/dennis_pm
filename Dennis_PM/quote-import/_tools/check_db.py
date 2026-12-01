@@ -18,9 +18,19 @@ sys.stdout.reconfigure(encoding='utf-8')
 RUNNER = {'prod': 'pod_tsv.js', 'staging': 'stg_tsv.js'}
 DBPROBE = r'd:/code/.dbprobe'
 KEY = {'app_shipsage_shipping_fee_rate': 'service_id', 'app_shipsage_fee_rate': 'service_id',
-       'app_shipsage_service_quote': 'service_id', 'app_shipsage_zone_chart': 'zone_chart_type_id',
+       'app_shipsage_service_quote': 'service_id', 'app_shipsage_zone_chart': ('zone_chart_type_id', 'warehouse_id'),
        'app_shipsage_area_surcharge_zip': 'type_id',
-       'app_shipsage_shipping_fee_rate_company': 'service_id', 'app_shipsage_fee_rate_company': 'service_id'}
+       'app_shipsage_shipping_fee_rate_company': ('company_id', 'service_id', 'start_date'),
+       'app_shipsage_fee_rate_company': ('company_id', 'service_id', 'start_date')}
+IDENT = {  # 一"格"的身份列（其余列是值）
+    'app_shipsage_shipping_fee_rate': ['service_id', 'unit', 'weight', 'zone', 'start_date'],
+    'app_shipsage_shipping_fee_rate_company': ['company_id', 'service_id', 'unit', 'weight', 'zone', 'start_date'],
+    'app_shipsage_fee_rate': ['service_id', 'fee_code', 'start_date'],
+    'app_shipsage_fee_rate_company': ['company_id', 'service_id', 'fee_code', 'start_date'],
+    'app_shipsage_zone_chart': ['warehouse_id', 'zone_chart_type_id', 'zip_range_start', 'start_date'],
+    'app_shipsage_area_surcharge_zip': ['type_id', 'zip_code', 'start_date'],
+    'app_shipsage_service_quote': ['service_id', 'index', 'start_date'],
+}
 TABLES_SINCE = ['app_shipsage_service', 'app_shipsage_service_quote', 'app_shipsage_shipping_fee_rate', 'app_shipsage_fee_rate',
                 'app_shipsage_service_group', 'app_shipsage_service_group_warehouse', 'app_shipsage_service_config',
                 'app_shipsage_service_config_template', 'app_shipsage_shipping_package_config', 'app_shipsage_fee_code_condition_desc',
@@ -92,16 +102,24 @@ def check_batch(env, folder):
         bad_dates = [r for r in rows for k in ('start_date', 'end_date') if k in r and not re.fullmatch(r'\d{4}-\d\d-\d\d \d\d:\d\d:\d\d', str(r[k]))]
         if bad_dates:
             errs.append(f'{f}: 有 {len(bad_dates)} 行日期不是日期单元格')
-        keys = sorted({r[key] for r in rows})
+        kcols = key if isinstance(key, tuple) else (key,)
+        keys = {c: sorted({r[c] for r in rows}) for c in kcols}
+        lit = lambda v: str(int(v)) if isinstance(v, (int, float)) else "'" + str(v).replace("'", "''") + "'"
+        where = ' AND '.join(f"`{c}` IN ({', '.join(lit(v) for v in keys[c])})" for c in kcols)
         cols = ', '.join(f"IFNULL(CAST(`{c}` AS CHAR), '<NULL>')" for c in hdr)
-        sql = f"SELECT {cols}, deleted FROM `app.shipsage.com`.{table} WHERE `{key}` IN ({', '.join(str(int(k)) for k in keys)})"
+        sql = f"SELECT {cols}, deleted FROM `app.shipsage.com`.{table} WHERE {where}"
         got_rows = run_sql(env, sql)
         ex = rows[0]
         want = collections.Counter(tuple(norm(r[c]) for c in hdr) for r in rows)
         got = collections.Counter(tuple(db_norm(v, ex[c]) for c, v in zip(hdr, g[:-1])) for g in got_rows if g[-1] == '0')
         deleted = sum(1 for g in got_rows if g[-1] != '0')
+        # 只比"文件里有的格子"：库里同一格（身份列相同）的行才参与比较，其他历史行 / 同报价其他格不算多出来
+        ident = [c for c in IDENT.get(table, hdr) if c in hdr]
+        idx = [hdr.index(c) for c in ident]
+        want_ids = {tuple(k[i] for i in idx) for k in want}
+        got = collections.Counter({k: n for k, n in got.items() if tuple(k[i] for i in idx) in want_ids})
         miss, extra = want - got, got - want
-        print(f'- {table}（{key} in {keys}）：文件 {sum(want.values())} 行，库里 {sum(got.values())} 行（另有已删除 {deleted}），'
+        print(f'- {table}（{where.replace("`", "")}）：文件 {sum(want.values())} 行，库里 {sum(got.values())} 行（另有已删除 {deleted}），'
               f'缺 {sum(miss.values())}，多/不同 {sum(extra.values())}')
         for k in list(miss)[:3]:
             errs.append(f'{table} 库里缺: {dict(zip(hdr, k))}')

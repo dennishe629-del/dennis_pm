@@ -7,17 +7,23 @@
 > - `6-PRD-20260402-v6-ShipSage-卖家设计器-简化版.md`
 > - `6-POD-操作指导手册.md`
 > **创建日期**：2026-04-13
+> **最后更新**：2026-04-17（v2 方案修订：锁定运费复用模式、款式字段用 customer_sku、action_date 版本分流、成本核算口径）
 
 ---
 
 ## 一、方案结论
 
-基于现有代码结构，POD 最合适的落地方式不是改造现有运费体系，也不是把 POD 费用塞进现有操作费或杂费，而是采用“双轨计费”设计：
+基于现有代码结构 + 多轮业务对齐结论，POD 采用"双轨计费 + 最大化复用现有运费体系"设计：
 
-- `运费`：继续复用现有 ShipSage `shipping fee` 体系
-- `POD 基础费`：新增为独立费用类型
-- `订单总价`：`POD 基础费 + 运费`
-- `不收取`：handling fee、packing fee、receiving fee、return fee 等现有仓储操作类费用
+- **POD 基础费**：新增独立费用类型，按 `底衫 SKU` 粒度配置单价
+- **运费**：**完全复用**现有 `app_shipsage_shipping_fee_rate`（weight × zone × service_id），不新建任何运费表
+  - `≤ 13oz`：所有 zone 配置成同一个固定价（例如 $4.50），体现"2 件内整单固定价"
+  - `> 13oz`：按美国 VIP 分区价配置
+  - 每个 `service_id`（FedEx/USPS/UPS 等）独立配置自己的 1-13oz 固定值
+- **底衫成本**：复用现有 `app_bi_warehouse_rent` 做仓租摊销核算（内部毛利用，不对客）
+- **订单总价**：`POD 基础费 + 运费`
+- **不收取**：handling fee、packing fee、receiving fee、return fee、storage fee
+- **版本切换**：按 `action_date` 分流，与现有 `company_quote_vip` 机制一致
 
 这是因为现有系统的核心模型是“按费用类型配置版本”，而不是“按商品 SKU 配置一个总价”：
 
@@ -140,21 +146,43 @@
 
 这意味着在产品设计上，POD 业务必须从现有 Billing 的全量费用模型中“裁剪出一条简化计费链路”。
 
-### 3.3 POD 运费更像“件数阶梯”，而非物流重量表
+### 3.3 POD 运费：完全复用现有运费表 + 数据配置特殊
 
-从业务问题清单可见，POD 运费目前更接近：
+经业务确认，POD 运费规则如下：
 
-- `<= 2 件 = $4.50`
-- 后续可能存在更多阶梯
+- `≤ 13oz`（约等于 2 件 T 恤）：整单固定价（如 $4.50），所有 zone 同价
+- `> 13oz`：按美国 VIP 标准分区价
+- 每个物流渠道（`service_id`）各自配置自己的 1-13oz 固定值和 13oz+ 分区价
 
-这与现有 ShipSage 运费的“重量 × Zone”并不一致。
+**关键设计决策**：不新建任何 POD 专属运费表，完全复用 `app_shipsage_shipping_fee_rate`，通过"**1-13oz 段的所有 zone 行配置成相同价格**"这个特殊配置来表达"2 件内固定价"。
 
-所以方案上要分两种可能：
+> 这样做的好处：
+> - 运费查询逻辑 `lookup(weight, zone, service_id)` 零改动
+> - 没有"件数判断"分支，重量换算自然实现业务规则
+> - 现有运费的版本管理、客户覆盖、账单对账全部直接可用
+> - 新老运费在一张表里，不会出现"POD 订单走 A 表、常规订单走 B 表"的分裂
 
-- `方案 A`：POD 运费仍然复用现有物流运费，只是前台展示时把运费做预估
-- `方案 B`：POD 运费也走独立 POD 运费表，按件数阶梯计价
+### 3.4 13oz 阈值的已知局限（未来扩展）
 
-当前在没有业务最终答复前，建议先按 `基础费独立、运费可插拔` 设计。
+当前 13oz 阈值仅对 T 恤品类成立。未来若上线卫衣（~16-24oz/件）、帽子（~3-4oz/件）等新品类：
+
+| 品类 | 单件重量 | 13oz 阈值是否适用 |
+|------|---------|------------------|
+| 常规 T 恤 | ~6-7oz | ✅ |
+| 卫衣 | ~16-24oz | ❌ 1 件就超 |
+| 帽子 | ~3-4oz | ⚠️ 可装 3-4 件 |
+
+**业务确认的演进方向**：多品类上线时（预计时间较晚），运费切换阈值从"重量"改为"件数 + 品类"：
+
+```
+未来扩展逻辑（不在 MVP 范围）：
+  if qty <= 2:
+    shipping_fee = flat_by_category(category, service_id)
+  else:
+    shipping_fee = lookup(shipping_fee_rate, weight, zone, service_id)
+```
+
+**MVP 阶段**：保留现有重量阈值设计，代码实现时在运费调用点预留切换点，避免未来大改。
 
 ---
 
@@ -167,22 +195,22 @@
 ### 报价侧
 
 - 客户继续保留现有 `company quotation`
-- 在现有 7 个 `fee_version_id` 之外，新增一个 `pod_base_fee_version_id`
-- 如 POD 运费不复用物流体系，再新增一个 `pod_shipping_fee_version_id`
+- 在现有 `fee_version` JSON 中仅新增 **一个** 字段：`pod_base_fee_version_id`
+- **不新增** `pod_shipping_fee_version_id` —— POD 运费直接指向现有 `shipping_fee_version_id`，通过版本数据配置（1-13oz 所有 zone 同价）表达业务规则
 
 ### 计费侧
 
-- POD 基础费单独计费、单独落账
-- 运费按最终业务规则决定：
-  - 若复用物流体系，则继续走现有 `shipping fee`
-  - 若采用件数阶梯，则新增 `pod shipping fee`
+- POD 基础费单独计费、单独落账为 `POD Base Fees` 账单类型
+- 运费继续走现有 `Shipping Fees` 链路（查表逻辑零改动）
+- 仓租作为**内部成本**用 `storage_fee` 链路摊销（不对客呈现）
 
 ### 展示侧
 
-- 订单详情、报价页、账单页中，明确展示：
-  - `POD Base Fee`
-  - `Shipping Fee`
-  - `Total`
+订单详情、报价页、账单页中，明确展示：
+
+- `POD Base Fees`
+- `Shipping Fees`
+- `Total`
 
 ---
 
@@ -199,16 +227,24 @@
 
 ### 建议做法
 
-在现有客户报价版本结构上新增字段：
+在现有客户报价版本 `company_quote_vip.fee_version` JSON 中**仅新增一个字段**：
 
 - `pod_base_fee_version_id`
-- `pod_shipping_fee_version_id`，仅当 POD 运费不复用原物流运费时启用
 
 这样一个客户在某个时间点的完整价格上下文就是：
 
-- 原有 ShipSage fee versions
-- POD base fee version
-- POD shipping fee version
+- `shipping_fee_version_id`（现有，POD 专属一版：1-13oz 配平 + 13oz+ VIP 分区价）
+- `storage_fee_version_id`（现有，仓租成本核算用）
+- `pod_base_fee_version_id`（新增，POD 基础费版本）
+
+### 版本切换机制：action_date 分流
+
+**完全沿用现有机制**：
+
+- 客户的多个 `company_quote_vip` 记录以 `start_date` / `end_date` 区分生效期
+- 订单进入时按 `order.action_date` 查匹配的报价版本
+- **跨版本订单不需要人工判断**——旧订单自动取旧版本价，新订单自动取新版本价
+- 历史订单回溯时价格稳定，不受后续版本调整影响
 
 ### 为什么不建议直接用现有 `misc_fee_version_id`
 
@@ -218,39 +254,61 @@
 - 后续财务和 BI 很难把 POD 毛利单独拆出来
 - 发票给客户看时，“Misc Fees”可读性很差
 
-### 报价粒度建议
+### 报价粒度：底衫 SKU 为主键
 
-POD 基础费的费率主键建议优先使用：
+**最终结论**：POD 基础费率表以 `base_customer_sku`（底衫 SKU 的 customer_sku）作为唯一定位主键。
 
-- `pod_product_id` 或 `customer_sku`
+**理由**（经 PRD v6 模型对齐 + 业务确认）：
 
-再附加属性：
+- PRD v6 中，POD 产品（底衫）与 POD 商品均存在 `GT_Catalog` 中，`customer_sku` 已是颜色 × 尺码粒度的 variant 主键
+- PRD v6 **没有定义独立的 `style` 字段**，款式只是多个底衫 SKU 的逻辑聚合名
+- 业务已确认：`base_customer_sku` 已 100% 绑定颜色和尺码信息
+- 以 `customer_sku` 为主键避免与 `GT_Catalog` 主数据出现双份维护
 
-- `color`
-- `size_group`
+### 报价字段维度
 
-不建议把运行时主键直接做成自由文本：
+报价表字段构成：
 
-- `style + color + size`
+- **主键**：`pod_base_fee_version_id + base_customer_sku`
+- **价格**：`unit_price`（每件价，多件 = 单价 × 件数）
+- **冗余字段**（用于展示、报表、对账，不做查询主键）：
+  - `style_name`（款式名文本，例如 "5000LGildan Heavy Cotton Women's T-shirt"）
+  - `color`（颜色标签，例如 "Black"）
+  - `size`（**具体尺码**，细到 S / M / L / XL / 2XL / 3XL 每一档）
+  - `category`（品类，例如 "Women's clothing" / "Unisex"）
 
-原因：
+### 颜色差价与尺码差价
 
-- 文本容易出现大小写、空格、命名不一致问题
-- 后续批量导入和程序匹配都不稳定
+经业务确认：
 
-### 尺码建议
+- **每个颜色各自定价**（不做"基础色 + 特殊色加价"二档简化）
+- **尺码细化到每个具体尺寸**（不做 S-XL / 2XL / 3XL+ 尺码组聚合）
+- 不支持"款式整体调价"批量操作——报价维护就是 SKU 级逐行
 
-尺码不要逐个散列定价，建议支持尺码组：
+### 导入方式：复用 BillingFeeService 模式
 
-- `S-XL`
-- `2XL`
-- `3XL+`
+经代码库分析，现有 `BillingFeeService`（`app\Modules\Application\ShipSage\ADMIN\Services\PL4\BillingFeeService.php`）已提供完整的 Excel 导入基础设施：
 
-原因：
+- `ExcelAwareTrait` + `FileAwareTrait`（基础能力）
+- `getFileData(filePath, null, ['headerIndex' => 1])`（Excel 解析）
+- `validateTemplateTitlesAndRequireTitles()`（表头校验）
+- `saveFeeAndBalanceLog()`（批量入库 + 账单版本联动）
 
-- 业务报价表本身就是按尺码组报价
-- 后台维护成本更低
-- 避免同档价格重复录入
+POD 基础费导入直接复用该模式，新增 `storeByPodBaseFeeImport()` 方法即可。
+
+**建议的 Excel 模板列**（与现有业务报价表截图对齐）：
+
+| Excel 列名 | 对应 DB 字段 | 必填 |
+|-----------|-------------|------|
+| `Category(*)` | `category` | 是 |
+| `Style(*)` | `style_name` | 是 |
+| `Customer SKU(*)` | `base_customer_sku` | 是 |
+| `Color(*)` | `color` | 是 |
+| `Size(*)` | `size` | 是 |
+| `Unit Price(*)` | `unit_price` | 是 |
+| `Currency` | `currency` | 否，默认 USD |
+
+> Excel 中的 `fabric` / `ingredient` / `picture` 列属于 POD 产品主数据，**不进入报价表**，由 `GT_Catalog` 维护。
 
 ---
 
@@ -305,84 +363,105 @@ POD 业务的计费原则建议如下：
 
 以下为业务设计层面的推荐，不是最终 ERD。
 
-### 5.1 客户报价版本
+### 5.1 客户报价版本（扩展现有 JSON）
 
-在现有客户报价版本对象中新增：
+在现有 `app_shipsage_company_quote_vip.fee_version` JSON 中**仅新增一个字段**：
 
-- `pod_base_fee_version_id`
-- `pod_shipping_fee_version_id`，可选
+```json
+{
+  "storage_fee_version_id": 5,          // 现有，仓租成本核算用
+  "handling_fee_version_id": 3,          // 现有
+  "shipping_fee_version_id": 8,          // 现有，POD 专属版本（1-13oz 配平 + 13oz+ VIP 分区价）
+  "receiving_fee_version_id": 2,         // 现有
+  "return_fee_version_id": 4,            // 现有
+  "packing_material_fee_version_id": 6,  // 现有
+  "misc_fee_version_id": 1,              // 现有
+  "pod_base_fee_version_id": 12          // 【新增】POD 基础费版本
+}
+```
 
-### 5.2 POD 基础费版本表
+**无需改动表结构**，仅在 JSON schema 中新增一个键。
 
-建议新增 `POD 基础费版本` 主表，字段类似：
+### 5.2 POD 基础费版本主表（新增）
 
-- `pod_base_fee_version_id`
-- `name`
-- `quote_mode_id`
-- `vip_level_id`
-- `start_date`
-- `end_date`
-- `status`
+`app_shipsage_pod_base_fee_version`：
 
-### 5.3 POD 基础费明细表
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `pod_base_fee_version_id` | bigint PK | 版本号 |
+| `name` | varchar(100) | 版本名称，例如 "POD Base Fee 2026-Q2 US VIP" |
+| `quote_mode_id` | int | 报价模型（复用现有 QuoteMode 枚举） |
+| `vip_level_id` | int | VIP 级别（复用现有） |
+| `start_date` | date | 生效日期 |
+| `end_date` | date | 失效日期 |
+| `status` | tinyint | 状态（草稿/生效/停用） |
+| `currency` | varchar(10) | 币种，默认 USD |
 
-建议新增 POD 基础费明细表，核心字段：
+### 5.3 POD 基础费明细表（新增）
 
-- `pod_base_fee_version_id`
-- `pod_product_id`
-- `customer_sku`
-- `category`
-- `style_code`
-- `color`
-- `size_group`
-- `process`
-- `base_fee`
-- `currency`
+`app_shipsage_pod_base_fee_rate`：
 
-其中预留字段说明：
+| 字段 | 类型 | 说明 | 用途 |
+|------|------|------|------|
+| `id` | bigint PK | 自增主键 | 物理主键 |
+| `pod_base_fee_version_id` | bigint FK | 版本号 | 关联版本主表 |
+| `base_customer_sku` | varchar(100) | **底衫 SKU 主键** | 唯一定位颜色 × 尺码 variant |
+| `unit_price` | decimal(10,2) | 每件单价 | 核心价格 |
+| `currency` | varchar(10) | 币种 | 默认 USD |
+| `style_name` | varchar(255) | 款式名（冗余） | 展示、报表 |
+| `color` | varchar(50) | 颜色（冗余） | 展示、报表、对账 |
+| `size` | varchar(20) | 尺码（冗余，细到每档） | 展示、报表 |
+| `category` | varchar(50) | 品类（冗余） | 为未来品类阈值切换预留 |
 
-- `category`：为未来卫衣、帽子、帆布袋扩展
-- `process`：为未来单面印、双面印、特殊工艺预留
+唯一键：`(pod_base_fee_version_id, base_customer_sku)`
 
-### 5.4 POD 运费表
+索引：
 
-如果最终确认 POD 运费是“件数阶梯”，建议新增 POD 运费表，字段可包括：
+- `idx_version_sku (pod_base_fee_version_id, base_customer_sku)`
+- `idx_version_style (pod_base_fee_version_id, style_name)`（批量维护用）
 
-- `pod_shipping_fee_version_id`
-- `category` 或 `shipping_group`
-- `qty_from`
-- `qty_to`
-- `fee`
-- `currency`
+**设计说明**：
 
-如果最终确认 POD 运费仍按实际物流承运商计，则不需要新增此表。
+- `base_customer_sku` 作为业务主键，与 `GT_Catalog.customer_sku` 一一对应
+- `style_name / color / size / category` 全部为冗余字段，查询时不作为主键，仅展示用
+- **不设置 `style_code` 独立维度**——款式只是同一 `style_name` 下多条记录的逻辑聚合，不支持"款式整体调价"批量操作
 
-### 5.5 POD 账单明细表
+### 5.4 （已删除）POD 运费表
 
-建议新增独立的 POD 账单明细表，至少包含：
+> **本节在 v2 修订中删除**。
+>
+> 经业务确认，POD 运费完全复用现有 `app_shipsage_shipping_fee_rate`，通过"1-13oz 所有 zone 同价"的数据配置方式表达"2 件内固定价"业务规则，**不新建任何 POD 专属运费表**。
 
-- `company_id`
-- `balance_log_id`
-- `quote_mode_id`
-- `fee_version_id`
-- `order_id`
-- `shipment_id`
-- `pod_product_id`
-- `customer_sku`
-- `color`
-- `size`
-- `size_group`
-- `qty`
-- `unit_price`
-- `amount`
-- `design_id`
-- `process`
-- `action_date`
-- `status`
+### 5.5 POD 账单明细表（新增）
 
-业务意义：
+`app_shipsage_balance_pod_base_fees`：
 
-- 以后查一条 POD 收费，就能回溯到具体哪件衣服、哪个变体、哪个设计
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `id` | bigint PK | 自增主键 |
+| `company_id` | int | 客户 ID |
+| `balance_log_id` | bigint FK | 账单流水 |
+| `quote_mode_id` | int | 报价模型 |
+| `pod_base_fee_version_id` | bigint FK | 使用的版本号 |
+| `order_id` | bigint | 订单号 |
+| `shipment_id` | bigint | 发货单号 |
+| `base_catalog_id` | bigint | 底衫 SKU catalog_id（关联 GT_Catalog） |
+| `base_customer_sku` | varchar(100) | 底衫 SKU 编码 |
+| `pod_good_catalog_id` | bigint | POD 销售 SKU catalog_id |
+| `color` | varchar(50) | 颜色 |
+| `size` | varchar(20) | 尺码 |
+| `qty` | int | 数量 |
+| `unit_price` | decimal(10,2) | 单价 |
+| `amount` | decimal(12,2) | 小计 = unit_price × qty |
+| `scheme_id` | bigint | 设计方案 ID |
+| `action_date` | datetime | 计费动作时间（用于版本分流） |
+| `status` | tinyint | 状态（正常/撤销/退款） |
+
+**业务意义**：
+
+- 每条账单明细可回溯到"哪个订单的哪个发货单、哪件底衫、哪个颜色尺码、哪个设计方案"
+- `action_date` 既用于版本分流，也用于账单周期归属
+- 使用 `base_catalog_id` + `pod_good_catalog_id` 双重关联，便于和 POD 数据模型打通
 
 ---
 
@@ -390,82 +469,102 @@ POD 业务的计费原则建议如下：
 
 ## 6.1 报价配置流程
 
-1. Admin 创建 `POD 基础费版本`
-2. 在版本下导入或维护 `款式/颜色/尺码组` 价格
-3. 如需要，配置 `POD 运费版本`
-4. 给客户绑定报价版本
-5. 设定生效时间
+1. Admin 创建 `POD 基础费版本`（填写名称、生效期、币种）
+2. Admin 上传 Excel 导入报价（列：Category / Style / Customer SKU / Color / Size / Unit Price）
+3. 系统校验 `base_customer_sku` 是否存在于 `GT_Catalog`，不存在则报错
+4. Admin 为 POD 客户配置 `shipping_fee_version_id` 指向 POD 专属运费版本
+   - 该版本的 1-13oz 段所有 zone 同价
+   - 13oz+ 按美国 VIP 分区价
+5. Admin 在 `company_quote_vip` 中绑定客户 + 两个 version_id + 生效期
 
 ## 6.2 订单报价流程
 
-1. 订单进入系统
-2. 识别订单中的 POD 商品明细
-3. 根据客户、订单时间取到生效中的 `pod_base_fee_version`
-4. 用 `pod_product_id/customer_sku + color + size_group` 匹配基础费
-5. 再计算运费
-6. 返回：
-   - POD 基础费
-   - 运费
-   - 总价
+1. 订单进入系统，取 `order.action_date`
+2. 查 `company_quote_vip` WHERE `company_id = X` AND `action_date BETWEEN start_date AND end_date`
+3. 从 `fee_version` JSON 取 `pod_base_fee_version_id` 和 `shipping_fee_version_id`
+4. 【基础费】逐订单行：
+   - 根据订单 SKU 找到对应的 `base_customer_sku`（通过 `pod_good_items` 映射）
+   - 查 `pod_base_fee_rate` WHERE `pod_base_fee_version_id = N` AND `base_customer_sku = Y`
+   - 行金额 = `unit_price × qty`
+5. 【运费】：
+   - 计算订单总重量 `total_weight` 和目的地 `zone`
+   - 查 `shipping_fee_rate` WHERE `shipping_fee_version_id = N` AND `service_id = S` AND `weight >= total_weight` AND `zone = Z`
+   - ≤13oz 时自动命中"所有 zone 同价"行，≥13oz 时命中对应 zone 行
+6. 返回：POD 基础费 + 运费 + 总价
 
 ## 6.3 实际计费流程
 
-1. 仓库生产完成
-2. 在 `QC Pass` 节点触发 POD 基础费计费
-3. 发货完成后按既有逻辑或 POD 运费规则计运费
-4. 分别写入账单明细
-5. 汇总到客户余额和账单
+1. 仓库生产完成（热压、裁剪、质检）
+2. 在 `QC Pass` 节点触发 POD 基础费计费，写入 `app_shipsage_balance_pod_base_fees`
+3. 发货确认后触发运费计费，写入现有 `app_shipsage_balance_shipping_fees`
+4. 汇总到客户 `balance_log` 和账单
+
+## 6.4 成本核算流程（内部毛利，不对客呈现）
+
+1. 底衫采购入库，记录 `purchase_price` 到 `GT_Catalog` 或采购表
+2. 按 `storage_days` 摊销仓租：`rent_amortization = unit_warehouse_rent_fee × storage_days × usage_rate`
+3. POD 订单发货后，BI 侧计算：
+   - 毛利 = POD Base Fees + Shipping Fees - (purchase_price + rent_amortization + 物流实际成本)
+4. 仓租明细挂在现有 `app_shipsage_balance_storage_fees` 对应的 POD 底衫 SKU 下，不单独建表
 
 ---
 
 ## 七、MVP 与标准版方案
 
-## 7.1 MVP 方案
+## 7.1 MVP 方案（v2 修订后）
 
-适用于目标是“尽快上线可用版本”。
+> v2 修订：MVP 也直接上标准账单类型，不再走"Misc Fees 临时挂靠"过渡方案，因为业务规则已全部锁定。
 
-### MVP 做法
+### MVP 范围
 
-- 报价先新增 `pod_base_fee_version_id`
-- POD 基础费先做独立费率表
-- POD 运费如果业务规则还没定，先继续复用现有 shipping fee 或先写死阶梯逻辑
-- 账单层如开发周期紧，可先临时挂在 `Misc Fees`，但必须在明细中显式标记 `fee_category = POD_BASE`
+- 新增 `pod_base_fee_version_id` 到 `company_quote_vip.fee_version` JSON
+- 新增 `app_shipsage_pod_base_fee_version` 版本主表
+- 新增 `app_shipsage_pod_base_fee_rate` 费率明细表
+- 新增 `app_shipsage_balance_pod_base_fees` 账单明细表
+- 新增账单类型 `POD Base Fees`（对客发票显示名 "POD Base Fees"）
+- 运费**完全复用现有表**，仅配置 POD 专属的 `shipping_fee_version_id`
+- 支持 Excel 批量导入（复用 `BillingFeeService` 模式）
 
-### MVP 优点
+### MVP 不做
 
-- 改动少
-- 上线快
-- 可快速验证业务跑通
+- 不做 UI 内单条 SKU 价格编辑（仅 Excel 导入）
+- 不做按"款式"批量调价
+- 不做按 `category` 区分的运费阈值（仅 T 恤场景，13oz 重量阈值）
+- 不做仓租摊销的 UI 配置（仅后台 SQL 或脚本初始化）
 
-### MVP 风险
+### MVP 优势
 
-- 财务报表会有口径污染
-- 客户看到 `Misc Fees` 可读性差
-- 后续仍要补正式结构
+- 业务语义清晰，账单口径一次性到位
+- 无需后续补结构
+- 运费零新建表，开发量集中在基础费侧
 
-## 7.2 标准版方案
+## 7.2 未来扩展方向（多品类）
 
-适用于中长期正式落地。
+当上线卫衣、帽子、帆布袋等新品类时（预计较晚），需要以下扩展：
 
-### 标准版做法
+### 数据模型扩展
 
-- 客户报价新增独立 `pod_base_fee_version_id`
-- 必要时新增 `pod_shipping_fee_version_id`
-- POD 基础费独立版本表、独立明细表
-- POD 基础费独立账单表
-- 发票与账单中新增 `POD Fees`
-- BI、毛利、退款、返工全部按 POD 维度单独分析
+- `app_shipsage_pod_base_fee_rate` 的 `category` 字段启用为查询维度
+- 新增 `process`（工艺）字段：单面印 / 双面印 / 烫画 / DTG，支持同款式不同工艺差价
 
-### 标准版优点
+### 运费逻辑扩展
 
-- 业务语义清晰
-- 发票口径清晰
-- 后续扩展卫衣、帽子、马克杯、不同工艺都更顺
+引入"件数 + 品类"双判断：
 
-### 标准版代价
+```text
+if qty <= 2:
+    shipping_fee = flat_fee_by_category(category, service_id)  # 每个品类自己的固定价
+else:
+    shipping_fee = lookup(shipping_fee_rate, weight, zone, service_id)
+```
 
-- 开发范围更大
-- 需要改报价配置页、账单页、对账页和部分后台逻辑
+- 新增轻量配置表或 `fee_version` JSON 扩展存"每品类 2 件内固定价"
+- MVP 代码实现时在运费调用点预留切换点，避免未来大改
+
+### BI 扩展
+
+- 毛利分析按 `category / process` 维度拆分
+- 退款、返工按 POD 维度单独统计
 
 ---
 
@@ -494,49 +593,49 @@ POD 业务的计费原则建议如下：
 
 ---
 
-## 九、当前仍需业务确认的点
+## 九、业务已确认的决策清单（v2 锁定）
 
-本方案成立，但以下业务点仍需最终拍板，详见 `8-POD-计费业务-业务对齐问题清单.md`：
+经多轮业务对齐，以下决策已锁定：
 
-1. POD 运费是否走件数阶梯，完整阶梯规则是什么
-2. 多款式混单时，运费按整单、按品类还是按款式计算
-3. VIP 价格是“绝对价”还是“相对标准价折扣”
-4. POD 商品下单时，系统识别主键是 SKU、variant_id 还是 款式+颜色+尺码
-5. 后续是否会出现不同工艺、不同印刷面数、不同品类的差异化收费
+| 决策点 | 结论 |
+|--------|------|
+| 基础费维度 | 底衫 SKU 级（`base_customer_sku`），颜色每色独立定价、尺码细到每档 |
+| 款式字段 | 不独立建模，冗余存 `style_name`，不支持"款式整体调价" |
+| 运费模型 | 完全复用现有 `shipping_fee_rate`（weight × zone × service_id） |
+| 运费阈值 | 13oz（约 2 件 T 恤），每个 `service_id` 独立配置 |
+| 运费切换方式 | 靠"1-13oz 所有 zone 同价"数据配置实现，**不新建 POD 运费表** |
+| 底衫成本 | 采购价 + 仓租摊销（复用现有 `warehouse_rent` + `storage_fee` 链路） |
+| 版本切换 | 按 `action_date` 分流（与现有 `company_quote_vip` 机制一致） |
+| 账单类型 | 新增 `POD Base Fees`（对客发票显示名） |
+| 报价导入 | Excel 批量导入，复用 `BillingFeeService` 模式 |
+| 基础费计费时点 | `QC Pass` 触发 |
+| 运费计费时点 | 发货确认触发 |
 
-在这些问题未全部明确前，建议先按以下默认假设做系统设计：
+## 十、仍需业务补充的数据
 
-- 基础费按 `POD 产品变体` 收费
-- 运费与基础费分离
-- 基础费在 `QC Pass` 计费
-- 重印默认不重复收费
-- 尺码按 `size_group` 配置
+1. 每个 `service_id`（FedEx / USPS / UPS 等）的 1-13oz 固定价具体值
+2. 每个 `service_id` 的 13oz+ 美国 VIP 分区价表（对应现有 shipping_fee_rate 数据）
+3. 首批上线的底衫 SKU 清单（Category / Style / Customer SKU / Color / Size / Unit Price）
+4. 新版本与旧版本切换的 `start_date`（首次上线的生效日期）
 
 ---
 
-## 十、最终建议
+## 十一、最终建议
 
-建议采用以下路线：
+基于 v2 修订，本方案已全部业务决策锁定，建议直接进入实现阶段：
 
-### 第一阶段
+### 第一阶段（本方案已完成）
 
-- 输出业务确认结论
-- 锁定 `基础费维度` 和 `运费维度`
-- 明确 `计费时点`
+- ✅ 输出业务确认结论（见第九节）
+- ✅ 锁定基础费维度、运费维度、计费时点
 
-### 第二阶段
+### 第二阶段（下一步）
 
-- 按本方案输出 ERD
-- 明确新增字段、表、接口、页面改造点
+- 输出独立 PRD 文档《POD 报价与计费 PRD》（按现有 `templates/prd-template-cn.md` 模板）
+- 明确 Admin 页面、接口、字段级改造点
 
-### 第三阶段
+### 第三阶段（实现）
 
-- 如果排期紧，先上 MVP
-- 如果目标是正式商用版本，直接按标准版做
+- 按 PRD 开发，MVP 范围内容全部上线（不走 Misc Fees 临时挂靠过渡方案）
 
-当前推荐判断：
-
-- **如果目标是“先跑通业务”**：可先走 MVP
-- **如果目标是“作为正式 Billing 能力沉淀”**：应直接走标准版
-
-就你们现有 ShipSage Billing 结构而言，`POD 基础费独立 + 运费复用或可插拔` 是兼容性最好、业务语义最清晰、后续维护成本最低的方案。
+**方案关键结论**：`POD 基础费独立 + 运费 100% 复用现有表` 是兼容性最好、业务语义最清晰、后续维护成本最低的方案，且 MVP 实现复杂度集中在基础费侧（1 张版本表 + 1 张费率表 + 1 张账单表 + 1 个 Excel 导入服务）。

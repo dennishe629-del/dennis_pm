@@ -1,561 +1,800 @@
 # ShipSage BI 完整系统文档
 
-<!-- 核查结论 2026-11-30 -->
-> ## 核查结论（2026-11-30）：部分过期
+> **核对说明（2026-12-01）**：本文已按代码（`d:/code/app.gaatu.com`，HEAD `8168ecd`，2026-11-24）和生产只读库逐条核对并直接改正正文，依据见 `核查记录-20261201/05-BI.md`。
 >
-> 这份文档 2026-11-30 对代码（app.gaatu.com 11-24 版）和生产只读库抽查过关键事实。**先看这一块再用下面的正文**；正文没有逐句改，和这一块冲突时以这一块为准。完整的逐条依据在 `核查记录-20261130/06-系统文档-BI-转运-增值服务-上下游.md`。
+> 仍未核实的事项：
 >
-> **可信**：5.1 主表核心字段、6.2 公式、6.3 收入口径、七（除 7.3、7.7）、8.1、8.5。**不要直接用**：6.4 成本口径、PL4 的解释、7.7 报价模式、附录 A 的 ETL 命令、目录结构、数据字典的字段类型。
->
-> **库内人工成本的分摊整块没写。** 现行做法（代码：ADMIN 的仓库人工成本功能）：
->
-> 1. 财务在 ADMIN 按仓录入一段时间的人工总额（人工 + 临时工）。
-> 2. 取该仓该期间 BI 里操作费、入库费、退货费三类的收入，算各自占比。
-> 3. 人工总额 × 占比 = 三类各自的实际人工成本。
-> 4. 校准系数 = 实际成本 ÷ BI 里同期的预估成本。入库先从分子分母各扣掉纸箱超重附加（固定价，不参与缩放）。
-> 5. 旧的成本报价截止到期间开始前一秒，新报价 = 旧报价 × 系数。
-> 6. 定时任务（每月 3 到 7 日每两小时）要求同一期间 4 个仓都录完才重跑成本 ETL。
-> 7. 状态：已创建 → 等待 ETL → ETL 运行中 → 完成或失败。
->
-> 所以文档里操作、入库、退货成本"数量 × 单价"只是预估，那个单价每月会按人工总额校准。这个需求的现状和改造方案见 `drafts/2026-11-30-warehouse-labor-cost-v2/`。
->
-> 其他已确认的错误：
->
-> - "PL4 = 产品四级成本"错。PL4 是 **4PL 合作仓成本**（不是 4PL Lite）。
-> - 报价模式 1 / 10 / 11 不是"标准 / 特殊模式"，是 CN V1.0 / CN / US。
-> - 杂费成本恒为 0；成本侧的调整来自调整成本表，按费种落到七类成本之一。
-> - 运费成本是"预估 + 对账差额"两步，不是一个公式。
-> - 仓储成本来源不止一个，还有按体积的四条和按仓调整一条。
-> - 附录 A 那条命令只回刷客户经理，不是 ETL。真正的 ETL 由 ETL 配置表加管线调度。
-> - 承运商 9 个（多了 Yanwen）；分组维度 16 个。
-> - 分组的时区在后端固定按洛杉矶；"向前推 3 天"是 ETL 抽数时做的，页面查询不推。
-> - OEM 子公司：收入侧排除，成本侧归到顶层父公司。
-> - 主表在 Redshift，共 69 列，没有 MySQL 式索引；POD 费用没有进这张表的管线。
+> 1. Redshift 主表里 `tier_name`、`pricing_model_name` 实际出现哪些值。没有对大表 `shipsage_sales_fees` 做全表去重统计，只按维度表和代码推断（见 7.4、7.6）。
+> 2. 各条管线写出的时间是否都按洛杉矶时区换算。代码里 `fees_time_desc` 写的是 `PT->UTC`，但应用时区取环境变量 `APP_TIMEZONE`，没有读环境配置文件。
+> 3. 费用明细接口的分页总数：没核对前端是否带 `app_id`（不带时总数固定为 100000，见 11.1.2）。
+> 4. 人工成本分摊没有用真实月份数据重算一遍，6.4.11 的算例是虚构数字。
+> 5. `d:/code/lab.shipsage.com` 里另有一套直接人工和毛利报表，只确认了存在，口径没核对。
 
 ---
 
-
-> **文档版本**: v2.0  
-> **创建日期**: 2026-03-16  
-> **适用对象**: 产品经理、业务分析师、开发人员  
-> **维护说明**: 本文档将持续更新，后续会加入 OMS、WMS、ADMIN 等模块
+> **文档版本**：v3.0
+> **创建日期**：2026-03-16
+> **修订**：2026-12-01 按代码逐条核对改正，补充库内人工成本、调整成本、仓租、ETL 管线和成本重跑
+> **作者**：dennis.he
+> **适用对象**：产品经理、业务分析师、开发人员
 
 ---
 
 ## 目录
 
-1. [重要结论：模块归属确认](#一重要结论模块归属确认)
-2. [文档概述](#二文档概述)
-3. [ShipSage 平台整体架构](#三shipsage-平台整体架构)
-4. [ShipSage BI 模块核心功能](#四shipsage-bi-模块核心功能)
-5. [数据仓库架构](#五数据仓库架构)
-6. [毛利分析系统（Gross Margin）](#六毛利分析系统gross-margin)
-7. [系统枚举与配置](#七系统枚举与配置)
+1. [范围和模块归属](#一范围和模块归属)
+2. [术语](#二术语)
+3. [整体架构和数据流](#三整体架构和数据流)
+4. [功能和代码结构](#四功能和代码结构)
+5. [主表和 ETL 管线](#五主表和-etl-管线)
+6. [毛利分析口径](#六毛利分析口径)
+7. [枚举和配置](#七枚举和配置)
 8. [关键业务概念](#八关键业务概念)
-9. [业务流程图](#九业务流程图)
-10. [实体关系图（ERD）](#十实体关系图erd)
-11. [API 接口文档](#十一api-接口文档)
-12. [详细数据字典](#十二详细数据字典)
-13. [性能优化](#十三性能优化)
+9. [流程图](#九流程图)
+10. [维度字段的来源](#十维度字段的来源)
+11. [API 接口](#十一api-接口)
+12. [数据字典](#十二数据字典)
+13. [性能相关](#十三性能相关)
 14. [常见问题](#十四常见问题)
 15. [相关文件导航](#十五相关文件导航)
 
 ---
 
-## 一、重要结论：模块归属确认
+## 一、范围和模块归属
 
-### 1.1 模块归属验证结果
+### 1.1 模块归属
 
-经过代码库深入分析，确认以下结论：
+| 模块 | 代码位置 | 归属 |
+|------|----------|------|
+| 毛利分析 Gross Margin | `app/Modules/Application/ShipSage/BI`（页面接口、ETL）+ `app/Modules/DB/BI/Repositories/ShipsageSalesFeesRepository.php`（查 Redshift 主表） | ShipSage BI |
+| 4PL 合作仓成本（目录名 PL4） | `app/Modules/Application/ShipSage/BI/Repositories/ETL/PL4/` | ShipSage BI，向主表写成本行 |
+| 库内人工成本、仓租、调整成本的录入 | `app/Modules/Application/ShipSage/ADMIN/`（WarehouseLaborCost、WarehouseRent、AdjustmentCost） | ADMIN 端页面，结果进 ShipSage BI |
+| Sales Performance、Budget Sales、Source Task | `app/Modules/Application/ShipSage/BI` | ShipSage BI 的其他报表，本文不展开 |
+| GMROI、Sales Clearance | `app/Modules/DB/BI`（`GmroiReportRepository`、`SalesClearance*Repository` 及对应 Controller、Service、Command） | Gaatu 自营业务的 BI，不属于 ShipSage BI |
+| ASIN Performance | `app/Modules/DB/BI/Repositories/AsinPerformanceRepository.php`；ETL 在 `Application/ShipSage/BI/Repositories/ETL/AsinsPerformance/`，写 Redshift 表 `gaatu_amazon_asin_performance`（ETL 配置 106、109–111） | Gaatu 亚马逊 ASIN 数据，虽然 ETL 放在 ShipSage BI 目录下，但不属于 ShipSage 毛利 |
 
-| 模块 | 代码位置 | 所属系统 | 结论 |
-|------|----------|----------|------|
-| **Gross Margin** | `Application/ShipSage/BI` | ShipSage BI | ✅ 属于 ShipSage BI |
-| **PL4 成本** | `Application/ShipSage/BI/ETL/PL4` | ShipSage BI | ✅ 属于 ShipSage BI |
-| **GMROI** | `DB/BI` | DB BI (通用 BI 平台) | ❌ **不属于 ShipSage BI** |
-| **Sales Clearance** | `DB/BI` | DB BI (通用 BI 平台) | ❌ **不属于 ShipSage BI** |
-| **ASIN Performance** | `DB/BI` | DB BI (通用 BI 平台) | ❌ **不属于 ShipSage BI** |
+ETL 管线的调度和搬运代码不在 ShipSage BI 里，在 `app/Modules/Application/Gaatu/BI/Services/DataPipelineService.php`，是全公司共用的。
 
-### 1.2 关键区分依据
+### 1.2 目录关系
 
 ```
 app.gaatu.com/app/Modules/
-├── Application/ShipSage/BI/     ← ShipSage 专属 BI 模块
-│   ├── GrossMargin/             ← ShipSage 毛利分析
-│   ├── PL4/                     ← ShipSage PL4 成本
-│   └── ...
-│
-└── DB/BI/                       ← 通用 BI 数据层（跨业务线）
-    ├── GmroiReport/             ← 通用 GMROI（多业务共用）
-    ├── SalesClearance/          ← 通用销售清仓（多业务共用）
-    ├── AsinPerformance/         ← 通用 ASIN 分析
-    └── ShipsageSalesFees/       ← ShipSage 数据存储
+├── Application/ShipSage/BI/          ShipSage BI 业务模块
+│   └── Repositories/ETL/
+│       ├── GrossMargin/              收入和自营仓成本 ETL
+│       ├── PL4/                      4PL 合作仓成本 ETL
+│       └── AsinsPerformance/         Gaatu ASIN 数据 ETL（不属毛利）
+├── Application/ShipSage/ADMIN/       人工成本、仓租、调整成本的录入和校准
+├── Application/Gaatu/BI/             ETL 管线调度（DataPipelineService）
+└── DB/BI/Repositories/               Redshift 表的仓库类（含 ShipsageSalesFeesRepository）
 ```
 
-**重要发现**：
-- `DB/BI` 是**通用数据层模块**，服务于多个业务线（ShipSage、其他业务）
-- `Application/ShipSage/BI` 是**ShipSage 专属业务模块**
-- `ShipsageSalesFeesRepository` 虽然在 `DB/BI` 中，但它是 ShipSage 数据的**存储层**，真正的业务逻辑在 `Application/ShipSage/BI`
+`DB/BI` 不是纯数据层：除了各表的仓库类，还有 GMROI 和 Sales Clearance 的 Controller、Service、Command。`ShipsageSalesFeesRepository` 在这里，负责查 Redshift 主表；写入主表靠 ETL 管线，不经过它（客户经理回刷除外，见附录 A）。
 
-### 1.3 本文档范围
+### 1.3 本文范围
 
-本文档仅覆盖 **ShipSage BI** 专属内容：
-- ✅ Gross Margin（毛利分析）
-- ✅ PL4 成本分析
-- ❌ GMROI（属于通用 BI）
-- ❌ Sales Clearance（属于通用 BI）
-- ❌ ASIN Performance（属于通用 BI）
+- 毛利分析：主表、收入口径、成本口径、页面接口
+- 4PL 合作仓成本
+- 库内人工成本的分摊和校准、仓租单价、调整成本
+- ETL 管线和成本重跑
+
+不含：GMROI、Sales Clearance、ASIN Performance，以及 Sales Performance、Budget Sales、Source Task 的口径。
 
 ---
 
-## 二、文档概述
+## 二、术语
 
-### 2.1 文档目的
-
-为产品经理和业务分析师提供 ShipSage BI 系统的完整背景知识和结构信息，帮助理解：
-- 系统整体架构和数据流向
-- 毛利分析的业务逻辑和计算规则
-- 关键业务概念和术语定义
-- 系统枚举值和配置项
-
-### 2.2 术语表
-
-| 术语 | 英文全称 | 说明 |
-|------|----------|------|
-| BI | Business Intelligence | 商业智能/数据分析 |
-| ETL | Extract, Transform, Load | 数据抽取、转换、加载 |
-| SKU | Stock Keeping Unit | 库存单位/商品编码 |
-| ASN | Advanced Shipping Notice | 预先发货通知 |
-| VAS | Value Added Service | 增值服务 |
-| SCC | Shipping Charge Correction | 运费调整 |
-| PL4 | Product Level 4 | 产品四级成本分析 |
-| SPD | Small Parcel Delivery | 小包裹配送 |
-| LTL | Less Than Truckload | 零担运输 |
+| 术语 | 说明 |
+|------|------|
+| BI | 本文指 ShipSage 毛利分析及其数据仓库（Redshift） |
+| ETL | 把业务库数据抽出、算好后写入 Redshift。本系统由"ETL 配置表 + 管线"驱动，见 5.4 |
+| 收入 sales | 向客户收的钱，取计费流水，正数 |
+| 成本 cost | ShipSage 付出的成本，负数 |
+| 成本报价 | BI 专用的成本单价，存在报价表里服务 2000–2005 下（见 6.4.2），不是给客户的报价 |
+| PL4 | 4PL 合作仓成本（2023 年起的合作仓计费链路，计费方式 100–108）。不是"产品四级"，也不是 4PL Lite |
+| 校准系数 | 库内人工成本的实际值 ÷ BI 里的预估值，用来改成本报价，见 6.4.11 |
+| SCC | Shipping Charge Correction，UPS 账单里的运费更正（只出现在已停用的 UPS 对账管线里） |
+| SPD / LTL | 调拨的发货方式：小包裹 / 零担托盘 |
+| ASN | 入库预报单 |
+| VAS | 增值服务单 |
 
 ---
 
-## 三、ShipSage 平台整体架构
+## 三、整体架构和数据流
 
-### 3.1 系统模块划分
-
-```
-ShipSage Platform
-├── APP (Application Layer)
-│   └── ShipSage
-│       ├── BI (Business Intelligence) ← 本文档重点
-│       ├── OMS (Order Management System)
-│       ├── WMS (Warehouse Management System)
-│       └── ADMIN (Administration)
-│
-├── DB (Data Layer)
-│   ├── BI (通用数据仓库 - Redshift)
-│   ├── APP (Application Database)
-│   ├── WMS (Warehouse Database)
-│   └── ERP (Enterprise Resource Planning)
-│
-└── Integration Layer
-    ├── ETL Pipelines
-    └── API Gateway
-```
-
-### 3.2 数据库架构
-
-| 数据库 | 类型 | 用途 | ShipSage BI 相关表 |
-|--------|------|------|-------------------|
-| **BI** | Redshift | 数据仓库 | `shipsage_sales_fees` |
-| **APP** | MySQL/PostgreSQL | 业务数据 | `app_shipsage_balance_*` |
-| **WMS** | MySQL/PostgreSQL | 仓储数据 | `inventory_history_*` |
-| **ERP** | MySQL/PostgreSQL | 企业资源 | `GT_UpsGround`, `GT_Usps` |
-
-### 3.3 ShipSage BI 数据流向
+### 3.1 相关模块
 
 ```
-业务系统 (APP/WMS/ERP)
-    ↓
-ETL Repositories (Application/ShipSage/BI/ETL/)
-    ↓
-shipsage_sales_fees 表 (DB/BI - Redshift)
-    ↓
-GrossMarginService (Application/ShipSage/BI)
-    ↓
-BI Dashboard / Reports
+app.gaatu.com
+├── Application/ShipSage/BI      毛利页面接口、ETL 取数逻辑
+├── Application/ShipSage/ADMIN   人工成本 / 仓租 / 调整成本录入
+├── Application/ShipSage/OMS     计费（产生余额流水）、物流账单上传
+├── Application/Gaatu/BI         ETL 管线调度和搬运（PHP → S3 → Redshift）
+└── DB/BI                        Redshift 表访问
 ```
+
+### 3.2 数据库
+
+| 库 | 类型 | 连接名 | 和 BI 相关的表 |
+|----|------|--------|---------------|
+| `dev`（schema `public`） | Redshift | `bi` | `shipsage_sales_fees`（毛利主表） |
+| `app.shipsage.com` | MySQL | `app` | `app_shipsage_balance_log` 和 `app_shipsage_balance_*_fees`（计费流水）、`app_shipsage_service_quote`（成本报价）、`app_common_etl_config` / `app_common_etl_pipeline`（管线）、`app_bi_warehouse_labor_cost`、`app_bi_adjustment_cost`、`app_bi_warehouse_storage_type`、`app_wms_4pl_billing_*`、`app_oms_return*`、`app_shipsage_logistics_invoice*` |
+| `wms` | MySQL | `wms` | `app_wms_asn*`、`app_wms_transfer*`、`app_wms_vas*`、`inventory_history_*`、`warehouse_storage_type_history` |
+| `Production` | MySQL | `erp` | `GT_USPSShipping`（出库面单）、`app_oms_service_label`（面单 API 的面单）、`GT_Warehouse`；`GT_UpsGround`、`GT_Usps`、`GT_UspsAdjustment` 只被已停用的对账管线用过 |
+
+三个 MySQL 库在同一个实例上。
+
+### 3.3 数据流
+
+```mermaid
+flowchart LR
+    A[计费流水 app_shipsage_balance_*] --> E[ETL 取数方法 Application/ShipSage/BI/Repositories/ETL]
+    B[WMS 作业数据 出库/调拨/VAS/ASN/包装/库存快照] --> E
+    C[面单和物流账单] --> E
+    D[4PL 合作仓账单 app_wms_4pl_billing_*] --> E
+    F[调整成本表 app_bi_adjustment_cost] --> E
+    Q[成本报价 服务 2000-2005] --> E
+    E --> S3[S3 临时文件]
+    S3 --> R[Redshift public.shipsage_sales_fees]
+    R --> P[ShipsageSalesFeesRepository 查询]
+    P --> G[GrossMarginService]
+    G --> UI[BI 页面 /bi/gross-margin/overview 和 fees]
+    L[ADMIN 人工成本 / 仓租] -->|改写成本报价| Q
+```
+
+管线由 `Application/Gaatu/BI` 的两条定时命令驱动（每分钟一次）：先按 ETL 配置生成待跑的管线记录，再逐条执行"Copy PHP To S3"（调 ETL 取数方法，结果写成制表符文件传到 S3）和"Copy S3 To BI"（按 `fees_id` 合并进 Redshift）。详见 5.4、5.5。
 
 ---
 
-## 四、ShipSage BI 模块核心功能
+## 四、功能和代码结构
 
-### 4.1 功能模块概览
+### 4.1 功能
 
-| 模块 | 功能描述 | 目标用户 | 数据更新频率 |
-|------|----------|----------|--------------|
-| **Gross Margin** | 毛利分析（Sales/Cost 对比） | 财务、运营、管理层 | 每日 |
-| **PL4 Cost** | 产品四级成本分析 | 财务、产品 | 每日 |
+| 功能 | 说明 | 数据更新 |
+|------|------|----------|
+| 毛利概览 | 按 16 种维度汇总收入、成本、毛利、毛利率（页面 `/bi/gross-margin/overview`） | 大部分管线每天一个窗口；物流账单对账每 7 天一个窗口 |
+| 费用明细 | 逐行查主表（页面 `/bi/gross-margin/fees`） | 同上 |
+| 4PL 合作仓成本 | 合作仓的操作、入库、退货、仓储、杂费成本写进主表 | 每天 |
+| 库内人工成本校准 | ADMIN 录入每仓每月人工总额，按比例校准操作、入库、退货的成本报价并重跑成本 ETL | 每月 |
+| 仓租单价 | ADMIN 录入仓租，每月 2 日算出每立方米每天的仓储成本单价 | 每月 |
+| 调整成本 | ADMIN 录入一次性的成本调整，按费种进主表 | 每天抽一次 |
 
-### 4.2 技术架构
+### 4.2 代码结构（2026-11-24）
 
 ```
-app.gaatu.com/app/Modules/Application/ShipSage/BI/
-├── config.php                    # 模块配置
-├── Console/Commands/             # 定时任务
-│   └── StoreByUpdateShipsageSalesFeesCommand.php
-├── Enum/                         # 枚举定义
-│   ├── Carrier.php              # 承运商枚举
-│   ├── FeesEventName.php        # 费用事件枚举
-│   ├── FeesName.php             # 费用名称枚举
-│   ├── PricingModel.php         # 定价模式枚举
-│   ├── TeamName.php             # 团队枚举
-│   └── TierName.php             # VIP 等级枚举
-├── Http/Controllers/            # 控制器
-│   ├── BudgetSalesController.php
+app/Modules/Application/ShipSage/BI/
+├── config.php
+├── Console/Commands/
+│   ├── StoreByRerunCostCommand.php              成本重跑（shipsage:bi:store.by-rerun-cost）
+│   ├── StoreByUpdateShipsageSalesFeesCommand.php 回刷主表的客户经理
+│   ├── StoreBySalesPerformanceCommand.php
+│   └── StoreBySalesPerformanceReportCommand.php
+├── Enum/
+│   ├── Carrier.php  FeesEventName.php  FeesName.php
+│   └── PricingModel.php  TeamName.php  TierName.php
+├── Http/Controllers/
 │   ├── GrossMarginController.php
-│   └── SourceTaskController.php
-├── Repositories/                # 数据仓库
-│   ├── BudgetSalesRepository.php
-│   ├── ETL/                     # ETL 处理
-│   │   ├── GrossMargin/         # 毛利 ETL
-│   │   │   ├── GrossMarginRepository.php
-│   │   │   ├── ShippingRepository.php
-│   │   │   ├── StorageRepository.php
-│   │   │   ├── HandlingRepository.php
-│   │   │   ├── ReceivingRepository.php
-│   │   │   ├── ReturnRepository.php
-│   │   │   ├── PackingMaterialRepository.php
-│   │   │   ├── MiscRepository.php
-│   │   │   └── AdjustmentCostRepository.php
-│   │   └── PL4/                 # PL4 成本 ETL
-│   │       ├── GrossMarginRepository.php
-│   │       ├── HandlingRepository.php
-│   │       ├── MiscRepository.php
-│   │       ├── ReceivingRepository.php
-│   │       ├── ReturnRepository.php
-│   │       └── StorageRepository.php
-│   └── SourceTaskRepository.php
-├── Services/                    # 业务逻辑层
-│   ├── BudgetSalesService.php
+│   ├── BudgetSalesController.php  SourceTaskController.php
+│   └── SalesPerformanceController.php  SalesPerformanceReportController.php
+├── Repositories/
+│   ├── BudgetSalesRepository.php  SourceTaskRepository.php
+│   ├── SalesPerformanceRepository.php  SalesPerformanceReportRepository.php
+│   └── ETL/
+│       ├── GrossMargin/
+│       │   ├── GrossMarginRepository.php      公共基类：维度缓存、父公司、取流水、取成本报价
+│       │   ├── ShippingRepository.php         运费收入、预估运费成本、对账成本
+│       │   ├── HandlingRepository.php         操作费收入、出库/调拨/VAS 操作成本
+│       │   ├── ReceivingRepository.php        入库收入、入库成本
+│       │   ├── ReturnRepository.php           退货收入、退货成本
+│       │   ├── StorageRepository.php          仓储收入、仓储成本
+│       │   ├── PackingMaterialRepository.php  包材收入、包材成本
+│       │   ├── MiscRepository.php             杂费收入（不产生成本）
+│       │   └── AdjustmentCostRepository.php   调整成本
+│       ├── PL4/
+│       │   ├── GrossMarginRepository.php
+│       │   └── HandlingRepository.php  ReceivingRepository.php  ReturnRepository.php
+│       │       StorageRepository.php  MiscRepository.php
+│       └── AsinsPerformance/AsinsPerformanceRepository.php
+├── Services/
 │   ├── GrossMarginService.php
-│   └── SourceTaskService.php
-└── routes/                      # 路由定义
-    ├── api.php
-    ├── api-client.php
-    └── api-guest.php
+│   ├── BudgetSalesService.php  SourceTaskService.php
+│   └── SalesPerformanceService.php  SalesPerformanceReportService.php
+└── routes/api.php  api-client.php  api-guest.php
+
+app/Modules/Application/ShipSage/ADMIN/
+├── Repositories/WarehouseLaborCostRepository.php   人工成本分摊和校准
+├── Repositories/WarehouseRentRepository.php        仓租单价
+├── Repositories/AdjustmentCostRepository.php       调整成本录入
+└── Console/Commands/
+    ├── WarehouseLaborCost/StoreByRerunEtlPipelineCommand.php
+    ├── WarehouseLaborCost/StoreByBatchUpdateStatusCommand.php
+    └── WarehouseRent/StoreByUnitWarehouseRentCommand.php
+
+app/Modules/DB/BI/Repositories/ShipsageSalesFeesRepository.php  主表查询
+app/Modules/Application/Gaatu/BI/Services/DataPipelineService.php 管线调度和搬运
 ```
+
+前端页面：`client/ShipSage/pages/bi/gross-margin/overview.vue`、`fees.vue`；人工成本 `client/ShipSage/pages/admin/configuration/warehouse-labor-cost.vue`；调整成本 `client/ShipSage/pages/admin/setting/cost/index.vue`。
 
 ---
 
-## 五、数据仓库架构
+## 五、主表和 ETL 管线
 
-### 5.1 核心数据表
+### 5.1 主表 `public.shipsage_sales_fees`（Redshift）
 
-#### 5.1.1 shipsage_sales_fees（毛利数据主表）
+共 69 列，完整字段见第十二节。核心字段：
 
-| 字段名 | 类型 | 说明 |
-|--------|------|------|
-| `fees_id` | VARCHAR | 费用唯一标识（格式：`v-{type}-{id}`） |
-| `fees_event_name` | VARCHAR | 费用事件类型（Fulfillment, Storage, Shipping 等） |
-| `fees_name` | VARCHAR | 费用名称（Sales Fee, Handling Fee 等） |
-| `fees_category` | VARCHAR | 费用分类（`sales` 或 `cost`） |
-| `fees_time` | TIMESTAMP | 费用发生时间（UTC+00） |
-| `action_date` | TIMESTAMP | 操作日期（UTC+00） |
-| `company_id` | INT | 客户公司 ID |
-| `company_name` | VARCHAR | 客户公司名称 |
-| `team_id` / `team_name` | INT/VARCHAR | 团队 ID/名称 |
-| `manager_id` / `manager_name` | INT/VARCHAR | 账户经理 ID/名称 |
-| `pricing_model_id` / `pricing_model_name` | INT/VARCHAR | 定价模式 ID/名称 |
-| `tier_id` / `tier_name` | INT/VARCHAR | VIP 等级 ID/名称 |
-| `fee_version_id` / `fee_version_name` | INT/VARCHAR | 费用版本 ID/名称 |
-| `warehouse_id` / `warehouse_name` | INT/VARCHAR | 仓库 ID/名称 |
-| `service_type` / `service_name` | VARCHAR | 服务类型/名称 |
-| `carrier` | VARCHAR | 承运商 |
-| `tracking_number` | VARCHAR | 追踪号 |
-| `sales` | DECIMAL | 总销售额 |
-| `cost` | DECIMAL | 总成本（负数） |
-| `gross_profit` | DECIMAL | 毛利（sales + cost） |
-| `detail` | JSON | 详细信息（JSON 格式） |
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `fees_id` | varchar(255) | 唯一键，前缀区分来源，见 5.3 |
+| `fees_event_name` | varchar(255) | 业务事件：Fulfillment、Transfer、VAS、Return、Receiving、Storage、Label、Unspecified，或空（调整成本、无类型的杂费）。没有 "Shipping" 这个事件，运费是 `fees_name` |
+| `fees_name` | varchar(255) | 费种：Shipping Fee、Handling Fee、Storage Fee、Receiving Fee、Return Fee、Packing Material Fee、Misc Fee |
+| `fees_category` | varchar(255) | `sales` 或 `cost` |
+| `fees_time` | timestamptz | 记账时间（收入取流水的 bill_date，成本各管线不同，见 `fees_time_desc`） |
+| `action_date` | timestamptz | 业务发生时间 |
+| `company_id` / `company_name` | integer / varchar | 归属公司，已归到顶层父公司（见 8.3） |
+| `team_id` / `team_name` | smallint / varchar(32) | 团队 1 = US、2 = CN |
+| `pricing_model_id` / `_name` | smallint / varchar(128) | 报价模式（取自 `app_shipsage_quote_mode`） |
+| `tier_id` / `tier_name` | smallint / varchar(64) | VIP 等级（取自 `app_shipsage_vip_level`） |
+| `fee_version_id` / `_name` | integer / varchar(128) | 该费种的费用版本 |
+| `warehouse_id` / `warehouse_name` | integer / varchar(64) | ERP 仓库编号和名称 |
+| `service_type` / `service_name` / `carrier` | varchar | 单据类型、渠道名、承运商 |
+| `sales`、`cost`、`gross_profit` | numeric(12,2) | 总收入、总成本（负数）、毛利 = sales + cost |
+| `detail` | varchar(1024) | JSON 字符串，不是 JSON 类型 |
 
-#### 5.1.2 Sales/Cost 细分字段
+### 5.2 收入和成本分列
 
-| Sales 类型 | Cost 类型 | 说明 |
-|------------|-----------|------|
-| `storage_sales` | `storage_cost` | 仓储销售/成本 |
-| `handling_sales` | `handling_cost` | 操作销售/成本 |
-| `shipping_sales` | `shipping_cost` | 运输销售/成本 |
-| `receiving_sales` | `receiving_cost` | 入库销售/成本 |
-| `return_sales` | `return_cost` | 退货销售/成本 |
-| `packing_material_sales` | `packing_material_cost` | 包材销售/成本 |
-| `misc_sales` | `misc_cost` | 杂项销售/成本 |
+每行只在一个费种的列上有值，`sales` / `cost` 等于该列，`gross_profit = sales + cost`。
 
-### 5.2 ETL 数据流程
+| 收入列 | 成本列 | 费种 |
+|--------|--------|------|
+| `storage_sales` | `storage_cost` | Storage Fee |
+| `handling_sales` | `handling_cost` | Handling Fee |
+| `shipping_sales` | `shipping_cost` | Shipping Fee |
+| `receiving_sales` | `receiving_cost` | Receiving Fee |
+| `return_sales` | `return_cost` | Return Fee |
+| `packing_material_sales` | `packing_material_cost` | Packing Material Fee |
+| `misc_sales` | `misc_cost` | Misc Fee |
 
-```
-业务系统数据
-    ↓
-├─ Fulfillment Service → HandlingRepository (Fulfillment)
-├─ Storage Service → StorageRepository
-├─ Handling Service → HandlingRepository (Transfer/VAS)
-├─ Shipping Service → ShippingRepository
-├─ Receiving Service → ReceivingRepository
-├─ Return Service → ReturnRepository
-├─ Packing Material Service → PackingMaterialRepository
-└─ Misc Service → MiscRepository
-    ↓
-shipsage_sales_fees 表（BI 数据库）
-    ↓
-GrossMarginService
-    ↓
-BI Dashboard / Reports
-```
+### 5.3 fees_id 前缀
+
+| 前缀 | 来源 |
+|------|------|
+| `f-fs-sf-ab-s-` | 运费收入 |
+| `ft-fth-hf-ab-s-` | 操作费收入 |
+| `s-s-sf-ab-s-` | 仓储收入 |
+| `r-ri-rf-ab-s-` | 入库收入 |
+| `r-rh-rf-ab-s-` | 退货收入 |
+| `pmf-ab-s-` | 包材收入 |
+| `m-mf-ab-s-` | 杂费收入 |
+| 以上收入前缀 + `-{仓库ID}` | 无仓库的手工计费按仓均摊后的拆分行（见 6.3.2） |
+| `f-fse-sf-o-c-` / `t-tse-sf-o-c-` / `l-lse-sf-o-c-` | 出库 / 调拨 / 面单 API 的预估运费成本 |
+| `f-fsr-sf-o-c-invoice-` | 物流账单对账运费成本 |
+| `f-fsr-sf-o-c-ups-` / `-usps-` / `-uspsadj-` | UPS / USPS / USPS 调整对账（管线已停用） |
+| `ft-fth-hf-o-c-` / `t-th-hf-o-c-` / `v-vh-hf-o-c-` | 出库 / 调拨 / VAS 操作成本 |
+| `r-ri-rf-o-c-` / `r-ri-rf-o-c-b-` | 客户 ASN 入库成本 / Gaatu 订舱入库成本 |
+| `r-ih-rf-o-c-` / `r-ph-rf-o-c-` | 退货按件 / 按包裹成本 |
+| `s-s-sfv-o-c-`、`-carton-`、`-pallet-`、`-storage-type-` | 按体积的仓储成本（SKU / 箱 / 托 / Unicargo） |
+| `s-saw-sf-o-c-{仓}-{日期}` | 按仓的仓储成本调整（空置库容） |
+| `s-s-sf-o-c-` | 按库位类型的仓储成本（管线已停用） |
+| `f-fpm-pmf-ab-c-` / `f-fpm-pmf-ab-c-pvd-` | 包材成本 |
+| `a-ac-ac-c-` | 调整成本 |
+| `4pl-h-hf-ab-c-`、`4pl-ri-rf-ab-c-`、`4pl-rt-rf-ab-c-`、`4pl-s-sf-ab-c-`、`4pl-m-mf-ab-c-` | 4PL 合作仓的操作、入库、退货、仓储、杂费成本 |
+
+### 5.4 ETL 管线清单
+
+配置在 `app.shipsage.com.app_common_etl_config`（`destination_table = 'shipsage_sales_fees'`），全部 `source_connection = php`、`destination_connection = bi`、`pipeline_mode = OVERWRITE_EXISTING`、`distribution_key = fees_id`。`source_table` 是 ETL 类，`source_query` 是调用的取数方法。2026-12-01 生产库查得 33 条，其中 5 条已删除（`deleted = 1`，近两个月没有生成管线）。
+
+| 配置 ID | 取数方法（ETL 类 / source_query） | 写什么 | 窗口 | 状态 |
+|---|---|---|---|---|
+| 81 | Storage / `index.by-get-storage-sales` | 仓储收入 | 1 天 | 在用 |
+| 82 | Handling / `index.by-get-handling-sales` | 操作费收入 | 1 天 | 在用 |
+| 83 | Shipping / `index.by-get-shipping-sales` | 运费收入 | 1 天 | 在用 |
+| 84 | Receiving / `index.by-get-receiving-sales` | 入库收入 | 1 天 | 在用 |
+| 85 | Return / `index.by-get-return-sales` | 退货收入 | 1 天 | 在用 |
+| 86 | PackingMaterial / `index.by-get-packing-material-sales` | 包材收入 | 1 天 | 在用 |
+| 144 | Misc / `index.by-get-misc-sales` | 杂费收入 | 1 天 | 在用 |
+| 87 | Shipping / `index.by-get-estimated-shipping-cost` | 预估运费成本（出库、调拨、面单 API） | 1 天 | 在用 |
+| 159 | Shipping / `index.by-get-reconciliation-shipping-cost-with-logistics-invoice` | 物流账单对账运费成本 | 7 天 | 在用 |
+| 88 | Shipping / `index.by-get-reconciliation-shipping-cost-with-ups` | UPS 对账成本 | 7 天 | 已删除 |
+| 89 | Shipping / `index.by-get-reconciliation-shipping-cost-with-usps` | USPS 对账成本 | 7 天 | 已删除 |
+| 90 | Shipping / `index.by-get-reconciliation-shipping-cost-with-usps-adj` | USPS 调整成本 | 7 天 | 已删除 |
+| 95 | Handling / `index.by-get-handling-cost-with-fulfillment` | 出库操作成本 | 1 天 | 在用 |
+| 96 | Handling / `index.by-get-handling-cost-with-transfer` | 调拨操作成本 | 1 天 | 在用 |
+| 97 | Handling / `index.by-get-handling-cost-with-vas` | VAS 操作成本 | 1 天 | 在用 |
+| 94 | Receiving / `index.by-get-receiving-cost-without-gaatu` | 客户 ASN 入库成本 | 1 天 | 在用 |
+| 100 | Receiving / `index.by-get-receiving-cost-gaatu` | Gaatu 订舱入库成本 | 1 天 | 在用 |
+| 92 | Return / `index.by-get-return-item-cost` | 退货按件成本 | 1 天 | 在用 |
+| 93 | Return / `index.by-get-return-package-cost` | 退货按包裹成本 | 1 天 | 在用 |
+| 154 | Storage / `index.by-get-storage-cost-by-volume` | 仓储成本（SKU 体积） | 1 天 | 在用 |
+| 160 | Storage / `index.by-get-storage-cost-by-volume-for-carton` | 仓储成本（箱体积） | 1 天 | 在用 |
+| 161 | Storage / `index.by-get-storage-cost-by-volume-for-pallet` | 仓储成本（托体积） | 1 天 | 在用 |
+| 174 | Storage / `index.by-get-storage-cost-by-volume-unicargo` | 仓储成本（Unicargo 按库位类型折体积） | 1 天 | 在用 |
+| 99 | Storage / `index.by-get-storage-cost-with-adjustment` | 按仓的仓储成本调整 | 1 天 | 在用 |
+| 98 | Storage / `index.by-get-storage-cost` | 按库位类型的仓储成本 | 1 天 | 已删除 |
+| 91 | PackingMaterial / `index.by-get-packing-material-cost` | 包材成本 | 1 天 | 在用 |
+| 207 | PackingMaterial / `index.by-get-additional-packing-material-cost` | ASN / 调拨 / VAS 附加包材成本 | 1 天 | 已删除 |
+| 197 | AdjustmentCost / `index.by-get-adjustment-cost` | 调整成本 | 1 天 | 在用 |
+| 145–149 | PL4 的 Misc / Handling / Receiving / Return / Storage，均为 `index.by-get-cost` | 4PL 合作仓成本 | 1 天 | 在用 |
+
+POD 费用流水表 `app_shipsage_balance_pod_fees` 没有对应管线，POD 收入不进这张主表。
+
+### 5.5 管线怎么跑
+
+1. **生成管线**：`gaatu:bi:pipeline:store.by-create-pipeline-schedule`，每分钟。对每条未删除的配置，从上一条管线的 `start_time` 按 `period` 往后推，只要窗口起点不晚于当前时间就生成一对记录：`Copy PHP To S3` 和 `Copy S3 To BI`（表 `app_common_etl_pipeline`，状态 `WAITING`）。
+2. **执行管线**：`gaatu:bi:pipeline:store.by-running-pipeline`，每分钟，逐条取 `WAITING` 的管线执行，结束时改为 `FINISHED` 或 `FAILED`（写 `failed_reason`）。
+   - `Copy PHP To S3`：以 `start_time`、`end_time` 为参数分页调用 ETL 取数方法（每页 1000），结果写成制表符文件上传 S3。
+   - `Copy S3 To BI`：建临时表、从 S3 拷入，再按 `fees_id` 合并（同键先删后插）。
+3. **抽数窗口**：大部分取数方法会把窗口起点再往前推 3 天（物流账单对账推 15 天），且不早于 2022-12-27。所以同一笔数据会在之后几天的管线里被重复抽到，按 `fees_id` 覆盖，不会重复。
+
+注意：合并只覆盖本次抽到的 `fees_id`。如果某行重算后不再输出（例如入库成本算出来为 0 就跳过），主表里的旧行不会被删掉。
 
 ---
 
-## 六、毛利分析系统（Gross Margin）
+## 六、毛利分析口径
 
 ### 6.1 业务背景
 
-毛利分析是 ShipSage BI 的核心功能，用于分析公司各项业务的盈利能力。通过对比销售收入（Sales）和成本（Cost），计算出毛利（Gross Profit）和毛利率（Gross Margin）。
+对比向客户收的钱（收入）和 ShipSage 付出的成本，得出毛利和毛利率，按客户、团队、仓库、费种、时间等维度看。
 
 ### 6.2 核心公式
 
+页面查询（`ShipsageSalesFeesRepository::indexByOverview`）：
+
 ```sql
--- 总销售额（所有 sales 类型求和）
-total_sales = SUM(storage_sales + handling_sales + shipping_sales 
-                  + receiving_sales + return_sales 
-                  + packing_material_sales + misc_sales)
+total_sales        = SUM(TA.sales)          -- 等于七个 *_sales 列之和
+total_cost         = SUM(TA.cost)           -- 等于七个 *_cost 列之和，负数
+total_gross_profit = SUM(TA.gross_profit)   -- 每行 gross_profit = sales + cost
 
--- 总成本（所有 cost 类型求和）
-total_cost = SUM(storage_cost + handling_cost + shipping_cost 
-                 + receiving_cost + return_cost 
-                 + packing_material_cost + misc_cost)
-
--- 毛利（注意：cost 为负数，实际是减法）
-gross_profit = total_sales + total_cost
-
--- 毛利率（保留 4 位小数）
-gross_margin = CASE
+gross_margin = ROUND(CASE
     WHEN total_sales = 0 THEN
-        CASE
-            WHEN total_gross_profit > 0 THEN 1
-            WHEN total_gross_profit = 0 THEN 0
-            WHEN total_gross_profit < 0 THEN -1
-        END
-    ELSE
-        ROUND(total_gross_profit / total_sales, 4)
-END
+        CASE WHEN total_gross_profit > 0 THEN 1
+             WHEN total_gross_profit = 0 THEN 0
+             WHEN total_gross_profit < 0 THEN -1 END
+    ELSE total_gross_profit / total_sales
+END, 4)
 ```
 
-### 6.3 Sales（销售收入）取数逻辑
+概览接口在结果末尾再追加一行 `group_option = 'Total'`，各列求和，毛利率按同样规则重算（`GrossMarginService::indexByOverview`，直方图模式不加）。
 
-#### 6.3.1 Sales 分类及数据来源
+算例：某客户当月收入 10,000，成本 -6,000，毛利 = 10,000 + (-6,000) = 4,000，毛利率 = 4,000 ÷ 10,000 = 0.4000。若收入为 0、成本 -50，则毛利 -50，毛利率显示 -1。
 
-| Sales 类型 | 数据来源表 | 计算公式 | ETL 文件 |
-|------------|------------|----------|----------|
-| **shipping_sales** | `app_shipsage_balance_shipping_fees` | `amount * -1` | ShippingRepository.php |
-| **storage_sales** | `app_shipsage_balance_storage_fees` | `amount * -1` | StorageRepository.php |
-| **handling_sales** | `app_shipsage_balance_handling_fees` | `amount * -1` | HandlingRepository.php |
-| **receiving_sales** | `app_shipsage_balance_receiving_fees` | `amount * -1` | ReceivingRepository.php |
-| **return_sales** | `app_shipsage_balance_return_fees` | `amount * -1` | ReturnRepository.php |
-| **packing_material_sales** | `app_shipsage_balance_packing_fees` | `amount * -1` | PackingMaterialRepository.php |
-| **misc_sales** | `app_shipsage_balance_misc_fees` | `amount * -1` | MiscRepository.php |
+### 6.3 收入口径
 
-#### 6.3.2 Sales 取数条件
+#### 6.3.1 来源
 
-```php
-// 1. 时间范围（向前推 3 天确保数据完整）
-$startTime = date('Y-m-d H:i:s', strtotime($startTime.'-3 DAY'));
+七类收入都来自计费流水：`app_shipsage_balance_log`（TA）关联对应的费用表（TB），金额 = `TB.amount × -1`（流水里扣费是负数）。
 
-// 2. 报价模式过滤（只处理标准报价模式）
-$conditions[] = 'TB.quote_mode_id IN (1, 10, 11)';
+| 收入列 | 费用表 | 取数方法 |
+|--------|--------|----------|
+| `shipping_sales` | `app_shipsage_balance_shipping_fees` | `ShippingRepository::indexByGetShippingSales` |
+| `storage_sales` | `app_shipsage_balance_storage_fees` | `StorageRepository::indexByGetStorageSales` |
+| `handling_sales` | `app_shipsage_balance_handling_fees` | `HandlingRepository::indexByGetHandlingSales` |
+| `receiving_sales` | `app_shipsage_balance_receiving_fees` | `ReceivingRepository::indexByGetReceivingSales` |
+| `return_sales` | `app_shipsage_balance_return_fees` | `ReturnRepository::indexByGetReturnSales` |
+| `packing_material_sales` | `app_shipsage_balance_packing_fees` | `PackingMaterialRepository::indexByGetPackingMaterialSales` |
+| `misc_sales` | `app_shipsage_balance_misc_fees` | `MiscRepository::indexByGetMiscSales` |
 
-// 3. 排除 OEM 子公司
-if ($this->checkIsOemSubCompany($item->get('company_id'))) {
-    continue;
-}
+#### 6.3.2 取数条件和归属（`GrossMarginRepository::getBillingData` 及各取数方法）
 
-// 4. 时间限制（数据从 2022-12-27 开始可用）
-if ($startTime < '2022-12-27') {
-    $startTime = '2022-12-27';
-}
+1. 时间：`TA.bill_date` 在 [窗口起点 − 3 天, 窗口终点]，起点不早于 2022-12-27。
+2. 报价模式：`TB.quote_mode_id IN (1, 10, 11)`，即流水行的报价模式是 CN V1.0、CN、US。2–9 这 8 个历史模式的流水不进 BI。
+3. OEM 子公司：公司是某 OEM 合作方的子公司（合作模式 OEM）时，这行收入跳过。OEM 合作方自己作为付费方的流水照常进。
+4. 公司：归到顶层父公司（见 8.3）。团队取流水所属公司自己的团队。
+5. 时间字段：`fees_time` = 流水的 bill_date（当天 0 点），`action_date` = 费用行的 action_date，都按太平洋时间转 UTC 存。
+6. `fees_desc`：流水的 `adjust_type = Others` 记 Auto Billing，其余记 Manual Billing。
+7. 手工计费没有仓库时按仓均摊（运费、操作费、入库、退货、包材、杂费六类，仓储收入没有这一步）：取该公司开通的 SG 仓，金额平均分到这些仓，每仓一行，`fees_id` 后加 `-{仓库ID}`；其他 SG 美国仓也各生成一行 0 金额。
+
+### 6.4 成本口径
+
+#### 6.4.1 总览
+
+| 成本列 | 来源和算法 | 取数方法（配置 ID） |
+|--------|-----------|---------------------|
+| `shipping_cost` | 两步：先记预估运费，物流账单到了再记差额。见 6.4.3 | 87、159 |
+| `handling_cost` | 预估 = 件数或托数 × 成本报价；成本报价每月按仓库人工总额校准（6.4.11）。另有 4PL 合作仓操作成本 | 95、96、97；146 |
+| `receiving_cost` | 预估 = 柜 / 托 / 箱 × 成本报价 + 超重箱附加；成本报价每月校准。另有 4PL 合作仓入库成本 | 94、100；147 |
+| `return_cost` | 预估 = 件数 × 按件价 + 每单按包裹价；成本报价每月校准。另有 4PL 合作仓退货成本 | 92、93；148 |
+| `storage_cost` | 体积 × 每立方米每天单价；单价每月按仓租算（6.4.7）。另有按仓空置库容调整、4PL 合作仓仓储成本 | 154、160、161、174、99；149 |
+| `packing_material_cost` | 包装记录的包材数量 × 包材成本价 | 91 |
+| `misc_cost` | 杂费收入管线不产生成本。只有调整成本（费种选 Misc Fee）和 4PL 合作仓杂费会写这一列 | 197、145 |
+| 七列都可能 | 调整成本：按录入的费种落到对应一列 | 197 |
+
+所有成本行的公司都归到顶层父公司，不做 OEM 子公司排除（按库位类型的旧仓储成本管线 98 例外，已停用）。团队取顶层父公司的团队。
+
+#### 6.4.2 成本报价的结构
+
+成本单价存在 `app.shipsage.com.app_shipsage_service_quote`，按服务区分：
+
+| 服务 ID | 服务名 | 谁在用 |
+|---|---|---|
+| 2000 | Packing Material-Gross Margin V1.0 | 包材成本，`index` = 包材 SKU |
+| 2001 | Storage-Gross Margin V1.0 | 仓储成本，`index` = `{仓}_unit_price`（每立方米每天） |
+| 2002 | Receiving-Gross Margin V1.0 | 入库成本，`index` = `{仓}_carton`、`{仓}_pallet`、`{仓}_container_3` … `_container_18`、`{仓}_carton_overweight_price`、`{仓}_carton_overweight_min_lbs` |
+| 2003 | Handling Fee-Gross Margin V1.0 | 操作成本，`index` = `{仓}_x > 0 & x <= 1.1` 等 10 个计费重档位、`{仓}_dimensional_weight_divisor`、`{仓}_palletizing`、`{仓}_pallet_outbound`、`{仓}_pallet_break_down`、`{仓}_pallet_loading`、`{仓}_pallet_additional_sku_min_skus` |
+| 2004 | Misc Fee-Gross Margin V1.0 | 没有 ETL 使用 |
+| 2005 | Return-Gross Margin V1.0 | 退货成本，`index` = `{仓}_item`、`{仓}_package` |
+
+`{仓}` 是 ERP 仓库编号。每条报价带 `start_date`、`end_date`，ETL 按业务时间取当时有效的那条；同一 `index` 有多条同时有效时，取 `service_quote_id` 最大的一条（`GrossMarginRepository::getServiceQuoteByServiceId`）。长期有效的结束时间存 2099-12-31 23:59:59。
+
+#### 6.4.3 运费成本
+
+**第一步：预估**（配置 87，`ShippingRepository::indexByGetEstimatedShippingCost`，fees_event_desc 带 "- Estimated"）
+
+| 来源 | 条件 | 成本 |
+|---|---|---|
+| 出库面单 `Production.GT_USPSShipping` | `submit_time` 在窗口内，有运单号，`shipping_fee_charge_needed = 1` | `shipping_fee_original × -1`；为 0 时用 ShipSage 预估运费 `shipping_fee_shipsage_estimated` |
+| 调拨 `wms.app_wms_transfer` | 状态 Completed，`transfer_id >= 100000`，`updated_at` 在窗口内 | 每个有运单号的货件 `shipping_fee_original × -1` |
+| 面单 API 的面单 `Production.app_oms_service_label` | `updated_at` 在窗口内，有运单号 | `shipping_fee × -1`；已作废记 0 |
+
+`action_date` 优先取预估明细里的 `estimate_ship_date`。
+
+**第二步：对账差额**（配置 159，`ShippingRepository::indexByGetReconciliationShippingCostWithLogisticsInvoice`）
+
+数据来自 ADMIN 财务上传的物流账单（`app_shipsage_logistics_invoice` 类型 2 = BI 成本，明细 `app_shipsage_logistics_invoice_detail`）。
+
+- 取明细的 `updated_at` 在 [窗口起点 − 15 天, 窗口终点] 的行。
+- 同一运单号在 180 天内的第一条账单明细：成本 = `(账单金额 − 预估运费) × -1`，预估运费同第一步的取法，面单已作废则按 0。
+- 之后的明细（补收、调整）：成本 = `账单金额 × -1`。
+- 算出来为 0 的不写。
+- 账单明细没有公司时，按运单号找被计费的公司，并用它的计费日期作为 `action_date`，让成本和收入落在同一天。
+
+算例：预估运费 8.00，第一张账单 9.20，则对账行 = (9.20 − 8.00) × -1 = -1.20，加上预估行 -8.00，这票运费成本合计 -9.20。之后再来一张 1.50 的调整账单，再记 -1.50。
+
+UPS、USPS、USPS 调整三条对账管线（88、89、90）已删除，代码仍在 `ShippingRepository`，不再运行。
+
+#### 6.4.4 操作成本
+
+成本报价用服务 2003，按仓取（`HandlingRepository::getCurrentQuotesByWarehouseId` 把 `{仓}_` 前缀去掉）。
+
+**出库**（配置 95，`indexByGetHandlingCostWithFulfillment`）：取 `GT_USPSShipping` 中 `submit_time` 在窗口内且 `usps_id > 6142330` 的包裹，每个包裹一行。
+
+```
+体积重 = 长 × 宽 × 高 ÷ 除数（{仓}_dimensional_weight_divisor，没有时 260）
+实重   = weight_lb + weight_oz ÷ 16
+计费重 = max(体积重, 实重)，保留 2 位
+成本   = 计费重落在哪个档位（x > 0 & x <= 1.1 … x > 110.23）就取哪个档位的价 × -1
 ```
 
-### 6.4 Cost（成本）取数逻辑
+**调拨**（配置 96，`indexByGetHandlingCostWithTransfer`）：Gaatu 名下非 4PL 的美国仓发出、状态 Completed 的调拨单。
 
-#### 6.4.1 Cost 分类及数据来源
+- SPD：按件出库时按拣货明细匹配计费重档位（有包装标准的按包装标准拆成整箱和散件，分别匹配档位）；按箱出库时每箱按箱重匹配档位。
+- LTL：托数 × `palletizing` + 出库托数 × `pallet_outbound` + 拆托数 × `pallet_break_down` + 装车数 × `pallet_loading`；按件出库时装车数 = max(拣到的 SKU 数, 托数) − 托数 × `pallet_additional_sku_min_skus`（不小于 0）。
+- 成本 = (托盘部分 + 包裹部分) × -1。
 
-| Cost 类型 | 数据来源 | 计算方式 | ETL 文件 |
-|-----------|----------|----------|----------|
-| **shipping_cost** | UPS/USPS 对账、物流发票 | `(实际成本 - 原始运费) * -1` | ShippingRepository.php |
-| **storage_cost** | `inventory_history_storage_cost` | `unit_quote * qty * -1` | StorageRepository.php |
-| **handling_cost** | 实际操作记录（履单/转运/VAS） | 按数量 × 单价计算 | HandlingRepository.php |
-| **receiving_cost** | ASN 入库操作 | 按容器/托盘/纸箱数量 × 单价 | ReceivingRepository.php |
-| **return_cost** | 退货处理 | 按退货数量 × 单价 | ReturnRepository.php |
-| **packing_material_cost** | 包材消耗记录 | `qty * unit_cost * -1` | PackingMaterialRepository.php |
-| **misc_cost** | 杂项费用 | `amount * -1` | MiscRepository.php |
+**VAS**（配置 97，`indexByGetHandlingCostWithVas`）：同范围仓库里状态 Completed、拣货方式 1 或 2 的 VAS 单，每个拣出的商品按计费重档位 × 拣货数量。
 
-#### 6.4.2 Shipping Cost 详细逻辑
+`action_date`：出库取 `submit_time`；调拨和 VAS 取完成时间 `actual_finish_time`，没有时取 `updated_at`。
 
-```php
-// UPS 对账成本计算
-$shippingCost = round($upsGroups->get('total_cost') * -1, 2);
+#### 6.4.5 入库成本
 
-// 如果是首次对账（has_iss），需要减去原始运费
-if ($upsGroups->get('has_iss') && $shipping->get('shipping_fee_original')) {
-    $shippingCost = round(($upsGroups->get('total_cost') - $shipping->get('shipping_fee_original')) * -1, 2);
-}
+**客户 ASN**（配置 94，`ReceivingRepository::indexByGetReceivingCostWithoutGaatu`）：WMS 里状态 Completed、`company_id > 1`、2024-06-01 后有更新的 ASN，`updated_at` 或 `actual_finish_time` 落在窗口内都会取到。按 ASN 完成时间取成本报价（服务 2002），也按完成时间记 `action_date`。
 
-// SCC（Shipping Charge Correction）$1/次
-if ($upsGroups->get('scc_times')) {
-    $shippingCost = round($shippingCost + round($upsGroups->get('scc_times') * -1, 2), 2);
-}
-
-// USPS 对账成本计算
-$shippingCost = round(($item->get('amount') - $item->get('shipping_fee_original')) * -1, 2);
-
-// USPS 调整（Adjustment）
-$shippingCost = round($item->get('adjusted_amount'), 2);
+```
+有柜型：基础成本 = {仓}_container_{柜型} × -1（每个 ASN 一个柜）
+无柜型：基础成本 = (散箱数 × {仓}_carton + 托数 × {仓}_pallet) × -1
+超重箱：单箱重量 > {仓}_carton_overweight_min_lbs（没有时 50 磅）的箱数 × {仓}_carton_overweight_price × -1
+入库成本 = 基础成本 + 超重箱附加；为 0 的 ASN 不写
 ```
 
-#### 6.4.3 Handling Cost 详细逻辑
+按件收货的 ASN 用商品重量 × 每箱件数算箱重，其他按 ASN 箱表的重量。
 
-**Fulfillment Handling（履单操作）**：
-```php
-// 计算体积重量
-$divisor = collect($currentQuotes->get('dimensional_weight_divisor'))->get('quote', 260);
-$volumnWeight = abs($item->get('length') * $item->get('width') * $item->get('height') / $divisor);
+**Gaatu 订舱**（配置 100，`indexByGetReceivingCostGaatu`）：SCM 订舱单按收货时间取数。整柜 = 柜型对应的价 × 柜数 × -1，柜型对应关系 20GP → `{仓}_container_4`、40GP → `_container_6`、40HQ → `_container_10`、45HQ → `_container_16`；散货 = 箱数 × `{仓}_carton` × -1。公司记为 Gaatu（公司 1）。
 
-// 实际重量（OZ -> LB）
-$realWeight = $item->get('weight_lb') + $item->get('weight_oz') / 16;
+#### 6.4.6 退货成本
 
-// 计费重量取较大值
-$billWeight = round(($volumnWeight > $realWeight ? $volumnWeight : $realWeight), 2);
+成本报价用服务 2005，`action_date` 取退货单创建时间，按 `updated_at` 在窗口内取数（不看状态）。
 
-// 根据计费重量匹配报价
-list($handlingCost, $currentQuoteName) = $this->getPackageCost($billWeight, $currentQuotes, true);
+- 按件（配置 92，`ReturnRepository::indexByGetReturnItemCost`）：每条退货明细，`{仓}_item × 数量 × -1`。
+- 按包裹（配置 93，`indexByGetReturnPackageCost`）：每个退货单，`{仓}_package × -1`。
+
+#### 6.4.7 仓储成本和仓租单价
+
+**按体积**（`StorageRepository::indexByGetStorageCostByVolume`）：Gaatu 名下非 4PL 的美国仓，每天的库存体积快照。
+
+```
+仓储成本 = {仓}_unit_price × 体积(立方厘米) ÷ 1,000,000 × -1
 ```
 
-**Transfer Handling（转运操作）**：
-```php
-// SPD（Small Parcel Delivery）模式
-if (TransferShippingMethod::SPD == $shippingMethodId) {
-    if (TransferHandlingUnit::PRODUCT == $handlingUnitId) {
-        list($allPickQty, $packageAmount) = $this->calcProductPickAndPackFee($currentQuotes, $pickData, true);
-    }
-    if (TransferHandlingUnit::CARTON == $handlingUnitId) {
-        foreach ($cartons as $vCarton) {
-            $packageAmount += $this->getMatchQuote($currentQuotes, $vCarton->weight);
-        }
-    }
-}
+| 配置 | 快照表（wms） | 说明 |
+|---|---|---|
+| 154 | `inventory_history_product_dim` | 按 SKU，排除 Unicargo（公司 1241）的子公司 |
+| 160 | `inventory_history_carton_dim` | 按箱，同上排除 |
+| 161 | `inventory_history_pallet_dim` | 按托，同上排除 |
+| 174 | `inventory_history_storage_type_dim` | 只算 Unicargo 子公司：库位数 × 库位类型体积（`app_bi_warehouse_storage_type.volume`，立方米） |
 
-// LTL（Less Than Truckload）模式
-if (TransferShippingMethod::LTL == $shippingMethodId) {
-    $amountPalletizing = round($palletizingQty * $quotePalletizing, 2);
-    $amountPalletOutbound = round($palletOutboundQty * $quotePalletOutbound, 2);
-    $amountPalletBreakdown = round($palletBreakdownQty * $quotePalletBreakDown, 2);
-    $amountPalletLoading = round($palletLoadingQty * $quotePalletLoading, 2);
-    
-    $palletAmount = $amountPalletizing + $amountPalletOutbound + $amountPalletBreakdown + $amountPalletLoading;
-    $handlingCost = round($palletAmount + $packageAmount, 2) * -1;
-}
+**按仓调整**（配置 99，`indexByGetStorageCostWithAdjustment`）：每仓每天一行，记到公共公司 1000（Public Company）。
+
+```
+库容(CBM) = Σ 库位数 × 库位类型体积 × 使用率（warehouse_storage_type_history × app_bi_warehouse_storage_type）
+已用(CBM) = 当天四张快照表的体积合计 ÷ 1,000,000
+调整成本 = {仓}_unit_price × (库容 − 已用) × -1
 ```
 
-### 6.5 维度分析
+即空置库容的仓租也算成本，归到公共公司。
 
-#### 6.5.1 支持的分组维度
+**仓租单价**（`WarehouseRentRepository::storeByUnitWarehouseRent`，命令 `shipsage:admin:warehouse-rent:store.by-unit-warehouse-rent`，每月 2 日 0:48 洛杉矶时间，默认取当月 1 日）：
 
-| 维度 | 说明 | SQL 实现 |
-|------|------|----------|
-| Customer | 按客户公司聚合 | `TA.company_id` |
-| Team | 按团队聚合 | `TA.team_name` |
-| Service Type | 按服务类型聚合 | `TA.fees_event_name` |
-| Fee Type | 按费用类型聚合 | `TA.fees_name` |
-| Carrier | 按承运商聚合 | `TA.carrier` |
-| Warehouse | 按仓库聚合 | `TA.warehouse_name` |
-| Year | 按年份聚合 | `TO_CHAR(TO_DATE(...), 'YYYY')` |
-| Month | 按月份聚合 | `TO_CHAR(TO_DATE(...), 'YYYY-MM')` |
-| Week | 按周聚合 | `TO_CHAR(TO_DATE(...), 'IYYY"W"IW')` |
-| Day | 按日聚合 | `TO_CHAR(..., 'YYYY-MM-DD')` |
-| Quarter | 按季度聚合 | `DATE_PART(year, ...) \|\| ' Q' \|\| DATE_PART(quarter, ...)` |
-| Customer, Month | 客户+月份组合 | `TA.company_id \|\| ', ' \|\| TO_CHAR(...)` |
-| Team, Month | 团队+月份组合 | `TA.team_name \|\| ', ' \|\| TO_CHAR(...)` |
-| Customer, Quarter | 客户+季度组合 | `TA.company_id \|\| ', ' \|\| ...` |
-| Customer, Warehouse, Month | 客户+仓库+月份 | `TA.company_id \|\| ', ' \|\| ...` |
+```
+单价 = (rent_fee + other_fee) ÷ 当月天数 ÷ 当月 1 日的库容(CBM)
+```
+
+只算 Gaatu 名下、仓库网络 1、非 4PL 的美国仓。旧的 `{仓}_unit_price` 报价截止到前一天 23:59:59，新报价从当月 1 日起、到 2099-12-31 23:59:59。仓租在 ADMIN 录入（接口 `/api/shipsage/admin/warehouse-rents`，表 `app_bi_warehouse_rent`，字段 `rent_fee`、`other_fee`、起止日期），当月没有仓租记录或找不到旧报价时命令报错。改价后不会自动重跑历史，要重跑用 6.4.12 的命令（`storage_cost`）。
+
+按库位类型的旧仓储成本（配置 98，`inventory_history_storage_cost`）已删除。
+
+#### 6.4.8 包材成本
+
+配置 91，`PackingMaterialRepository::indexByGetPackingMaterialCost`：WMS 的包装记录（按 `create_time`）和包装核验明细（按 `created_at`），每条记录 = 包材 SKU 在服务 2000 下的成本价 × 数量 × -1，为 0 的不写，事件记 Fulfillment。
+
+附加包材成本（配置 207，ASN / 调拨 / VAS 的附加包材）已删除。
+
+#### 6.4.9 调整成本
+
+用于录入 ETL 算不到的一次性成本或冲正。
+
+- 录入：ADMIN 设置 → 成本（`/admin/setting/cost`，接口 `/api/shipsage/admin/adjustment-costs`），填公司、仓库、费种、业务日期、金额、参考号、备注，可附文件。表 `app.shipsage.com.app_bi_adjustment_cost`。
+- 每次保存都把状态置为 `Unbilled`。
+- 抽取（配置 197，`AdjustmentCostRepository::indexByGetAdjustmentCost`）：取 `updated_at` 在窗口内且状态 `Unbilled` 的记录，写进主表后改为 `Billed`。
+- 金额：`amount × -1`，按费种落到七个成本列之一，`fees_event_name` 为空，`fees_event_desc = Adjustment Cost`。
+- 公司归到顶层父公司，团队取该公司的团队（2026-11-19 IT-17353 起）。
+- 页面筛选服务类型选 Unspecified 时，同时匹配空事件名，所以调整成本能被筛出来。
+
+录入正数表示多出的成本（主表里成为负数）；录入负数可冲减成本。
+
+#### 6.4.10 4PL 合作仓成本（PL4）
+
+4PL 是 2023 年起的合作仓计费链路（业务规则里对应计费方式 100–108）。货在合作方的仓里，WMS 的 4PL 计费模块按这条链路算出的合作仓费用，BI 记为 ShipSage 的成本。不是 4PL Lite（客户自营仓），也不是"产品四级"。
+
+- 来源：`app.shipsage.com.app_wms_4pl_billing_balance_log` 关联 `app_wms_4pl_billing_handling_fee / receiving_fee / return_fee / storage_fee / misc_fee`。
+- 条件：bill_date 在 [窗口起点 − 3 天, 窗口终点]，`quote_mode_id IN (1, 10, 11)`。
+- 金额：`amount × -1`，写到对应成本列（杂费写 `misc_cost`），`fees_desc` 如 "4pl Handling Fee"。
+- 公司：归到货主 `source_company_id` 的顶层父公司。报价模式、VIP 等级、费用版本都记 0。
+- 配置 145–149，每天一个窗口；重跑类型 `4pl_cost`。
+
+#### 6.4.11 库内人工成本的分摊和校准
+
+**为什么要校准。** 6.4.4–6.4.6 的操作、入库、退货成本都是"数量 × 成本报价"算出的预估。自营仓的真实成本是仓库人工。财务每月录入每个仓的人工总额后，系统按收入比例把人工总额分到这三类，算出"实际 ÷ 预估"的系数，用它改写成本报价，再重跑这三类成本 ETL。重跑后，主表里这三类成本接近实际人工。
+
+代码：`app/Modules/Application/ShipSage/ADMIN/Repositories/WarehouseLaborCostRepository.php`；表 `app.shipsage.com.app_bi_warehouse_labor_cost`（人工）、`app_bi_warehouse_labor_cost_etl_pipeline`（人工记录和管线的关联）。
+
+**第 1 步：财务录入**（ADMIN 配置 → Warehouse Labor Cost，接口 `/api/shipsage/admin/warehouse-labor-costs`）
+
+| 字段 | 说明 |
+|---|---|
+| `warehouse_id` | ERP 仓库编号 |
+| `start_date` / `end_date` | 期间，通常是一个自然月 |
+| `labor_cost` | 直接人工（页面列名 Direct Labor Cost），decimal(8,2) |
+| `temp_labor_cost` | 临时工（Temp Labor Cost），decimal(8,2) |
+
+保存时校验：开始日期必须早于结束日期；同一仓已有（除本条外）状态为 Created、Awaiting ETL、Running ETL、ETL Failed 的记录时不能保存。页面上只有 Created 状态显示编辑和计算按钮。代码里还有一条"开始日期必须晚于上一期结束日期"的校验，但它找的是 Finished 状态的记录，库里没有这个状态（完成是 Completed），所以实际不生效。
+
+**第 2 步：计算**（页面上点 Calculate，接口 `store.by-rerun-gross-margin`，`doRerunGrossMargin`）
+
+只有 Created 状态能算；同一条记录 10 分钟内加锁，防止重复点击写出两份报价。按 `action_date` 在 [开始日, 结束日 23:59:59] 从 Redshift 主表汇总该仓的数据（主表时间是 UTC）：
+
+```
+人工总额 L = (labor_cost + temp_labor_cost) × -1                 （转成负数，和 cost 同号）
+
+收入（该仓该期间 fees_name 对应的 sales 合计）：
+  S_h = Handling Fee 收入，S_r = Receiving Fee 收入，S_t = Return Fee 收入
+  S   = S_h + S_r + S_t
+收入占比（四舍五入 4 位）：
+  p_h = S_h ÷ S，p_r = S_r ÷ S，p_t = S_t ÷ S
+实际人工成本（四舍五入 2 位）：
+  A_h = L × p_h，A_r = L × p_r，A_t = L × p_t
+
+BI 里的预估成本（该仓该期间 cost 合计）：
+  E_h = Handling Fee 成本，只取事件 Fulfillment、Transfer、VAS
+  E_r = Receiving Fee 成本（不限事件）
+  E_t = Return Fee 成本（不限事件）
+  O   = 超重箱附加 = Σ 入库成本明细里的 超重箱数 × 超重单价 × -1
+
+校准系数（四舍五入 4 位）：
+  k_h = A_h ÷ E_h
+  k_r = (A_r − O) ÷ (E_r − O)       超重箱附加是固定价，不参与缩放
+  k_t = A_t ÷ E_t
+```
+
+入库的分子或分母扣完超重附加后不是负数（即人工成本还不够覆盖超重附加）时，计算报错中止。任一除数为 0（例如该仓该期间三类收入合计为 0）时计算也会报错。
+
+E_r、E_t 不限事件，所以调整成本表里同仓同期、费种为 Receiving Fee / Return Fee 的调整也算进预估；E_h 只取三种事件，费种为 Handling Fee 的调整成本（事件为空）不算进去。
+
+**第 3 步：改成本报价**（`updateServiceQuoteByRate`）
+
+对三个服务分别处理该仓的这些档位：
+
+| 服务 | 被缩放的 index |
+|---|---|
+| 2003 操作 | `{仓}_x > 0 & x <= 1.1` 到 `{仓}_x > 110.23` 共 10 个计费重档位 |
+| 2002 入库 | `{仓}_carton`、`{仓}_pallet`、`{仓}_container_3` 到 `_container_18` |
+| 2005 退货 | `{仓}_package`、`{仓}_item` |
+
+- 取覆盖整个期间的有效报价，同一 index 多条时以 `service_quote_id` 最大的为准。
+- 该 index 所有有效报价的结束时间改为期间开始前一秒（如 2026-09-30 23:59:59）。
+- 新插一条：价格 = 旧价 × 系数，开始 = 期间开始日，结束 = 2099-12-31 23:59:59。
+- 计算过程（收入、占比、实际、预估、超重附加、系数）写进记录的 `extra` 字段，状态改为 Awaiting ETL。
+
+不被缩放的：调拨 LTL 的托盘单价（palletizing 等）、体积重除数、超重箱单价。所以有 LTL 调拨的仓，重跑后操作成本不会精确等于分摊到的实际人工。
+
+**第 4 步：重跑成本 ETL**（命令 `shipsage:admin:warehouse-labor-cost:store.by-rerun-etl-pipeline`，`storeByRerunEtlPipeline`）
+
+- 定时：每月 3–7 日，每两小时的第 23 分（洛杉矶时间，cron `23 */2 3-7 * *`）。
+- 期间：默认取上个月 1 日；也可手工带 `--action_date=YYYY-MM-01`。
+- 前提：`start_date` 等于该日期、状态为 Awaiting ETL 的记录**正好 4 条**，否则报错"Must set all the 4 warehouse labor cost"，等下一次。生产数据里这 4 个仓是 100 SG-MDW1、101 SG-SMF1、109 SG-ABE1、130 SG-ONT5（自营仓）；代码只校验条数，不校验是哪 4 个。
+- 重跑范围：期间开始日 0 点到 max(期间结束日, 昨天) 23:59:59。延到昨天，是因为新报价从期间开始一直生效到下次校准，下个月已进 BI 的几天也要换成新价，保证下个月的预估都基于同一份报价。
+- 重跑哪些管线：操作 95、96、97，入库 94、100，退货 92、93。每个配置取按 ID 倒序的第 3、第 4 条管线记录（一对 Copy PHP To S3 / Copy S3 To BI），改回 WAITING 并换成上面的时间范围。
+- 把 4 条人工记录和这些管线写进关联表，状态改为 Running ETL。
+- 如果录入或计算拖到 7 日以后，定时任务不会再触发，要手工执行带 `--action_date` 的命令。
+
+**第 5 步：状态回写**（命令 `shipsage:admin:warehouse-labor-cost:store.by-batch-update-status`，每 5 分钟）
+
+对 Running ETL 和 ETL Failed 的记录检查关联管线：仍有 WAITING 或 RUNNING 就跳过；全部结束且有 FAILED 记 ETL Failed，否则记 Completed。ETL Failed 也会被反复检查，失败的管线手工重跑成功后会变成 Completed。
+
+**状态流转**
+
+```mermaid
+stateDiagram-v2
+    [*] --> Created: 财务录入
+    Created --> Created: 编辑
+    Created --> AwaitingETL: 点 Calculate，改写成本报价
+    AwaitingETL --> RunningETL: 当月 4 个仓都已计算，定时任务重设管线
+    RunningETL --> Completed: 关联管线全部成功
+    RunningETL --> ETLFailed: 有管线失败
+    ETLFailed --> Completed: 失败管线重跑成功
+```
+
+（图中 AwaitingETL、RunningETL、ETLFailed 对应库里的 Awaiting ETL、Running ETL、ETL Failed。表结构注释里写的 "Created, Running, Completed" 已过时。）
+
+**算例**（虚构数字，只演示公式）
+
+某仓 2026-10 录入：直接人工 30,000，临时工 10,000。
+
+| 项目 | 操作 | 入库 | 退货 | 合计 |
+|---|---|---|---|---|
+| BI 收入 | 40,000 | 9,000 | 1,000 | S = 50,000 |
+| 收入占比 | 40,000 ÷ 50,000 = 0.8000 | 0.1800 | 0.0200 | |
+| 实际人工成本 | -40,000 × 0.8 = -32,000 | -7,200 | -800 | L = -40,000 |
+| BI 预估成本 | -30,000 | -8,000（其中超重附加 O = -500） | -1,000 | |
+| 系数 | -32,000 ÷ -30,000 = 1.0667 | (-7,200 + 500) ÷ (-8,000 + 500) = -6,700 ÷ -7,500 = 0.8933 | -800 ÷ -1,000 = 0.8000 | |
+
+改报价：操作档位 `109_x > 0 & x <= 1.1` 旧价 0.2810 → 0.2810 × 1.0667 = 0.2997（报价列 4 位小数），旧价截止 2026-09-30 23:59:59，新价 2026-10-01 起。
+
+重跑后入库成本 ≈ 超重附加 -500 + (-7,500 × 0.8933) = -500 + (-6,700) = -7,200，等于分到的实际人工。
+
+#### 6.4.12 成本重跑命令
+
+```bash
+php artisan shipsage:bi:store.by-rerun-cost {type} {start_time} {end_time}
+# 例：php artisan shipsage:bi:store.by-rerun-cost storage_cost "2026-10-01 00:00:00" "2026-10-31 23:59:59"
+```
+
+| type | 重跑的配置 |
+|---|---|
+| `storage_cost` | 154、174、99、160、161 |
+| `labor_cost` | 92、93、94、95、96、97、100 |
+| `4pl_cost` | 145、146、147、148、149 |
+
+做法：每个配置、每种管线名（Copy PHP To S3、Copy S3 To BI）各取一条"按创建时间倒序第 2 条、且不是 RUNNING / WAITING"的管线记录，改为 WAITING 并换成给定的时间范围，在 APP 库事务里一次改完，输出被改的管线 ID。2026-03-17 加入（IT-13776）。
+
+### 6.5 分组维度
+
+`ShipsageSalesFeesRepository::indexByGetGroupOption`，共 16 个。时间类分组在后端按 `America/Los_Angeles` 换算（年除外），时间列由 `date_type` 决定：`action_date` 用 `TA.action_date`，其他（页面默认 Bill Date）用 `TA.fees_time`。
+
+| 维度 | 实现 |
+|------|------|
+| Customer | `TA.company_id`（再补 company_name） |
+| Team | `TA.team_name` |
+| Service Type | `TA.fees_event_name` |
+| Fee Type | `TA.fees_name` |
+| Carrier | `TA.carrier` |
+| Warehouse | `TA.warehouse_name` |
+| Year | `TO_CHAR(TO_DATE(时间列, 'YYYY'), 'YYYY')`，不换时区 |
+| Month | 洛杉矶时间的 `YYYY-MM` |
+| Week | 洛杉矶时间的 ISO 周 `IYYY"W"IW` |
+| Day | 洛杉矶时间的 `YYYY-MM-DD` |
+| Quarter | 洛杉矶时间的 `年 Q季` |
+| Customer, Month | 公司 + 月 |
+| Team, Month | 团队 + 月 |
+| Customer, Quarter | 公司 + 季 |
+| Customer, Warehouse, Month | 公司 + 仓库 + 月 |
+| Service Type, Fee Type, Warehouse, Week | 事件 + 费种 + 仓库 + `年W周`（`DATE_PART(week)`） |
+
+不传 `group_option` 时按 Customer。
 
 ---
 
-## 七、系统枚举与配置
+## 七、枚举和配置
 
-### 7.1 费用事件（FeesEventName）
+枚举在 `app/Modules/Application/ShipSage/BI/Enum/`，主要用于页面筛选下拉（`GrossMarginService::indexByGetFilterData` 用反射取常量值）。
 
-```php
-const RECEIVING     = 'Receiving';      // 入库
-const RETURN        = 'Return';         // 退货
-const FULFILLMENT   = 'Fulfillment';    // 履单
-const STORAGE       = 'Storage';        // 仓储
-const TRANSFER      = 'Transfer';       // 转运
-const VAS           = 'VAS';            // 增值服务
-const LABEL         = 'Label';          // 标签
-const NOT_SPECIFIED = 'Unspecified';    // 未指定
-```
-
-### 7.2 费用名称（FeesName）
+### 7.1 费用事件 FeesEventName
 
 ```php
-const RETURN_FEE           = 'Return Fee';           // 退货费
-const PACKING_MATERIAL_FEE = 'Packing Material Fee'; // 包材费
-const SHIPPING_FEE         = 'Shipping Fee';         // 运费
-const STORAGE_FEE          = 'Storage Fee';          // 仓储费
-const HANDLING_FEE         = 'Handling Fee';         // 操作费
-const RECEIVING_FEE        = 'Receiving Fee';        // 入库费
-const MISC_FEE             = 'Misc Fee';             // 杂项费
+const RECEIVING     = 'Receiving';
+const RETURN        = 'Return';
+const FULFILLMENT   = 'Fulfillment';
+const STORAGE       = 'Storage';
+const TRANSFER      = 'Transfer';
+const VAS           = 'VAS';
+const LABEL         = 'Label';
+const NOT_SPECIFIED = 'Unspecified';
 ```
 
-### 7.3 承运商（Carrier）
+运费、操作费、包材、杂费的收入行，事件名取计费流水类型表 `app_shipsage_balance_fees_type` 的名称（Fulfillment、Transfer、VAS、Return、Asn、Label），所以主表里可能出现枚举外的 `Asn`；调整成本和没有类型的杂费事件名为空。
+
+### 7.2 费种 FeesName
 
 ```php
-const UPS             = 'UPS';              // UPS
-const USPS            = 'USPS';             // USPS
-const FEDEX           = 'FedEx';            // FedEx
-const ONTRAC          = 'OnTrac';           // OnTrac
-const UNIUNI          = 'UniUni';           // UniUni
-const GOFO            = 'GOFO';             // GOFO
-const AMAZON_SHIPPING = 'Amazon Shipping';  // Amazon Shipping
-const GLOBAL_POST     = 'GlobalPost';       // GlobalPost
+const RETURN_FEE           = 'Return Fee';
+const PACKING_MATERIAL_FEE = 'Packing Material Fee';
+const SHIPPING_FEE         = 'Shipping Fee';
+const STORAGE_FEE          = 'Storage Fee';
+const HANDLING_FEE         = 'Handling Fee';
+const RECEIVING_FEE        = 'Receiving Fee';
+const MISC_FEE             = 'Misc Fee';
 ```
 
-### 7.4 定价模式（PricingModel）
+### 7.3 承运商 Carrier（9 个）
 
 ```php
-const CN            = 'CN';            // 中国定价
-const US            = 'US';            // 美国定价
-const NOT_SPECIFIED = 'Unspecified';   // 未指定
+const UPS             = 'UPS';
+const USPS            = 'USPS';
+const FEDEX           = 'FedEx';
+const ONTRAC          = 'OnTrac';
+const UNIUNI          = 'UniUni';
+const GOFO            = 'GOFO';
+const YANWEN          = 'Yanwen';      // 2026-04-07 加入
+const AMAZON_SHIPPING = 'Amazon Shipping';
+const GLOBAL_POST     = 'GlobalPost';
 ```
 
-### 7.5 团队（TeamName）
+只是筛选下拉的选项；主表的 `carrier` 取面单或流水上的原值。
+
+### 7.4 报价模式 PricingModel
 
 ```php
-const CN            = 'CN';            // 中国团队
-const US            = 'US';            // 美国团队
-const NOT_SPECIFIED = 'Unspecified';   // 未指定
+const CN            = 'CN';
+const US            = 'US';
+const NOT_SPECIFIED = 'Unspecified';
 ```
 
-### 7.6 VIP 等级（TierName）
+主表的 `pricing_model_name` 取自报价模式表 `app_shipsage_quote_mode`，按客户在业务日期有效的报价配置（`app_shipsage_company_quote_vip`）找。报价模式 1 的名称是 "CN V1.0"，而下拉里只有 CN / US，所以按 CN 筛选时不含 CN V1.0 的行。筛 Unspecified 等于筛空值。
+
+### 7.5 团队 TeamName
 
 ```php
-const SVIP_PLUS             = 'SVIP+';                  // SVIP+
-const VIP                   = 'VIP';                    // VIP
-const SVIP                  = 'SVIP';                   // SVIP
-const IMPORTANT_BEST_SELLER = 'Important(BEST SELLER)'; // 重要（畅销）
-const IMPORTANT_WHOLESALE   = 'Member(WHOLESALE)';      // 批发会员
-const NOT_SPECIFIED         = 'Unspecified';            // 未指定
+const CN            = 'CN';
+const US            = 'US';
+const NOT_SPECIFIED = 'Unspecified';
 ```
+
+团队表 `app_system_company_team`：1 = US，2 = CN。
+
+### 7.6 VIP 等级 TierName
+
+```php
+const SVIP_PLUS             = 'SVIP+';
+const VIP                   = 'VIP';
+const SVIP                  = 'SVIP';
+const IMPORTANT_BEST_SELLER = 'Important(BEST SELLER)';
+const IMPORTANT_WHOLESALE   = 'Member(WHOLESALE)';
+const NOT_SPECIFIED         = 'Unspecified';
+```
+
+主表的 `tier_name` 取自 `app_shipsage_vip_level.level_name`，2026-12-01 库里是：1 S2、2 VIP、3 Important(BEST SELLER)、4 Member(WHOLESALE)、5 S3、6 S1。下拉里的 SVIP+、SVIP 和库里的 S1 / S2 / S3 对不上，按它们筛选可能筛不到数据（主表实际值没有统计，见文首未核实事项）。
 
 ### 7.7 报价模式 ID
 
-| ID | 模式名称 | 说明 |
-|----|----------|------|
-| 1 | 标准模式 | 标准报价 |
-| 10 | 特殊模式 1 | 特殊定价 |
-| 11 | 特殊模式 2 | 特殊定价 |
+收入和 4PL 成本只取流水行 `quote_mode_id IN (1, 10, 11)`：
+
+| ID | 名称 |
+|----|------|
+| 1 | CN V1.0 |
+| 10 | CN |
+| 11 | US |
+
+另有 2–9 共 8 个历史模式（US V1.0、CN V2.0、CN V1.1、US V2.0、US V2.1、US V1.1、US V1.2、CN V3.0），它们的流水不进 BI。
 
 ---
 
@@ -565,617 +804,264 @@ const NOT_SPECIFIED         = 'Unspecified';            // 未指定
 
 | 类型 | 符号 | 说明 |
 |------|------|------|
-| Sales | 正数 (+) | 收入 |
-| Cost | 负数 (-) | 支出 |
-| Gross Profit | 正/负/零 | Sales + Cost（Cost 为负，实际是减法） |
+| Sales | 正 | 收入 = 流水金额 × -1 |
+| Cost | 负 | 成本 = 单价或金额 × -1 |
+| Gross Profit | 正 / 负 / 零 | sales + cost |
 
-### 8.2 时间处理
+### 8.2 时间
 
-- **存储时区**：所有时间统一转换为 UTC+00
-- **显示时区**：前端根据用户时区转换显示
-- **时间范围**：查询时自动向前推 3 天确保数据完整
-- **最早数据**：2022-12-27
+- 主表的 `fees_time`、`action_date`、`created_at`、`updated_at` 是 timestamptz，ETL 把业务库里的太平洋时间转成 UTC 写入（`fees_time_desc` 记录了各行用的是哪个时间字段，如 `bill_date[PT->UTC]`）。
+- 页面按月、周、日、季分组时，后端固定换算成洛杉矶时间；按年分组不换算。明细接口按 UTC 原样返回。
+- 页面的开始、结束日期直接拿来和 UTC 的时间列比较（`>= 开始日 00:00:00`、`<= 结束日 23:59:59`），不换算时区。
+- "向前推 3 天"只发生在 ETL 抽数时（物流账单对账推 15 天），页面查询不推。
+- ETL 抽数起点不早于 2022-12-27。
 
-### 8.3 公司层级
+### 8.3 公司归属
 
 ```
-Parent Company (顶层公司)
-    ├── Sub Company 1 (子公司)
-    │   └── Sub-Sub Company (孙公司)
-    └── Sub Company 2 (子公司)
+顶层父公司
+    ├── 子公司（任一合作关系：子账户、OEM、面单 API、Shopify 应用等）
+    │   └── 孙公司
+    └── 子公司
 ```
 
-- **OEM 子公司**：数据被排除在分析外
-- **子账户归属**：数据归集到顶层父公司
+- **归到顶层父公司**：所有收入和成本行都按 `app_system_company_cooperation` 一路往上找父公司，记到最顶层（`GrossMarginRepository::getTopParentCompany`）。找不到公司时记为 1000 "Public Company"。这里用的是全部合作关系，不只是 OEM。
+- **OEM 子公司的收入跳过**：七类收入在归属之前先判断，公司是 OEM 子公司（合作模式 OEM）的流水不进 BI，避免和 OEM 合作方自己的流水重复。
+- **成本不跳过**：成本行不做这个判断，OEM 子公司的成本归到 OEM 合作方（顶层父公司）。
+- 页面"排除 Gaatu"= `company_id != 1`；"排除面单对账公司"= 排除合作模式为面单 API（LABEL_API）的公司。
 
 ### 8.4 报价版本
 
-- 支持多版本报价管理
-- 根据时间范围匹配有效报价
-- 报价变更历史追溯
+- **客户侧**：每行记录客户在业务日期有效的报价模式、VIP 等级和该费种的费用版本（取自 `app_shipsage_company_quote_vip`，费用版本按 `{费种}_fee_version_id`），只作维度，不参与成本计算。
+- **成本侧**：成本报价按 `start_date` / `end_date` 分段，ETL 按业务时间取当时有效的价。人工成本校准和仓租每月截断旧价、插入新价，所以历史价格保留在报价表里，可追溯。
 
-### 8.5 关系类型（Relation Type）
+### 8.5 关联单据查询（relation_type）
 
-用于费用详情查询时关联业务单据：
+费用明细页按单号查询时用：
 
-| 关系类型 | 字段名 | 说明 |
-|----------|--------|------|
-| Shipment ID | shipment_id | 履行单 ID |
-| Trx ID | fulfillment_transaction_id | 交易 ID |
-| Tracking Number | tracking_number | 追踪号 |
-| Order ID | fulfillment_order_id | 订单 ID |
-| Transfer Order ID | transfer_order_id | 转运单 ID |
-| ASN # | asn_id | ASN ID |
-| VAS # | vas_number | VAS 编号 |
-| Inventory Code | inventory_code | 库存编码 |
-| Return ID | return_id | 退货 ID |
+| relation_type | 字段 | 说明 |
+|---------------|------|------|
+| Shipment ID | `shipment_id` | 出库单 |
+| Trx ID | `fulfillment_transaction_id` | 交易号 |
+| Tracking Number | `tracking_number` | 运单号（页面默认） |
+| Order ID | `fulfillment_order_id` | 订单号 |
+| Transfer Order ID | `transfer_order_id` | 调拨单 |
+| ASN # | `asn_id` | ASN |
+| VAS # | `vas_number` | VAS 单 |
+| Inventory Code | `inventory_code` | 库存编码 / 库位类型 |
+| Return ID | `return_id` | 退货单 |
 
 ---
 
-## 九、业务流程图
+## 九、流程图
 
-### 9.1 订单到费用生成完整流程
+### 9.1 收入进 BI
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                        订单到费用生成业务流程 (BPMN)                         │
-└─────────────────────────────────────────────────────────────────────────────┘
+BI 不接收业务系统推送，所有数据都由 ETL 定时从业务库拉。
 
-[客户]          [OMS]           [WMS]           [Billing]       [BI]
-  │               │               │               │               │
-  │  1.创建订单    │               │               │               │
-  │──────────────>│               │               │               │
-  │               │               │               │               │
-  │               │ 2.分配仓库    │               │               │
-  │               │──────────────>│               │               │
-  │               │               │               │               │
-  │               │               │ 3.生成履单单   │               │
-  │               │               │──┐            │               │
-  │               │               │  │            │               │
-  │               │               │<─┘            │               │
-  │               │               │               │               │
-  │               │               │ 4.拣货/打包   │               │
-  │               │               │──┐            │               │
-  │               │               │  │            │               │
-  │               │               │<─┘            │               │
-  │               │               │               │               │
-  │               │               │ 5.发货        │               │
-  │               │               │──────────────────────────────>│
-  │               │               │               │               │
-  │               │               │               │ 6.计算费用    │
-  │               │               │               │──┐            │
-  │               │               │               │  │            │
-  │               │               │               │<─┘            │
-  │               │               │               │               │
-  │               │               │               │ 7.生成账单    │
-  │               │               │               │──────────────>│
-  │               │               │               │               │
-  │               │               │               │               │ 8.ETL处理
-  │               │               │               │               │──┐
-  │               │               │               │               │  │
-  │               │               │               │               │<─┘
-  │               │               │               │               │
-  │               │               │               │               │ 9.数据入库
-  │               │               │               │               │──┐
-  │               │               │               │               │  │
-  │               │               │               │               │<─┘
-  │               │               │               │               │
-  │               │               │               │               │ 10.报表展示
-  │               │               │               │               │──>
+```mermaid
+flowchart TD
+    A[仓库作业完成 出库/入库/退货/仓储日结] --> B[计费模块算费 扣客户余额]
+    B --> C[余额流水 app_shipsage_balance_log + 各费用表]
+    C --> D{ETL 每天一个窗口 向前多取 3 天}
+    D -->|报价模式不是 1/10/11| X[不进 BI]
+    D -->|OEM 子公司| X
+    D --> E[金额 x -1 归到顶层父公司 补维度]
+    E --> F[写入 shipsage_sales_fees 按 fees_id 覆盖]
 ```
 
-### 9.2 运费对账流程
+### 9.2 运费成本：预估加对账
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                          运费对账业务流程                                    │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-    [发货]              [承运商]              [对账系统]            [BI]
-      │                    │                    │                   │
-      │ 1.发货并获取追踪号  │                    │                   │
-      │───────────────────>│                    │                   │
-      │                    │                    │                   │
-      │                    │ 2.运输服务         │                    │
-      │                    │──┐                 │                   │
-      │                    │  │                 │                   │
-      │                    │<─┘                 │                   │
-      │                    │                    │                   │
-      │                    │ 3.生成账单         │                    │
-      │                    │───────────────────>│                   │
-      │                    │                    │                   │
-      │                    │                    │ 4.接收账单        │
-      │                    │                    │──┐                │
-      │                    │                    │  │                │
-      │                    │                    │<─┘                │
-      │                    │                    │                   │
-      │                    │                    │ 5.账单核对        │
-      │                    │                    │──┐                │
-      │                    │                    │  │                │
-      │                    │                    │<─┘                │
-      │                    │                    │                   │
-      │                    │                    │ 6.差异计算        │
-      │                    │                    │──┐                │
-      │                    │                    │  │                │
-      │                    │                    │<─┘                │
-      │                    │                    │                   │
-      │                    │                    │ 7.成本确认        │
-      │                    │                    │──────────────────>│
-      │                    │                    │                   │
-      │                    │                    │                   │ 8.更新成本
-      │                    │                    │                   │──┐
-      │                    │                    │                   │  │
-      │                    │                    │                   │<─┘
+```mermaid
+flowchart TD
+    A[出库面单 / 调拨货件 / 面单 API 面单] --> B[配置 87 预估运费成本 = 原始运费 x -1]
+    B --> R[shipsage_sales_fees]
+    C[财务在 ADMIN 上传物流账单 类型 BI 成本] --> D[配置 159 每 7 天一个窗口 向前多取 15 天]
+    D --> E{是否该运单 180 天内的第一条账单明细}
+    E -->|是| F[成本 = 账单金额 - 预估运费 再 x -1]
+    E -->|否| G[成本 = 账单金额 x -1]
+    F --> H{结果为 0}
+    G --> H
+    H -->|是| Y[不写]
+    H -->|否| R
 ```
 
-### 9.3 仓储费用计算流程
+### 9.3 库内人工成本校准
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                         仓储费用计算流程                                     │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-  [WMS库存]          [计费引擎]          [报价系统]          [BI仓库]
-      │                  │                  │                  │
-      │ 1.每日库存快照    │                  │                  │
-      │─────────────────>│                  │                  │
-      │                  │                  │                  │
-      │                  │ 2.获取体积/数量   │                  │
-      │                  │──┐               │                  │
-      │                  │  │               │                  │
-      │                  │<─┘               │                  │
-      │                  │                  │                  │
-      │                  │ 3.查询报价       │                  │
-      │                  │─────────────────>│                  │
-      │                  │                  │                  │
-      │                  │                  │ 4.返回单价       │
-      │                  │                  │─────────────────>│
-      │                  │                  │                  │
-      │                  │ 5.计算费用       │                  │
-      │                  │──┐               │                  │
-      │                  │  │               │                  │
-      │                  │<─┘               │                  │
-      │                  │                  │                  │
-      │                  │ 6.生成仓储费用    │                  │
-      │                  │─────────────────────────────────────>│
-      │                  │                  │                  │
-      │                  │                  │                  │ 7.ETL处理
-      │                  │                  │                  │──┐
-      │                  │                  │                  │  │
-      │                  │                  │                  │<─┘
+```mermaid
+flowchart TD
+    A[财务录入每仓当月人工总额 状态 Created] --> B[点 Calculate]
+    B --> C[取 BI 里该仓当月 操作/入库/退货 收入 算占比]
+    C --> D[人工总额 x 占比 = 三类实际人工成本]
+    D --> E[实际 / BI 预估 = 系数 入库先扣超重附加]
+    E --> F[旧成本报价截止到期间开始前一秒 新报价 = 旧价 x 系数]
+    F --> G[状态 Awaiting ETL]
+    G --> H{每月 3-7 日每两小时检查 当月 4 个仓都已计算}
+    H -->|否| H
+    H -->|是| I[重设管线 92-97 和 100 范围到 期间开始 至 max 期末 昨天]
+    I --> J[状态 Running ETL]
+    J --> K{每 5 分钟检查管线}
+    K -->|有失败| L[ETL Failed]
+    K -->|全部成功| M[Completed]
+    L -->|失败管线重跑成功| M
 ```
 
-### 9.4 退货处理流程
+### 9.4 ETL 管线
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                          退货处理业务流程                                    │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-  [客户]           [OMS]            [WMS]            [Billing]         [BI]
-    │                │                │                │                │
-    │ 1.申请退货      │                │                │                │
-    │───────────────>│                │                │                │
-    │                │                │                │                │
-    │                │ 2.创建退货单    │                │                │
-    │                │───────────────>│                │                │
-    │                │                │                │                │
-    │ 3.寄回商品      │                │                │                │
-    │─────────────────────────────────>│                │                │
-    │                │                │                │                │
-    │                │                │ 4.验收质检      │                │
-    │                │                │──┐             │                │
-    │                │                │  │             │                │
-    │                │                │<─┘             │                │
-    │                │                │                │                │
-    │                │                │ 5.入库/销毁    │                │
-    │                │                │──┐             │                │
-    │                │                │  │             │                │
-    │                │                │<─┘             │                │
-    │                │                │                │                │
-    │                │                │ 6.计算费用     │                │
-    │                │                │───────────────>│                │
-    │                │                │                │                │
-    │                │                │                │ 7.生成账单     │
-    │                │                │                │───────────────>│
-    │                │                │                │                │
-    │                │                │                │                │ 8.ETL
-    │                │                │                │                │──┐
-    │                │                │                │                │  │
-    │                │                │                │                │<─┘
+```mermaid
+flowchart LR
+    A[app_common_etl_config] -->|每分钟 按 period 生成窗口| B[app_common_etl_pipeline 一对 WAITING 记录]
+    B -->|每分钟 逐条执行| C[Copy PHP To S3 分页调用取数方法]
+    C --> D[S3 制表符文件]
+    D --> E[Copy S3 To BI 临时表 + 按 fees_id 合并]
+    E --> F[FINISHED 或 FAILED]
+    G[成本重跑命令 / 人工成本校准] -->|把旧管线改回 WAITING 换时间范围| B
 ```
 
 ---
 
-## 十、实体关系图（ERD）
+## 十、维度字段的来源
 
-### 10.1 核心表关系图
+Redshift 主表没有外键。各维度字段在 ETL 写入时从业务库取好，冗余存在每一行里：
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                      ShipSage BI 核心 ERD                                   │
-└─────────────────────────────────────────────────────────────────────────────┘
+| 主表字段 | 来源 |
+|---|---|
+| `company_id`、`company_name`、`developer_*`、`manager_*`、`customer_service_*` | `app_system_company`（顶层父公司），人名取 `app_system_user` |
+| `team_id`、`team_name` | `app_system_company.team_id` → `app_system_company_team` |
+| `pricing_model_*`、`tier_*`、`fee_version_*` | `app_shipsage_company_quote_vip` 在业务日期有效的那条 → `app_shipsage_quote_mode`、`app_shipsage_vip_level`、`app_shipsage_fee_version.display_name` |
+| `warehouse_id`、`warehouse_name` | ERP 仓库（`Production.GT_Warehouse`，美国仓）；WMS 来源的数据用 WMS 仓号换成 ERP 仓号 |
+| `relation_table`、`relation_id` | 这行数据的源表和主键，如 `app_shipsage_balance_shipping_fees`、`GT_USPSShipping`、`app_wms_asn`、`app_bi_adjustment_cost` |
+| `shipment_id`、`tracking_number`、`asn_id` 等 | 源单据上的单号，用于 8.5 的关联查询 |
 
-┌─────────────────────┐         ┌─────────────────────┐
-│   shipsage_sales    │         │      company        │
-│       _fees         │         │                     │
-├─────────────────────┤         ├─────────────────────┤
-│ PK fees_id          │         │ PK company_id       │
-│ FK company_id ──────┼────────>│    company_name     │
-│ FK warehouse_id     │         │ FK team_id          │
-│ FK team_id          │         │ FK manager_id       │
-│ fees_event_name     │         └─────────────────────┘
-│ fees_name           │                   │
-│ fees_category       │                   │
-│ sales               │                   │
-│ cost                │                   │
-│ gross_profit        │                   │
-│ detail (JSON)       │                   │
-└─────────────────────┘                   │
-           │                              │
-           │                              │
-           ▼                              ▼
-┌─────────────────────┐         ┌─────────────────────┐
-│     warehouse       │         │        team         │
-├─────────────────────┤         ├─────────────────────┤
-│ PK warehouse_id <───┼─────────│ PK team_id <────────┘
-│    warehouse_name   │         │    team_name        │
-│    country          │         └─────────────────────┘
-│    sg_flag          │
-└─────────────────────┘
-           │
-           │
-           ▼
-┌─────────────────────┐
-│   service_quote     │
-├─────────────────────┤
-│ PK quote_id         │
-│ FK service_id       │
-│    quote_name       │
-│    quote_value      │
-│    start_date       │
-│    end_date         │
-└─────────────────────┘
-```
-
-### 10.2 费用事件关系图
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                      费用事件关系图                                          │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-                    ┌─────────────────┐
-                    │  shipsage_sales │
-                    │    _fees        │
-                    │  (中心表)       │
-                    └────────┬────────┘
-                             │
-         ┌───────────────────┼───────────────────┐
-         │                   │                   │
-         ▼                   ▼                   ▼
-┌─────────────┐      ┌─────────────┐      ┌─────────────┐
-│   FULFILL   │      │   STORAGE   │      │   SHIPPING  │
-│   (履单)    │      │   (仓储)    │      │   (运输)    │
-├─────────────┤      ├─────────────┤      ├─────────────┤
-│shipment_id  │      │inventory_id │      │tracking_no  │
-│order_id     │      │storage_type │      │carrier      │
-│tracking_no  │      │volume       │      │service_code │
-└─────────────┘      └─────────────┘      └─────────────┘
-
-         ┌───────────────────┼───────────────────┐
-         │                   │                   │
-         ▼                   ▼                   ▼
-┌─────────────┐      ┌─────────────┐      ┌─────────────┐
-│  RECEIVING  │      │   RETURN    │      │     VAS     │
-│   (入库)    │      │   (退货)    │      │  (增值服务) │
-├─────────────┤      ├─────────────┤      ├─────────────┤
-│asn_id       │      │return_id    │      │vas_number   │
-│container_no  │      │return_type  │      │vas_type     │
-│carton_qty   │      │qty          │      │service_detail
-└─────────────┘      └─────────────┘      └─────────────┘
-```
-
-### 10.3 数据流向图
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                        数据流向图                                            │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-  Source Systems                    ETL Process                   BI Warehouse
-  ──────────────                   ───────────                   ────────────
-
-┌──────────────┐
-│  APP DB      │
-│  (Billing)   │─────┐
-└──────────────┘     │
-                     │
-┌──────────────┐     │          ┌─────────────────┐
-│  WMS DB      │     │          │  ETL: Gross     │         ┌─────────────────┐
-│(Operations)  │─────┼─────────>│  Margin         │────────>│  shipsage_sales │
-└──────────────┘     │          │                 │         │      _fees      │
-                     │          │  - Extract      │         └─────────────────┘
-┌──────────────┐     │          │  - Transform    │
-│  ERP DB      │     │          │  - Load         │
-│ (Logistics)  │─────┘          └─────────────────┘
-└──────────────┘                          │
-                                          │
-                     ┌────────────────────┘
-                     │
-                     ▼
-          ┌─────────────────┐
-          │  ETL: PL4       │
-          │  Cost           │
-          └─────────────────┘
-```
+客户经理变了时，主表里的 `manager_id`、`manager_name` 由附录 A 的回刷命令更新；其他维度只在重跑时更新。
 
 ---
 
-## 十一、API 接口文档
+## 十一、API 接口
 
-### 11.1 Gross Margin APIs
+路由：`app/Modules/Application/ShipSage/BI/routes/api.php`（`gross-margins` → `GrossMarginController` → `GrossMarginService`），需要登录。前端调用见 `client/ShipSage/api/bi.js`。前端传驼峰参数，axios 插件统一转成下划线。
 
-#### 11.1.1 概览查询
+### 11.1 毛利接口
 
 ```http
-GET /api/gross-margins?api=index.by-overview
+GET /api/shipsage/bi/gross-margins?api=index.by-overview
+GET /api/shipsage/bi/gross-margins?api=index.by-fees
+GET /api/shipsage/bi/gross-margins?api=index.by-get-filter-data
 ```
 
-**请求参数**：
+#### 11.1.1 概览 index.by-overview
 
-| 参数名 | 类型 | 必填 | 说明 | 示例 |
-|--------|------|------|------|------|
-| api | string | 是 | API 标识 | index.by-overview |
-| group_option | string | 是 | 分组维度 | Customer, Team, Month 等 |
-| start_date | date | 是 | 开始日期 | 2024-01-01 |
-| end_date | date | 是 | 结束日期 | 2024-01-31 |
-| customer_id | int/array | 否 | 客户 ID | 123 或 [123,456] |
-| manager_id | int/array | 否 | 经理 ID | 456 |
-| fees_event_name | string/array | 否 | 费用事件 | Fulfillment, Storage |
-| fees_name | string/array | 否 | 费用名称 | Shipping Fee |
-| team_name | string/array | 否 | 团队名称 | US, CN |
-| service_name | string/array | 否 | 服务名称 | FedEx, UPS |
-| carrier | string/array | 否 | 承运商 | UPS, FedEx |
-| pricing_model_name | string/array | 否 | 定价模式 | US, CN |
-| tier_name | string/array | 否 | VIP 等级 | VIP, SVIP |
-| warehouse_name | string/array | 否 | 仓库名称 | LA Warehouse |
-| gaatu_excluded | boolean | 否 | 排除 Gaatu | 1 |
-| label_excluded | boolean | 否 | 排除标签对账公司 | 1 |
-| is_histogram | boolean | 否 | 是否为直方图 | 1 |
-| date_type | string | 否 | 时间列类型 | fees_time, action_date |
+| 参数 | 必填 | 说明 |
+|------|------|------|
+| `group_option` | 否 | 6.5 的 16 个之一，不传按 Customer |
+| `date_type` | 否 | `action_date` 用业务时间；其他值（页面默认 `bill_date`）用 `fees_time` |
+| `start_date` / `end_date` | 否 | 日期，按 `>= 开始日 00:00:00`、`<= 结束日 23:59:59` 过滤 |
+| `customer_id` | 否 | 公司 ID，单个或数组 |
+| `manager_id` | 否 | 客户经理 ID，单个或数组 |
+| `fees_event_name` | 否 | 事件，含 Unspecified 时同时匹配空值 |
+| `fees_name` | 否 | 费种 |
+| `fees_category` | 否 | `sales` / `cost` |
+| `team_name`、`service_name`、`carrier`、`pricing_model_name`、`tier_name`、`warehouse_name` | 否 | Unspecified 换成空值匹配 |
+| `gaatu_excluded` | 否 | 为真时 `company_id != 1` |
+| `label_excluded` | 否 | 为真时排除面单 API 合作模式的公司 |
+| `relation_type` + `relation_id` | 否 | 见 8.5 |
+| `is_histogram` | 否 | 为真时不追加 Total 行（页面图表用） |
 
-**响应示例**：
+返回：`data.items` 为分组结果，每行有 `group_option`、拆开后的分组列（如 `customer`、`month`）、`total_sales`、七个 `*_sales`、`total_cost`、七个 `*_cost`、`total_gross_profit`、`gross_margin`；按公司分组时另有 `company_id`、`company_name`。非直方图模式最后一行是 `group_option = 'Total'`。`data.headers` 为分组列的表头，`text` 形如 `BI.Gross Margin.Customer`。
 
-```json
-{
-  "errcode": 1,
-  "errmsg": "ok",
-  "data": {
-    "items": [
-      {
-        "group_option": "123, 2024-01",
-        "group_option_id": "123",
-        "group_option_name": "Customer A",
-        "total_sales": 10000.00,
-        "storage_sales": 1000.00,
-        "handling_sales": 2000.00,
-        "shipping_sales": 5000.00,
-        "receiving_sales": 500.00,
-        "return_sales": 100.00,
-        "packing_material_sales": 200.00,
-        "misc_sales": 100.00,
-        "total_cost": -6000.00,
-        "storage_cost": -600.00,
-        "handling_cost": -1200.00,
-        "shipping_cost": -3000.00,
-        "receiving_cost": -300.00,
-        "return_cost": -50.00,
-        "packing_material_cost": -120.00,
-        "misc_cost": -50.00,
-        "total_gross_profit": 4000.00,
-        "gross_margin": 0.4000,
-        "company_name": "Customer A"
-      }
-    ],
-    "headers": [
-      { "text": "BI.Gross Margin.Customer", "value": "customer", "sortable": false, "align": "left" }
-    ]
-  }
-}
-```
+#### 11.1.2 费用明细 index.by-fees
 
-#### 11.1.2 费用详情查询
+参数同概览（不用 `group_option`），另加 `page`、`items_per_page`（默认 50）。按 `fees_id` 倒序返回主表整行，另加 `bill_date_to_date`、`action_date_to_date`，以及从 `detail` 里解出的 `misc_type`、`comments`。分页是 Laravel 的分页对象；请求里不带 `app_id` 时不做计数，总数固定为 100000（前端是否带 `app_id` 未核实）。
 
-```http
-GET /api/gross-margins?api=index.by-fees
-```
+#### 11.1.3 筛选项 index.by-get-filter-data
 
-**请求参数**：
+返回 `group_options`（16 个）、`operation_types`（7.1）、`fee_types`（7.2）、`teams`（7.5）、`pricing_models`（7.4）、`tiers`（7.6）、`carriers`（7.3 的 9 个）、`warehouses`（美国且 sg = 1 的仓库名，加 Unspecified）、`managers`（所有公司的客户经理 `{id, name}`，查不到名字的记 Unspecified）、`service_names`（`ERP/ShippingServiceName` 中 `STATUS = 1` 的渠道名）。
 
-| 参数名 | 类型 | 必填 | 说明 | 示例 |
-|--------|------|------|------|------|
-| api | string | 是 | API 标识 | index.by-fees |
-| start_date | date | 是 | 开始日期 | 2024-01-01 |
-| end_date | date | 是 | 结束日期 | 2024-01-31 |
-| page | int | 否 | 页码 | 1 |
-| items_per_page | int | 否 | 每页条数 | 50 |
-| 其他筛选条件 | - | 否 | 同概览查询 | - |
+### 11.2 返回码
 
-**响应示例**：
+外层结构 `{ "errcode": ..., "errmsg": ..., "data": ... }`。
 
-```json
-{
-  "errcode": 1,
-  "errmsg": "ok",
-  "data": {
-    "items": [
-      {
-        "fees_id": "f-fs-sf-ab-s-12345",
-        "fees_event_name": "Fulfillment",
-        "fees_name": "Shipping Fee",
-        "fees_category": "sales",
-        "fees_time": "2024-01-15 08:30:00+00",
-        "action_date": "2024-01-15 00:00:00+00",
-        "company_id": 123,
-        "company_name": "Customer A",
-        "team_name": "US",
-        "warehouse_name": "LA Warehouse",
-        "carrier": "UPS",
-        "tracking_number": "1Z999AA10123456784",
-        "shipping_sales": 15.50,
-        "sales": 15.50,
-        "cost": 0,
-        "gross_profit": 15.50,
-        "detail": {
-          "service_detail": {
-            "shipment_id": "SH12345",
-            "order_id": "ORD67890",
-            "weight": 2.5,
-            "dimensions": "10x8x6"
-          }
-        },
-        "misc_type": "",
-        "comments": ""
-      }
-    ],
-    "pagination": {
-      "current_page": 1,
-      "per_page": 50,
-      "total": 1000,
-      "last_page": 20
-    }
-  }
-}
-```
-
-#### 11.1.3 过滤数据查询
-
-```http
-GET /api/gross-margins?api=index.by-get-filter-data
-```
-
-**响应示例**：
-
-```json
-{
-  "errcode": 1,
-  "errmsg": "ok",
-  "data": {
-    "group_options": ["Customer", "Team", "Service Type", "Fee Type", "Carrier", "Warehouse", "Year", "Month", "Week", "Day", "Quarter", "Customer, Month", "Team, Month", "Customer, Quarter", "Customer, Warehouse, Month"],
-    "operation_types": ["Receiving", "Return", "Fulfillment", "Storage", "Transfer", "VAS", "Label", "Unspecified"],
-    "fee_types": ["Return Fee", "Packing Material Fee", "Shipping Fee", "Storage Fee", "Handling Fee", "Receiving Fee", "Misc Fee"],
-    "teams": ["CN", "US", "Unspecified"],
-    "pricing_models": ["CN", "US", "Unspecified"],
-    "tiers": ["SVIP+", "VIP", "SVIP", "Important(BEST SELLER)", "Member(WHOLESALE)", "Unspecified"],
-    "warehouses": ["LA Warehouse", "NY Warehouse", "Unspecified"],
-    "managers": [{"id": 1, "name": "Manager A"}, {"id": 2, "name": "Manager B"}],
-    "carriers": ["UPS", "USPS", "FedEx", "OnTrac", "UniUni", "GOFO", "Amazon Shipping", "GlobalPost"],
-    "service_names": ["FedEx Ground", "UPS Ground", "USPS Priority"]
-  }
-}
-```
-
-### 11.2 API 错误码
-
-| 错误码 | 说明 | 处理建议 |
-|--------|------|----------|
-| 1 | 成功 | - |
-| 0 | 失败 | 查看 errmsg |
-| 400 | 请求参数错误 | 检查参数格式和必填项 |
-| 401 | 未授权 | 检查登录状态 |
-| 403 | 权限不足 | 联系管理员授权 |
-| 404 | 资源不存在 | 检查 ID 是否正确 |
-| 500 | 服务器错误 | 联系开发人员 |
+| errcode | 含义 |
+|---------|------|
+| 0 | 成功，`errmsg = ok` |
+| 99999 | 业务校验失败，`errmsg` 是给用户看的提示 |
+| 其他非 0 | 异常，取异常代码，没有时为 50000 |
 
 ---
 
-## 十二、详细数据字典
+## 十二、数据字典
 
-### 12.1 shipsage_sales_fees 表
+`public.shipsage_sales_fees`，Redshift，2026-12-01 查 `information_schema.columns`。只有 `fees_id` 不允许为空，各列都没有默认值，值由 ETL 写入。
 
-| 字段名 | 数据类型 | 是否必填 | 默认值 | 说明 | 示例值 |
-|--------|----------|----------|--------|------|--------|
-| **主键字段** |
-| fees_id | VARCHAR(50) | 是 | - | 费用唯一标识 | f-fs-sf-ab-s-12345 |
-| **事件字段** |
-| fees_event_name | VARCHAR(50) | 是 | - | 费用事件类型 | Fulfillment |
-| fees_event_desc | VARCHAR(255) | 否 | '' | 费用事件描述 | Auto Billing |
-| fees_name | VARCHAR(50) | 是 | - | 费用名称 | Shipping Fee |
-| fees_desc | VARCHAR(255) | 否 | '' | 费用描述 | Operation |
-| fees_category | VARCHAR(20) | 是 | - | 费用分类 | sales/cost |
-| **时间字段** |
-| fees_time | TIMESTAMP | 是 | - | 费用发生时间(UTC) | 2024-01-15 08:30:00+00 |
-| action_date | TIMESTAMP | 是 | - | 操作日期(UTC) | 2024-01-15 00:00:00+00 |
-| **客户维度** |
-| company_id | INT | 是 | - | 客户公司 ID | 123 |
-| company_name | VARCHAR(255) | 否 | '' | 客户公司名称 | Customer A |
-| team_id | INT | 否 | 0 | 团队 ID | 1 |
-| team_name | VARCHAR(50) | 否 | '' | 团队名称 | US |
-| manager_id | INT | 否 | 0 | 账户经理 ID | 456 |
-| manager_name | VARCHAR(100) | 否 | '' | 账户经理名称 | Manager A |
-| **定价维度** |
-| pricing_model_id | INT | 否 | 0 | 定价模式 ID | 1 |
-| pricing_model_name | VARCHAR(50) | 否 | '' | 定价模式名称 | US |
-| tier_id | INT | 否 | 0 | VIP 等级 ID | 1 |
-| tier_name | VARCHAR(50) | 否 | '' | VIP 等级名称 | VIP |
-| fee_version_id | INT | 否 | 0 | 费用版本 ID | 1 |
-| fee_version_name | VARCHAR(100) | 否 | '' | 费用版本名称 | Version 1 |
-| **仓库维度** |
-| warehouse_id | INT | 否 | 0 | 仓库 ID | 1 |
-| warehouse_name | VARCHAR(100) | 否 | '' | 仓库名称 | LA Warehouse |
-| **服务维度** |
-| service_type | VARCHAR(50) | 否 | '' | 服务类型 | Ground |
-| service_name | VARCHAR(100) | 否 | '' | 服务名称 | FedEx Ground |
-| carrier | VARCHAR(50) | 否 | '' | 承运商 | FedEx |
-| **业务关联** |
-| tracking_number | VARCHAR(100) | 否 | '' | 追踪号 | 1Z999AA10123456784 |
-| shipment_id | VARCHAR(50) | 否 | '' | 履行单 ID | SH12345 |
-| fulfillment_order_id | VARCHAR(50) | 否 | '' | 订单 ID | ORD67890 |
-| fulfillment_transaction_id | VARCHAR(50) | 否 | '' | 交易 ID | TRX98765 |
-| transfer_order_id | VARCHAR(50) | 否 | '' | 转运单 ID | TO54321 |
-| asn_id | VARCHAR(50) | 否 | '' | ASN ID | ASN11111 |
-| vas_number | VARCHAR(50) | 否 | '' | VAS 编号 | VAS22222 |
-| return_id | VARCHAR(50) | 否 | '' | 退货 ID | RET33333 |
-| inventory_code | VARCHAR(50) | 否 | '' | 库存编码 | INV44444 |
-| **Sales 金额** |
-| storage_sales | DECIMAL(18,2) | 否 | 0 | 仓储销售 | 100.00 |
-| handling_sales | DECIMAL(18,2) | 否 | 0 | 操作销售 | 200.00 |
-| shipping_sales | DECIMAL(18,2) | 否 | 0 | 运输销售 | 500.00 |
-| receiving_sales | DECIMAL(18,2) | 否 | 0 | 入库销售 | 50.00 |
-| return_sales | DECIMAL(18,2) | 否 | 0 | 退货销售 | 10.00 |
-| packing_material_sales | DECIMAL(18,2) | 否 | 0 | 包材销售 | 20.00 |
-| misc_sales | DECIMAL(18,2) | 否 | 0 | 杂项销售 | 10.00 |
-| sales | DECIMAL(18,2) | 否 | 0 | 总销售 | 890.00 |
-| **Cost 金额** |
-| storage_cost | DECIMAL(18,2) | 否 | 0 | 仓储成本 | -60.00 |
-| handling_cost | DECIMAL(18,2) | 否 | 0 | 操作成本 | -120.00 |
-| shipping_cost | DECIMAL(18,2) | 否 | 0 | 运输成本 | -300.00 |
-| receiving_cost | DECIMAL(18,2) | 否 | 0 | 入库成本 | -30.00 |
-| return_cost | DECIMAL(18,2) | 否 | 0 | 退货成本 | -5.00 |
-| packing_material_cost | DECIMAL(18,2) | 否 | 0 | 包材成本 | -12.00 |
-| misc_cost | DECIMAL(18,2) | 否 | 0 | 杂项成本 | -5.00 |
-| cost | DECIMAL(18,2) | 否 | 0 | 总成本 | -532.00 |
-| **汇总** |
-| gross_profit | DECIMAL(18,2) | 否 | 0 | 毛利 | 358.00 |
-| **其他** |
-| detail | JSON | 否 | NULL | 详细信息 | {"key": "value"} |
-| hidden | TINYINT | 否 | 0 | 是否隐藏 | 0/1 |
-| disabled | TINYINT | 否 | 0 | 是否禁用 | 0/1 |
-| deleted | TINYINT | 否 | 0 | 是否删除 | 0/1 |
-| created_at | TIMESTAMP | 否 | CURRENT_TIMESTAMP | 创建时间 | 2024-01-15 08:30:00 |
-| created_by | INT | 否 | 0 | 创建人 ID | 1 |
-| updated_at | TIMESTAMP | 否 | CURRENT_TIMESTAMP | 更新时间 | 2024-01-15 08:30:00 |
-| updated_by | INT | 否 | 0 | 更新人 ID | 1 |
+| # | 字段 | 类型 | 说明 |
+|---|------|------|------|
+| 1 | `fees_id` | varchar(255) | 唯一键（DISTKEY），见 5.3 |
+| 2 | `fees_event_name` | varchar(255) | 事件 |
+| 3 | `fees_event_desc` | varchar(255) | 事件说明，如 Fulfillment Shipping - Estimated、Adjustment Cost |
+| 4 | `fees_name` | varchar(255) | 费种 |
+| 5 | `fees_desc` | varchar(255) | 收入：Auto Billing / Manual Billing；成本：Operation 或 4pl xxx Fee |
+| 6 | `fees_category` | varchar(255) | sales / cost |
+| 7 | `fees_time` | timestamptz | 记账时间（UTC） |
+| 8 | `fees_time_desc` | varchar(255) | 记账时间取自哪个字段，如 `bill_date[PT->UTC]` |
+| 9 | `action_date` | timestamptz | 业务时间（UTC） |
+| 10 | `company_id` | integer | 顶层父公司 |
+| 11 | `company_name` | varchar(255) | |
+| 12 | `team_id` | smallint | |
+| 13 | `team_name` | varchar(32) | |
+| 14 | `pricing_model_id` | smallint | 报价模式 ID |
+| 15 | `pricing_model_name` | varchar(128) | |
+| 16 | `tier_id` | smallint | VIP 等级 ID |
+| 17 | `tier_name` | varchar(64) | |
+| 18 | `fee_version_id` | integer | |
+| 19 | `fee_version_name` | varchar(128) | |
+| 20 | `warehouse_id` | integer | ERP 仓库编号 |
+| 21 | `warehouse_name` | varchar(64) | |
+| 22 | `service_type` | varchar(64) | 单据类型，如 Fulfillment Order、Transfer Order、Storage Type、Carton |
+| 23 | `service_type_desc` | varchar(64) | 单号含义，如 Shipment ID、ASN ID |
+| 24 | `service_number` | varchar(128) | 单号 |
+| 25 | `service_name` | varchar(128) | 渠道名（运费行） |
+| 26 | `carrier` | varchar(64) | 承运商 |
+| 27 | `fulfillment_transaction_id` | varchar(1024) | |
+| 28 | `fulfillment_order_id` | varchar(1024) | |
+| 29 | `transfer_order_id` | varchar(64) | |
+| 30 | `shipment_id` | varchar(64) | |
+| 31 | `tracking_number` | varchar(255) | |
+| 32 | `asn_id` | varchar(64) | |
+| 33 | `vas_number` | varchar(64) | |
+| 34 | `return_id` | varchar(64) | |
+| 35 | `inventory_manage_level` | varchar(64) | 仓储行的管理粒度（SKU / Carton / Pallet / Storage Type xx） |
+| 36 | `inventory_code` | varchar(64) | 仓储行的编码 |
+| 37 | `relation_table` | varchar(255) | 源表 |
+| 38 | `relation_id` | varchar(255) | 源表主键 |
+| 39–45 | `storage_sales`、`handling_sales`、`shipping_sales`、`receiving_sales`、`return_sales`、`packing_material_sales`、`misc_sales` | numeric(12,2) | 分费种收入 |
+| 46 | `sales` | numeric(12,2) | 总收入 |
+| 47–53 | `storage_cost`、`handling_cost`、`shipping_cost`、`receiving_cost`、`return_cost`、`packing_material_cost`、`misc_cost` | numeric(12,2) | 分费种成本（负数） |
+| 54 | `cost` | numeric(12,2) | 总成本（负数） |
+| 55 | `detail` | varchar(1024) | JSON 字符串：`service_detail`（数量、重量等）+ `fee_detail`（Total、unit_cost / detail） |
+| 56 | `gross_profit` | numeric(12,2) | sales + cost |
+| 57 | `developer_id` | integer | 公司的开发负责人 |
+| 58 | `developer_name` | varchar(255) | |
+| 59 | `manager_id` | integer | 客户经理 |
+| 60 | `manager_name` | varchar(255) | |
+| 61 | `customer_service_id` | integer | 客服 |
+| 62 | `customer_service_name` | varchar(255) | |
+| 63 | `hidden` | smallint | ETL 写 0 |
+| 64 | `disabled` | smallint | ETL 写 0 |
+| 65 | `deleted` | smallint | ETL 写 0 |
+| 66 | `created_at` | timestamptz | ETL 运行时间（UTC） |
+| 67 | `created_by` | integer | ETL 写 1 |
+| 68 | `updated_at` | timestamptz | ETL 运行时间（UTC） |
+| 69 | `updated_by` | integer | ETL 写 1 |
 
 ---
 
-## 十三、性能优化
+## 十三、性能相关
 
-### 13.1 维度缓存优化
+### 13.1 维度缓存
+
+ETL 基类用静态变量缓存公司维度（团队、VIP 等级、报价模式、费用版本、客户报价配置、仓库、合作关系、公司、用户），一次命令只查一次库：
 
 ```php
-// 使用静态变量缓存维度数据，减少数据库查询
 public static $dimensions = [];
 
 public function getDimensions()
@@ -1183,104 +1069,112 @@ public function getDimensions()
     if (! self::$dimensions) {
         self::$dimensions = $this->getCompanyDimensions();
     }
+
     return self::$dimensions;
 }
 ```
 
-### 13.2 索引建议
+### 13.2 Redshift 表设计
 
-建议在以下字段上创建索引：
-- `company_id`
-- `fees_event_name`
-- `fees_name`
-- `fees_time`
-- `action_date`
-- `warehouse_id`
-- `team_name`
+主表在 Redshift，没有 MySQL 式的索引。`fees_id` 是 DISTKEY；排序键是 35 列的复合排序键，前几位依次是 `fees_event_name`、`action_date`、`fees_event_desc`、`fees_name`、`fees_desc`、`fees_category`、`fees_time`、`company_id`（2026-12-01 查 `pg_table_def`）。查询时尽量带事件名和 `action_date` 条件。
+
+### 13.3 ETL 分页
+
+`Copy PHP To S3` 每页取 1000 条，每页之间停 1 秒；取数方法里逐行之间也有 1 毫秒的停顿，避免压垮业务库。
 
 ---
 
 ## 十四、常见问题
 
-### Q1: Sales 和 Cost 的符号规则是什么？
+### Q1：Sales 和 Cost 的符号？
 
-**A:** 
-- Sales（销售额）：正数
-- Cost（成本）：负数
-- Gross Profit = Sales + Cost（自动计算）
+Sales 正，Cost 负，Gross Profit = Sales + Cost。
 
-### Q2: 为什么某些数据没有显示？
+### Q2：为什么某些收入没有进 BI？
 
-**A:** 可能的原因：
-1. 数据在 2022-12-27 之前（系统最早数据）
-2. 公司是 OEM 子公司（被排除）
-3. 报价模式不在 (1, 10, 11) 范围内
-4. 时间范围设置不正确
+1. 流水的报价模式不是 1 / 10 / 11（CN V1.0、CN、US）。
+2. 公司是 OEM 子公司（只影响收入）。
+3. 数据在 2022-12-27 之前。
+4. 属于 POD 费用：POD 流水没有进主表的管线。
+5. 管线还没跑到或失败：查 `app_common_etl_pipeline` 对应配置的状态和 `failed_reason`。
 
-### Q3: 毛利率为什么显示为 -1, 0, 1？
+### Q3：毛利率为什么显示 -1、0、1？
 
-**A:** 当销售额为 0 时：
-- 毛利 > 0：显示为 1
-- 毛利 = 0：显示为 0
-- 毛利 < 0：显示为 -1
+收入为 0 时：毛利 > 0 显示 1，= 0 显示 0，< 0 显示 -1。
+
+### Q4：操作、入库、退货的成本为什么月初和月中不一样？
+
+月中看到的是用上个月校准后的成本报价算的预估；次月 3–7 日该月人工录完并计算后，会用新系数改报价并重跑，数字会变（见 6.4.11）。
+
+### Q5：某个仓的仓储成本为什么记在 Public Company？
+
+那是按仓调整（配置 99）：空置库容的仓租成本，归公共公司 1000。
+
+### Q6：手工改了成本报价，怎么让历史数据生效？
+
+用 6.4.12 的 `shipsage:bi:store.by-rerun-cost` 按类型和时间范围重跑。
 
 ---
 
 ## 十五、相关文件导航
 
-| 文件 | 功能 |
+| 文件 | 作用 |
 |------|------|
-| `ShipsageSalesFeesRepository.php` | 核心数据查询（DB/BI） |
-| `GrossMarginService.php` | 毛利分析服务（Application/ShipSage/BI） |
-| `GrossMarginRepository.php` | 毛利基础 Repository（Application/ShipSage/BI） |
-| `ShippingRepository.php` | 运输成本计算（Application/ShipSage/BI） |
-| `StorageRepository.php` | 仓储成本计算（Application/ShipSage/BI） |
-| `HandlingRepository.php` | 操作成本计算（Application/ShipSage/BI） |
-| `ReceivingRepository.php` | 收货成本计算（Application/ShipSage/BI） |
-| `ReturnRepository.php` | 退货成本计算（Application/ShipSage/BI） |
-| `PackingMaterialRepository.php` | 包材成本计算（Application/ShipSage/BI） |
-| `MiscRepository.php` | 杂项成本计算（Application/ShipSage/BI） |
-| `StoreByUpdateShipsageSalesFeesCommand.php` | ETL 更新命令（Application/ShipSage/BI） |
+| `app/Modules/DB/BI/Repositories/ShipsageSalesFeesRepository.php` | 主表查询：筛选、分组维度、概览、明细 |
+| `app/Modules/Application/ShipSage/BI/Services/GrossMarginService.php` | 毛利接口：概览加 Total 行、明细解 detail、筛选项 |
+| `app/Modules/Application/ShipSage/BI/Repositories/ETL/GrossMargin/GrossMarginRepository.php` | ETL 基类：维度、父公司、OEM 判断、取流水、取成本报价 |
+| `.../ETL/GrossMargin/ShippingRepository.php` | 运费收入、预估运费成本、物流账单对账成本 |
+| `.../ETL/GrossMargin/HandlingRepository.php` | 操作费收入、出库 / 调拨 / VAS 操作成本 |
+| `.../ETL/GrossMargin/ReceivingRepository.php` | 入库收入、客户 ASN 和 Gaatu 订舱入库成本 |
+| `.../ETL/GrossMargin/ReturnRepository.php` | 退货收入、按件和按包裹退货成本 |
+| `.../ETL/GrossMargin/StorageRepository.php` | 仓储收入、按体积仓储成本、按仓调整 |
+| `.../ETL/GrossMargin/PackingMaterialRepository.php` | 包材收入、包材成本 |
+| `.../ETL/GrossMargin/MiscRepository.php` | 杂费收入 |
+| `.../ETL/GrossMargin/AdjustmentCostRepository.php` | 调整成本 |
+| `.../ETL/PL4/*.php` | 4PL 合作仓成本 |
+| `app/Modules/Application/ShipSage/ADMIN/Repositories/WarehouseLaborCostRepository.php` | 人工成本分摊、校准、重跑、状态 |
+| `app/Modules/Application/ShipSage/ADMIN/Repositories/WarehouseRentRepository.php` | 仓租单价 |
+| `app/Modules/Application/ShipSage/ADMIN/Repositories/AdjustmentCostRepository.php` | 调整成本录入 |
+| `app/Modules/Application/ShipSage/BI/Console/Commands/StoreByRerunCostCommand.php` | 成本重跑命令 |
+| `app/Modules/Application/ShipSage/BI/Console/Commands/StoreByUpdateShipsageSalesFeesCommand.php` | 回刷主表客户经理（不是 ETL） |
+| `app/Modules/Application/Gaatu/BI/Services/DataPipelineService.php` | 管线生成和执行 |
+| `app/Console/Kernel.php` | 定时任务：管线、客户经理回刷、人工成本（`scheduleWarehouseLaborCost`）、仓租（`scheduleWarehouseRent`） |
 
 ---
 
 ## 附录
 
-### A. 常用 ETL 命令
+### A. 命令
 
 ```bash
-# 更新 shipsage_sales_fees 表（定期执行）
-php artisan shipsage:bi:shipsage-sales-fees:store.by-update
+# 管线（每分钟，洛杉矶时间）
+php artisan gaatu:bi:pipeline:store.by-create-pipeline-schedule [etl_config_id]
+php artisan gaatu:bi:pipeline:store.by-running-pipeline [etl_config_id]
 
-# 各类费用计算命令
-index.by-get-shipping-sales           # Shipping Sales
-index.by-get-estimated-shipping-cost  # Shipping Cost（预估）
-index.by-get-reconciliation-shipping-cost-with-ups    # UPS 对账
-index.by-get-reconciliation-shipping-cost-with-usps   # USPS 对账
-index.by-get-reconciliation-shipping-cost-with-usps-adj  # USPS 调整
-index.by-get-storage-sales            # Storage Sales
-index.by-get-storage-cost             # Storage Cost
-index.by-get-handling-sales           # Handling Sales
-index.by-get-handling-cost-with-fulfillment   # Fulfillment Handling Cost
-index.by-get-handling-cost-with-transfer      # Transfer Handling Cost
-index.by-get-handling-cost-with-vas           # VAS Handling Cost
-index.by-get-receiving-sales          # Receiving Sales
-index.by-get-receiving-cost-without-gaatu     # Receiving Cost
-index.by-get-return-sales             # Return Sales
-index.by-get-return-item-cost         # Return Item Cost
-index.by-get-return-package-cost      # Return Package Cost
-index.by-get-packing-material-sales   # Packing Material Sales
-index.by-get-packing-material-cost    # Packing Material Cost
+# 成本重跑（手工）
+php artisan shipsage:bi:store.by-rerun-cost {storage_cost|labor_cost|4pl_cost} {start_time} {end_time}
+
+# 人工成本：重设管线（每月 3-7 日每两小时）、状态回写（每 5 分钟）
+php artisan shipsage:admin:warehouse-labor-cost:store.by-rerun-etl-pipeline [--action_date=YYYY-MM-01]
+php artisan shipsage:admin:warehouse-labor-cost:store.by-batch-update-status
+
+# 仓租单价（每月 2 日 0:48）
+php artisan shipsage:admin:warehouse-rent:store.by-unit-warehouse-rent [--action_date=YYYY-MM-01]
+
+# 回刷主表的客户经理（每天 17:20 洛杉矶时间）：公司的客户经理变了时，把该公司所有行的 manager_id / manager_name 改掉
+php artisan shipsage:bi:shipsage-sales-fees:store.by-update
 ```
 
-### B. 数据库连接配置
+各条 ETL 的取数方法名（`index.by-get-*`）不是命令，是 ETL 配置里的 `source_query`，清单见 5.4。
+
+### B. 数据库连接
 
 | 连接名 | 数据库 | 用途 |
 |--------|--------|------|
-| DBConnections::BI | Redshift | BI 数据仓库 |
-| DBConnections::APP | MySQL | 业务数据库 |
-| DBConnections::WMS | MySQL | 仓储数据库 |
-| DBConnections::ERP | MySQL | ERP 数据库 |
+| `DBConnections::BI`（`bi`） | Redshift `dev` | BI 主表 |
+| `DBConnections::APP`（`app`） | MySQL `app.shipsage.com` | 计费流水、成本报价、管线配置、人工成本等 |
+| `DBConnections::WMS`（`wms`） | MySQL `wms` | 仓内作业、库存快照 |
+| `DBConnections::ERP`（`erp`） | MySQL `Production` | 出库面单、仓库 |
 
 ---
 
