@@ -20,3 +20,10 @@ Dennis_PM/.cursor/mcp.json
 _archive/
 _personal/
 __pycache__/
+
+# 公司代码仓库，只在本地只读参考，不进本仓库
+app.gaatu.com/
+wms.shipsage.com/
+print.shipsage.com/
+lab.shipsage.com/
+Code_Repository/
