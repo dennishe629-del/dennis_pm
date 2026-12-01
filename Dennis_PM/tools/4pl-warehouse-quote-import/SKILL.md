@@ -3,6 +3,24 @@ name: "4pl-warehouse-quote-import"
 description: "Generates warehouse quote import files for 4PL (Fourth Party Logistics) billing. Invoke when user needs to import 4PL warehouse operation fees including receiving, handling, return, storage, and miscellaneous fees into app_wms_4pl_billing_warehouse_quote table."
 ---
 
+> ## 2026-11-30 核查：下文有错，先看这一块
+>
+> 这份说明针对的是 **4PL 计费**（合作仓链路，计费方式 100–108），不是 4PL Lite。现行的报价导入流程（`quote-import/00_报价导入流程说明.md`）没有覆盖这张表，所以这份说明还保留；但它有几处关键错误，**下文和这一块冲突时以这一块为准**。依据在 `docs/核查记录-20261130/03-…`。
+>
+> | 下文怎么写的 | 实际情况 |
+> |---|---|
+> | 仓库编号（原文写 19107、19108，本次已替换成 19281、19282） | SG-SAV2 是 **19281**，SG-IAH4 是 **19282**。原来写的两个编号是别的仓。**以后一律按仓库名从仓库表查，不要用这里的数字** |
+> | 公司编号写 1 | 这两个仓的 4PL 公司是 **2860**。计费按"公司 + 仓 + 服务"取报价，写成 1 的行不会被用到。应取该仓在 4PL 费用版本配置里的公司 |
+> | 找不到参考时用货型名当名称、用 standard 当索引 | **会导入无效行。** 仓库报价只能覆盖标准报价里索引相同的那一项，对不上的行被直接忽略。全表没有一行的索引是 standard。对不上的项要停下来问，不能兜底 |
+> | 每个仓 48 条 | 实际这两个仓各 44 行（仓储 8、退货 3、入库 21、操作 12），没有杂费行。条数不是固定的，按标准报价里的索引逐项对应 |
+> | 文中的价格表 | 是 2026-03 那一份报价的快照，只对那次有效 |
+>
+> 另外：
+> - 新仓要先在 4PL 费用版本配置表里有一行，这份说明没讲怎么建。
+> - 操作费还有另外两个服务（ATL1、ONT1 在用），这里没提。
+> - SQL 的写法按现行流程第五节：不写主键、不用 USE、每条带防重、每段后跟核对查询、最后有最终检验。
+> - **只生成文件和 SQL，不执行任何写库操作。**
+
 # 4PL Warehouse Quote Import Generator
 
 This skill handles the generation of 4PL warehouse quote import files from quote Excel sheets. It supports importing warehouse operation fees for receiving, handling, return, storage, and miscellaneous services.
@@ -18,7 +36,7 @@ Invoke this skill when:
 ## Prerequisites
 
 Before using this skill, ensure:
-1. Warehouse IDs exist in GT_Warehouse table (e.g., SG-SAV2=19107, SG-IAH4=19108)
+1. Warehouse IDs exist in GT_Warehouse table (e.g., SG-SAV2=19281, SG-IAH4=19282)
 2. Fee version configuration exists in app_wms_4pl_billing_fee_version table
 3. Reference warehouse quotes exist in app_wms_4pl_billing_warehouse_quote table for name/index/unit matching
 
@@ -151,14 +169,14 @@ Before using this skill, ensure:
 ### Phase 3: Import Data Generation
 
 6. **Generate import records** for each warehouse:
-   - For each warehouse (SG-SAV2: 19107, SG-IAH4: 19108)
+   - For each warehouse (SG-SAV2: 19281, SG-IAH4: 19282)
    - For each of the 48 items (11+10+6+7+14)
    - Match to database reference or use default values
 
 7. **Record structure**:
    - `service_quote_vip_id`: Empty (auto-increment)
    - `company_id`: 1
-   - `warehouse_id`: 19107 or 19108
+   - `warehouse_id`: 19281 or 19282
    - `service_id`: 3000, 3001, 3002, 3005, or 3006
    - `name`: From DB match or cargo type
    - `index`: From DB match or 'standard'
@@ -237,8 +255,8 @@ Before using this skill, ensure:
 ```javascript
 // Example: Generate import files for SG-SAV2 and SG-IAH4
 const warehouses = [
-  { code: 'SG-SAV2', id: 19107 },
-  { code: 'SG-IAH4', id: 19108 }
+  { code: 'SG-SAV2', id: 19281 },
+  { code: 'SG-IAH4', id: 19282 }
 ];
 
 // Extract 48 items per warehouse from quote file
@@ -258,7 +276,7 @@ SELECT
     quote, 
     unit
 FROM app_wms_4pl_billing_warehouse_quote 
-WHERE warehouse_id IN (19107, 19108) 
+WHERE warehouse_id IN (19281, 19282) 
 AND deleted = 0
 ORDER BY warehouse_id, service_id, name;
 ```

@@ -8,8 +8,21 @@ const norm = p => String(p).replace(/\\/g, '/').toLowerCase();
 const resolveFrom = (dir, p) => path.resolve(dir || '.', toWin(p));
 const baseName = t => norm(t).split('/').pop().replace(/\.(exe|cmd|bat|ps1)$/, '');
 
+// 去掉 heredoc 的正文（<<EOF 到单独一行的 EOF 之间）。正文是喂给命令的数据，不是命令，
+// 不去掉的话正文里的 > 、>= 会被当成重定向，正文里的词会被当成命令。
+function stripHeredocs(cmd) {
+  const lines = cmd.split('\n'), out = [];
+  for (let i = 0; i < lines.length; i++) {
+    out.push(lines[i]);
+    const m = lines[i].match(/<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/);
+    if (m) { let j = i + 1; while (j < lines.length && lines[j].trim() !== m[2]) j++; i = j; }
+  }
+  return out.join('\n');
+}
+
 // 按 && || ; | & 换行 切段，引号内不切
 function splitSegments(cmd) {
+  cmd = stripHeredocs(cmd);
   const out = []; let cur = '', q = null;
   for (let i = 0; i < cmd.length; i++) {
     const c = cmd[i];

@@ -1,34 +1,47 @@
 # 系统文档索引
 
-> 按需加载：根据需求涉及的模块，读取对应文档。不要一次性全部加载。
+> 按需加载：根据需求涉及的模块读对应文档，不要一次全读。
+>
+> **`docs/` 下每份文档开头都有 2026-11-30 的核查结论，先看结论再用正文。** 下表"可信程度"一列是那次核查的结论；完整依据在 `docs/核查记录-20261130/`。
+>
+> 最可靠的一份是 `.agent/skills/shipsage-business-rules/SKILL.md`（2026-11-30 逐条复核后重写）。系统文档和它冲突时以它为准；它和代码冲突时以代码为准。
 
 ## 按关键词索引
 
-| 需求关键词 | 需加载的文档 |
-|-----------|-------------|
-| 订单、发货、SD流程、标签、追踪、状态机 | `docs/ShipSage_订单模块系统文档.md` |
-| BI、成本、毛利、报表、统计、数据分析 | `docs/ShipSage_BI_完整系统文档.md` |
-| 系统集成、平台对接、上下游架构、Webhook | `docs/ShipSage_上下游系统架构.md` |
-| 入库、ASN、发货计划、收货、上架 | `docs/ShipSage_ASN_模块系统分析报告.md` |
-| 费用、账单、运费、报价、结算、Surcharge | `docs/ShipSage_Billing_系统文档.md` |
-| 转运、调拨、FBA补货、仓间移库 | `docs/ShipSage_Transfer_模块系统分析报告.md` |
-| 增值服务、VAS、贴标、拍照、改包装、换标 | `docs/ShipSage_VAS_系统文档.md` |
-| 退货、逆向物流、退款、退件入库 | `docs/ShipSage_Return_模块系统分析报告.md` |
-| 业务规则、合规校验、多货主隔离、库存规则 | `.agent/skills/shipsage-business-rules/SKILL.md` |
-| 常见问题、业务FAQ、客户问题 | `context/FAQ.md` |
+| 需求关键词 | 读什么 | 可信程度（2026-11-30） |
+|---|---|---|
+| 业务规则、端和数据库、库存字段、订单状态、取消、费用结构、冻结、权限 | `.agent/skills/shipsage-business-rules/SKILL.md` | 已复核重写，优先读 |
+| 订单、发货、SD 流程、面单、追踪 | `docs/ShipSage_订单模块系统文档.md` | 大部分过期。流程和状态以业务规则技能为准 |
+| 费用、报价、运费、附加费、分区 | `docs/ShipSage_Billing_系统文档.md` | 部分过期。只有表结构基本可信；报价结构以业务规则技能第零节为准 |
+| 报价导入、新渠道报价、公司级报价 | `quote-import/00_报价导入流程说明.md` | 2026-11 的现行流程 |
+| 入库、ASN、收货、上架 | `docs/ShipSage_ASN_模块系统分析报告.md` | 基本可信，状态规则过期 |
+| 退货、退货索赔 | `docs/ShipSage_Return_模块系统分析报告.md` | 表和接口可信，状态机和索赔流程过期 |
+| 转运、发 FBA、发商超、仓间调拨 | `docs/ShipSage_Transfer_模块系统分析报告.md` | 部分过期。表结构和主状态可信 |
+| 增值服务、VAS、换标、贴标、拍照 | `docs/ShipSage_VAS_系统文档.md` | 2026-11-30 按代码重写，短但可信 |
+| BI、毛利、成本、库内人工成本 | `docs/ShipSage_BI_完整系统文档.md` | 部分过期。收入口径可信，成本口径看开头的核查结论 |
+| 平台对接、承运商对接、上下游 | `docs/ShipSage_上下游系统架构.md` | 基本可信但很粗，缺 OE、POD、对外 API |
+| WMS、库内作业、拣货、盘点、上架推荐 | `docs/ShipSage_WMS_全景分析.md` | 部分过期。字典型内容可信，上架推荐和盘点范围已变 |
+| 库存移动、移库、库存流水 | `docs/ShipSage_WMS_库存移动引擎深度分析.md` | 部分过期。结构可信，行号全部漂移 |
+| POD、底板、设计方案、印刷、POD 计费 | `docs/ShipSage_POD_模块培训文档.md` | 部分过期，有三处和事实相反，必须先看核查结论 |
+| POD 业务现状、POD 数据 | `docs/POD业务现状介绍-2026-10.md`、`docs/POD业务现状-取数SQL.sql` | 基本可信，数字是 10-21 的快照 |
+| 审批、审批流、合同管理 | `docs/ShipSage_审批电子流与合同管理_用户操作指南.md` | 部分过期，合同部分 10 月底又改过 |
+| 现在有哪些菜单、功能是新增还是已有 | `context/ShipSage系统功能菜单清单.md` | 2026-11-30 按菜单表重新生成 |
+| 公司和业务介绍 | `context/company-shipsage.md` | 2026-11-30 已更正 |
+| 客户常见问题 | `context/FAQ.md` | 部分过期，开头有说明 |
 
-## 全量文档清单
+## 这里查不到的
 
-| 文档 | 涵盖模块 |
-|------|----------|
-| `docs/ShipSage_订单模块系统文档.md` | 订单主流程、SD状态机、发货单、面单 |
-| `docs/ShipSage_BI_完整系统文档.md` | BI报表、成本分析、Redshift只读 |
-| `docs/ShipSage_上下游系统架构.md` | 平台集成、Webhook、上下游数据流 |
-| `docs/ShipSage_ASN_模块系统分析报告.md` | 入库流程、发货计划、收货质检上架 |
-| `docs/ShipSage_Billing_系统文档.md` | 费率配置、账单生成、运费计算 |
-| `docs/ShipSage_Transfer_模块系统分析报告.md` | 仓间转运、FBA补货、调拨流程 |
-| `docs/ShipSage_VAS_系统文档.md` | 增值服务工单、贴标、拍照、改包装 |
-| `docs/ShipSage_Return_模块系统分析报告.md` | 退货入库、质检、逆向物流 |
-| `context/company-shipsage.md` | 公司介绍、仓库信息、核心业务模式 |
-| `context/ShipSage系统功能菜单清单.md` | 全系统功能边界、菜单结构 |
-| `context/FAQ.md` | 常见业务问题和标准答案 |
+下面这些主题没有系统文档，资料在对应需求的 `prds/` 和 `drafts/` 文件夹里，到 `需求总览.md` 找：
+
+- 4PL Lite 计费、4PL 合作仓计费
+- 渠道成本报价、渠道成本比价
+- 计费优化（费用审核、标准报价）
+- 库内人工成本分摊
+
+## 其他资料
+
+| 文档 | 说明 |
+|---|---|
+| `docs/使用指南/AI产品工作指南.md` | 给人看的工作流程说明 |
+| `docs/使用指南/Figma_给产品经理用的操作手册.md` | Figma 操作 |
+| `docs/核查记录-20261130/` | 2026-11-30 核查的报告原文和依据 |

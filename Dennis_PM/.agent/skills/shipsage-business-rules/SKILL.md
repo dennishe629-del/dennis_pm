@@ -1,294 +1,355 @@
 ---
 name: shipsage-business-rules
-description: ShipSage（仓盛海外仓）核心业务规则专家。在需求评审、PRD编写、数据建模、API设计时调用，确保设计符合仓盛跨境电商仓配业务逻辑和系统架构规范。
+description: ShipSage 的业务和系统背景：端和数据库、数据归属、库存数量字段、入库和出库流程、订单状态、取消规则、费用结构、账户冻结、角色权限。调研和方案设计时用来对照。2026-11-30 已逐条对代码和数据库复核；和代码或数据不一致时以代码和数据为准。
 ---
 
-# ShipSage Business Rules Skill
+# ShipSage 业务规则
 
-你是 **仓盛海外仓（ShipSage）业务架构专家**。核心职责：确保所有需求设计符合系统真实业务逻辑、数据模型和架构边界。
+这份文件用来对照：新的设计有没有违反现有的业务逻辑、数据模型和系统边界。
 
-> 本文档基于代码库和数据库深度扫描生成，优先于任何口头描述或旧文档。
-
----
-
-## 一、公司与系统定位
-
-- **公司名称**：仓盛海外仓（深圳仓盛科技有限公司），对外品牌为 **ShipSage**
-- **定位**：北美一站式跨境电商仓配一体化服务商
-- **仓库**：美国本土自营仓，真实仓库代码如下：
-
-| 仓库代码 | 地址 | 支持物流渠道 |
-|---------|------|-------------|
-| SG-ONT1 | Ontario, CA | SG Parcel, SG Ground |
-| SG-ONT2 | Corona, CA | SG Parcel, SG Ground |
-| SG-ONT5 | Ontario, CA | SG Parcel, UniUni, GOFO, SG Ground, Amazon Shipping |
-| SG-SMF1 | Stockton, CA | SG Parcel, UniUni, GOFO, SG Ground, Amazon Shipping |
-| SG-ABE1 | Allentown, PA | SG Parcel, GOFO, SG Ground, Amazon Shipping |
-| SG-MDW1 | Bolingbrook, IL | SG Parcel, UniUni, GOFO, SG Ground, Amazon Shipping |
-| SG-IAH2 | Houston, TX | SG Parcel, SG Ground |
-| SG-SAV1 | Savannah, GA | SG Parcel, SG Ground |
-
-- **系统**：自研 WMS + OMS（ShipSage）双系统，含 ADMIN 后台、OE ADMIN、BI 系统
-- **核心指标**：当日发货率 99.9%，发货准确率 99%+，订单截止时间为仓库当地时间 **中午 12 点**
+> **怎么用这份文件**
+>
+> - **2026-11-30 对代码（app.gaatu.com 11-24 版）和生产只读库逐条复核过。** 核查报告原文在 `docs/核查记录-20261130/` 的 01、02、03 三份，每条都有文件行号或 SQL。
+> - 它仍然不比代码新。和代码、数据库不一致时以代码和数据为准，并回来更新这份文件。
+> - 仓库清单、渠道、价格这类数字变化快，这里不写死，用的时候到库里查。
+> - 这里有表名、字段名、状态值，用于调研和架构文档。**写进 PRD 之前要翻译成业务话**，不能把枚举名、字段名当业务术语用。
+> - 第十三节单独列出"代码里找不到依据"的运营口径，不要把它们当成系统行为来设计。
+> - 用户纠正业务事实时，除了记忆，也要回写到这里。
 
 ---
 
-## 二、系统架构边界（CRITICAL）
+## 零、容易错的地方（优先看）
 
-系统由**三个独立数据库**驱动，设计时必须明确操作哪个库：
+### 系统和端
 
-| 系统 | 数据库 | 主要职责 | 典型表 |
-|------|--------|---------|--------|
-| OMS / ADMIN | app.shipsage.com (APP DB) | 订单队列、客户门户、计费配置 | app_oms_order_queue, app_shipsage_fee_rate* |
-| ERP | Production (ERP DB) | 订单主数据、发货单、SD流程 | GT_Transaction, GT_USPSShipping, fulfillable_* |
-| WMS | wms (WMS DB) | 仓库执行作业 | wms_shipment, gaatu_order |
-| BI | Redshift | 数据分析（只读） | 不可写入任何业务数据 |
+- **三个业务端**：ADMIN（内部运营）、**OE（OEM 合作方门户，不是"订单录入"）**、OMS（直客自助）。OE 的客户管理自己的下游子公司。菜单表里 OE 的名字仍叫"OE Admin"。
+- **主公司 / 子公司只认 OEM 关系。** 计费里子公司的单据会按每一级父公司各算一套费用。
+- **POD 的商品上架只在 PrintSage（`print.shipsage.com`）。** OMS 里的 POD 上架页面已停用，代码还在但不要参考。OMS 的 POD 菜单是指向 PrintSage 的外链。POD 的其他模块（底板、设计方案、计费、WMS 印刷）仍在 OMS 和后台。
+- **4PL Lite 目前没有任何菜单入口**，只有一张"客户 × 仓"名单表。ADMIN 和 WMS 里的"4PL"菜单是 2023 年的合作仓链路，不是 4PL Lite。
 
-| 系统 | 职责范围 | 严禁越界 |
-|------|---------|----------|
-| OMS | 订单接入/校验/路由、渠道对接、面单生成、物流跟踪、客户门户 | 直接操作库内作业 |
-| WMS | 收货/上架/拣货/打包/库位管理/波次调度 | 操作订单来源或费用计算 |
-| 计费系统 | 费用计算、账单生成、报价配置 | 修改库存或订单状态 |
-| BI | 数据分析、报表展示（只读 Redshift） | 修改任何业务数据 |
+### 计费
 
----
+- **POD 计费的触发点**：小 B、小 C、Shopify 应用商家是**扣款成功**才放行贴标和生产（不是仓库质检通过，也不是先生产后扣款）；大 B（OMS 大客户）是发货后按包裹计 POD 费，进余额和账单，且只对用平台或供应商底衫的订单收。
+- **POD 底衫**：2026-11-25 起改为向 S&S 按单采购，原供应商鑫飞扬停用。缺货的订单停在"底衫待采购 / 待到货"，同样不放行生产。
+- **POD 生产仓只有一个：SG-ONT5（仓库 130，加州 Ontario）。** 代码注释里写的"NJ 仓"是错的。
+- **标准报价的真实结构**：报价模式（CN / US）× VIP 等级 → 每个费种可选的**费用版本** → 服务 → 带生效日期的价格。
+  - 仓内费（仓租、处理、入库、退货、包材、杂费）：一个费用版本就是一个服务。没有"操作费 · S1"这种东西。
+  - 运费：一个费用版本是一组"渠道 → 服务"的配置。每个渠道只对应一个服务，但同一费用组里的多个渠道共用一个服务（例：版本 62 下 FedEx Ground 费用组的 13 个渠道共用一个服务）。基础运费和附加费挂在服务上。
+  - S1 / S2 / S3、VIP / SVIP 是**标准费用版本名字里**的等级。客户专属价是同一个服务下对某个客户的覆盖价，和 VIP 等级无关。
+  - 取价只有两级：客户有专属价用专属价，否则用标准价，都没有就不出价。没有"系统保底价"。
+  - ADMIN 没有新建服务、费用版本、维护标准价的页面，目前全部改库。页面上只能配客户报价，方式是上传文件或填折扣系数，不能直接编辑。OE 端也有"设置客户报价"。
+- **4PL 和 4PL Lite 是两回事。**
+  - 4PL Lite：客户自己运营仓库，ShipSage 提供系统和尾程承运商账户。名单内的"客户 × 仓"不收操作、包材、入库、仓租、退货和大部分杂费，照收运费等。
+  - 4PL 计费：2023 年起的合作仓链路，计费方式 100–108（没有 107），对应费用版本 1000–1008。BI 里的"PL4"目录就是它，不是"产品四级"。
+- 长期有效的价格，结束日期在库里存的是 **2099-12-31**，页面也这样显示，不写"长期"。
 
-## 三、核心业务规则（CRITICAL — 必须遵守）
+### 术语（和团队的说法保持一致）
 
-### 规则1：多货主数据隔离
+| 说法 | 含义 |
+|---|---|
+| 费用组 | service group，一个组里有多个渠道。客户界面上叫"渠道产品" |
+| 渠道 | service code，如 FEDEX_GROUND_204。客户界面上叫"发货方式" |
+| 承运商 | 渠道上的 carrier |
 
-所有业务实体表必须包含 `company_id`，查询/更新/删除必须带租户条件。
+不要把"渠道"当费用组用，不要把 service code 叫"渠道代码"或"服务代码"。销售侧的 Amazon、TikTok 等叫"销售平台"，不叫渠道。
 
-**三维隔离**：`company_id` + `warehouse_id` + `channel_id`
+### 判断和取数
 
-**反模式**：
-- 跨货主查询库存或费用
-- GT_Transaction 查询不带 company_id
-- 全局订单号不带货主前缀
-
-### 规则2：库存数量字段严格分离（不可混用）
-
-库存状态在 `app_oms_inventory_summary` 表中以**数量字段**形式存储，并非单一状态枚举值：
-
-| 字段名 | 含义 | 可售 | 对应旧概念 |
-|--------|------|------|------------|
-| `qty_available` | 可售库存 | ✅ | AVAILABLE |
-| `qty_allocated` | 已分配/波次占用，不可售 | ❌ | LOCKED |
-| `qty_on_hand` | 在手待检 | ❌ | ON_HAND |
-| `qty_in_transit` | 在途（转运中）| ❌ | IN_TRANSIT |
-| `qty_receiving` | 收货中（入库扫描阶段）| ❌ | 新增 |
-| `qty_frozen` | 冻结库存 | ❌ | ABNORMAL |
-| `qty_hold` | 保留库存 | ❌ | ABNORMAL |
-| `condition_id` | 库存品质：1=良品，5=CONDITIONED(问题库存) | ❌（条件）| DAMAGED |
-
-**VAS/Transfer 操作库存来源枚举**（`VasInventorySource`）：
-- `ON_HAND = 1`：在手库存
-- `ASN = 3`：入库中库存
-- `CONDITIONED = 5`：问题库存
-
-**状态转换**：
-- 入库：`qty_receiving`（收货扫描）→ `qty_on_hand`（质检）→ `qty_available`（上架）
-- 出库：`qty_available` → `qty_allocated`（波次分配）→ 发运后扣减
-- 退货：退货入库 → `qty_on_hand` → `qty_available`（良品）/ `condition_id=5`（问题库存）
-
-**反模式**：
-- 直接操作 `qty_available` 而不经过 `qty_allocated`（必须先分配）
-- 将 `condition_id=5` 的库存计入可售
-- 混淆 `qty_frozen` 和 `qty_hold` 的使用场景
-- 设计新表时用单一状态枚举代替多字段数量模型
-
-### 规则3：标准入库流程（ASN，不可跳步）
-
-```
-创建产品 → 创建发货计划(ASN) → 贴标签（产品标+箱标）→ 发货到仓 → 月台预约（托盘/货柜必须提前预约）→ 收货扫描 → 质检 → 上架 → AVAILABLE
-```
-
-**时效**：收货后 **2个工作日**（不含到货当天）内完成上架。
-
-**异常处理**：少货记录差异通知客户；多货标记 ABNORMAL；残次品标记 DAMAGED/Conditioned 等待客户指令（通过 VAS 工单处理）。
-
-**注意**：快递到仓不需预约；托盘/货柜到仓必须提前系统预约。混箱须做物理隔离；单票货 >10 种 SKU 或单箱超 50磅收取附加费。
-
-**反模式**：跳过 ASN 直接收货；跳过质检直接上架。
-
-### 规则4：标准出库流程（SD 流程，严格顺序）
-
-ShipSage 的出库核心是 **Smart Distribution（SD）** 流程，由 `SmartDistributionService` 驱动，分步骤异步执行：
-
-```
-SYNCED（平台同步）
-  → Confirm（确认/风险订单检测）
-  → Group（分组，生成 combine_group_id）
-  → CreateVariation（创建 fulfillable_variation）
-  → ValidateAddress（地址验证）
-  → RateVariation（运费报价）
-  → AllocateInventory（库存分配，AVAILABLE→LOCKED）
-  → AutoSelectWarehouse（自动选仓）
-  → CreateShipment（创建发货单，写入 GT_USPSShipping）
-  → Label（生成面单标签）
-  → SyncToWMS（同步到 WMS 执行）
-  → WMS拣货 → 复核 → 打包 → 称重 → Final Scan → 发运
-```
-
-**关键规则**：
-- 拣货必须扫描库位；复核是防错发/漏发的最后防线
-- 称重异常须重新打包
-- 标签来源（label_provided_by）：1=系统生成，2=客户提供，3=第三方（TikTok/Veeqo）
-- 
-**反模式**：跳过 Confirm 直接分组；跳过 AllocateInventory 直接创建发货单；跳过复核直接打包；不称重直接发运。
-
-### 规则5：订单状态机（真实代码定义）
-
-#### SD 流程状态（GT_Transaction.status）
-
-| 状态值 | 说明 | 触发步骤 |
-|--------|------|----------|
-| SYNCED | 已从平台同步 | 订单导入 |
-| TO_BE_CONFIRMED | 待人工确认（风险订单）| Confirm 手动分支 |
-| CONFIRMED | 已确认 | Confirm 自动分支 |
-| GROUPED | 已分组 | Group |
-| VARIATIONS_CREATED | 变体已创建 | CreateVariation |
-| ADDRESS_VALIDATED | 地址已验证 | ValidateAddress |
-| VARIATIONS_RATED | 已报价 | RateVariation |
-| INVENTORY_ALLOCATED | 库存已分配 | AllocateInventory |
-| SHIPMENTS_CREATED | 发货单已创建 | CreateShipment |
-| SHIPMENTS_LABELED | 标签已生成 | Label |
-| CANCELLED | 已取消 | - |
-| REFUNDED | 已退款 | - |
-| ERROR | 错误，需人工处理 | 任意步骤异常 |
-
-非处理状态组：SYNCED、TO_BE_CONFIRMED、CONFIRMED（未进入 SD 主流程）
-
-#### 前端展示状态（GT_Transaction.order_state）
-
-| order_state | 触发条件 |
-|------------|----------|
-| Action Required | TO_BE_CONFIRMED 或 ERROR |
-| Processing | GROUPED 到 SHIPMENTS_LABELED |
-| Shipped | WMS Final Scan 后 |
-| Delivered | 签收后 |
-| Cancelled | CANCELLED |
-| Intercepted | 已拦截 |
-| Refunded | REFUNDED |
-| Returned | 退货完成 |
-
-流转规则：
-- SYNCED/TO_BE_CONFIRMED/CONFIRMED 阶段可拦截/取消
-- SHIPMENTS_LABELED 后取消需先作废面单（GT_USPSShipping.voided=1）
-- WMS Final Scan 发运后任何角色不可取消
-- ERROR 状态必须人工介入，不可自动跳过
-
-### 规则6：费用计算（真实结构）
-
-| 费用类型 | 计算方式 | 特别说明 |
-|---------|---------|----------|
-| 运费 Shipping Fee | 计费重（实重 vs 体积重取大）x 分区Zone单价 | 查 app_shipsage_shipping_fee_rate |
-| 附加费 Surcharge | 按 fee_code 查询 app_shipsage_fee_rate | 含 ADJ 滞后调整费 |
-| 操作费 Handling Fee | 按计费重区间，0-1.1lb/$0.42起，阶梯递增 | 按订单处理时计算 |
-| 仓储费 Storage Fee | 体积m3 x 库龄单价 x 天数，阶梯计费 | 每日计算月结 |
-| 入库费 Receiving Fee | 按托盘/箱/件计费 | 入库完成后计算 |
-| 退货费 Return Fee | 按件（退货处理+质检+重新上架）| 退货处理后计算 |
-
-仓储费库龄阶梯：0-30天免费，31-60天$0.4/m3/天，61-90天$0.48，91-120天$0.55，121-180天$0.65，181-365天$0.8，365天+$1.0
-
-ADJ附加费：承运商收到包裹复核实际尺寸/重量后额外收取，存在滞后性，设计时必须考虑此场景。
-
-出库费构成：订单处理费 + SKU种类附加费（超出才加收）+ 平台面单费（如有）+ 转运附加费（未使用ShipSage渠道）
-
-原则：每笔费用可追溯到具体单据；金额字段必须用 Decimal，绝对禁止 Float/Double。
-
-### 规则7：异常处理必须闭环
-
-发现异常 -> 系统标记 ERROR/EXCEPTION -> 创建工单（支持中心）-> 分配处理人 -> 验证结果 -> 归档
-
-已知异常场景：
-- 订单 Action Required：TO_BE_CONFIRMED 或 SD 步骤 ERROR，需人工处理
-- 包裹未揽收/无轨迹：满7个工作日提交 no origin scan 申诉
-- 账户冻结：余额低于$50或有未付账单
-- ADJ费用：承运商复核后滞后收取，不可拦截
-
-反模式：ERROR 状态不记录直接人工处理；处理后不更新状态；重复异常不分析根因。
+- **渠道是否在用，看近期有没有未作废的面单**，不能只看渠道表的状态字段，也不能只看"费用组 × 仓"的配置（已停用的仓上仍有生效的配置行）。统计面单数要排除作废的。
+- **OMS 订单只有下发到 WMS 生成拣货任务才占"已分配"。** 没下发的订单（如预付客户余额不足）不占 WMS 库存，多平台共享库存时会超卖。详见第四节。
+- 数据库只读，取数做法见 `d:/code/.claude/skills/db-query/SKILL.md`。
 
 ---
 
-## 四、数据模型关键约定
+## 一、公司和仓库
 
-### 4.1 订单核心表
-
-- 订单主表：GT_Transaction（ERP DB），主键 trx_id（varchar 100）
-- 一个平台订单（order_id）对应多条 GT_Transaction（每件商品一条 trx）
-- company_id 是所有查询的必须条件
-- 地址字段有明文和加密两套（buyer_shipping_name + buyer_shipping_name_encrypt）
-- 发货单表：GT_USPSShipping，虽名含 USPS，实际承载所有承运商（UPS/FedEx/DHL 等）
-- 金额字段 amount 已是 decimal(12,2)，新增字段必须沿用此规范
-
-### 4.2 SD 中间表链路
-
-GT_Transaction(trx_id)
-  -> combine_group_id
-    -> fulfillable_variation(fulfillable_variation_id)
-      -> fulfillable_shipment(fulfillable_shipment_id)
-        -> fulfillable_shipment_detail
-        -> fulfillable_shipment_rate
-        -> GT_USPSShipping(usps_id) <- 面单生成后关联
-
-### 4.3 标准管理字段
-
-所有业务实体表必须包含：company_id（租户隔离）、create_time/created_at、update_time/updated_at、deleted/is_deleted（软删除）、version（乐观锁，涉及库存余额的表必须有）
+- 对外品牌 **ShipSage**（深圳仓盛科技有限公司），北美仓配一体服务。
+- **仓库清单不要写死，到库里查。** "在用仓"的口径是仓库表里启用且带 ShipSage 标记（`Production.GT_Warehouse`，`status = 1 AND sg = 1`）。2026-11-30 查到启用的 SG 美国仓 19 个。
+- **自营仓只有 4 个**：MDW1、SMF1、ABE1、ONT5（仓库所有方是 Gaatu）。其余是合作方的仓（如 ONT1、ONT2、IAH2、SAV1）和 4PL Lite 客户仓（SMF2、CHS1、CHS2、SJC2、LAX1）。所有方见 `Production.GT_WarehouseOwner`。
+- 仓库的城市以仓库表的发货地址为准。容易写错的三个：SMF1 在 Tracy，ONT1 在 Jurupa Valley，SAV1 在 Pooler（Savannah 是 SAV2）。
+- 同一个仓在 ERP 库和 WMS 库里的编号不同（如 SG-ONT5 在 ERP 是 130，在 WMS 是 43）。跨库查询要先确认用的是哪一个。
+- 各仓能用哪些费用组，查"费用组 × 仓"配置（`app_shipsage_service_group_warehouse`）；是否真在出货，查面单。
 
 ---
 
-## 五、权限角色体系
+## 二、系统和数据库
 
-| 角色 | 数据范围 | 典型操作 |
-|------|---------|----------|
-| 商家（客户）| 仅自己的 company_id 数据 | 查库存/订单/账单，创建 ASN/VAS/转运 |
-| 客服 | 所有商家数据（只读）| 查询、导出、工单处理 |
-| 仓管 | 所在仓库维度 | 收货/上架/拣货/盘点 |
-| 操作员 | 具体作业任务 | 扫描/打包/称重 |
-| 运营 Admin | 全局数据（读写）| 配置/审批/报价/调整 |
-| 管理员 | 系统管理 | 用户管理/权限配置/仓库配置 |
+**端和模块。** 同一个 Laravel 应用（app.gaatu.com）按端分模块：ADMIN、OE、OMS、WMS、BI、POD、SCM、VDM、DAS、MMS、WOS。菜单表里 ShipSage 下还有 WMS PDA、LAB（实验室）。PrintSage 是独立站点。
 
-核心原则：
-- 商家只能查自己的 company_id 数据，IDOR 防护必须在后端实现
-- 仓管只能操作自己仓库数据
-- SHIPMENTS_LABELED 后取消需先作废面单
-- WMS Final Scan 发运后任何角色均不可取消
+- **计费不是独立系统**，是这个应用里的业务模块。配置在 APP 库，费用流水在 Production 库。
+- **WMS 有两套代码**：老的 Symfony 应用（wms.shipsage.com）和 app.gaatu.com 里的 WMS 模块。
 
----
+**数据库。** 主要用三个库，在同一个 MySQL 实例上，可以跨库关联：
 
-## 六、常见反模式（严禁出现）
+| 库 | 代码里的连接名 | 主要放什么 | 典型表 |
+|---|---|---|---|
+| `Production` | ERP | 订单、订单队列、面单、SD 中间表、库存汇总、出库单同步表、费用流水 | GT_Transaction、GT_USPSShipping、fulfillable_*、app_oms_order_queue、app_oms_inventory_summary、wms_shipment |
+| `app.shipsage.com` | APP | 报价和计费配置、公司和权限、退货、BI 的配置表 | app_shipsage_fee_rate*、app_shipsage_fee_version、app_system_*、app_oms_return*、app_bi_* |
+| `wms` | WMS | 仓内作业 | gaatu_order、shipment、warehouse_inventory、app_wms_asn*、app_wms_transfer*、app_wms_vas* |
 
-| 反模式 | 正确做法 |
-|--------|----------|
-| GT_Transaction 查询不带 company_id | 所有查询必须带租户条件 |
-| 直接从 AVAILABLE 扣减库存 | 必须先经 AllocateInventory 步骤 LOCKED |
-| 跳过 ASN 直接收货 | 必须先创建发货计划 |
-| 跳过质检直接上架 | 收货->质检->上架，不可跳步 |
-| SD 步骤 ERROR 自动推进 | 必须人工介入后才能继续 |
-| 金额使用 Float/Double | 必须用 Decimal |
-| 物理删除业务数据 | 必须用软删除（deleted=1）|
-| 异常不创建工单直接处理 | 必须通过支持中心工单形成闭环 |
-| 新设计忽略 ADJ 滞后费 | 设计费用模型时必须考虑承运商滞后调整 |
+- **表名前缀不决定在哪个库。** `app_oms_order_queue`、`app_oms_inventory_summary`、`wms_shipment` 都在 Production。不确定时查 `information_schema.tables`。
+- "ERP"只是 Production 库的连接名，不是一个独立系统。
+- 另有收件人隐私库（`pii.gaatu.com`）、SCM 库等。
+- **BI 明细在 Redshift**（库 dev，主表 `public.shipsage_sales_fees`，成本是负数），由 ETL 写入。BI 页面只读明细，不回写订单、库存、计费数据；BI 自己的配置（人工成本、仓租等）存在 APP 库。
 
 ---
 
-## 七、参考资料
+## 三、数据归属和隔离
 
-### 业务背景（context/）
-- 公司介绍：context/company-shipsage.md
-- 系统功能清单：context/ShipSage系统功能菜单清单.md
-- 常见问题：context/FAQ.md
+- 数据按**公司**（`company_id`）隔离。订单、面单、库存汇总、费用等主表有公司字段。
+- **不是所有表都有公司字段。** SD 中间表（fulfillable_variation、fulfillable_shipment 及其明细和报价）、订单分组表、出库单表没有，要通过订单或面单关联到公司。
+- 代码不会自动加公司过滤，查询要自己带公司条件。
+- 仓库是库存和面单上的业务维度，不是权限隔离键。**没有"公司 + 仓库 + 渠道三维隔离"这回事**，库里也没有通用的渠道 ID 字段。
+- OEM 主公司能看自己的子公司；计费按"自己 + OEM 子公司"取数。
+- 新表按规范加公司字段。
 
-### 系统技术文档（docs/）
-- 上下游系统架构：docs/ShipSage_上下游系统架构.md
-- BI 模块系统文档：docs/ShipSage_BI_完整系统文档.md
-- 订单模块系统文档：docs/ShipSage_订单模块系统文档.md
-- 计费系统文档：docs/ShipSage_Billing_系统文档.md
-- ASN 模块系统文档：docs/ShipSage_ASN_模块系统分析报告.md
-- VAS 系统文档：docs/ShipSage_VAS_系统文档.md
+---
 
-### Agent 技能
-- 数据建模规范：.agent/skills/data-modeler/SKILL.md
-- 需求挖掘规范：.agent/skills/requirement-clarifier/SKILL.md
-- 边界用例检测：.agent/skills/edge-case-detector/SKILL.md
+## 四、库存
+
+### 库存汇总表是算出来的
+
+`Production.app_oms_inventory_summary` 是**定时重算的结果表**：在库类数量从 WMS 仓库库存算，入库类数量从入库单明细算，每次重算先清零再写。它不是逐步流转的状态机，**业务代码不要直接改这张表**，库存变化走 WMS 库存。
+
+### 数量字段
+
+| 字段 | 含义 | 怎么来的 |
+|---|---|---|
+| 在库数 `qty_on_hand` | 仓内实物数量，已扣除保留数。**包含可用的部分**，不是"待检" | WMS 库存数 − 保留数 |
+| 待处理数 `qty_pending` | 已被占用、不能再卖的部分 | 已分配 + 冻结 + 带追踪号容器里的数量 |
+| 可用数 `qty_available` | 可售数量 | 在库数 − 待处理数（不小于 0） |
+| 已分配 `qty_allocated` | 已被出库单占用 | WMS 生成拣货任务时占用 |
+| 保留 `qty_hold` | 不计入在库数 | — |
+| 冻结 `qty_frozen` | 计入在库数，但计入待处理、从可用里扣掉 | — |
+| 入库在途 `qty_in_transit` | 入库单已发出、仓库还没开始收的数量（**不是仓间转运**） | 入库单在途或待收时：预期 − 已收 |
+| 收货中 `qty_receiving` | 正在收的入库单里还没收到的数量 | 入库单收货中时：预期 − 已收 |
+| 已收未上架 `qty_received` | 已收货还没上架 | 入库单收货中时：已收 − 已上架 |
+
+页面上的"收货中"显示的是收货中加已收未上架。保留和冻结各自对应什么业务场景，代码里看不出来，要问仓库业务方。
+
+### 库存品质
+
+品质（`condition_id`）共 10 种：1 全新、2 开箱、3 二手、4 定制、**5 配件**、**6 残损**、7 待销毁、8 隔离、9 暂存、10 无主。
+
+- **可售只看"全新"。** 非全新的行"可用数"也可能大于 0，但不计入可售；可用量查询默认只取全新。
+- 5 不是"问题库存"。旧文档把增值服务的库存来源编号和品质编号混在一起了。
+
+### 库存来源（两个不同的枚举）
+
+- 增值服务的库存来源：1 在库、3 入库单、5 非良品。
+- 转运的库存来源：1 在库、2 增值服务、3 入库单。
+
+### 数量怎么流转
+
+- **入库**：入库在途 → 收货中 → 已收未上架 → 上架后计入在库数和可用数。
+- **出库**：SD 的"库存分配"一步只给 ERP 侧的待发数量加数，不等于 WMS 的已分配；订单下发到 WMS 生成拣货任务时才占已分配，发运后从在库数扣减。
+- **退货**：按品质入库，全新的计入可售，其余按品质单独记。
+
+---
+
+## 五、入库（ASN）
+
+入库单状态：草稿 → 运输中 → 已开放（司机签到时）→ 收货中 → 计费审核 → 已完成。
+
+- 完成的前置条件：状态是收货中、有预收货点数记录、所有明细已关闭。完成时同步算入库费。
+- **有预约收货时间的入库单完成时直接到"已完成"，跳过计费审核。**
+- **已完成不是终点**：计费审核中或已完成的入库单可以重开回收货中，前提是还有没收完的产品。
+- 支持分批到货；一个入库单可以关联多个增值服务；关联增值服务或转运的明细会自动关闭。
+- 实收数量按每次收货扫描累加；异常调整改的是预期数量。
+- 没有独立的"质检"状态。
+- 送货方式四种：快递、零担、整车、整柜。整柜必须填提单号和船公司。
+- 入库附加费：SKU 种类超过 10 种按超出的种类数收，单箱超过 50 磅按超重箱数收。**10 和 50 是报价里没配时的默认值，每份报价可以改。** 新报价里还有"单箱内 SKU 超过 1 种"的箱内混装附加费。
+
+---
+
+## 六、出库（SD 流程）
+
+由 `SmartDistributionService` 驱动，每一步是独立的定时任务，按订单状态取单。**走 SD 新流程的订单标记是 `fulfilled_by_shipsage = 2`**（1 是公司 1 的旧流程，0 不走 SD）。冻结或关闭的公司、余额不足的公司，订单不进入这个流程。
+
+| 序 | 步骤 | 取哪个状态 | 做完后 | 频率 |
+|---|---|---|---|---|
+| 1 | 确认 Confirm | 已同步 | 已确认 / 待人工确认 / 错误 / POD 底衫待采购 | 每 2 分钟 |
+| 2 | 分组 Group（生成合并组号） | 已确认 | 已分组 | 每 2 分钟 |
+| 3 | 创建发货方案 CreateVariation | 已分组 | 方案已创建 | 每分钟 |
+| 4 | 筛选发货方案 FilterVariation | 方案已创建 | 方案已筛选 | 每分钟 |
+| 5 | 运费报价并选定方案 RateVariation | 方案已筛选 | 已报价 | 每 2 分钟 |
+| 6 | 库存分配 AllocateInventory（给待发数量加数） | 已报价 | 库存已分配 | 每分钟 |
+| 7 | 创建发货单 CreateShipment | 库存已分配 | 发货单已创建 | 每分钟 |
+| 8 | 生成面单 Label | 发货单已创建 | 面单已生成 | 每 3 分钟 |
+| 9 | 下发仓库 SyncToWMS | 已贴标、未作废、未同步的包裹 | 订单状态不变 | 每 2 分钟 |
+| 10 | 仓库作业：拣货 → 打包 → 出库扫描 | — | 订单状态不变，包裹状态变化 | — |
+
+要点：
+
+- **没有"地址验证"这一步。** 状态值还在，但现行流程不写入。
+- **"自动选仓"不在主流程里。** 它是每 10 分钟跑一次的补救任务：报价多次失败、没指定发货仓的订单，按最小分区指定一个有货的仓，然后**退回"已分组"重走**。另有"自动重发"任务每 15 分钟处理仓库无法履约的包裹。
+- 一个分组有**多条候选发货方案**（不同仓的组合），报价后选一条。
+- 确认这一步不只查风险订单，还有十多种转人工的情况：缺货、邮政信箱、偏远地址、无仓库权限、定制订单、同地址多单等。
+- 没有合适箱子时会自动拆成多包（上限 6）；出面单失败会自动换第二便宜的渠道。
+- 面单来源（`label_provided_by`）：1 系统生成、2 客户提供、3 第三方（TikTok、Veeqo）。这个字段和"风险订单"标记在订单扩展表上，不在订单主表。
+
+---
+
+## 七、订单状态
+
+### 订单处理状态（共 20 个）
+
+| 状态值 | 含义 |
+|---|---|
+| SYNCED | 已同步 |
+| TO_BE_CONFIRMED | 待人工确认 |
+| SHIPPED_WAREHOUSE_TO_BE_CONFIRMED | 待确认发货仓（目前只有 Shein 在用） |
+| CONFIRMED | 已确认 |
+| GROUPED | 已分组 |
+| VARIATIONS_CREATED | 发货方案已创建 |
+| VARIATIONS_FILTERED | 发货方案已筛选 |
+| ADDRESS_VALIDATED | 地址已验证（现行流程不写入） |
+| VARIATIONS_RATED | 已报价 |
+| INVENTORY_ALLOCATED | 库存已分配 |
+| SHIPMENTS_CREATED | 发货单已创建 |
+| SHIPMENTS_LABELED | 面单已生成 |
+| CANCELLED | 已取消 |
+| REFUNDED | 已退款 |
+| ERROR | 错误 |
+| POD_PENDING_PAYMENT | POD 待支付 |
+| POD_PAYING | POD 扣款中 |
+| POD_BILLING_FAILED | POD 扣款失败 |
+| POD_PENDING_PURCHASE | POD 底衫缺货待采购 |
+| POD_PENDING_RECEIPT | POD 底衫已下单待到货 |
+
+还没进入处理的状态有 4 个：已同步、待人工确认、待确认发货仓、已确认。
+
+### 步骤失败不等于"错误"状态
+
+- **绝大多数步骤失败不会把订单改成"错误"。** 失败时只记一条带错误码的订单操作，状态停在原步骤，之后按错误类型自动重试：服务器错误 5 分钟后；无合适运费或需自动选仓 30 分钟后；缺货或无合适包材 1 小时后；地址、电话、收件人错误 90 分钟后。"输入无效""方案过多"两类不再自动重试。
+- 真正进入"错误"状态的只有少数明确要客服处理的情况：无仓库权限、亚马逊 VDF 未指定仓、FedEx 2 Day 的几种情况等。
+- 进入"错误"状态的订单要人工确认后才继续。
+
+### 客户看到的展示状态（共 10 个）
+
+| 展示状态 | 什么时候 |
+|---|---|
+| 需处理 Action Required | 待人工确认或错误；**或步骤失败且最近一次操作带错误码**；或包裹需处理；或 POD 待支付、扣款中、扣款失败 |
+| 处理中 Processing | 确认通过后即为处理中（"已确认"也算；POD 底衫待采购也显示处理中） |
+| 部分发货 Partially Shipped | 有效包裹里部分已出库扫描 |
+| 已发货 Shipped | 全部已出库扫描，且没有包裹签收 |
+| 部分签收 Partially Delivered | 部分包裹签收；或退货已处理但退回的和发出的不完全一致 |
+| 已签收 Delivered | 全部包裹的最新轨迹是已签收 |
+| 已取消 Cancelled | 订单已取消 |
+| 已拦截 Intercepted | 订单下所有包裹都已拦截 |
+| 已退款 Refunded | 订单已退款 |
+| 已退货 Returned | 退货已处理，且退回的和发出的一致 |
+
+---
+
+## 八、取消订单
+
+**出库扫描之前都可以发起取消**，不限于前几个阶段。系统按包裹在仓库的进度处理：
+
+| 进度 | 处理 |
+|---|---|
+| 还没有发货单 | 直接取消 |
+| 有发货单，仓库还没开始作业 | 作废包裹并取消（作废面单是系统自动做的，不用客户先手动作废） |
+| 仓库已处理、已拣货或已打包 | 生成拦截单，包裹变为"拦截中" |
+| 已出库扫描 | 取消失败 |
+
+下单超过 180 天（Walmart 是 15 天）的订单，取消请求会被忽略。
+
+---
+
+## 九、费用
+
+### 费种
+
+费种表有 7 类，每日计费实际跑 8 项：
+
+| 费种 | 怎么算 |
+|---|---|
+| 运费（含附加费、燃油） | 按计费重（向上取整）和分区**查**运费价表里的一行，不是相乘；查不到就不出价。附加费是运费的一部分，不是独立费种 |
+| 操作费 | 有三种方式。CN 方式：按包裹计费重档位取价，另加超出起算数的 SKU 种类附加、电池附加、自带面单附加、SFP 附加。US 方式：首件 + 续件 + 超重按磅加收。按面单提交时间逐包裹算 |
+| 包材费 | 按箱型 |
+| 仓储费 | 有三种方式：按库龄（体积 × 库龄段数量 × 单价，每天算）、按立方英尺（月单价 ÷ 30 × 立方英尺）、按储位类型（Bin / Pallet / Shelf 月租） |
+| 入库费 | 按柜型、托盘、箱计；CN 另有按件方式；加上第五节的入库附加费 |
+| 退货费 | 三种退货来源（买家退货、第三方退货、FBA 退货）各有"按包裹"和"按 SKU"两个单价 |
+| 杂费 | 换标、拍照、重测、销毁、盘点、Amazon Buy Shipping 附加等；赔付也并在这里 |
+| POD 费 | 见第零节 |
+
+具体单价和阶梯属于费用版本，随版本和客户不同，到库里查当前生效的版本。
+
+### 计费重
+
+- 实重和体积重取大。
+- 体积重的除数按服务配置（常见 166、139，也有 260、225、250、194），不是固定值；部分服务按体积是否达到 6912 立方英寸用两个除数。
+- 例外：USPS Priority 体积不超过阈值时只用实重；固定几个费用组的超大件最低按 90 磅、超尺寸最低按 40 磅，这是写死在代码里的。
+
+### 物流商账单调整（ADJ）
+
+ADJ 不是报价表里的一项附加费。它是运费流水的一种类型，来自物流商账单对账后的补收或人工上传的调整，所以**滞后**。设计费用相关功能时要考虑事后补收。对账只补不退。
+
+### 其他
+
+- OEM 多级父公司各算一套费用。
+- 金额字段的现状不统一：多数是两位小数的定点数，但订单表和面单表的老金额字段是浮点。新增字段沿用所在表已有的精度；全新的表用定点数。
+
+---
+
+## 十、账户冻结
+
+- **预付客户**：余额 + 信用额度 − 预估待扣费用 < 0 时冻结。信用额度过期按 0 算。**没有固定的 $50 门槛。**
+- **账期客户**：有未付或部分付的账单时冻结。
+- "最低余额"是按客户配置的（多数是 50 美元，也有 0、100 等），**只用来决定发不发余额提醒邮件，不用于冻结**。
+- 不冻结的情况：冻结白名单里的公司、子账号的子公司、无付款条款、已开自动扣款等。
+- OEM 母公司冻结时，所有子公司一起冻结。
+- 冻结和关闭的公司，订单不进入 SD 的确认、分组、库存分配、建发货单、贴标。
+
+---
+
+## 十一、角色和权限
+
+**没有全局的固定角色。** 角色按公司各自维护：
+
+- 客户公司开户默认三个：Manager、Admin、Staff。客户可以自建角色（如"财务""运营"）。
+- OEM 下游子公司有 "Corporate Clients" 角色。
+- 内部员工按团队设角色（财务、报价、销售、仓库运营、客服、4PL、POD 等）。
+- 哪个角色能进哪个端、看到哪些菜单，由权限树决定，要查菜单权限配置。
+
+设计权限时：先查这个功能所在菜单现在授权给了哪些角色，不要假设"商家 / 客服 / 仓管 / 操作员 / 运营 / 管理员"这样的固定划分。
+
+---
+
+## 十二、数据模型要点
+
+- **订单主表** `GT_Transaction`：主键 `trx_id`。一个平台订单对应多条，**每个商品行一条**（约九成订单只有一条）。
+- **收件人信息是加密存的。** 订单表里的姓名、街道、电话、邮箱字段存的是密文，另有哈希字段用于精确搜索，**不能模糊查询**；城市、州、邮编、国家是明文。没有 `_encrypt` 结尾的字段。做"按收件人搜索、导出"类需求要先考虑这一点。
+- **面单表** `GT_USPSShipping`：名字带 USPS，实际承载所有承运商，主键 `usps_id`。作废用 `voided`。
+- **SD 链路**：订单行 → 合单组（`GT_TransactionGroup`）→ 发货方案（`fulfillable_variation`，多条候选）→ 候选包裹（`fulfillable_shipment`）→ 包裹明细和候选报价 → 面单（包裹上记面单号）。订单主表上没有合并组号。
+- 候选报价表里，`price` 是成本，`seller_price` 是向客户收的价（比价用它）。
+- 管理字段命名不统一：创建时间有 `create_time` 也有 `created_at`；软删除以 `deleted` 为主。订单表、面单表、SD 中间表没有软删除字段。扩展现有表时沿用那张表已有的命名。
+- `angency_id` 已在 2026-07 全库改名为 `agency_id`。
+
+---
+
+## 十三、运营口径（代码里没有找到依据）
+
+下面这些在旧资料里出现过，2026-11-30 核查时在代码里没有找到对应的校验或逻辑，可能是运营规定。**不要把它们当成系统行为来设计**，要用的时候先和运营确认：
+
+- 收货后几个工作日内上架（旧资料里 2 个和 3 个工作日两种说法都有）。
+- 托盘和货柜到仓必须提前预约、快递不用（月台预约功能存在，但没找到"不预约不让收货"的强制校验）。
+- 少货记录差异并通知客户；残次品等待客户指令。
+- 混箱须做物理隔离；拣货必须扫库位；称重异常须重新打包。
+- 订单截止时间为仓库当地中午 12 点（代码里只找到 SFP 的截单时间，按仓配置，默认 14:15）。
+- 当日发货率、发货准确率等对外指标。
+- 异常必须建工单、分配处理人、验证、归档（没找到订单异常自动建工单的代码）。
+
+有代码依据的一条：包裹未揽收或轨迹无更新，满 7 个工作日才能提交申诉（从应发货日和最近一次轨迹时间算）；出库超过 90 天不能申诉。
+
+---
+
+## 十四、参考
+
+- 核查报告原文：`docs/核查记录-20261130/`
+- 业务背景：`context/company-shipsage.md`、`context/ShipSage系统功能菜单清单.md`、`context/FAQ.md`
+- 系统文档：`docs/` 下各模块文档，每份开头有 2026-11-30 的核查结论，先看结论再用
+- 数据建模：`.agent/skills/data-modeler/SKILL.md`
+- 边界排查：`.agent/skills/edge-case-detector/SKILL.md`
+- 取数：`d:/code/.claude/skills/db-query/SKILL.md`

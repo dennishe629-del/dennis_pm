@@ -1,0 +1,599 @@
+830	830	3	1	0	0	OMS		/oms	2021-02-08 01:14:42
+830	1184	4	1	0	0	OMS > Dashboard		/oms/dashboard/summary	2023-03-21 09:07:39
+830	831	4	1	0	0	OMS > Orders		/oms/order	2021-02-08 01:15:37
+830	835	5	1	0	0	OMS > Orders > All Orders		/oms/order/list	2021-02-08 07:03:11
+830	836	5	1	0	0	OMS > Orders > Action Required - Orders		/oms/order/list-action-required-order	2021-02-08 07:03:47
+830	837	5	1	0	0	OMS > Orders > Action Required - Shipments		/oms/order/list-action-required-shipment	2021-02-08 07:04:13
+830	863	5	1	1	0	OMS > Orders > Not Fulfilled by ShipSage		/oms/order/list-unfulfilled-order	2021-06-28 06:07:38
+830	1546	5	1	0	0	OMS > Orders > Interception Order	拦截单	/oms/order/list-intercept-shipment	2025-03-26 19:18:52
+830	1969	4	1	0	0	OMS > SFP	SFP	/oms/sfp	2026-04-15 23:06:19
+830	1970	5	1	0	0	OMS > SFP > Getting Started	入门指引	/oms/sfp/get-start	2026-04-15 23:07:37
+830	1976	5	1	0	0	OMS > SFP > Dashboard	看板	/oms/dashboard/sfp	2026-04-16 00:21:46
+830	1971	5	1	0	0	OMS > SFP > Warehouse	仓库	/oms/sfp/sfp-warehouse	2026-04-15 23:09:29
+830	1972	5	1	0	0	OMS > SFP > Shipping Template	运输模版	/oms/sfp/shipping-template	2026-04-15 23:11:57
+830	1973	5	1	0	0	OMS > SFP > Seller	店铺	/oms/sfp/sfp-seller	2026-04-15 23:13:04
+830	1974	5	1	0	0	OMS > SFP > ASIN	ASIN	/oms/sfp/configure-asin	2026-04-15 23:13:55
+830	1975	5	1	0	0	OMS > SFP > Configuration	配置	/oms/sfp/configuration	2026-04-15 23:14:57
+830	1978	4	1	0	0	OMS > POD	POD	https://print.shipsage.com?link=1	2026-04-20 19:22:12
+830	1979	5	1	1	0	OMS > POD > Blanks	空白品	/oms/pod/products/list	2026-04-20 19:47:41
+830	1980	5	1	1	0	OMS > POD > Design	设计	/oms/pod/design-schemes/list	2026-04-20 19:48:33
+830	1981	5	1	1	0	OMS > POD > Designed Products	售卖品	/oms/pod/goods/list	2026-04-20 19:49:32
+830	1982	5	1	1	0	OMS > POD > Listing	上架记录	/oms/pod/goods/publish	2026-04-20 19:50:26
+830	1033	4	1	0	0	OMS > Products		/oms/products-beta	2022-06-02 03:40:30
+830	1034	5	1	0	0	OMS > Products > Product List		/oms/product/list	2022-06-02 03:41:49
+830	1999	5	1	0	0	OMS > Products > Safety Stock	安全库存	/oms/product/safety-stock	2026-05-26 23:35:46
+830	832	4	1	1	0	OMS > Inventory-V1.0（Disabled）		/oms/inventory/product-list	2021-02-08 01:16:26
+830	1032	4	1	0	0	OMS > Inventory		/oms/inventory-beta	2022-06-02 03:26:08
+830	1037	5	1	0	0	OMS > Inventory > SKU		/oms/inventory/sku	2022-06-02 03:43:57
+830	1943	6	0	0	0	OMS > Inventory > SKU > SKU Inventory	SKU 库存	/oms/inventory/sku	2026-03-11 01:37:22
+830	1423	6	0	0	0	OMS > Inventory > SKU > SKU Log		/oms/inventory/sku-log	2024-10-25 07:28:28
+830	1424	6	0	0	0	OMS > Inventory > SKU > SKU Age		/oms/inventory/sku-age	2024-10-25 07:32:30
+830	1038	5	1	0	0	OMS > Inventory > Carton		/oms/inventory/carton	2022-06-02 03:44:26
+830	1425	6	0	0	0	OMS > Inventory > Carton > Carton Log		/oms/inventory/carton-log	2024-10-25 07:33:37
+830	1426	6	0	0	0	OMS > Inventory > Carton > Carton Age		/oms/inventory/carton-age	2024-10-25 07:34:39
+830	1039	5	1	0	0	OMS > Inventory > Pallet		/oms/inventory/pallet	2022-06-02 03:45:00
+830	1427	6	0	0	0	OMS > Inventory > Pallet > Pallet Log		/oms/inventory/pallet-log	2024-10-25 07:35:35
+830	1428	6	0	0	0	OMS > Inventory > Pallet > Pallet Age		/oms/inventory/pallet-age	2024-10-25 07:36:26
+830	1372	4	1	0	0	OMS > ASN		/oms/asn/list	2024-05-28 02:25:58
+830	1374	4	1	0	0	OMS > VAS		/oms/vas/list	2024-05-28 02:33:13
+830	1375	4	1	0	0	OMS > Transfer		/oms/transfer/list	2024-05-28 02:36:24
+830	1467	4	1	0	1	OMS > Consolidated Shipment		/oms/transfer/report	2025-01-09 17:08:26
+830	833	4	1	1	0	OMS > Receiving-V1.5(Disabled)		/oms/receiving/list-V1.0	2021-02-08 01:17:09
+830	1028	4	1	1	0	OMS > Receiving		/oms/receiving-beta/list-V0	2022-06-02 03:15:22
+830	1466	4	1	0	1	OMS > Consolidated Shipment		/oms/transfer/report	2025-01-09 16:09:42
+830	1471	4	1	0	0	OMS > Report		/oms/report	2025-01-24 14:28:10
+830	1472	5	1	0	0	OMS > Report > Consolidated Shipment		/oms/transfer/report	2025-01-24 14:29:22
+830	1849	5	1	0	0	OMS > Report > Inventory	进销存	/oms/report/inventory	2025-06-24 23:34:39
+830	1149	4	1	0	0	OMS > Return		/oms/return	2022-09-09 09:25:36
+830	1150	5	1	0	0	OMS > Return > Upload		/oms/return/upload-return	2022-09-09 09:26:31
+830	1151	5	1	0	0	OMS > Return > List		/oms/return/list	2022-09-09 09:26:56
+830	1152	5	1	0	0	OMS > Return > Lost & Found		/oms/return/lost-found	2022-09-09 09:27:35
+830	1254	5	1	0	0	OMS > Return > Shipping Label		/oms/return/shipping-label/list	2023-09-08 00:49:21
+830	905	4	1	1	0	OMS > Work Order		/oms/work-order-V1.0	2022-02-08 06:59:57
+830	906	5	0	1	0	OMS > Work Order > VAS		/oms/work-order/vas/list	2022-02-08 07:01:02
+830	872	4	1	1	0	OMS > Work Order > Transfer-V1.0(Disabled)		/oms/work-order/transfer/list-V1.0	2021-08-12 00:40:16
+830	1044	5	1	1	0	OMS > Work Order > Transfer		/oms/work-order/transfer/list-V1.5	2022-06-21 05:50:19
+830	834	4	1	0	0	OMS > Billing	计费	/oms/billing	2021-02-08 01:17:46
+830	860	5	1	0	0	OMS > Billing > Balance		/oms/billing/balance	2021-05-19 08:14:46
+830	875	5	1	0	0	OMS > Billing > Transactions		/oms/billing/fees/normal-fees	2021-09-26 12:24:30
+830	876	6	1	1	0	OMS > Billing > Transactions > Normal Fulfillment Fees		/oms/billing/fees/normal-fees	2021-09-26 12:25:02
+830	2063	6	1	0	1	OMS > Billing > Transactions > POD Fee	POD费	/oms/billing/fees/pod-fees	2026-09-01 02:42:48
+830	877	6	1	1	0	OMS > Billing > Transactions > XDock Fees		/oms/billing/fees/xdock-fees	2021-09-26 12:25:30
+830	1135	6	1	0	1	OMS > Billing > Transactions > Payment Method		/oms/billing/payment-method	2022-10-19 22:54:48
+830	2111	5	1	0	1	OMS > Billing > Payments	付款	/oms/billing/payment	2026-10-27 20:11:21
+830	861	5	1	0	0	OMS > Billing > Billing Statement		/oms/billing/statement	2021-05-19 08:15:20
+830	1137	5	1	0	1	OMS > Billing > Payments		/oms/billing/payment	2022-10-19 22:58:18
+830	2110	5	1	0	0	OMS > Billing > Payments	付款	/oms/billing/payment	2026-10-27 20:11:04
+830	2114	6	1	0	0	OMS > Billing > Payments > Payment List	付款列表	/oms/billing/payment	2026-10-27 20:11:55
+830	2112	6	1	0	0	OMS > Billing > Payments > Invoice Info	开票信息	/oms/billing/invoice-info	2026-10-27 20:11:29
+830	2113	6	1	0	0	OMS > Billing > Payments > My Invoices	我的发票	/oms/billing/invoice	2026-10-27 20:11:42
+830	878	5	1	0	0	OMS > Billing > Pricing Model		/oms/billing/agreement	2021-09-26 12:25:57
+830	1136	5	1	0	0	OMS > Billing > Payment Method		/oms/billing/payment-method	2022-10-19 22:56:09
+830	2115	5	1	0	0	OMS > Billing > My Contract	我的合同	/oms/billing/contract	2026-10-27 20:12:02
+830	1170	4	1	0	0	OMS > Notification		/oms/notification	2023-02-15 07:52:50
+830	1172	5	1	0	0	OMS > Notification > Message		/oms/notification/message/list	2023-02-15 07:55:16
+830	1173	5	1	0	0	OMS > Notification > Subscription		/oms/notification/subscription	2023-02-15 07:55:51
+830	1171	4	1	0	0	OMS > Support		/oms/support	2023-02-15 07:54:20
+830	1174	5	1	0	0	OMS > Support > All Tickets		/oms/support/ticket/list	2023-02-15 07:56:29
+830	1995	5	1	0	0	OMS > Support > Task	任务中心	/oms/support/task/list	2026-05-19 23:31:21
+830	1257	5	1	0	0	OMS > Support > Shipping Claim		/oms/shipping-claim/list	2023-10-20 07:31:35
+830	891	4	1	0	0	OMS > Settings		/oms/setting/members	2021-09-26 13:19:29
+830	892	5	1	0	0	OMS > Settings > Users		/oms/setting/users	2021-09-26 13:21:31
+830	1045	5	1	0	0	OMS > Settings > Roles		/oms/setting/roles	2022-06-23 08:45:51
+830	1147	5	1	0	0	OMS > Settings > Clients		/oms/setting/company-cooperation/list	2022-12-05 11:49:52
+830	898	5	1	0	0	OMS > Settings > Marketplace Configurations		/oms/setting/sellers	2021-10-12 06:22:59
+830	1255	5	1	0	0	OMS > Settings > Seller Store SFP Management		/oms/setting/sfp-seller	2023-10-12 03:59:28
+830	1256	5	1	0	0	OMS > Settings > SFP Listing Management		/oms/setting/sfp-listing	2023-10-12 03:59:59
+830	1040	5	1	0	0	OMS > Settings > Category Management		/oms/setting/category	2022-06-06 05:48:10
+830	1185	5	1	0	0	OMS > Settings > Configurations		/oms/setting/configuration	2023-03-01 08:27:18
+830	1221	5	1	0	0	OMS > Settings > Carrier Appointments		/oms/setting/carrier-appointments	2023-07-12 18:49:49
+830	2042	5	1	0	0	OMS > Settings > Non prime buy shipping config	非prime亚马逊订单buying shipping 配置	/oms/setting/non-prime-buy-shipping-config	2026-08-03 22:53:42
+830	1793	4	1	0	0	OMS > Tools	工具	/oms/tools	2025-05-06 22:59:33
+830	1794	5	1	0	0	OMS > Tools > Pricing Tool	费用试算	/oms/tool/fee/list	2025-05-06 23:00:53
+830	1237	5	1	0	0	OMS > Tools > Distribution Calculation		/oms/tool/distribution-calculation/list	2023-07-27 08:15:06
+879	879	3	1	0	0	Admin		/admin	2021-09-26 12:27:19
+879	1078	4	1	0	1	Admin > Dashboard		/admin/dashboard	2022-08-25 08:49:00
+879	1079	4	1	0	0	Admin > Dashboard		/admin/dashboard/summary	2022-08-26 01:27:10
+879	880	4	1	1	1	Admin > Company		/admin/company/list	2021-09-26 12:27:56
+879	897	5	1	1	1	Admin > Company > Sellers		/oms/setting/sellers	2021-10-12 03:19:07
+879	1304	4	1	0	0	Admin > 4PL		/admin/4pl	2023-11-08 16:24:21
+879	1306	5	1	0	0	Admin > 4PL > Warehouse Provider		/admin/4pl/billing/warehouse	2023-10-27 15:24:21
+879	1307	5	1	0	0	Admin > 4PL > Billing Daily Activity		/admin/4pl/billing/daily-activity	2023-10-27 15:24:21
+879	1387	5	1	0	0	Admin > 4PL > Billing Assistance		/admin/4pl/billing/assistance/transfer	2024-07-02 07:33:31
+879	1322	5	1	0	0	Admin > 4PL > Detail		/admin/4pl/billing/fees/storage-fees	2023-10-27 15:24:21
+879	1308	5	1	0	0	Admin > 4PL > Invoice		/admin/4pl/billing/invoice	2023-10-27 15:24:21
+879	1309	5	1	0	0	Admin > 4PL > Payment		/admin/4pl/billing/payment-order	2023-10-27 15:24:21
+879	908	4	1	1	1	Admin > Configuration		/admin/configuration/list-config	2022-03-14 02:16:05
+879	979	4	1	1	1	Admin > DC Operations		/admin/warehouse-operations	2022-05-24 01:50:44
+879	1091	4	1	0	0	Admin > Inventory		/admin/inventory	2022-09-15 08:31:35
+879	1098	5	1	0	0	Admin > Inventory > SKU		/admin/inventory/sku	2022-09-15 08:35:50
+879	1099	5	1	0	0	Admin > Inventory > Carton		/admin/inventory/carton	2022-09-15 08:36:25
+879	1434	5	1	0	0	Admin > Inventory > Pallet		/admin/inventory/pallet	2024-10-26 01:04:43
+879	1100	5	1	0	0	Admin > Inventory > Packing Material		/admin/inventory/packing-material	2022-09-15 08:39:12
+879	1125	5	1	0	0	Admin > Inventory > Remeasure Tasks		/admin/inventory/remeasure-tasks/list	2022-10-06 21:41:45
+879	1133	6	0	0	0	Admin > Inventory > Remeasure Tasks > Page Permission		/admin/inventory/remeasure-tasks/list/page-permission	2022-10-06 21:52:17
+879	1130	6	0	0	0	Admin > Inventory > Remeasure Tasks > Data Permission		/admin/inventory/remeasure-tasks/list/data-permission	2022-10-06 21:52:17
+879	1101	5	1	0	0	Admin > Inventory > Alert		/admin/inventory/alert	2022-09-15 08:41:24
+879	1092	4	1	0	0	Admin > Orders		/admin/order	2022-09-15 08:32:10
+879	1102	5	1	0	1	Admin > Orders > Shipment		/admin/order/shipment	2022-09-15 08:42:12
+879	1166	5	1	0	0	Admin > Orders > All Orders		/admin/order/list	2023-01-18 19:22:41
+879	1167	5	1	0	0	Admin > Orders > Action Required - Orders		/admin/order/list-action-required-order	2023-01-18 19:23:27
+879	1168	5	1	0	0	Admin > Orders > Action Required - Shipments		/admin/order/list-action-required-shipment	2023-01-18 19:24:06
+879	2129	5	1	0	0	Admin > Orders > Sync Order Fail	订单同步失败	/admin/order/list-sync-order-fail	2026-11-17 19:45:26
+879	1153	4	1	0	0	Admin > Return		/oms/return	2022-09-09 09:29:25
+879	1154	5	1	0	0	Admin > Return > Upload		/admin/return/upload-return	2022-09-09 09:30:04
+879	1155	5	1	0	0	Admin > Return > List		/admin/return/list	2022-09-09 09:30:37
+879	1156	5	1	1	0	Admin > Return > Claim Approval		/admin/return/claim-approval	2022-09-09 09:31:13
+879	1983	4	1	0	0	Admin > POD	POD	/admin/pod	2026-04-20 19:52:35
+879	2022	5	1	0	0	Admin > POD > Overview	全局概览	/admin/pod/overview	2026-07-02 17:24:08
+879	2064	5	1	0	0	Admin > POD > Dictionaries	基础字典	/admin/pod/dictionaries	2026-09-01 18:53:44
+879	2066	6	1	0	0	Admin > POD > Dictionaries > Size Values	规格值	/admin/pod/dictionaries/size-value	2026-09-01 18:53:44
+879	2067	6	1	0	0	Admin > POD > Dictionaries > Size Dimensions	测量维度	/admin/pod/dictionaries/size-dimension	2026-09-01 18:53:44
+879	2068	6	1	0	0	Admin > POD > Dictionaries > Print Faces	印刷面	/admin/pod/dictionaries/face	2026-09-01 18:53:44
+879	2069	6	1	0	0	Admin > POD > Dictionaries > Print Methods	印刷方式	/admin/pod/dictionaries/print-method	2026-09-01 18:53:45
+879	2070	6	1	0	0	Admin > POD > Dictionaries > Attributes	公共属性	/admin/pod/dictionaries/attribute	2026-09-01 18:53:45
+879	2065	5	1	0	0	Admin > POD > Product Types	品类	/admin/pod/product-types	2026-09-01 18:53:44
+879	1985	5	1	0	0	Admin > POD > Base Templates	底板	/admin/pod/base-templates/list	2026-04-20 19:54:54
+879	2128	5	1	0	0	Admin > POD > Style Check	款式检查	/admin/pod/style-check	2026-11-17 19:23:56
+879	1984	5	1	0	0	Admin > POD > Blanks	空白品	/admin/pod/products/list	2026-04-20 19:54:03
+879	2082	5	1	0	0	Admin > POD > Display Categories	展示分类	/admin/pod/display-categories	2026-09-02 18:15:59
+879	2096	5	1	0	0	Admin > POD > Quotation	报价	/admin/pod/pricing/list	2026-10-20 17:33:25
+879	1093	4	1	0	0	Admin > Service		/admin/logistics	2022-09-15 08:32:54
+879	1103	5	1	0	1	Admin > Service > ASN		/admin/warehouse-operations/asn-listings-dashboard/list	2022-09-15 08:42:59
+879	1219	5	1	0	0	Admin > Service > Overview		/admin/logistics/overview	2023-06-26 04:07:27
+879	1104	5	1	0	1	Admin > Service > WOP		/admin/warehouse-operations/wop-listings-dashboard/list	2022-09-15 08:43:29
+879	1105	5	1	0	1	Admin > Service > Appointment		/admin/logistics/appointment	2022-09-15 08:44:33
+879	1106	6	1	0	1	Admin > Service > Appointment > List		/admin/warehouse-operations/dock-appointments/list	2022-09-15 08:45:02
+879	1107	6	1	0	1	Admin > Service > Appointment > Calendar		/admin/warehouse-operations/dock-appointments/calendar	2022-09-15 08:45:37
+879	980	5	1	1	0	Admin > Service > ASN-V1.0（Disabled）		/admin/logistics/receiving/list-V1.0	2022-05-24 01:51:22
+879	1123	5	1	0	1	Admin > Service > Driver Check In		/admin/warehouse-operations/driver-check-in/list	2022-09-17 07:06:55
+879	981	5	1	1	0	Admin > Service > Transfer-V1.0(Disabled)		/admin/logistics/work-order/list-V1.0	2022-05-24 01:52:01
+879	1208	5	1	1	0	Admin > Service > VAS-V1.0(Disbaled)		/admin/logistics/vas/list-V1.0	2023-05-02 19:36:52
+879	1381	5	1	0	0	Admin > Service > ASN		/admin/asn/list	2024-05-28 03:51:44
+879	1865	5	1	0	0	Admin > Service > Inbound List	入库列表	/admin/inbound/list	2025-08-06 00:47:41
+879	1382	5	1	0	0	Admin > Service > VAS		/admin/vas/list	2024-05-28 03:53:23
+879	1383	5	1	0	0	Admin > Service > Transfer		/admin/transfer/list	2024-05-28 03:54:50
+879	1894	5	1	0	0	Admin > Service > LTL Booking		/admin/ltl-booking/list	2025-11-19 16:45:45
+879	982	5	1	0	0	Admin > Service > Appointment		/admin/logistics/appointments	2022-05-24 01:52:39
+879	1057	6	1	0	0	Admin > Service > Appointment > List		/admin/logistics/appointments/list	2022-07-06 01:09:31
+879	1058	6	1	0	0	Admin > Service > Appointment > Calendar		/admin/logistics/appointments/calendar	2022-07-06 01:10:31
+879	1222	6	1	0	0	Admin > Service > Appointment > Warehouse Availability		/admin/logistics/appointments/warehouse-availability	2023-07-12 18:51:12
+879	1066	5	1	0	0	Admin > Service > Driver Check In		/admin/logistics/driver-check-in/list	2022-07-22 00:42:38
+879	1069	6	0	0	0	Admin > Service > Driver Check In > Page Permission		/admin/logistics/driver-check-in/list/page-permission	2022-07-27 03:58:35
+879	1070	6	0	0	0	Admin > Service > Driver Check In > Data Permission		/admin/logistics/driver-check-in/list/data-permission	2022-07-27 03:59:07
+879	1246	5	1	0	0	Admin > Service > Operation Checklist		/admin/logistics/operation/check-list	2023-08-11 19:48:23
+879	1247	5	1	0	0	Admin > Service > Call Center Log		/admin/logistics/call-center/list	2023-08-11 23:29:51
+879	1094	4	1	0	0	Admin > Customer		/admin/customer	2022-09-15 08:33:28
+879	1108	5	1	0	1	Admin > Customer > List		/admin/company/list	2022-09-15 08:46:16
+879	881	5	1	0	0	Admin > Customer > List		/admin/company/list	2021-09-26 12:33:57
+879	2118	6	0	0	0	Admin > Customer > List > Page Permission	页面权限	/admin/company/list	2026-11-11 17:12:54
+879	2119	6	0	0	0	Admin > Customer > List > Data Permission	数据权限	/admin/company/list/data-permission	2026-11-11 17:12:54
+879	882	5	0	0	0	Admin > Customer > Permission		/admin/company/permission	2021-09-26 12:35:15
+879	2109	5	1	0	0	Admin > Customer > Contract Management	合同管理	/admin/company/contracts	2026-10-27 20:10:52
+879	1095	4	1	0	0	Admin > Finance		/admin/finace	2022-09-15 08:33:56
+879	1109	5	1	0	0	Admin > Finance > Revenue		/admin/finance/revenue	2022-09-15 08:46:44
+879	1344	5	1	0	0	Admin > Finance > Payroll		/admin/finance/payroll	2024-02-03 02:38:05
+879	1346	6	1	0	0	Admin > Finance > Payroll > Timesheets		/admin/finance/payroll/timesheets/list	2024-02-05 05:51:01
+879	1440	5	1	0	0	Admin > Finance > Logistics Invoice		/admin/finance/logistics-invoice/upload	2024-11-04 05:56:17
+879	1441	6	1	0	0	Admin > Finance > Logistics Invoice > Upload		/admin/finance/logistics-invoice/upload	2024-11-04 05:57:15
+879	1442	6	1	0	0	Admin > Finance > Logistics Invoice > List		/admin/finance/logistics-invoice/list	2024-11-04 05:58:07
+879	1461	6	1	0	1	Admin > Finance > Logistics Invoice > Employee Clock In		/admin/finance/employee-clock-in/list	2025-01-07 18:50:52
+879	1110	5	1	0	1	Admin > Finance > Statement		/admin/finance/statement	2022-09-15 08:47:07
+879	1111	5	1	0	0	Admin > Finance > Pricing		/admin/finance/pricing	2022-09-15 08:47:29
+879	1548	5	1	0	1	Admin > Finance > Invoice		/admin/report/finance-invoice	2025-03-26 19:32:12
+879	1552	5	1	0	0	Admin > Finance > Invoice	账单	/admin/finance/invoice	2025-03-28 17:55:53
+879	1915	5	1	0	0	Admin > Finance > Company Location Usage Report		/admin/finance/company-storage-usage-reports	2025-12-17 15:22:25
+879	1986	5	1	0	0	Admin > Finance > Freeze Whitelist	冻结白名单	/admin/finance/freeze-whitelist	2026-04-27 01:22:33
+879	1146	5	1	0	0	Admin > Finance > Payment		/admin/finance/payment	2022-12-01 07:46:14
+879	1462	5	1	0	0	Admin > Finance > Employee Clock In		/admin/finance/employee-clock-in/list	2025-01-07 18:52:04
+879	1453	5	1	1	0	Admin > Finance > Approval		admin/finance/approval	2024-12-30 20:26:12
+879	1454	6	1	1	0	Admin > Finance > Approval > Inventory Adjustment		/admin/finance/approval/inventory-adjustment	2024-12-30 20:28:32
+879	1455	6	1	1	0	Admin > Finance > Approval > Cycle Count Adjustment		/admin/finance/approval/cycle-count	2024-12-30 20:29:36
+879	1799	4	1	0	0	Admin > Billing	计费	/admin/billing	2025-05-13 23:04:03
+879	1800	5	1	0	0	Admin > Billing > Quotation Configuration	报价配置	/admin/billing/quotation	2025-05-13 23:04:45
+879	1801	6	1	0	0	Admin > Billing > Quotation Configuration > Set Customer Quotations	设置客户报价	/admin/billing/quotation/company-quotation/list	2025-05-13 23:05:46
+879	1802	6	1	0	0	Admin > Billing > Quotation Configuration > Customized Quotations	定制报价列表	/admin/billing/quotation/customized-quotation	2025-05-13 23:07:09
+879	1803	5	1	0	0	Admin > Billing > Logistics Management	物流管理	/admin/billing/logistics-management	2025-05-13 23:08:08
+879	1804	6	1	0	0	Admin > Billing > Logistics Management > Carrier	渠道	/admin/billing/logistics-management/carrier	2025-05-13 23:08:54
+879	1805	6	1	0	0	Admin > Billing > Logistics Management > Service Group	物流产品	/admin/billing/logistics-management/service-group	2025-05-13 23:09:34
+879	1863	6	1	0	0	Admin > Billing > Logistics Management > Zone Chart	分区	/admin/billing/logistics-management/zone-chart	2025-08-05 19:29:30
+879	1916	6	1	0	0	Admin > Billing > Logistics Management > Fee Code	费用编码	/admin/billing/logistics-management/fee-code	2025-12-28 19:46:25
+879	1920	6	1	0	0	Admin > Billing > Logistics Management > DAS	偏远地址邮编	/admin/billing/logistics-management/das	2026-01-06 17:05:03
+879	2144	6	1	0	0	Admin > Billing > Logistics Management > Carrier Balance	渠道余额	/admin/billing/logistics-management/carrier-balance	2026-11-24 19:39:56
+879	2103	4	1	0	0	Admin > Approval	审批	/admin/approval	2026-10-27 20:10:00
+879	2104	5	1	0	0	Admin > Approval > List	列表	/admin/approval/list	2026-10-27 20:10:11
+879	2107	5	1	0	0	Admin > Approval > Template	审批流配置	/admin/approval/template	2026-10-27 20:10:37
+879	2108	5	1	0	0	Admin > Approval > Assignee	审批委托	/admin/approval/assignee	2026-10-27 20:10:44
+879	1096	4	1	0	0	Admin > Report		/admin/report	2022-09-15 08:34:33
+879	1884	5	1	0	0	Admin > Report > Activity Report		/admin/report/activity-report	2025-09-17 16:43:58
+879	1938	6	1	0	1	Admin > Report > Activity Report > KPI Summary	KPI Summary	/wms/operation/kpi-summary/metrics	2026-02-12 18:47:46
+879	1939	6	1	0	1	Admin > Report > Activity Report > KPI Summary	KPI Summary	/wms/operation/kpi-summary/metrics	2026-02-12 18:48:42
+879	1163	5	1	0	0	Admin > Report > On-Time Shipping		/admin/report/on-time-shipping-new	2022-12-30 00:32:35
+879	1397	5	1	0	0	Admin > Report > On-Time Delivery		/admin/report/on-time-delivery	2024-07-24 00:58:02
+879	1398	5	1	0	0	Admin > Report > Order Timeline Detail		/admin/report/order-timeline-detail	2024-07-24 00:58:02
+879	1937	5	1	0	0	Admin > Report > Carrier Pickup All Report	Carrier Pickup All Report	/admin/report/carrier-pickup-all-reports	2026-02-12 18:43:59
+879	1940	5	1	0	0	Admin > Report > KPI Summary	KPI Summary	/admin/report/kpi-summary/metrics	2026-02-12 18:49:21
+879	1162	5	1	0	0	Admin > Report > Pick Pack Issue List		/admin/report/pick-pack-issue-list	2022-12-30 00:17:33
+879	1164	5	1	0	0	Admin > Report > Pick Pack Metrics		/admin/report/pick-pack-metrics	2022-12-30 00:33:17
+879	1161	5	1	0	0	Admin > Report > Issue List		/admin/report/issue-list	2022-12-30 00:16:25
+879	1165	5	1	0	0	Admin > Report > Issue Metrics		/admin/report/issue-metrics	2022-12-30 00:34:05
+879	1186	5	1	0	0	Admin > Report > WMS Scorecards		/admin/report/wms-scorecards/metrics	2023-04-04 19:04:41
+879	1456	5	1	0	0	Admin > Report > Warehouse Weekly Report		/admin/report/warehouse-weekly-reports	2024-12-31 14:58:50
+879	1459	5	1	0	0	Admin > Report > ASN List		/smart-report/12	2023-08-29 09:46:26
+879	1458	5	1	0	0	Admin > Report > Voided Order List		/smart-report/11	2024-12-30 18:23:45
+879	1460	5	1	0	0	Admin > Report > AR Aging		/smart-report/13	2024-07-24 00:58:02
+879	1549	5	1	0	0	Admin > Report > Manager Peformance Report	业务绩效报表	/admin/report/manager-performance	2025-03-26 19:33:25
+879	1465	5	1	0	0	Admin > Report > Consolidated Shipment		/admin/transfer/report	2025-01-09 16:05:07
+879	1470	5	1	0	0	Admin > Report > Daily Inventory Volume		/smart-report/15	2025-01-17 17:14:26
+879	1565	5	1	0	0	Admin > Report > Billing audit ASN	待审核的发货计划	/smart-report/43	2025-04-21 01:30:17
+879	1566	5	1	0	0	Admin > Report > Billing audit Transfer	待审核的转运计划	/smart-report/44	2025-04-21 01:41:38
+879	1567	5	1	0	0	Admin > Report > Billing audit VAS	待审核的增值服务	/smart-report/45	2025-04-21 01:43:09
+879	2039	5	1	0	0	Admin > Report > Ticket Report		/admin/report/ticket-report	2026-07-23 11:06:30
+879	1568	5	1	0	0	Admin > Report > Manually adjust by fee type	费用项人工调账数据	/smart-report/46	2025-04-21 20:48:44
+879	1797	6	1	0	1	Admin > Report > Manually adjust by fee type > ASN Billing Reprot	ASN收费报表	/smart-report/48	2025-05-08 23:17:34
+879	1798	5	1	0	0	Admin > Report > ASN Billing Report	ASN收费报表	/smart-report/48	2025-05-08 23:19:22
+879	1911	5	1	0	0	Admin > Report > ASN Detail	ASN 明细	/smart-report/62	2025-12-15 21:53:19
+879	1175	4	1	0	0	Admin > Notification		/admin/notification	2023-02-15 07:58:27
+879	1177	5	1	0	0	Admin > Notification > Message		/admin/notification/message/list	2023-02-15 08:00:36
+879	1176	4	1	0	0	Admin > Support		admin/support	2023-02-15 07:59:26
+879	1555	5	1	0	0	Admin > Support > Overview		/admin/support/overview	2025-04-03 11:05:03
+879	1178	5	1	0	0	Admin > Support > Tickets & Issues	工单与问题	/admin/support/ticket/list	2023-02-15 08:01:43
+879	1319	5	1	1	1	Admin > Support > Tech Support Tickets		/admin/support/tech-support-ticket/list	2023-02-15 16:01:43
+879	1556	5	1	0	0	Admin > Support > Report		/admin/support/report/list	2025-04-03 11:05:03
+879	1215	5	1	0	0	Admin > Support > Call Center		https://shipsage.my.connect.aws/ccp-v2?link=1	2023-06-07 20:03:07
+879	1258	5	1	0	0	Admin > Support > Shipping Claim		/admin/shipping-claim	2023-10-20 07:33:11
+879	1259	6	1	0	0	Admin > Support > Shipping Claim > List		/admin/shipping-claim/list	2023-10-20 07:33:50
+879	1260	6	1	0	0	Admin > Support > Shipping Claim > Upload & Input Check		/admin/shipping-claim/input-check/list	2023-10-20 07:34:26
+879	1261	6	1	0	0	Admin > Support > Shipping Claim > Check List		/admin/shipping-claim/input-check/items	2023-10-20 07:34:59
+879	1931	6	1	0	0	Admin > Support > Shipping Claim > Claim Rate	索赔率	/admin/shipping-claim/claim-rate	2026-01-13 19:12:50
+879	1996	5	1	0	0	Admin > Support > Task Center	任务中心	/admin/support/task/list	2026-05-19 23:33:39
+879	1097	4	1	0	0	Admin > Setting		/admin/setting	2022-09-15 08:35:05
+879	1112	5	1	0	1	Admin > Setting > Configuration		/admin/configuration/list-config	2022-09-15 08:48:20
+879	2059	5	1	0	0	Admin > Setting > Menu		/admin/setting/menu	2026-08-12 18:00:14
+879	1113	5	1	0	1	Admin > Setting > User		/admin/setting/user	2022-09-15 08:48:44
+879	1361	5	1	0	0	Admin > Setting > User		/admin/setting/user	2024-04-15 06:51:12
+879	1114	5	1	0	1	Admin > Setting > Role		/admin/setting/role	2022-09-15 08:49:15
+879	1362	5	1	0	0	Admin > Setting > Role		/admin/setting/role	2024-04-15 06:52:10
+879	1115	5	1	0	1	Admin > Setting > System		/admin/setting/system	2022-09-15 08:49:41
+879	1363	5	1	0	0	Admin > Setting > User Group		/admin/company/1/user-groups?company_id=1	2024-04-15 06:52:38
+879	1090	5	1	0	0	Admin > Setting > Configuration		/admin/configuration/list-config	2022-09-09 02:02:50
+879	1116	5	1	1	0	Admin > Setting > Notification		/admin/setting/notification	2022-09-15 08:50:05
+879	1117	5	1	0	1	Admin > Setting > DC Operating Day		/admin/configuration/warehouse-operating-day	2022-09-15 08:53:20
+879	1124	5	1	0	1	Admin > Setting > Configuration		/admin/configuration/list-config	2022-09-17 07:31:13
+879	1118	5	1	0	1	Admin > Setting > DC Close Day		/admin/configuration/warehouse-close-day	2022-09-15 08:53:45
+879	1889	5	1	0	0	Admin > Setting > Cost		/admin/setting/cost	2023-07-31 06:38:18
+879	1119	5	1	0	0	Admin > Setting > Warehouse		/admin/setting/warehouse	2022-09-17 06:48:01
+879	1120	6	1	0	1	Admin > Setting > Warehouse > Operating Day		/admin/configuration/warehouse-operating-day	2022-09-17 06:48:42
+879	1121	6	1	0	1	Admin > Setting > Warehouse > Close Day		/admin/configuration/warehouse-close-day	2022-09-17 06:49:09
+879	1335	6	1	0	0	Admin > Setting > Warehouse > Warehouse		/admin/configuration/warehouse	2024-01-08 08:50:46
+879	1088	5	1	0	0	Admin > Setting > Warehouse > Operating Day		/admin/configuration/warehouse-operating-day	2022-09-09 02:01:41
+879	1437	5	1	0	0	Admin > Setting > Warehouse > Warehouse Rent		/admin/configuration/warehouse-rent	2022-09-09 09:01:41
+879	1438	5	1	0	0	Admin > Setting > Warehouse > Storage Type		/admin/configuration/warehouse-storage-type	2022-09-09 09:01:41
+879	1439	5	1	0	0	Admin > Setting > Warehouse > Labor Cost		/admin/configuration/warehouse-labor-cost	2022-09-09 09:01:41
+879	1089	5	1	0	0	Admin > Setting > Warehouse > Close Day		/admin/configuration/warehouse-close-day	2022-09-09 02:02:19
+879	1183	6	1	0	0	Admin > Setting > Warehouse > Robot Config		/admin/configuration/forwardx-robot	2023-03-01 07:39:48
+879	1035	5	1	1	0	Admin > Setting > Lot Management		/admin/lot/lot-category/list	2022-06-02 03:42:30
+879	1907	5	1	0	0	Admin > Setting > DWS	DWS	/admin/setting/dws	2025-12-02 21:43:59
+879	1203	4	1	0	0	Admin > Tools		/admin/tools	2023-05-02 19:30:00
+879	1204	5	1	0	0	Admin > Tools > Receiving		/admin/tools/receiving	2023-05-02 19:31:21
+879	1945	5	1	0	0	Admin > Tools > Upload tools	上传图片工具	/admin/tools/list	2026-03-17 02:47:37
+879	1205	5	1	0	0	Admin > Tools > Work Order Plan		/admin/tools/work-order-plan	2023-05-02 19:32:06
+879	1206	5	1	0	0	Admin > Tools > Value Added Service		/admin/tools/vas	2023-05-02 19:32:43
+879	1207	5	1	0	0	Admin > Tools > Order		/admin/tools/order	2023-05-02 19:33:23
+879	1262	5	1	0	0	Admin > Tools > WMS Exclusions		/admin/tools/wms-exclusions	2023-10-20 20:57:19
+879	1326	6	1	0	0	Admin > Tools > WMS Exclusions > Scorecard Exclusion		/admin/tools/wms-exclusions/scorecard-exclusion	2023-12-20 23:39:47
+879	1327	6	1	0	0	Admin > Tools > WMS Exclusions > List		/admin/tools/wms-exclusions/list	2023-12-20 23:43:34
+879	1497	5	1	0	0	Admin > Tools > Forecast Promotion		/admin/tools/forecast-promotion	2025-02-25 17:03:31
+879	1795	5	1	0	0	Admin > Tools > Pricing Tool	费用试算	/admin/tools/fee/list	2025-05-06 23:03:27
+879	2101	5	1	0	0	Admin > Tools > Label Queue	面单队列	/admin/tools/label-queue	2026-10-21 01:44:15
+915	915	3	1	0	0	WMS		/wms	2022-04-02 01:02:49
+915	1188	4	1	0	0	WMS > Dashboard - OLD		https://wms.shipsage.com/dashboard?iframe=1	2023-04-04 21:20:34
+915	1202	4	1	0	0	WMS > Time Clock		/wms/timeclock	2023-04-28 09:46:21
+915	1339	4	1	0	0	WMS > ShipBob Job		/wms/job-types	2024-02-02 20:54:11
+915	2044	4	1	0	0	WMS > Labor Management	Labor Management	/wms/labor-management	2026-08-10 19:44:31
+915	2050	5	1	0	0	WMS > Labor Management > Log Job	Log Job	/public/wlm/claim-task	2026-08-10 19:54:42
+915	2045	5	1	0	0	WMS > Labor Management > Working Hours	Working Hours	/wms/setting/labor-management/shifts	2026-08-10 19:45:56
+915	2047	5	1	0	0	WMS > Labor Management > Shift & Assignment	Shift & Assignment	/wms/setting/labor-management/schedule-rules	2026-08-10 19:48:55
+915	2048	5	1	0	0	WMS > Labor Management > Schedule	Schedule	/wms/setting/labor-management/batch-setup-schedule	2026-08-10 19:50:21
+915	2046	5	1	0	0	WMS > Labor Management > New Job	New Job	/wms/setting/labor-management/projects	2026-08-10 19:47:12
+915	2083	5	1	0	0	WMS > Labor Management > Labor Kanban	Labor Kanban	/wms/setting/labor-management/labor-kanban	2026-09-08 23:18:38
+915	926	4	1	0	0	WMS > Dashboard		/wms/dashboard/scorecard	2022-04-07 08:24:21
+915	1083	4	1	0	0	WMS > Dock Appointments		/wms/dock-appointments	2022-08-31 00:31:46
+915	1084	5	1	0	0	WMS > Dock Appointments > Calendar		/wms/dock-appointments/calendar	2022-08-31 00:33:18
+915	1085	5	1	0	0	WMS > Dock Appointments > List		/wms/dock-appointments/list	2022-08-31 00:33:49
+915	1223	5	1	0	0	WMS > Dock Appointments > Warehouse Availability		/wms/dock-appointments/warehouse-availability	2023-07-12 18:52:41
+915	1086	5	1	1	0	WMS > Dock Appointments > ASN List		/wms/dock-appointments/receiving/list	2022-08-31 00:34:40
+915	1087	5	1	1	0	WMS > Dock Appointments > WOP List		/wms/dock-appointments/work-order/list	2022-08-31 00:35:08
+915	1305	4	1	0	0	WMS > 4PL		/wms/4pl	2023-11-08 16:24:21
+915	1310	5	1	0	1	WMS > 4PL > Detail		/wms/4pl/billing/fees/storage-fees	2023-10-27 15:24:21
+915	1311	5	1	0	0	WMS > 4PL > Invoice		/wms/4pl/billing/invoice	2023-10-27 15:24:21
+915	1312	5	1	0	0	WMS > 4PL > Payment		/wms/4pl/billing/payment-order	2023-10-27 15:24:21
+915	1537	5	1	0	0	WMS > 4PL > Detail		/wms/4pl/billing/fees/storage-fees	2025-03-05 22:11:46
+915	1067	4	1	0	0	WMS > Driver Check-in		/wms/driver-check-in/list	2022-07-22 00:44:00
+915	1072	5	0	0	0	WMS > Driver Check-in > Page Permission		/wms/driver-check-in/list/page-permission	2022-07-27 04:00:08
+915	1073	5	0	0	0	WMS > Driver Check-in > Data Permission		/wms/driver-check-in/list/data-permission	2022-07-27 04:00:48
+915	1074	6	0	0	0	WMS > Driver Check-in > Data Permission > Approve/Reject Button		/wms/driver-check-in/list/data-permission/approve-reject-button	2022-07-27 04:01:19
+915	1075	6	0	0	0	WMS > Driver Check-in > Data Permission > Complete Button		/wms/driver-check-in/list/data-permission/complete-button	2022-07-27 04:01:49
+915	1068	4	1	0	0	WMS > Shipments		https://wms.shipsage.com/shipping/shipments?iframe=1	2022-07-26 01:11:25
+915	938	4	1	0	0	WMS > Inbound		/wms/inbound	2022-05-11 07:05:13
+915	1864	5	1	0	0	WMS > Inbound > Pending Scan	待扫描	/wms/inbound/pending-scan	2025-08-06 00:41:37
+915	1081	5	1	0	1	WMS > Inbound > Incomplete Go Back		https://wms.shipsage.com/gobacks/build-cart/shipmentAddBack?iframe=1	2022-08-29 20:04:51
+915	1377	5	1	0	0	WMS > Inbound > Scan	扫描	/wms/asn/pre-receiving-scan	2024-05-28 03:03:27
+915	1859	5	1	0	0	WMS > Inbound > List	扫描列表	/wms/inbound/list	2025-07-30 16:34:33
+915	1376	5	1	0	0	WMS > Inbound > ASN		/wms/asn/list	2024-05-28 02:59:28
+915	1378	5	1	0	0	WMS > Inbound > Stow Tag Put Away		/wms/inbound/stow-tag-put-away	2024-05-28 03:04:53
+915	940	5	1	0	0	WMS > Inbound > Go Backs		https://wms.shipsage.com/gobacks?iframe=1	2022-05-12 08:56:19
+915	1080	6	1	0	1	WMS > Inbound > Go Backs > Incomplete Shipment Go Back		https://wms.shipsage.com/gobacks/build-cart/shipmentAddBack?iframe=1	2022-08-29 20:03:50
+915	1873	6	1	0	0	WMS > Inbound > Go Backs > Go Back Runs		https://wms.shipsage.com/gobacks?iframe=1	2025-08-27 16:44:26
+915	1874	6	1	0	0	WMS > Inbound > Go Backs > Incomplete Shipment		/wms/inbound/incomplete-shipment	2025-08-27 16:45:23
+915	1082	5	1	1	0	WMS > Inbound > Incomplete Go Backs(Disabled)		https://wms.shipsage.com/gobacks/build-cart/shipmentAddBack?iframe=1	2022-08-29 20:14:09
+915	1157	5	1	0	0	WMS > Inbound > Return		/wms/return	2022-09-09 09:32:52
+915	1158	6	1	0	0	WMS > Inbound > Return > Verify		/wms/return/scan	2022-09-09 09:33:23
+915	1159	6	1	0	0	WMS > Inbound > Return > List		/wms/return/list	2022-09-09 09:34:34
+915	1160	6	1	0	0	WMS > Inbound > Return > Put Away		/wms/return/put-away	2022-09-09 09:35:05
+915	939	5	1	0	0	WMS > Inbound > VDP		https://wms.shipsage.com/headways?iframe=1	2022-05-11 07:06:32
+915	949	4	1	0	0	WMS > Work Orders		wms/work orders	2022-05-12 09:29:55
+915	951	5	1	1	1	WMS > Work Orders > Shipments		https://wms.shipsage.com/shipping/shipments?iframe=1	2022-05-12 09:32:19
+915	952	5	1	1	0	WMS > Work Orders > Transfers Plans-V1.0(Disabled)		https://wms.shipsage.com/shipping/work-order-plan?iframe=1-V1.0	2022-05-12 09:33:09
+915	1047	5	1	1	0	WMS > Work Orders > Bulk Shipments-V1.0(Disbaled)		https://wms.shipsage.com/shipping/work-order-plan/bulk-shipment?iframe=1-V1.0	2022-06-24 02:55:30
+915	954	5	1	1	0	WMS > Work Orders > Value Added Service-V1.0(Disabled)		https://wms.shipsage.com/shipping/vas-task?iframe=1-V1.0	2022-05-12 09:34:36
+915	965	5	1	1	0	WMS > Work Orders > Replenishments(Disabled)		https://wms.shipsage.com/replenishments?iframe=1	2022-05-12 09:50:21
+915	1379	5	1	0	0	WMS > Work Orders > VAS		/wms/vas/list	2024-05-28 03:12:04
+915	1380	5	1	0	0	WMS > Work Orders > Transfer		/wms/transfer/list	2024-05-28 03:15:03
+915	1464	5	1	0	0	WMS > Work Orders > Consolidated Shipment		/wms/transfer/report	2025-01-09 16:03:50
+915	950	5	1	0	0	WMS > Work Orders > QA Tasks		https://wms.shipsage.com/qatasks?iframe=1	2022-05-12 09:31:12
+915	953	5	1	0	0	WMS > Work Orders > Assembly Plans		https://wms.shipsage.com/shipping/work-order-plan/assembly_plans?iframe=1	2022-05-12 09:33:42
+915	941	4	1	0	0	WMS > Outbound		wms/outbound	2022-05-12 09:05:14
+915	944	5	1	0	0	WMS > Outbound > Picking		https://wms.shipsage.com/shipping/pick?iframe=1	2022-05-12 09:14:31
+915	945	5	1	0	0	WMS > Outbound > Packing		https://wms.shipsage.com/shipping/pack?iframe=1	2022-05-12 09:15:34
+915	946	5	1	0	0	WMS > Outbound > Final Scan		https://wms.shipsage.com/shipping/final-scan?iframe=1	2022-05-12 09:16:06
+915	1418	5	1	0	0	WMS > Outbound > Batch		/wms/outbound/batch-picking	2024-10-10 22:34:44
+915	1419	6	1	0	0	WMS > Outbound > Batch > Report		/wms/outbound/batch-picking/report	2024-10-10 22:37:43
+915	1420	6	1	0	0	WMS > Outbound > Batch > List		/wms/outbound/batch-picking/list	2024-10-10 22:39:51
+915	1421	6	1	0	0	WMS > Outbound > Batch > Verify		/wms/outbound/batch-picking/verify	2024-10-10 22:40:37
+915	1422	6	1	1	0	WMS > Outbound > Batch > Pack / Final Scan	Pack /Final Scan	/wms/outbound/batch-picking/scan	2024-10-10 22:41:19
+915	943	5	1	0	0	WMS > Outbound > Wayfair Orders		https://wms.shipsage.com/shipping/wayfair/final_scan?iframe=1	2022-05-12 09:13:04
+915	1987	5	1	0	0	WMS > Outbound > POD		/wms/outbound/pod-list	2026-04-29 14:56:58
+915	1988	6	1	0	0	WMS > Outbound > POD > POD Pick Run		/wms/outbound/pod/pod-pick-runs	2026-04-29 14:58:03
+915	1998	6	0	0	0	WMS > Outbound > POD > POD View		/wms/outbound/pod/pod-pick-run-view	2026-05-26 12:55:05
+915	1989	6	1	0	0	WMS > Outbound > POD > Sort		/wms/outbound/pod/pod-sort	2026-04-29 14:59:00
+915	1990	6	1	0	0	WMS > Outbound > POD > Print		/wms/outbound/pod/pod-press	2026-04-29 14:59:49
+915	947	5	1	0	1	WMS > Outbound > Bulk Shipments		https://wms.shipsage.com/shipping/work-order-plan/bulk-shipment?iframe=1	2022-05-12 09:18:49
+915	948	5	1	0	0	WMS > Outbound > Carrier Pickup Logs		https://wms.shipsage.com/tools/carrier-pickup?iframe=1	2022-05-12 09:19:27
+915	1252	5	1	0	0	WMS > Outbound > Manifests		/wms/outbound/manifests/usps	2023-08-30 17:15:31
+915	1179	5	1	0	0	WMS > Outbound > Robot		wms/outbound/robot	2023-03-01 07:31:58
+915	1180	6	1	0	0	WMS > Outbound > Robot > Prepacked Print Label		/wms/outbound/robot/prepacked-print-label/list	2023-03-01 07:32:33
+915	1182	6	1	0	0	WMS > Outbound > Robot > Drop Off		/wms/outbound/robot/drop-off/list	2023-03-01 07:33:39
+915	1547	5	1	0	0	WMS > Outbound > Interception	拦截	/wms/outbound/interception/list	2025-03-26 19:29:11
+915	955	4	1	0	0	WMS > Inventory		wms/inventory	2022-05-12 09:38:42
+915	956	5	1	0	0	WMS > Inventory > Warehouse Capacity		https://wms.shipsage.com/capacity?iframe=1	2022-05-12 09:39:27
+915	1126	5	1	0	0	WMS > Inventory > Remeasure Tasks		/wms/inventory/remeasure-tasks/list	2022-10-06 21:44:19
+915	1134	6	0	0	0	WMS > Inventory > Remeasure Tasks > Page Permission		/wms/inventory/remeasure-tasks/list/page-permission	2022-10-06 21:52:17
+915	1129	6	0	0	0	WMS > Inventory > Remeasure Tasks > Data Permission		/wms/inventory/remeasure-tasks/list/data-permission	2022-10-06 21:52:17
+915	957	5	1	0	0	WMS > Inventory > Products		https://wms.shipsage.com/products?iframe=1	2022-05-12 09:40:29
+915	1026	5	1	0	0	WMS > Inventory > Cartons		https://wms.shipsage.com/carton-inventory?iframe=1	2022-06-01 09:07:23
+915	1027	5	1	0	0	WMS > Inventory > Pallets		https://wms.shipsage.com/pallet-inventory?iframe=1	2022-06-01 09:55:13
+915	1968	5	1	0	0	WMS > Inventory > Gaylord		/wms/inventory/gaylord	2026-04-08 15:14:05
+915	958	5	1	0	0	WMS > Inventory > Packing Material		https://wms.shipsage.com/packing_material?iframe=1	2022-05-12 09:41:29
+915	959	5	1	0	0	WMS > Inventory > Inventory Log		https://wms.shipsage.com/tools/inventory-log?iframe=1	2022-05-12 09:43:06
+915	961	5	1	0	1	WMS > Inventory > Physical Count		https://wms.shipsage.com/products/productClearance?iframe=1	2022-05-12 09:44:38
+915	960	5	1	0	0	WMS > Inventory > Clearance Inventory		https://wms.shipsage.com/products/productClearance?iframe=1	2022-05-12 09:43:59
+915	962	5	1	0	1	WMS > Inventory > Cycle Count		https://wms.shipsage.com/tools/product-cycle-count?iframe=1	2022-05-12 09:47:31
+915	963	5	1	0	1	WMS > Inventory > Quarterly Cycle Counts		https://wms.shipsage.com/tools/quarterly-cycle-count?iframe=1	2022-05-12 09:48:30
+915	967	5	1	0	0	WMS > Inventory > Inventory Transfer		https://wms.shipsage.com/tools/inventory-log/containerLocationTransfer?iframe=1	2022-05-12 09:52:06
+915	1048	5	1	0	0	WMS > Inventory > Inventory Export		https://wms.shipsage.com/products/inventory-export?iframe=1	2022-06-25 08:02:11
+915	964	5	1	0	1	WMS > Inventory > Request PCC		https://wms.shipsage.com/tools/product-cycle-count/buckets?iframe=1	2022-05-12 09:49:18
+915	966	5	1	0	1	WMS > Inventory > SKU Finder		https://wms.shipsage.com/tools/sku-finder/?iframe=1	2022-05-12 09:51:20
+915	1193	5	1	0	0	WMS > Inventory > Replenishments		https://wms.shipsage.com/replenishments?iframe=1	2023-04-26 09:22:15
+915	1886	5	1	0	0	WMS > Inventory > Location SKU Check	库位 SKU 检测	/wms/inventory/location-sku-check	2025-10-08 07:09:27
+915	968	4	1	0	0	WMS > Cycle Count		wms/cycle count	2022-05-13 08:45:47
+915	969	5	1	0	0	WMS > Cycle Count > Physical Count		https://wms.shipsage.com/tools/physical-count?iframe=1	2022-05-13 08:46:44
+915	970	5	1	0	0	WMS > Cycle Count > Cycle Counts		https://wms.shipsage.com/tools/product-cycle-count?iframe=1	2022-05-13 08:48:46
+915	971	5	1	0	0	WMS > Cycle Count > Quarterly Cycle Counts		https://wms.shipsage.com/tools/quarterly-cycle-count?iframe=1	2022-05-13 08:50:51
+915	972	5	1	0	0	WMS > Cycle Count > Request PCC		https://wms.shipsage.com/tools/product-cycle-count/buckets?iframe=1	2022-05-13 08:52:01
+915	973	5	1	1	0	WMS > Cycle Count > SKU Finder		https://wms.shipsage.com/tools/sku-finder/?iframe=1	2022-05-13 08:52:54
+915	974	4	1	0	0	WMS > Configuration		wms/configuration	2022-05-13 09:00:06
+915	992	5	1	0	0	WMS > Configuration > Pick Assignments		https://wms.shipsage.com/shipping/pick-assignments?iframe=1	2022-06-01 03:58:35
+915	993	5	1	1	0	WMS > Configuration > Pick Strategies		https://wms.shipsage.com/shipping/pick-strategy-rule?iframe=1	2022-06-01 03:59:45
+915	994	5	1	0	0	WMS > Configuration > Locations		https://wms.shipsage.com/locations?iframe=1	2022-06-01 04:00:37
+915	995	5	1	0	0	WMS > Configuration > Virtual Locations		https://wms.shipsage.com/locations/virtual/aisles?iframe=1	2022-06-01 04:02:08
+915	996	5	1	0	0	WMS > Configuration > Areas		https://wms.shipsage.com/areas?iframe=1	2022-06-01 04:02:44
+915	1201	5	1	0	1	WMS > Configuration > Time Clock		https://admin.shipsage.com/admin/timeclock.php?iframe=1&timeclock=1	2023-04-28 09:13:31
+915	1063	4	1	0	0	WMS > Operation		wms/operation	2022-07-15 06:25:08
+915	1064	5	1	1	0	WMS > Operation > Dashboard		https://app.gaatu.com/operation/dashboard/home?iframe=1	2022-07-15 06:40:59
+915	1818	5	1	0	0	WMS > Operation > Labor Staffing	Labor Staffing	/wms/operation/labor-staffing/list	2025-05-21 16:29:27
+915	1065	5	1	0	0	WMS > Operation > CPO		wms/operation/cpo	2022-07-15 06:43:53
+915	1143	6	1	0	0	WMS > Operation > CPO > CPO Report		/wms/operation/cpo/cpo-report/list	2022-11-21 20:26:07
+915	1144	6	1	0	0	WMS > Operation > CPO > CPO Detail		/wms/operation/cpo/cpo-details/list	2022-11-21 20:27:46
+915	1145	6	1	0	0	WMS > Operation > CPO > Time Clocks Detail		/wms/operation/cpo/time-clocks-detail/list	2022-11-21 20:28:39
+915	1340	6	1	0	1	WMS > Operation > CPO > Time Clock History		/wms/operation/timeclock-history/list	2024-02-02 21:08:14
+915	1341	6	1	0	1	WMS > Operation > CPO > Job Code History		/wms/operation/jobcode-history/list	2024-02-02 21:08:57
+915	1141	5	1	0	0	WMS > Operation > Daily Shipment Report		/wms/operation/daily-shipment-report/list	2022-11-21 20:22:31
+915	1941	5	1	0	0	WMS > Operation > KPI Summary		/wms/operation/kpi-summary/metrics	2026-02-12 18:56:57
+915	1342	5	1	0	0	WMS > Operation > Time Clock History		/wms/operation/timeclock-history/list	2024-02-02 21:19:19
+915	1345	5	1	0	0	WMS > Operation > Timesheet Approval		/wms/operation/timesheet-approval/list	2024-02-05 05:43:41
+915	1872	5	1	0	0	WMS > Operation > Job Type History		/wms/operation/user-job-type-history/list	2025-08-27 16:35:16
+915	1343	5	1	0	0	WMS > Operation > User Activity Log		/wms/operation/user-activity-history/list	2024-02-02 21:20:08
+915	1142	5	1	1	0	WMS > Operation > Return Go Back		/wms/operation/return-go-backs/list	2022-11-21 20:24:41
+915	975	4	1	0	0	WMS > Reports		wms/reports	2022-05-13 09:00:38
+915	997	5	1	0	0	WMS > Reports > Pick Runs		https://wms.shipsage.com/shipping/pick-run/hidden?iframe=1	2022-06-01 06:01:50
+915	998	5	1	0	0	WMS > Reports > Picks		https://wms.shipsage.com/shipping/pick/report?iframe=1	2022-06-01 06:08:06
+915	999	5	1	0	0	WMS > Reports > Packs		https://wms.shipsage.com/shipping/pack/report?iframe=1	2022-06-01 06:09:29
+915	1018	5	1	0	0	WMS > Reports > Relabels		https://wms.shipsage.com/shipping/relabels?iframe=1	2022-06-01 08:45:46
+915	1001	5	1	0	1	WMS > Reports > QCC Report		https://wms.shipsage.com/tools/quarterly-cycle-count/report?iframe=1	2022-06-01 06:14:05
+915	1929	5	1	0	0	WMS > Reports > Return Put Away		/wms/operation/return-go-backs/list	2026-01-08 12:02:19
+915	1000	5	1	0	0	WMS > Reports > Cycle Count Report		/wms/reports/cycle count report	2022-06-01 06:12:26
+915	1012	6	1	0	0	WMS > Reports > Cycle Count Report > PCC Report		https://wms.shipsage.com/tools/product-cycle-count/report?iframe=1	2022-06-01 08:30:35
+915	1013	6	1	1	0	WMS > Reports > Cycle Count Report > QCC Vairance		https://wms.shipsage.com/tools/quarterly-cycle-count/report?iframe=1	2022-06-01 08:31:28
+915	1014	6	1	0	0	WMS > Reports > Cycle Count Report > Cycle Counts By Users		https://wms.shipsage.com/tools/all-cycle-count/report?iframe=1	2022-06-01 08:32:44
+915	1015	6	1	1	0	WMS > Reports > Cycle Count Report > Put Away Accuracy		https://wms.gaatu.com/tools/headway-cycle-count/report?iframe=1	2022-06-01 08:33:37
+915	1002	5	1	0	1	WMS > Reports > Cycle Counts By Users		https://wms.shipsage.com/tools/all-cycle-count/report?iframe=1	2022-06-01 07:41:26
+915	1003	5	1	0	1	WMS > Reports > Put Away Accuracy		https://wms.gaatu.com/tools/headway-cycle-count/report?iframe=1	2022-06-01 07:42:44
+915	1007	5	1	0	0	WMS > Reports > Productivity		/wms/reports/productivity	2022-06-01 08:19:01
+915	1140	6	1	0	0	WMS > Reports > Productivity > Productivity Report		/wms/reports/productivity/productivity-report/list	2022-11-21 20:13:40
+915	1883	6	1	0	0	WMS > Reports > Productivity > Activity Report		/wms/reports/productivity/activity-report	2025-09-17 16:38:32
+915	1008	6	1	1	0	WMS > Reports > Productivity > Inbound Productivity		https://wms.shipsage.com/tools/productivity/put-away?iframe=1	2022-06-01 08:21:30
+915	1010	6	1	0	0	WMS > Reports > Productivity > Packing Productivity		https://wms.shipsage.com/tools/productivity/pack?iframe=1	2022-06-01 08:22:57
+915	1009	6	1	0	0	WMS > Reports > Productivity > Picking Productivity		https://wms.shipsage.com/tools/productivity/pick?iframe=1	2022-06-01 08:22:15
+915	1011	6	1	0	0	WMS > Reports > Productivity > Daily Productivity		https://wms.shipsage.com/tools/productivity?iframe=1	2022-06-01 08:24:02
+915	1016	6	1	0	0	WMS > Reports > Productivity > QA Productivity		https://wms.shipsage.com/qatasks/cnReportProductivity?iframe=1	2022-06-01 08:36:23
+915	1857	5	1	0	0	WMS > Reports > Scorecard Report		/wms/reports/wms-scorecards/metrics	2025-07-23 16:39:44
+915	1253	5	1	1	0	WMS > Reports > Packing Material Report		/wms/reports/packing-material-report/list	2023-09-05 02:40:03
+915	1910	5	1	0	0	WMS > Reports > Gaylord Progress		/wms/reports/gaylord-progress	2025-12-10 17:12:27
+915	1006	5	1	0	0	WMS > Reports > Hot Products		https://wms.shipsage.com/tools/hot?iframe=1	2022-06-01 08:12:37
+915	2027	5	1	0	0	WMS > Reports > Heatmap		/wms/reports/heatmap/list	2026-07-08 14:58:50
+915	1059	5	1	0	0	WMS > Reports > Inventory Aging		https://wms.shipsage.com/products/cnReportAging?iframe=1	2022-07-09 09:24:07
+915	1017	5	1	0	0	WMS > Reports > Defectives Report		https://wms.shipsage.com/qatasks/cnReportDefectives?iframe=1	2022-06-01 08:39:03
+915	1004	5	1	1	0	WMS > Reports > Voids		https://wms.shipsage.com/shipping/void/report?iframe=1	2022-06-01 08:10:39
+915	1005	5	1	1	0	WMS > Reports > Put Away Runs		https://wms.shipsage.com/headway-putaway-run?iframe=1	2022-06-01 08:11:30
+915	976	4	1	0	0	WMS > Labels		https://wms.shipsage.com/containers?type=bin&iframe=1	2022-05-13 09:01:23
+915	1019	5	1	0	1	WMS > Labels > Labels Print		https://wms.shipsage.com/containers?type=bin?iframe=1	2022-06-01 08:53:37
+915	1041	4	1	0	0	WMS > Documentation		/wms/documentation	2022-06-11 01:17:00
+915	1042	5	1	0	0	WMS > Documentation > Manage		https://wms.shipsage.com/documentation/manage?iframe=1	2022-06-11 01:17:37
+915	1043	5	1	0	0	WMS > Documentation > Topics		https://wms.shipsage.com/documentation?iframe=1	2022-06-11 01:18:11
+915	977	4	1	0	0	WMS > Setting		wms/system	2022-05-13 09:01:58
+915	1021	5	1	0	0	WMS > Setting > Users		/wms/setting/users	2022-06-01 08:58:50
+915	1020	5	1	0	0	WMS > Setting > Categories		https://wms.shipsage.com/categories?iframe=1	2022-06-01 08:58:04
+915	1022	5	1	0	0	WMS > Setting > Warehouses		https://wms.shipsage.com/warehouses?iframe=1	2022-06-01 08:59:36
+915	1023	5	1	0	0	WMS > Setting > Printers		https://wms.shipsage.com/printers?printer_type=gaatu&iframe=1	2022-06-01 09:02:17
+915	2088	5	1	0	0	WMS > Setting > Cameras		/wms/setting/cameras	2026-10-13 13:42:02
+915	1024	5	1	0	0	WMS > Setting > Doors		https://wms.shipsage.com/tools/door?iframe=1	2022-06-01 09:02:58
+915	1061	5	1	0	0	WMS > Setting > Webhooks		https://wms.shipsage.com/webhooks?iframe=1	2022-07-14 07:48:04
+915	1062	5	1	1	0	WMS > Setting > Jobs		https://wms.shipsage.com/jobs?iframe=1	2022-07-14 07:48:45
+915	1025	5	1	0	0	WMS > Setting > Equipments		https://wms.shipsage.com/equipment?iframe=1	2022-06-01 09:05:09
+915	2094	5	1	0	0	WMS > Setting > PTL Equipment	播种车控制台	/iframe/wms-ptl?url=https://ptl.shipsage.com	2026-10-14 23:35:20
+915	2087	5	1	0	1	WMS > Setting > PTL Equipment		https://ptl.shipsage.com	2026-10-12 00:38:29
+915	1317	4	1	0	0	WMS > Support		wms/support	2023-11-24 09:13:18
+915	1318	5	1	0	0	WMS > Support > All Tickets		/wms/support/ticket/list	2023-11-24 09:15:47
+915	1559	5	1	0	0	WMS > Support > Report		/wms/support/report/list	2025-04-03 11:05:03
+1238	1238	3	1	0	0	BI		/bi	2023-07-31 06:35:35
+1238	1239	4	1	0	0	BI > Gross Margin		/bi/gross-margin	2023-07-31 06:36:45
+1238	1240	5	1	0	0	BI > Gross Margin > Overview		/bi/gross-margin/overview	2023-07-31 06:38:18
+1238	1890	5	1	0	0	BI > Gross Margin > Source Task		/bi/source-task/list	2023-07-31 06:38:18
+1238	1241	5	1	0	0	BI > Gross Margin > Fees		/bi/gross-margin/fees	2023-07-31 06:39:09
+1238	1904	4	1	0	0	BI > Budget Sales		/bi/budget-Sales/dashboard	2025-12-01 19:33:43
+1238	1905	5	1	0	0	BI > Budget Sales > Budget Sales Dashboard	预算销售额看板	/bi/budget-Sales/dashboard	2025-12-01 19:33:43
+1238	1906	5	1	0	0	BI > Budget Sales > Budget Sales Detail	预算销售额明细	/bi/budget-Sales/list	2025-12-01 19:33:43
+1238	1921	4	1	0	0	BI > Sales Performance	销售业绩	/bi/sales-performance/list	2025-12-01 19:33:43
+1238	1922	5	1	0	0	BI > Sales Performance > TOP Customer Sales Dashboard	TOP客户销售额看板	/bi/sales-performance/dashboard-top-customers	2025-12-01 19:33:43
+1238	1923	6	1	0	0	BI > Sales Performance > TOP Customer Sales Dashboard > TOP20 Customer Sales Dashboard	TOP20客户销售额看板	/bi/sales-performance/dashboard-top-customers	2025-12-01 19:33:43
+1238	1924	6	1	0	0	BI > Sales Performance > TOP Customer Sales Dashboard > TOP3 Customer Sales Dashboard	TOP3客户销售额看板	/bi/sales-performance/dashboard-top3-customers	2025-12-01 19:33:43
+1238	1925	5	1	0	0	BI > Sales Performance > Sales Performance Achievement Dashboard	销售业绩达成看板	/bi/sales-performance/dashboard-achieved	2025-12-01 19:33:43
+1238	1926	5	1	0	0	BI > Sales Performance > Sales Performance Details	销售业绩明细页面	/bi/sales-performance/list	2025-12-01 19:33:43
+1238	1927	5	1	0	0	BI > Sales Performance > Customer Abnormal Sales	客户异常销售额	/bi/sales-performance/list-customer-abnormal	2025-12-01 19:33:43
+1238	1364	4	1	0	0	BI > Setting		/bi/setting	2024-04-15 06:54:50
+1238	1365	5	1	0	0	BI > Setting > User		/bi/setting/users	2024-04-15 06:55:18
+1503	1503	3	0	0	0	WMS PDA		/wms-pda	2025-03-05 16:21:16
+1503	1504	4	1	0	0	WMS PDA > Inbound		/wms-pda/inbound	2025-03-05 16:21:16
+1503	1507	5	1	0	0	WMS PDA > Inbound > Stow Tag Put Away		/wms-pda/inbound/stow-tag-put-away	2025-03-05 16:21:16
+1503	1508	5	1	0	0	WMS PDA > Inbound > ASN Put Away		/wms-pda/inbound/asn-put-away	2025-03-05 16:21:16
+1503	1512	6	1	0	0	WMS PDA > Inbound > Return Put Away		/wms-pda/inbound/returns/return-put-away	2025-03-05 16:21:16
+1503	1509	5	1	0	0	WMS PDA > Inbound > Go Backs		https://wms.shipsage.com/gobacks/build-cart/shipmentAddBack?pda=1&iframe=1	2025-03-05 16:21:16
+1503	1860	5	1	0	1	WMS PDA > Inbound > Scan		/wms/inbound/list	2025-07-30 17:10:30
+1503	1861	5	1	0	0	WMS PDA > Inbound > Inbound Scan		/wms-pda/inbound/inbound-scan	2025-07-30 17:15:36
+1503	1510	5	1	0	1	WMS PDA > Inbound > Returns		/wms-pda/inbound/returns	2025-03-05 16:21:16
+1503	1511	6	1	1	1	WMS PDA > Inbound > Returns > Return Scan		/wms-pda/inbound/returns/return-scan	2025-03-05 16:21:16
+1503	1505	4	1	0	0	WMS PDA > Outbound		/wms-pda/outbound	2025-03-05 16:21:16
+1503	1513	5	1	0	0	WMS PDA > Outbound > Picking		/wms-pda/outbound/picking	2025-03-05 16:21:16
+1503	1517	6	1	0	0	WMS PDA > Outbound > Picking > Tote		https://wms.shipsage.com/shipping/pick?pda=1&strategy=multi_serial_number&group_id=1&iframe=1	2025-03-05 16:21:16
+1503	1935	6	1	0	0	WMS PDA > Outbound > Picking > Singles		https://wms.shipsage.com/shipping/pick?pda=1&strategy=singles&group_id=1&iframe=1	2026-02-03 15:11:41
+1503	1519	6	1	0	0	WMS PDA > Outbound > Picking > Prepacked		https://wms.shipsage.com/shipping/pick?pda=1&strategy=prepacked&iframe=1	2025-03-05 16:21:16
+1503	1521	6	1	0	0	WMS PDA > Outbound > Picking > Heavy		https://wms.shipsage.com/shipping/pick?pda=1&strategy=heavy&iframe=1	2025-03-05 16:21:16
+1503	1516	6	1	0	0	WMS PDA > Outbound > Picking > Single Serial Number		https://wms.shipsage.com/shipping/pick?pda=1&strategy=single_serial_number&iframe=1	2025-03-05 16:21:16
+1503	1518	6	1	0	0	WMS PDA > Outbound > Picking > Pallet Multi Number		https://wms.shipsage.com/shipping/pick?pda=1&strategy=pallet_multi_serial_number&iframe=1	2025-03-05 16:21:16
+1503	1526	6	1	0	0	WMS PDA > Outbound > Picking > Batch Picking		https://wms.shipsage.com/shipping/pickV2?pda=1&strategy=batch_picking&iframe=1	2025-03-05 16:21:16
+1503	1520	6	1	0	0	WMS PDA > Outbound > Picking > Shrink Wrap		https://wms.shipsage.com/shipping/pick?pda=1&strategy=shrink_wrap&iframe=1	2025-03-05 16:21:16
+1503	1946	6	1	0	0	WMS PDA > Outbound > Picking > Singles Special Pack	Singles Special Pack	https://wms.shipsage.com/shipping/pick?pda=1&strategy=singles&group_id=2&iframe=1	2026-03-17 19:26:21
+1503	1947	6	1	0	0	WMS PDA > Outbound > Picking > Tote Special Pack	Tote Special Pack	https://wms.shipsage.com/shipping/pick?pda=1&strategy=multi_serial_number&group_id=2&iframe=1	2026-03-17 19:28:08
+1503	1950	6	1	0	0	WMS PDA > Outbound > Picking > Singles Gurki	Singles Gurki	https://wms.shipsage.com/shipping/pick?pda=1&strategy=singles&group_id=3&iframe=1	2026-03-23 16:46:01
+1503	1951	6	1	0	0	WMS PDA > Outbound > Picking > Tote Gurki	Tote Gurki	https://wms.shipsage.com/shipping/pick?pda=1&strategy=multi_serial_number&group_id=3&iframe=1	2026-03-23 16:46:01
+1503	1991	6	1	0	0	WMS PDA > Outbound > Picking > Tote POD DTF		https://wms.shipsage.com/shipping/pick?pda=1&strategy=multi_serial_number&group_id=4&iframe=1	2026-04-29 15:02:19
+1503	1994	6	1	0	0	WMS PDA > Outbound > Picking > Tote POD DTG		https://wms.shipsage.com/shipping/pick?pda=1&strategy=multi_serial_number&group_id=5&iframe=1	2026-05-14 16:59:18
+1503	1522	6	1	0	0	WMS PDA > Outbound > Picking > User		https://wms.shipsage.com/shipping/pick?pda=1&strategy=user&iframe=1	2025-03-05 16:21:16
+1503	1525	6	1	0	0	WMS PDA > Outbound > Picking > Picking Slip		https://wms.shipsage.com/shipping/pickV2?pda=1&strategy=picking_slip&iframe=1	2025-03-05 16:21:16
+1503	1523	6	1	0	0	WMS PDA > Outbound > Picking > Transfer		/wms-pda/outbound/picking/transfer	2025-03-05 16:21:16
+1503	1524	6	1	0	0	WMS PDA > Outbound > Picking > VAS		/wms-pda/outbound/picking/vas	2025-03-05 16:21:16
+1503	1514	5	1	0	0	WMS PDA > Outbound > Final Scan		https://wms.shipsage.com/shipping/final-scan?pda=1&iframe=1	2025-03-05 16:21:16
+1503	1515	5	1	0	0	WMS PDA > Outbound > Robot - Drop Off		/wms-pda/outbound/robot-drop-off	2025-03-05 16:21:16
+1503	1823	5	1	0	0	WMS PDA > Outbound > Carrier Pickup Logs	Carrier Pickup Logs	https://wms.shipsage.com/tools/carrier-pickup?iframe=1&pda=1	2025-05-21 16:49:58
+1503	1506	4	1	0	0	WMS PDA > Operation		/wms-pda/operation	2025-03-05 16:21:16
+1503	1527	5	1	0	0	WMS PDA > Operation > Cycle Counts		/wms-pda/operation/cycle-counts	2025-03-05 16:21:16
+1503	1531	6	1	0	0	WMS PDA > Operation > Cycle Counts > Physical Cycle Count		https://wms.shipsage.com/tools/physical-count/view-task-pda?pda=1&iframe=1	2025-03-05 16:21:16
+1503	1936	6	1	0	0	WMS PDA > Operation > Cycle Counts > Location Cycle Count		https://wms.shipsage.com/tools/cycle-count?pda=1&iframe=1	2026-02-06 15:43:30
+1503	1528	5	1	0	0	WMS PDA > Operation > Doors		https://wms.shipsage.com/tools/door/scan?pda=1&iframe=1	2025-03-05 16:21:16
+1503	1529	5	1	0	0	WMS PDA > Operation > Inventory Transfer		/wms-pda/operation/inventory-transfer	2025-03-05 16:21:16
+1503	1535	6	1	0	0	WMS PDA > Operation > Inventory Transfer > Multi Transfer Inventory		https://wms.shipsage.com/tools/inventory-log/multiTransfer?pda=1&doing=transfer&iframe=1	2025-03-05 16:21:16
+1503	1536	6	1	0	0	WMS PDA > Operation > Inventory Transfer > Single Transfer  Inventory		https://wms.shipsage.com/tools/inventory-log/containerLocationTransfer?pda=1&doing=containerlocationtrans&iframe=1	2025-03-05 16:21:16
+1503	2041	6	1	0	0	WMS PDA > Operation > Inventory Transfer > Gaylord Inventory Transfer		https://wms.shipsage.com/tools/inventory-log/returnGaylordTransfer?doing=returngaylordtrans&pda=1&iframe=1	2026-07-29 14:53:07
+1503	1530	5	1	0	0	WMS PDA > Operation > Replenishments		https://wms.shipsage.com/replenishments/start/0?pda=1&iframe=1	2025-03-05 16:21:16
+1503	1824	5	1	0	0	WMS PDA > Operation > Job Codes	Job Codes	/wms-pda/jobcodes	2025-05-21 16:53:31
+1503	1992	5	1	0	0	WMS PDA > Operation > Checklist		/wms-pda/operations/checklist	2026-04-29 15:03:55
+1503	2040	5	1	0	0	WMS PDA > Operation > Slotting Transfer		https://wms.shipsage.com/replenishments/slotting-filter?pda=1&iframe=1	2026-07-29 14:51:40
+1503	1825	4	1	0	0	WMS PDA > Setting	Setting	/wms-pda/settings	2025-05-21 16:54:54
+1503	1826	5	1	0	0	WMS PDA > Setting > Equipments	Equipments	/wms-pda/settings/equipments	2025-05-21 16:56:00
+1503	1827	6	1	0	0	WMS PDA > Setting > Equipments > Equipment Scan	Equipment Scan	https://wms.shipsage.com/equipment/equipmentCheckScan?iframe=1&pda=1	2025-05-21 16:57:12
+1503	1828	6	1	0	0	WMS PDA > Setting > Equipments > Maintenance Scan	Maintenance Scan	https://wms.shipsage.com/equipment/equipmentMaintenanceScan?iframe=1&pda=1	2025-05-21 16:58:11
+1672	1672	3	1	0	0	OE	OE Admin	/oe	2024-05-28 10:31:25
+1672	1675	4	1	0	0	OE > Customer		/oe/customer	2022-09-15 16:33:28
+1672	1694	5	1	0	0	OE > Customer > List		/oe/company/list	2021-09-26 20:33:57
+1672	1674	4	1	0	0	OE > Orders		/oe/order	2022-09-15 16:32:10
+1672	1685	5	1	0	0	OE > Orders > All Orders		/oe/order/list	2021-02-08 15:03:11
+1672	1686	5	1	0	0	OE > Orders > Action Required - Orders		/oe/order/list-action-required-order	2021-02-08 15:03:47
+1672	1687	5	1	0	0	OE > Orders > Action Required - Shipments		/oe/order/list-action-required-shipment	2021-02-08 15:04:13
+1672	1673	4	1	0	0	OE > Inventory		/oe/inventory	2022-09-15 16:31:35
+1672	1682	5	1	0	0	OE > Inventory > SKU		/oe/inventory/sku	2022-09-15 16:35:50
+1672	1683	5	1	0	0	OE > Inventory > Carton		/oe/inventory/carton	2022-09-15 16:36:25
+1672	1684	5	1	0	0	OE > Inventory > Pallet		/oe/inventory/pallet	2024-09-23 11:25:23
+1672	1677	4	1	0	0	OE > Return		/oe/return	2022-09-09 17:29:25
+1672	1688	5	1	0	0	OE > Return > Upload		/oe/return/upload-return	2022-09-09 17:30:04
+1672	1689	5	1	0	0	OE > Return > List		/oe/return/list	2022-09-09 17:30:37
+1672	1680	4	1	0	0	OE > Billing		/oe/billing	2021-02-08 09:17:46
+1672	1695	5	1	0	0	OE > Billing > Balance		/oe/billing/balance	2021-05-19 16:14:46
+1672	1697	5	1	0	0	OE > Billing > Transactions		/oe/billing/fees/normal-fees	2021-09-26 20:24:30
+1672	1696	5	1	0	0	OE > Billing > Billing Statement		/oe/billing/statement	2021-05-19 16:15:20
+1672	1698	5	1	0	0	OE > Billing > Payments		/oe/billing/payment	2022-10-20 06:58:18
+1672	1703	6	1	1	1	OE > Billing > Payments > Normal Fulfillment Fees		/oe/billing/fees/normal-fees	2021-09-26 12:25:02
+1672	1893	5	1	0	0	OE > Billing > Set Customer Quotations	设置客户报价	/oe/billing/quotation/company-quotation/list	2025-11-13 01:12:29
+1672	1717	4	1	0	0	OE > Products		/oe/products	2025-03-19 06:04:22
+1672	1718	5	1	0	0	OE > Products > Product List		/oe/product/list	2025-03-19 06:04:22
+1672	1681	4	1	0	0	OE > Service		/oe/service	2022-09-15 16:32:54
+1672	1691	5	1	0	0	OE > Service > ASN		/oe/asn/list	2024-05-28 11:51:44
+1672	1692	5	1	0	0	OE > Service > VAS		/oe/vas/list	2024-05-28 11:53:23
+1672	1693	5	1	0	0	OE > Service > Transfer		/oe/transfer/list	2024-05-28 11:54:50
+1672	1676	4	1	0	0	OE > Report		/oe/report	2022-09-15 16:34:33
+1672	1700	5	1	0	0	OE > Report > On-Time Shipping		/oe/report/on-time-shipping-new	2022-12-30 08:32:35
+1672	1701	5	1	0	0	OE > Report > On-Time Delivery		/oe/report/on-time-delivery	2024-07-24 08:58:02
+1672	1678	4	1	0	0	OE > Notification		/oe/notification	2023-02-15 15:58:27
+1672	1702	5	1	0	0	OE > Notification > Message		/oe/notification/message/list	2023-02-15 16:00:36
+1672	1679	4	1	0	0	OE > Support		/oe/support	2023-02-15 15:59:26
+1672	1699	5	1	0	0	OE > Support > All Tickets		/oe/support/ticket/list	2023-02-15 16:01:43
+1948	1948	3	1	0	0	LAB	实验室	/lab	2026-03-23 01:41:46
+1948	1955	4	1	0	0	LAB > Search	搜索	https://lab.shipsage.com/?iframe=1	2026-03-24 01:54:52
+1948	1949	4	1	0	1	LAB > Tracking Lookup	Tracking Lookup	https://lab.shipsage.com/tracking-lookup?iframe=1	2026-03-23 01:43:31
+1948	1954	4	1	0	1	LAB > Carrier Reconciliation	Carrier Reconciliation	https://lab.shipsage.com/carrier-reconciliation?iframe=1	2026-03-23 18:17:42
+1948	1956	4	1	0	1	LAB > Order	订单	/lab/order	2026-03-24 01:59:30
+1948	1957	4	1	0	0	LAB > Shipment	包裹	/lab/shipment	2026-03-24 02:01:42
+1948	1959	5	1	0	0	LAB > Shipment > Shipments Lookup	包裹信息查看	https://lab.shipsage.com/tracking-lookup?iframe=1	2026-03-24 02:11:24
+1948	1961	4	1	0	1	LAB > Product	产品	/lab/product	2026-03-24 03:07:49
+1948	1962	4	1	0	1	LAB > Inventory	库存	/lab/inventory	2026-03-24 03:08:30
+1948	1963	4	1	0	1	LAB > ASN	ASN	/lab/asn	2026-03-24 03:10:26
+1948	1964	4	1	0	1	LAB > VAS	VAS	/lab/vas	2026-03-24 03:10:58
+1948	1965	4	1	0	1	LAB > Transfer	转运	/lab/transfer	2026-03-24 03:11:32
+1948	1966	4	1	0	1	LAB > Return	Return	/lab/return	2026-03-24 03:12:18
+1948	1958	4	1	0	0	LAB > Billing	账单	/lab/billing	2026-03-24 02:08:25
+1948	1960	5	1	0	0	LAB > Billing > Carrier Reconciliation	物流商对账渠道统计	https://lab.shipsage.com/carrier-reconciliation?iframe=1	2026-03-24 02:12:59
+1948	1952	4	1	0	0	LAB > Finance	财务	/lab/finance	2026-03-23 18:14:55
+1948	1953	5	1	0	0	LAB > Finance > Financial Summary	Financial Summary	https://lab.shipsage.com/financial-summary?iframe=1	2026-03-23 18:16:13
+2017	2017	3	1	0	0	VDM	供应商管理	/vdm	2026-06-15 23:57:44
+2017	2018	4	1	0	0	VDM > Vendors	供应商管理	/vdm/vendors/list	2026-06-15 23:57:44
+2017	2019	4	1	0	0	VDM > Catalog	供应商产品目录	/vdm/catalog/list	2026-06-15 23:57:44
+2017	2020	4	1	0	0	VDM > Orders	订单管理	/vdm/orders/list	2026-06-15 23:57:44
+2017	2021	4	1	0	0	VDM > Push Logs	推送日志	/vdm/push-logs/list	2026-06-15 23:57:44
+2051	2051	3	1	0	0	SCM	供应链管理	/scm	2026-08-10 22:40:21
+2051	2052	4	1	0	0	SCM > Overview	首页概览	/scm/overview	2026-08-10 22:40:22
+2051	2053	4	1	0	0	SCM > Vendor	供应商	/scm/vendor/list	2026-08-10 22:40:22
+2051	2054	4	1	0	0	SCM > Product	产品	/scm/product/list	2026-08-10 22:40:22
+2051	2055	4	1	0	0	SCM > Purchase Order	采购单	/scm/purchase-order/list	2026-08-10 22:40:22
+2051	2056	4	1	0	0	SCM > ASN	ASN	/scm/asn/list	2026-08-10 22:40:22
+2051	2057	4	1	0	0	SCM > Inventory	库存管理	/scm/inventory/list	2026-08-10 22:40:22
+2051	2058	4	1	0	0	SCM > Pipeline	补货管道	/scm/pipeline/list	2026-08-10 22:40:22

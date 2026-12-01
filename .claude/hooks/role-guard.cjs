@@ -2,40 +2,58 @@
 // 用法：node d:/code/.claude/hooks/role-guard.cjs <tester|fact-checker>
 //
 // 文件归属见 Dennis_PM/.agent/workflows/5-review-team.md 第 1 节。
-// - Write / Edit 工具：按路径严格判断，不在允许范围内就拒绝。
-// - Bash：只能识别常见的写文件写法（重定向、rm/mv/cp/tee/sed -i、内联代码里的写文件调用），
-//   识别不了的变形拦不住。所以对 Bash 这是"尽力拦"，不是技术上的"不能写"。
+//
+// 本次需求的范围：负责人在派活前写 d:/code/tmp/role-scope.json，例如
+//   { "requirement": "2026-12-01-xxx",
+//     "dirs": ["d:/code/Dennis_PM/drafts/2026-12-01-xxx", "d:/code/Dennis_PM/prds/2026-12-01-xxx"] }
+// 测试只能写这些目录里属于自己的文件。没有这个文件时，测试不能写任何需求目录（宁可拦住，也不猜是哪个需求）。
+//
+// 能拦到什么程度：
+// - Write / Edit 工具：按路径严格判断。
+// - Bash：识别重定向、cp / mv / rm / tee / sed -i 等常见写法，并区分它们各自改的是哪个文件；
+//   识别不了的变形拦不住。所以对 Bash 是"尽力拦"，不是技术上的"不能写"。
 //
 // 自测：node d:/code/.claude/hooks/role-guard.test.cjs
 
+const fs = require('fs');
 const { norm, resolveFrom, baseName, splitSegments, tokenize, stripPrefix, substitutions, redirectTargets } = require('./shell-parse.cjs');
 
-const REQ = /^d:\/code\/dennis_pm\/(drafts|prds)\/[^/]+\//;   // 某个需求的文件夹
-const SCRATCH = /^(d:\/code\/tmp\/|d:\/code\/\.dbprobe\/q\/|\/tmp\/|[a-z]:\/users\/[^/]+\/appdata\/local\/temp\/)/;
+const SCOPE_FILE = 'd:/code/tmp/role-scope.json';
+const SCRATCH = /^(d:\/code\/tmp|d:\/code\/\.dbprobe\/q|\/tmp|[a-z]:\/users\/[^/]+\/appdata\/local\/temp)(\/|$)/;   // 目录本身也算（mkdir 会用到）
+const isScratch = p => SCRATCH.test(p) && p !== SCOPE_FILE;   // 范围文件本身不许角色改
 
-// 被检查的交付物：测试和核查员都不能改
-const PROTECTED = /(-prd[^/]*\.md$|architecture[^/]*\.md$|decision-brief[^/]*\.md$|delivery[^/]*\.md$|-rdd[^/]*\.md$|issue-log\.md$|\/demo\/|review-standards\.md$|\/\.agent\/|\/templates\/)/;
+// 测试名下的文件（相对需求目录）：验收场景、自己的问题文件、测试产物目录
+const TESTER_OWN = /^(test-scenarios[^/]*\.md|issues-tester[^/]*\.md|(demo-check|test-evidence|tests)(\/.*)?)$/;
 
-const ROLES = {
-  // 测试：验收场景、自己的问题与复验结果、测试脚本和截图
-  tester: p => SCRATCH.test(p) || (REQ.test(p) && !PROTECTED.test(p.replace(/\/demo-check\//g, '/_dc_/')) &&
-    (/\/test-scenarios[^/]*\.md$/.test(p) || /\/issues-tester[^/]*\.md$/.test(p) || /\/(demo-check|test-evidence|tests)\//.test(p))),
-  // 核查员：只返回报告，不写业务产物；只允许往临时目录写要执行的 SQL 文件
-  'fact-checker': p => SCRATCH.test(p),
-};
+function loadScope() {
+  try { return (JSON.parse(fs.readFileSync(SCOPE_FILE, 'utf8')).dirs || []).map(d => norm(d).replace(/\/+$/, '')); } catch (e) { return []; }
+}
+
+// 这个角色能不能写这个路径（路径已规范化成小写正斜杠）
+function allowed(role, p, scope) {
+  if (isScratch(p)) return true;
+  if (role === 'tester') {
+    for (const d of scope) if (p.startsWith(d + '/') && TESTER_OWN.test(p.slice(d.length + 1))) return true;
+  }
+  return false;   // 核查员：除临时目录外一律不写
+}
+
 const WHO = { tester: '测试', 'fact-checker': '核查员' };
-const ALLOWED = {
-  tester: '测试只能写：验收场景 test-scenarios*.md、自己的问题文件 issues-tester*.md、demo-check / test-evidence / tests 目录下的测试产物，以及临时目录',
-  'fact-checker': '核查员不写业务产物，只把结论写在返回的报告里；要执行的 SQL 文件可以放 d:/code/.dbprobe/q/ 或 d:/code/tmp/',
-};
+function hint(role, scope) {
+  if (role === 'fact-checker') return '核查员不写业务文件，只把结论写在返回的报告里；要执行的 SQL 文件可以放 d:/code/.dbprobe/q/ 或 d:/code/tmp/';
+  if (!scope.length) return '负责人还没有声明本次需求的目录（d:/code/tmp/role-scope.json 不存在或为空），所以现在不能写任何需求文件。请在报告里说明，由负责人补上后再继续';
+  return `测试只能写本次需求目录（${scope.join('、')}）下的 test-scenarios*.md、issues-tester*.md，以及 demo-check / test-evidence / tests 目录，另加临时目录`;
+}
 
-const WRITE_CMDS = new Set(['rm', 'mv', 'cp', 'tee', 'touch', 'mkdir', 'rmdir', 'truncate', 'dd', 'ln', 'chmod', 'install', 'rsync', 'del', 'copy', 'move', 'ren', 'out-file', 'set-content', 'add-content', 'remove-item', 'move-item', 'copy-item', 'new-item']);
+// 各命令改的是哪些参数：all = 所有路径参数；last = 只有最后一个（复制的目标）
+const WRITE_ALL = new Set(['rm', 'rmdir', 'del', 'remove-item', 'mv', 'move', 'ren', 'rename', 'move-item', 'touch', 'mkdir', 'truncate', 'chmod', 'chown', 'tee', 'out-file', 'set-content', 'add-content', 'new-item', 'clear-content']);
+const WRITE_LAST = new Set(['cp', 'copy', 'copy-item', 'install', 'rsync', 'ln', 'scp']);
 const INTERP = /^(node|nodejs|deno|bun|python[0-9.]*|py|php|ruby|perl|powershell|pwsh)$/;
 const CODE_WRITES = /writefile|appendfile|createwritestream|unlink|rmsync|renamesync|copyfile|open\s*\([^)]*,\s*['"][wax+]|write_text|write_bytes|shutil\.|os\.(remove|rename|unlink|replace)|file_put_contents|out-file|set-content|add-content/i;
 const GIT_WRITE = /^(commit|push|pull|merge|rebase|reset|cherry-pick|revert|add|rm|mv|am|apply|restore|clean|checkout|switch|stash)$/;
 
+// 返回这条命令里识别出的写入目标。说不清目标的写操作记成 '?'（内联代码写文件记 '?inline'，git 写操作记 '?git'）
 function bashWrites(cmd, cwd, depth = 0) {
-  // 返回这条命令里识别出的"写入目标"列表；识别出写操作但说不清目标时放入 '?'
   const targets = [];
   if (depth > 3) return targets;
   let dir = resolveFrom('.', cwd || '.');
@@ -47,10 +65,15 @@ function bashWrites(cmd, cwd, depth = 0) {
     const b = baseName(t[0]);
     if (b === 'cd' || b === 'pushd') { if (t[1]) dir = resolveFrom(dir, t[1]); continue; }
     for (const r of redirectTargets(raw)) targets.push(norm(resolveFrom(dir, r)));
-    const args = t.slice(1).filter(a => !/^\d*[<>]/.test(a));
+    // 去掉重定向符号和它后面的文件，剩下的才是命令自己的参数
+    const args = [];
+    for (let i = 1; i < t.length; i++) { if (/^\d*[<>&]/.test(t[i])) { i++; continue; } args.push(t[i]); }
     const paths = args.filter(a => !a.startsWith('-')).map(a => norm(resolveFrom(dir, a)));
-    if (WRITE_CMDS.has(b)) { paths.length ? targets.push(...paths) : targets.push('?'); continue; }
-    if ((b === 'sed' || b === 'perl') && args.some(a => /^-[a-z]*i/.test(a))) { paths.length ? targets.push(...paths.slice(-1)) : targets.push('?'); continue; }
+
+    if (WRITE_ALL.has(b)) { paths.length ? targets.push(...paths) : targets.push('?'); continue; }
+    if (WRITE_LAST.has(b)) { paths.length >= 2 ? targets.push(paths[paths.length - 1]) : targets.push('?'); continue; }   // 源文件只是被读
+    if (b === 'dd') { const of = args.find(a => /^of=/.test(a)); of ? targets.push(norm(resolveFrom(dir, of.slice(3)))) : 0; continue; }
+    if ((b === 'sed' || b === 'perl') && args.some(a => /^-[a-z]*i/.test(a))) { paths.length ? targets.push(paths[paths.length - 1]) : targets.push('?'); continue; }
     if (b === 'git' && args.some(a => GIT_WRITE.test(a))) { targets.push('?git'); continue; }
     if (/^(bash|sh|zsh|dash)$/.test(b)) {
       const i = t.findIndex(a => /^-[a-z]*c$/.test(a));
@@ -63,25 +86,26 @@ function bashWrites(cmd, cwd, depth = 0) {
   return targets;
 }
 
-function decide(role, toolName, toolInput, cwd) {
-  const ok = ROLES[role];
-  if (!ok) return null;
+function decide(role, toolName, toolInput, cwd, scope = loadScope()) {
+  if (!WHO[role]) return null;
+  const deny = what => ['deny', `${WHO[role]}角色不能改这个：${what}。${hint(role, scope)}。发现问题请写进自己的问题文件或报告，由负责人派给对应角色修改。`];
+
   if (/^(Write|Edit|NotebookEdit|MultiEdit)$/.test(toolName)) {
     const p = norm(resolveFrom(cwd || '.', toolInput.file_path || toolInput.notebook_path || ''));
-    return ok(p) ? null : ['deny', `${WHO[role]}角色不能写这个文件：${p}。${ALLOWED[role]}。发现问题请写进自己的问题文件或报告，由负责人派给对应角色修改。`];
+    return allowed(role, p, scope) ? null : deny(p);
   }
   if (/^(Bash|Shell)$/.test(toolName)) {
-    const bad = bashWrites(String(toolInput.command || ''), cwd).filter(p => {
-      if (p === '?git') return true;
-      if (p === '?' || p === '?inline') return role === 'fact-checker';            // 核查员：说不清目标的写操作一律不放
-      return !ok(p) && (role === 'fact-checker' || PROTECTED.test(p.replace(/\/demo-check\//g, '/_dc_/')));  // 测试：只拦对被检查交付物的写入
-    });
-    // 测试在内联代码里写文件：命令文本里出现被检查的交付物名字才拦
-    if (role === 'tester' && /writefile|appendfile|open\s*\(|write_text|shutil|out-file|set-content/i.test(toolInput.command || '') &&
-        /-prd[^/\s'"]*\.md|architecture[^/\s'"]*\.md|decision-brief|issue-log\.md|review-standards\.md/i.test(toolInput.command || '')) bad.push('?inline');
-    if (bad.length) {
-      const what = bad[0].startsWith('?') ? (bad[0] === '?git' ? 'git 写操作' : '写文件操作') : bad[0];
-      return ['deny', `${WHO[role]}角色不能通过命令改这个：${what}。${ALLOWED[role]}。`];
+    const cmd = String(toolInput.command || '');
+    for (const p of bashWrites(cmd, cwd)) {
+      if (p === '?git') return deny('git 写操作');
+      if (p === '?') return deny('没有写明目标的写文件操作');
+      if (p === '?inline') {
+        // 内联代码里写文件看不出目标。核查员一律不放；测试只在命令里出现范围外的需求文件或规则文件名时拦
+        if (role === 'fact-checker') return deny('内联代码里的写文件操作');
+        if (/-prd[^/\s'"]*\.md|architecture[^/\s'"]*\.md|decision-brief|issue-log\.md|review-standards\.md|agents?\.md|\/demo\/[^\s'"]*\.(html|js|css)/i.test(cmd)) return deny('内联代码里对被检查文件的写入');
+        continue;
+      }
+      if (!allowed(role, p, scope)) return deny(p);
     }
   }
   return null;

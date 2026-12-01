@@ -1,349 +1,498 @@
-# 仓盛海外仓 - 系统功能清单
-
-## 一、海外仓订单管理系统(OMS)
-
-### 1.1 状态板
-+ **总览**
-+ **SFP**
-+ **销售**
-+ **入库**
-+ **库内**
-+ **出库**
-+ **尾程**
-
-### 1.2 订单管理
-+ **订单**(一件代发订单/Y2订单)
-+ **待处理订单**
-+ **待处理包裹**
-+ **拦截单**
-
-### 1.3 产品管理
-+ **产品列表**
-
-### 1.4 库存
-+ **产品库存**(库存/库存日志/库龄/批次库存)
-+ **箱子库存**(库存/库存日志/库龄)
-+ **组套件**(库存/库存日志/库龄)
-
-### 1.5 发货计划
-+ **发货计划列表**
-+ **创建发货计划**
-
-### 1.6 增值服务
-+ **增值服务列表**
-+ **创建增值服务**
-
-### 1.7 转运计划
-+ **转运计划列表**
-+ **创建转运计划**
-
-### 1.8 报表
-+ **合并转运**
-+ **进销存**
-
-### 1.9 退货
-+ **退货预录入**
-+ **退货单列表**
-+ **退货认领**
-+ **退货面单**
-
-### 1.10 计费
-+ **每日交易**
-+ **费用**(仓租/处理费/运费/入库费/退货费/包材费用/杂费)
-+ **账单**
-+ **付款**
-+ **报价协议**
-+ **付款方式**
-
-### 1.11 通知中心
-+ **站内消息**
-+ **订阅中心**
-
-### 1.12 支持中心
-+ **工单列表**
-+ **运输渠道索赔**
-
-### 1.13 设置
-+ **用户管理**
-+ **角色管理**
-+ **客户管理**
-+ **店铺信息维护**
-+ **店铺SFP管理**
-+ **SFP Listing管理**
-+ **类目管理**
-+ **配置**(单位设置/订单设置/发货设置)
-+ **承运商预约**
-
-### 1.14 工具
-+ **费用试算**
-+ **分仓计算**
-
----
-
-## 二、海外仓后台管理中心(ADMIN)
-
-### 1.1 状态板
-+ **总览**
-+ **SFP**
-+ **KPI逾期**
-+ **销售**
-+ **入库**
-+ **库内**
-+ **出库**
-+ **尾程**
-
-### 1.2 4PL
-+ **仓储供应商**
-+ **每日交易**
-+ **账单助手**
-+ **明细**
-+ **账单**
-+ **付款**
-
-### 1.3 库存
-+ **产品库存**(库存/库存日志/库龄/批次库存)
-+ **箱子库存**(库存/库存日志/库龄)
-+ **组套件**(库存/库存日志/库龄)
-+ **包材**
-+ **重新测量**
-+ **预警**
-
-### 1.4 订单管理
-+ **订单**(一件代发订单)
-+ **待处理订单**
-+ **待处理包裹**
-
-### 1.5 退货
-+ **退货预录入**
-+ **退货单列表**
-+ **认领审批**
-
-### 1.6 服务
-+ **概览**
-+ **发货计划**
-+ **入库列表**
-+ **增值服务**
-+ **转运计划**
-+ **LTL Booking**
-+ **预约**(列表/日历/仓库可用性)
-+ **登记**
-+ **操作清单**
-+ **呼叫中心日志**
-
-### 1.7 客户
-+ **客户列表**(设置客户信息)
-+ **邀请注册**
-+ **客户费用调整**
-
-### 1.8 财务
-+ **收入**
-+ **Payroll**(Timesheets)
-+ **物流商账单**(上传/列表)
-+ **报价**(此模块需要删除)
-+ **账单**
-+ **客户储位使用报表**
-+ **付款**
-+ **Employee check in**
-+ **审批**(库存调整/盘点调整)
-
-### 1.9 计费
-+ **报价配置**(设置客户报价/定制报价列表)
-+ **物流管理**(渠道/物流产品/分区/费用编码/偏远地址邮编)
-
-### 1.10 报表
-+ **转运计划列表**
-+ **创建转运计划**
-
-### 1.11 通知
-+ **站内消息**
-
-### 1.2 退货
-+ **退货预录入**
-+ **退货单列表**
-+ **退货认领**
-+ **退货面单**
-
-### 1.13 计费
-+ **每日交易**
-+ **费用**(仓租/处理费/运费/入库费/退货费/包材费用/杂费)
-+ **账单**
-+ **付款**
-+ **报价协议**
-+ **付款方式**
-
-### 1.14 通知中心
-+ **站内1消息**
-+ **订阅中心**
-
-### 1.15 支持
-+ **概览**
-+ **工单列表**
-+ **报告**
-+ **呼叫中心**
-+ **运输渠道索赔**(索赔列表/上传支票/支票列表/索赔率)
-
-### 1.16 设置
-+ **用户管理**
-+ **角色管理**
-+ **用户组**
-+ **规则**
-+ **仓库**(仓库列表/工作日/仓租配置/存储类型/人工费/关闭日/机器人配置)
-+ **DWS**
-+ **成本调整**
-
-### 1.17 工具
-+ **费用试算**
-
----
-
-## 三、海外仓仓库管理系统(WMS)
-
-### 1.1 状态板
-+ **记分卡**
-+ **预测**
-+ **清单**
-+ **SFP**
-+ **KPI逾期**
-
-### 1.2 Time Clock
-
-### 1.3 Job Types
-+ **ShipSage**
-+ **ShipBob**
-
-### 1.4 月台预约
-+ **日历**
-+ **列表**
-+ **仓库可用性**
-
-### 1.5 4PL
-+ **账单**
-+ **付款**
-+ **明细**(仓租/处理费/入库费/退货费/杂费)
-
-### 1.5 司机登记
-+ **司机登记列表**
-
-### 1.6 包裹管理
-+ **包裹列表**
-
-### 1.7 入库
-+ **待扫描**
-+ **扫描**
-+ **扫描列表**
-+ **发货计划**
-+ **使用标签上架**
-+ **返回待上架**
-+ **退货**
-+ **VDP**
-
-### 1.8 库内工单
-+ **增值服务**
-+ **转运计划**
-+ **合并转运**
-+ **品控任务**
-+ **组装计划**
-
-### 1.9 出库
-+ **拣货**
-+ **打包**
-+ **最终扫描**
-+ **Wayfair订单**
-+ **批次**(报表/产品列表/验证)
-+ **承运人提货日志**
-+ **清单**
-+ **机器人**(预包装标签打印/投放点)
-+ **拦截**
-
-### 1.10 库存
-+ **库容利用率**
-+ **产品库存**
-+ **重新测量**
-+ **箱子库存**
-+ **托盘库存**
-+ **包材类型**
-+ **库存日志**
-+ **清仓库存**
-+ **库存转移**
-+ **出口库存**
-+ **补充**
-+ **库位SKU检测**
-
-### 1.11 盘点
-+ **实物盘点任务**
-+ **盘点**(产品盘点/产品盘点请求/ASN盘点/库位盘点/所有)
-+ **季度盘点**
-+ **产品盘点请求分组**
-
-### 1.12 配置中心
-+ **拣货分配**
-+ **库位**
-+ **虚拟库位**
-+ **区域**
-
-### 1.13 报表管理
-+ **拣货分配**
-+ **库位**
-+ **虚拟库位**
-+ **区域**
-
-### 1.14 操作
-+ **拣货分配**
-+ **库位**
-+ **虚拟库位**
-+ **区域**
-
-### 1.15 标签
-+ **生成标签**
-+ **标签列表**
-
-### 1.16 开发文档
-+ **管理**
-+ **主题**
-
-### 1.17 设置
-+ **用户管理**
-+ **类别**
-+ **仓库**
-+ **打印机**
-+ **仓库门**
-+ **Webhooks**
-+ **设备**
-
-### 1.18 支持中心
-+ **工单列表**
-+ **报告**
-
----
-
-## 四、海外仓OE后台管理中心(OE ADMIN)---待补充
-
-### 1.1 客户
-+ **列表**
-
-### 1.2 订单管理
-+ **订单**
-+ **待处理订单**
-+ **待处理包裹**
-
----
-
-## 五、海外仓商业智能系统(BI)
-
-### 1.1 毛利率
-+ **看板**
-+ **明细**
-+ **数据来源处理进度**
-
-### 1.2 预算销售额
-+ **看板**
-+ **明细**
-
-### 1.3 销售业绩
-+ **TOP客户销售额看板**
-+ **销售业绩达成看板**
-+ **销售业绩明细页面**
-+ **客户异常销售额**
-
-### 1.4 设置
-+ **用户**
+# ShipSage 系统功能菜单清单
+
+> 本文件由 `tools/req-index/build-menu-list.cjs` 按菜单表生成，数据日期 2026-11-30。不要手改，要更新就重新导出再生成。
+>
+> - 只列启用中的菜单（自己和上级都没停用、没删除）。**菜单存在不等于每个客户都看得到**，那取决于角色授权。
+> - 用途：判断一个需求是新功能，还是现有功能的优化。名字对不上时，到 `app.gaatu.com/client/ShipSage/pages/` 下找对应页面。
+> - 标 **新** 的是 2026-03-17 之后创建的菜单。
+> - **4PL Lite 没有菜单入口**，只有一张"客户 × 仓"名单表。ADMIN 和 WMS 里的"4PL"是 2023 年的合作仓链路，不是 4PL Lite。
+> - **POD 的上架在 PrintSage**（独立站点，不在这张菜单表里）。OMS 的 POD 菜单是指向 PrintSage 的外链。
+
+## OMS（直客自助）
+
+- **Dashboard**
+- **Orders**
+  - All Orders
+  - Action Required - Orders
+  - Action Required - Shipments
+  - Interception Order（拦截单）
+- **SFP** **新**
+  - Getting Started（入门指引） **新**
+  - Dashboard（看板） **新**
+  - Warehouse（仓库） **新**
+  - Shipping Template（运输模版） **新**
+  - Seller（店铺） **新**
+  - ASIN **新**
+  - Configuration（配置） **新**
+- **POD** **新**
+- **Products**
+  - Product List
+  - Safety Stock（安全库存） **新**
+- **Inventory**
+  - SKU
+  - Carton
+  - Pallet
+- **ASN**
+- **VAS**
+- **Transfer**
+- **Report**
+  - Consolidated Shipment
+  - Inventory（进销存）
+- **Return**
+  - Upload
+  - List
+  - Lost & Found
+  - Shipping Label
+- **Billing**（计费）
+  - Balance
+  - Transactions
+  - Billing Statement
+  - Payments（付款） **新**
+  - Payments › Payment List（付款列表） **新**
+  - Payments › Invoice Info（开票信息） **新**
+  - Payments › My Invoices（我的发票） **新**
+  - Pricing Model
+  - Payment Method
+  - My Contract（我的合同） **新**
+- **Notification**
+  - Message
+  - Subscription
+- **Support**
+  - All Tickets
+  - Task（任务中心） **新**
+  - Shipping Claim
+- **Settings**
+  - Users
+  - Roles
+  - Clients
+  - Marketplace Configurations
+  - Seller Store SFP Management
+  - SFP Listing Management
+  - Category Management
+  - Configurations
+  - Carrier Appointments
+  - Non prime buy shipping config（非prime亚马逊订单buying shipping 配置） **新**
+- **Tools**（工具）
+  - Pricing Tool（费用试算）
+  - Distribution Calculation
+
+## ADMIN（内部运营）
+
+- **Dashboard**
+- **4PL**
+  - Warehouse Provider
+  - Billing Daily Activity
+  - Billing Assistance
+  - Detail
+  - Invoice
+  - Payment
+- **Inventory**
+  - SKU
+  - Carton
+  - Pallet
+  - Packing Material
+  - Remeasure Tasks
+  - Alert
+- **Orders**
+  - All Orders
+  - Action Required - Orders
+  - Action Required - Shipments
+  - Sync Order Fail（订单同步失败） **新**
+- **Return**
+  - Upload
+  - List
+- **POD** **新**
+  - Overview（全局概览） **新**
+  - Dictionaries（基础字典） **新**
+  - Dictionaries › Size Values（规格值） **新**
+  - Dictionaries › Size Dimensions（测量维度） **新**
+  - Dictionaries › Print Faces（印刷面） **新**
+  - Dictionaries › Print Methods（印刷方式） **新**
+  - Dictionaries › Attributes（公共属性） **新**
+  - Product Types（品类） **新**
+  - Base Templates（底板） **新**
+  - Style Check（款式检查） **新**
+  - Blanks（空白品） **新**
+  - Display Categories（展示分类） **新**
+  - Quotation（报价） **新**
+- **Service**
+  - Overview
+  - ASN
+  - Inbound List（入库列表）
+  - VAS
+  - Transfer
+  - LTL Booking
+  - Appointment
+  - Appointment › List
+  - Appointment › Calendar
+  - Appointment › Warehouse Availability
+  - Driver Check In
+  - Operation Checklist
+  - Call Center Log
+- **Customer**
+  - List
+  - Contract Management（合同管理） **新**
+- **Finance**
+  - Revenue
+  - Payroll
+  - Payroll › Timesheets
+  - Logistics Invoice
+  - Logistics Invoice › Upload
+  - Logistics Invoice › List
+  - Pricing
+  - Invoice（账单）
+  - Company Location Usage Report
+  - Freeze Whitelist（冻结白名单） **新**
+  - Payment
+  - Employee Clock In
+- **Billing**（计费）
+  - Quotation Configuration（报价配置）
+  - Quotation Configuration › Set Customer Quotations（设置客户报价）
+  - Quotation Configuration › Customized Quotations（定制报价列表）
+  - Logistics Management（物流管理）
+  - Logistics Management › Carrier（渠道）
+  - Logistics Management › Service Group（物流产品）
+  - Logistics Management › Zone Chart（分区）
+  - Logistics Management › Fee Code（费用编码）
+  - Logistics Management › DAS（偏远地址邮编）
+  - Logistics Management › Carrier Balance（渠道余额） **新**
+- **Approval**（审批） **新**
+  - List（列表） **新**
+  - Template（审批流配置） **新**
+  - Assignee（审批委托） **新**
+- **Report**
+  - Activity Report
+  - On-Time Shipping
+  - On-Time Delivery
+  - Order Timeline Detail
+  - Carrier Pickup All Report
+  - KPI Summary
+  - Pick Pack Issue List
+  - Pick Pack Metrics
+  - Issue List
+  - Issue Metrics
+  - WMS Scorecards
+  - Warehouse Weekly Report
+  - ASN List
+  - Voided Order List
+  - AR Aging
+  - Manager Peformance Report（业务绩效报表）
+  - Consolidated Shipment
+  - Daily Inventory Volume
+  - Billing audit ASN（待审核的发货计划）
+  - Billing audit Transfer（待审核的转运计划）
+  - Billing audit VAS（待审核的增值服务）
+  - Ticket Report **新**
+  - Manually adjust by fee type（费用项人工调账数据）
+  - ASN Billing Report（ASN收费报表）
+  - ASN Detail（ASN 明细）
+- **Notification**
+  - Message
+- **Support**
+  - Overview
+  - Tickets & Issues（工单与问题）
+  - Report
+  - Call Center
+  - Shipping Claim
+  - Shipping Claim › List
+  - Shipping Claim › Upload & Input Check
+  - Shipping Claim › Check List
+  - Shipping Claim › Claim Rate（索赔率）
+  - Task Center（任务中心） **新**
+- **Setting**
+  - Menu **新**
+  - User
+  - Role
+  - User Group
+  - Configuration
+  - Cost
+  - Warehouse
+  - Warehouse › Warehouse
+  - Warehouse › Operating Day
+  - Warehouse › Warehouse Rent
+  - Warehouse › Storage Type
+  - Warehouse › Labor Cost
+  - Warehouse › Close Day
+  - Warehouse › Robot Config
+  - DWS
+- **Tools**
+  - Receiving
+  - Upload tools（上传图片工具）
+  - Work Order Plan
+  - Value Added Service
+  - Order
+  - WMS Exclusions
+  - WMS Exclusions › Scorecard Exclusion
+  - WMS Exclusions › List
+  - Forecast Promotion
+  - Pricing Tool（费用试算）
+  - Label Queue（面单队列） **新**
+
+## OE（OEM 合作方门户）
+
+- **Customer**
+  - List
+- **Orders**
+  - All Orders
+  - Action Required - Orders
+  - Action Required - Shipments
+- **Inventory**
+  - SKU
+  - Carton
+  - Pallet
+- **Return**
+  - Upload
+  - List
+- **Billing**
+  - Balance
+  - Transactions
+  - Billing Statement
+  - Payments
+  - Set Customer Quotations（设置客户报价）
+- **Products**
+  - Product List
+- **Service**
+  - ASN
+  - VAS
+  - Transfer
+- **Report**
+  - On-Time Shipping
+  - On-Time Delivery
+- **Notification**
+  - Message
+- **Support**
+  - All Tickets
+
+## WMS（仓库作业）
+
+- **Dashboard - OLD**
+- **Time Clock**
+- **ShipBob Job**
+- **Labor Management** **新**
+  - Log Job **新**
+  - Working Hours **新**
+  - Shift & Assignment **新**
+  - Schedule **新**
+  - New Job **新**
+  - Labor Kanban **新**
+- **Dashboard**
+- **Dock Appointments**
+  - Calendar
+  - List
+  - Warehouse Availability
+- **4PL**
+  - Invoice
+  - Payment
+  - Detail
+- **Driver Check-in**
+- **Shipments**
+- **Inbound**
+  - Pending Scan（待扫描）
+  - Scan（扫描）
+  - List（扫描列表）
+  - ASN
+  - Stow Tag Put Away
+  - Go Backs
+  - Go Backs › Go Back Runs
+  - Go Backs › Incomplete Shipment
+  - Return
+  - Return › Verify
+  - Return › List
+  - Return › Put Away
+  - VDP
+- **Work Orders**
+  - VAS
+  - Transfer
+  - Consolidated Shipment
+  - QA Tasks
+  - Assembly Plans
+- **Outbound**
+  - Picking
+  - Packing
+  - Final Scan
+  - Batch
+  - Batch › Report
+  - Batch › List
+  - Batch › Verify
+  - Wayfair Orders
+  - POD **新**
+  - POD › POD Pick Run **新**
+  - POD › Sort **新**
+  - POD › Print **新**
+  - Carrier Pickup Logs
+  - Manifests
+  - Robot
+  - Robot › Prepacked Print Label
+  - Robot › Drop Off
+  - Interception（拦截）
+- **Inventory**
+  - Warehouse Capacity
+  - Remeasure Tasks
+  - Products
+  - Cartons
+  - Pallets
+  - Gaylord **新**
+  - Packing Material
+  - Inventory Log
+  - Clearance Inventory
+  - Inventory Transfer
+  - Inventory Export
+  - Replenishments
+  - Location SKU Check（库位 SKU 检测）
+- **Cycle Count**
+  - Physical Count
+  - Cycle Counts
+  - Quarterly Cycle Counts
+  - Request PCC
+- **Configuration**
+  - Pick Assignments
+  - Locations
+  - Virtual Locations
+  - Areas
+- **Operation**
+  - Labor Staffing
+  - CPO
+  - CPO › CPO Report
+  - CPO › CPO Detail
+  - CPO › Time Clocks Detail
+  - Daily Shipment Report
+  - KPI Summary
+  - Time Clock History
+  - Timesheet Approval
+  - Job Type History
+  - User Activity Log
+- **Reports**
+  - Pick Runs
+  - Picks
+  - Packs
+  - Relabels
+  - Return Put Away
+  - Cycle Count Report
+  - Cycle Count Report › PCC Report
+  - Cycle Count Report › Cycle Counts By Users
+  - Productivity
+  - Productivity › Productivity Report
+  - Productivity › Activity Report
+  - Productivity › Packing Productivity
+  - Productivity › Picking Productivity
+  - Productivity › Daily Productivity
+  - Productivity › QA Productivity
+  - Scorecard Report
+  - Gaylord Progress
+  - Hot Products
+  - Heatmap **新**
+  - Inventory Aging
+  - Defectives Report
+- **Labels**
+- **Documentation**
+  - Manage
+  - Topics
+- **Setting**
+  - Users
+  - Categories
+  - Warehouses
+  - Printers
+  - Cameras **新**
+  - Doors
+  - Webhooks
+  - Equipments
+  - PTL Equipment（播种车控制台） **新**
+- **Support**
+  - All Tickets
+  - Report
+
+## WMS PDA（仓库手持端）
+
+- **Inbound**
+  - Stow Tag Put Away
+  - ASN Put Away
+  - Return Put Away
+  - Go Backs
+  - Inbound Scan
+- **Outbound**
+  - Picking
+  - Picking › Tote
+  - Picking › Singles
+  - Picking › Prepacked
+  - Picking › Heavy
+  - Picking › Single Serial Number
+  - Picking › Pallet Multi Number
+  - Picking › Batch Picking
+  - Picking › Shrink Wrap
+  - Picking › Singles Special Pack
+  - Picking › Tote Special Pack
+  - Picking › Singles Gurki **新**
+  - Picking › Tote Gurki **新**
+  - Picking › Tote POD DTF **新**
+  - Picking › Tote POD DTG **新**
+  - Picking › User
+  - Picking › Picking Slip
+  - Picking › Transfer
+  - Picking › VAS
+  - Final Scan
+  - Robot - Drop Off
+  - Carrier Pickup Logs
+- **Operation**
+  - Cycle Counts
+  - Cycle Counts › Physical Cycle Count
+  - Cycle Counts › Location Cycle Count
+  - Doors
+  - Inventory Transfer
+  - Inventory Transfer › Multi Transfer Inventory
+  - Inventory Transfer › Single Transfer  Inventory
+  - Inventory Transfer › Gaylord Inventory Transfer **新**
+  - Replenishments
+  - Job Codes
+  - Checklist **新**
+  - Slotting Transfer **新**
+- **Setting**
+  - Equipments
+  - Equipments › Equipment Scan
+  - Equipments › Maintenance Scan
+
+## BI（数据分析）
+
+- **Gross Margin**
+  - Overview
+  - Source Task
+  - Fees
+- **Budget Sales**
+  - Budget Sales Dashboard（预算销售额看板）
+  - Budget Sales Detail（预算销售额明细）
+- **Sales Performance**（销售业绩）
+  - TOP Customer Sales Dashboard（TOP客户销售额看板）
+  - TOP Customer Sales Dashboard › TOP20 Customer Sales Dashboard（TOP20客户销售额看板）
+  - TOP Customer Sales Dashboard › TOP3 Customer Sales Dashboard（TOP3客户销售额看板）
+  - Sales Performance Achievement Dashboard（销售业绩达成看板）
+  - Sales Performance Details（销售业绩明细页面）
+  - Customer Abnormal Sales（客户异常销售额）
+- **Setting**
+  - User
+
+## VDM（供应商管理）
+
+- **Vendors**（供应商管理） **新**
+- **Catalog**（供应商产品目录） **新**
+- **Orders**（订单管理） **新**
+- **Push Logs**（推送日志） **新**
+
+## SCM（供应链管理）
+
+- **Overview**（首页概览） **新**
+- **Vendor**（供应商） **新**
+- **Product**（产品） **新**
+- **Purchase Order**（采购单） **新**
+- **ASN** **新**
+- **Inventory**（库存管理） **新**
+- **Pipeline**（补货管道） **新**
+
+## LAB（内部实验室工具）
+
+- **Search**（搜索） **新**
+- **Shipment**（包裹） **新**
+  - Shipments Lookup（包裹信息查看） **新**
+- **Billing**（账单） **新**
+  - Carrier Reconciliation（物流商对账渠道统计） **新**
+- **Finance**（财务） **新**
+  - Financial Summary **新**
+

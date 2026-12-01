@@ -26,7 +26,7 @@ if (!SOURCE_FILE || !TEMPLATE_FILE || !OUTPUT_FILE) {
 }
 
 const MYSQL_CONFIG = {
-  host: process.env.MYSQL_HOST || 'production-ro-001.cvq1rh9zazcx.us-west-1.rds.amazonaws.com',
+  host: process.env.MYSQL_HOST || 'production-aurora.cluster-ro-cvq1rh9zazcx.us-west-1.rds.amazonaws.com',
   port: parseInt(process.env.MYSQL_PORT || '3306'),
   user: process.env.MYSQL_USER || 'dennis.he',
   password: process.env.MYSQL_PASSWORD || '',

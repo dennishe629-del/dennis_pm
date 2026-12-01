@@ -1,3 +1,11 @@
+> **已归档（2026-11-30），不要再照着做。** 报价类导入现在走 `quote-import/00_报价导入流程说明.md`。
+>
+> 归档原因（依据 `docs/核查记录-20261130/03-…`）：
+> - **日期写法和现行流程相反**：这里要求日期写成文本，照做会重现"导入后日期变成 0000-00-00、价格永不生效"的问题。现行流程要求 Excel 日期单元格。
+> - 附加费字段来源写错了（那四个字段在附加费价表上，不在费用编码说明表上）。
+> - 引用的校验脚本已不存在；没有"截止旧报价"这一步；校验只抽样不全量。
+> - 里面的"版本号 → 服务"对照表是 2026-03 的快照，部分已过期（如 GOFO 美国版）。现行流程要求每次从库里查当前值。
+
 ---
 name: "fee-import-generator"
 description: "Generates shipping fee and surcharge import files from quote sheets. Invoke when user needs to create fee import files for Gaatu (company_id=1) or standard version quotes, or when processing quote data for database import."

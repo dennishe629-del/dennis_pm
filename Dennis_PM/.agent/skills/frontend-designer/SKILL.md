@@ -1,50 +1,60 @@
 ---
 name: frontend-designer
-description: 前端Demo生成专家。当需要生成前端Demo、可视化原型、交互页面时调用。
+description: 做前端 Demo 的方法。标准流程里产品角色按 PRD 做 Demo 时由 3-generate-specs.md 调用。Demo 都是仿现网 ShipSage 页面：外观按审核标准第 7 节，交互按 Demo 交互规则。
 ---
 
-# Frontend Designer Skill
+# 做 Demo
 
-> **先读 `.agent/rules/review-standards.md` 第 7 节。** 仿现网 ShipSage 页面的 Demo（绝大多数需求）按那一节做：复制现成的 Vuetify 风格外框、应用列表入口、标注开关。本文件下面的 Tailwind 选型、系统字体、Emoji 图标、彩色状态标签、禁用 `index.html` 等写法，只适用于全新的独立产品。
+Demo 都是仿现网 ShipSage 页面（功能加在现有的 ADMIN / OE / OMS / WMS / BI 里）。两份依据，先读：
 
-## 规范文件（必读）
+| 管什么 | 文件 |
+|---|---|
+| 外观、结构、标注、完整性 | `.agent/rules/review-standards.md` 第 7 节 |
+| 交互：状态和操作的对应、导航层级、入口分流、反馈、文案边界、可点击性 | `.agent/rules/demo-interaction-rules.md` |
 
-生成 Demo 前先读取 `.agent/rules/frontend-standards.md`（统一前端规范 SSOT，包含设计背景、颜色/组件/模板规范与执行 SOP）。
+下面是做法上的要点，和这两份冲突时以它们为准。
 
-## 技术选型
+> 现在不做全新的独立产品。以后要做时，先为那个产品写它自己的外观规范，不要沿用归档的旧《前端规范》。
 
-| 场景 | 技术 |
-|------|------|
-| 快速单页原型 | 纯 HTML + Tailwind CSS CDN |
-| 多页面系统 Demo | 多个 HTML + 共享 CSS 变量 |
-| 复杂交互（设计器类）| React + Fabric.js（CDN）|
-| 数据表格/后台页面 | HTML + Tailwind + 内联 Mock 数据 |
+## 外观：复制现成外框，不自己写样式
 
-**原则**：优先单文件可运行，无需构建工具，直接双击打开。
+- 外框文件：`prds/2026-10-14-billing-optimization/demo/quotation/` 下的 `billing-shell.css`、`billing-shell.js`。列表页筛选和弹窗的样式在同目录 `billing-admin-group.html` 的 `<style>` 里。
+- 现网的样子：加载 Roboto 字体、根字号 13px、主色 `#2878FF`。
+- 列表页：方框筛选，末尾"查询 / 重置"；**操作列在第一列**，查看和编辑用图标，业务操作用文字按钮；**状态用纯文字**，不用彩色标签（需要处理的状态可以用红色或橙色文字）；长期有效的结束日期显示 2099-12-31。
+- 图标和提示样式先到 `app.gaatu.com/client/ShipSage` 里找现网的用法照搬，不自己设计。说明文字要跟随中英文切换。
+- 新功能嵌进现有页面时，先对齐真实页面的结构，不自己发明布局。
 
-## 输出结构
+## 结构
 
-**单文件 vs 多文件**：详见 `.agent/rules/frontend-standards.md` 的判断标准。简要规则：系统≤2个 且 页面≤4个 且 标准CRUD → 单文件 Tab 切换；否则多文件 Hub 导航。
+- Demo 放在 `prds/YYYY-MM-DD-{需求}/demo/`。
+- 涉及多个端时，`index.html` 做成现网的应用列表，点图标进入对应端；左上角 Logo 回应用列表；每个端的侧栏能跳到本端所有 Demo 页。
+- 只有一个端、页面很少时，可以用单个 `{需求}-demo.html`。
+- 一个需求拆成多份 PRD 时，Demo 按 PRD 分子文件夹，每个子文件夹能单独交付。
 
-**文件命名**：禁止使用 `index.html` 等通用名，必须包含模块名。
-**单文件**：`prds/[模块名]/demo/{module}-demo.html`（如 `contract-demo.html`）
-**多文件**：`prds/[模块名]/demo/` 下 `{module}-hub.html` + `{module}-admin.html` 等
+## 内容
 
-## 质量检查
+- 页面默认是干净的用户界面。给评审和开发看的说明、规则编号藏在右上角"标注"开关后面，默认视图里不放说明性文字。
+- 不在现有页面上自己加提示条和说明文字。
+- 模拟数据和 PRD 里的例子一致，覆盖正常、空、异常三种情况。
+- PRD 提到的每个页面、按钮、状态、提示，Demo 里都要有；Demo 里有而 PRD 没写的，要么补 PRD，要么删掉。
 
-生成后自检：
-- [ ] 浏览器直接打开无报错
-- [ ] Mock 数据覆盖正常/空/异常三种状态
-- [ ] 所有枚举状态都有对应颜色标签
-- [ ] 关键操作有交互反馈（弹窗/Toast）
-- [ ] 响应式布局无横向滚动
+## 交互（细则见 Demo 交互规则）
 
-## 多系统导航 Hub
+- 每个状态下显示哪些操作要固定下来；"查看"进只读，"处理"进可执行。
+- 左侧菜单是一级页面，顶部页签是其下的子页，不混放。
+- 不同入口进不同的表单或流程，不合并成一个。
+- 提交中禁用重复点击，成功失败都有反馈，高风险操作二次确认。
+- 内部规则和技术实现不直接显示给用户。
+- 看起来能点的都要有反应。本期不做的入口，要么去掉可点击的样子，要么点了提示"不在本次演示范围"。
 
-当 PRD 涉及多个系统（Admin/WMS/Merchant/BI），必须生成 `index.html` 作为导航中心。
+## 交付前检查
 
-## 注意事项
+"浏览器能打开"不算检查过。必须跑：
 
-- 不使用外部字体 CDN，使用系统字体栈
-- 图标优先用 Unicode/Emoji
-- 颜色优先用 Tailwind 预设类
+```
+node Dennis_PM/tools/demo-check/demo-check.js <demo 文件夹> --out <drafts 文件夹>/demo-check
+```
+
+报错、缺失、没反应、点不到、标注外露五项全为 0 才能交。
+
+你自己跑通只是自检，独立验证由测试角色做。

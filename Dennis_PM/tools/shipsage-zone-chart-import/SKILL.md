@@ -3,6 +3,21 @@ name: shipsage-zone-chart-import
 description: Generates a zone_chart import Excel file for ShipSage from a source zone chart Excel file. Use when the user wants to create or generate a zone chart import file, add new warehouse zone chart data, or import FedEx/UPS/other carrier zone charts into the ShipSage database (app.shipsage.com.app_shipsage_zone_chart).
 ---
 
+> ## 2026-11-30 核查：下文有错，先看这一块
+>
+> 分区导入的规范和核对现在以 `quote-import/00_报价导入流程说明.md` 为准，近期的分区批次已经不用这里的脚本。这份说明只在一种情况下还有用：**源文件是按三位邮编前缀给的分区表**，用它的脚本转成邮编区间。按单个五位邮编给的分区（GOFO、UniUni、OnTrac 等）它处理不了。依据在 `docs/核查记录-20261130/03-…`。
+>
+> | 下文怎么写的 | 实际情况 |
+> |---|---|
+> | 仓库映射（见 warehouse-name-mapping.md） | **原来的映射是错的**，已更正：SG-SAV2、SG-IAH4 现在是独立的仓，不能映射到 SAV1、IAH3。仓库一律按名称从仓库表查 |
+> | 分区类型按承运商名精确匹配（如 FEDEX） | 现在有 16 个分区类型，多数名字不是承运商名（如 "UPS & Amazon Shipping""USPS & UPS M4"）。**用哪个分区类型要先和用户确认**；新渠道一律新建类型，不动老渠道 |
+> | 日期写成文本 | 现行流程要求 Excel 日期单元格，文本日期导入后会变成 0000-00-00。脚本里的开始日期取的还是 UTC 日期，北京时间上午跑会是前一天 |
+> | 用 mcp_config.json 的连接、脚本自己建数据库连接 | **不允许。** 取数只走 `d:/code/.dbprobe/` 下带守卫的只读执行器，不读凭据文件，钩子也会拦 |
+> | 输出带空的主键列 | 现行流程不带主键列 |
+> | 没有截止旧数据、没有导入后核对 | 现行流程要求先截止旧数据（或走页面导入自动截止），导入后逐行核对，并出最终检验 SQL |
+>
+> 所以：能用现行流程和 `quote-import/_tools/` 做的就不要用这里的脚本。确实要用它解析三位前缀的源文件时，产出的文件要按上表逐项改过再交付。
+
 # ShipSage Zone Chart Import File Generator
 
 Generates an `app_shipsage_zone_chart` import Excel file from a source zone chart spreadsheet.
@@ -74,7 +89,7 @@ Or adapt `scripts/generate-zone-chart.js` for the specific file paths.
 ## Database Connection
 
 Use the MySQL connection configured in the project's `mcp_config.json`:
-- Host: `production-ro-001.cvq1rh9zazcx.us-west-1.rds.amazonaws.com`
+- Host: `production-aurora.cluster-ro-cvq1rh9zazcx.us-west-1.rds.amazonaws.com`
 - Database for zone chart: `app.shipsage.com`
 - Database for warehouses: `Production` (table: `GT_Warehouse`)
 
