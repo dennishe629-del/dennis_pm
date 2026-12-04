@@ -65,6 +65,7 @@
 | 报价导入工具 | `quote-import/_tools/` | 生成导入文件、导入后逐项比对。报价类的事先看 `quote-import/00_报价导入流程说明.md` |
 | 菜单清单生成 | `tools/req-index/build-menu-list.cjs` | 用菜单表的导出结果生成 `context/ShipSage系统功能菜单清单.md` |
 | 4PL 仓库报价导入 | `tools/4pl-warehouse-quote-import/SKILL.md` | 4PL 合作仓计费用（不是 4PL Lite）。原文有错，以它开头的更正块为准 |
+| 派活给反重力 | `tools/agy/agy-run.cjs` | Claude 把细节开发、审查等活交给反重力命令行，省公司额度；规则见技能 `agy-delegate` |
 | Zone Chart 导入 | `tools/shipsage-zone-chart-import/SKILL.md` | 只在源文件是三位邮编前缀格式时用。原文多处过期，以它开头的更正块为准 |
 
 完整清单和已归档的工具见 `tools/README.md`。

@@ -91,7 +91,8 @@ function decide(cmd, cwd, depth = 0) {
 
     if (INTERP.has(b) || /^python\d/.test(b)) {
       const args = t.slice(1);
-      const inline = args.some(a => INLINE_FLAGS.has(a)) || seg.includes('<<');
+      // 参数粘连也算内联：--eval=...、--print=...、-Ic / -pe 这类以 c/e/p/r 结尾的短参数组合
+      const inline = args.some(a => INLINE_FLAGS.has(a) || /^--(eval|print)=/i.test(a) || /^-[a-zA-Z]{2,}$/.test(a) && /[cepr]$/.test(a)) || seg.includes('<<');
       if (inline) { inlineSeen = true; continue; }
       const script = args.find(a => !a.startsWith('-') && SCRIPT_EXT.test(a));
       if (script) {

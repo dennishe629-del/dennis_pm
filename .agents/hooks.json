@@ -1,0 +1,16 @@
+{
+  "db-readonly-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node d:/code/.claude/hooks/antigravity-guard.cjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

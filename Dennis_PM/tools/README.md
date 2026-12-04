@@ -11,6 +11,7 @@
 | 菜单清单生成 | `tools/req-index/build-menu-list.cjs` | 用菜单表的导出结果生成 `context/ShipSage系统功能菜单清单.md` |
 | 上传 Confluence | `tools/atlassian/upload_confluence.js` | 把 Markdown 上传成 Confluence 页面，说明见 [confluence-sync.md](atlassian/confluence-sync.md) |
 | 建 Jira、查 Jira | `tools/atlassian/jira_api.js` | 用 dennis.he 自己的账号建单和查单 |
+| 派活给反重力 | `tools/agy/agy-run.cjs` | Claude 把活交给反重力命令行执行并验收，说明见 [agy/README.md](agy/README.md)，派活规则见技能 `agy-delegate` |
 | 杂项脚本 | `tools/scripts/` | Markdown 转 PDF 等 |
 
 报价类的导入（新渠道、运费、附加费、分区、偏远邮编、公司级报价）不在这里，在 `quote-import/`，主文档是 `quote-import/00_报价导入流程说明.md`。

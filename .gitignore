@@ -27,3 +27,6 @@ wms.shipsage.com/
 print.shipsage.com/
 lab.shipsage.com/
 Code_Repository/
+
+# Antigravity 读技能的目录链接，实际文件在 .claude/skills
+.agents/skills

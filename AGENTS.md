@@ -25,8 +25,21 @@ app.gaatu.com、wms.shipsage.com、print.shipsage.com、lab.shipsage.com 是公�
 | 建 Jira、查 Jira | `Dennis_PM/tools/atlassian/jira_api.js`（不用公共连接器写 Jira） |
 | 审核标准 | `Dennis_PM/.agent/rules/review-standards.md`，写任何文档和 Demo 前先读，冲突时以它为准 |
 | Demo 规范与检查 | 规范在 `shipsage-oms-component-library/`；交付前跑 `Dennis_PM/tools/demo-check/demo-check.js` |
+| 把活派给反重力（仅 Claude） | 技能 `agy-delegate`；脚本 `Dennis_PM/tools/agy/agy-run.cjs` |
 
 技能在 `.claude/skills/<名字>/SKILL.md`，角色子代理在 `.claude/agents/`。工具没有自动加载它们时，直接读对应文件照做。
+
+## Claude 与反重力分工
+
+本节只对 Claude 生效（Cursor 里的 Claude 插件、Claude Code）。
+
+- Claude 是主控：负责搭框架、拆任务、取数、写决策单和交付摘要、做最终验收。
+- 细节开发、批量修改、读大量代码后汇报、首轮审查这类活，Claude 按技能 `agy-delegate` 自动派给反重力命令行（agy），用用户 Google 账号的额度。
+- 用户 2026-12-04 授权：自动派活，不用每次询问；反重力可以直接改指定文件；公司仓库代码可以交给反重力处理。
+- 每次派活后，在回复里说明派了什么、用的哪个模型、验收结果。
+- 反重力做完的东西，必须由 Claude 看过改动、跑过检查才算完成，反重力自己说做完了不算。
+
+反重力被派活时只能改任务卡列出的文件，不执行命令。在反重力 App 里手动使用时，照常遵守本文件全部规则。
 
 ## 工作方式
 

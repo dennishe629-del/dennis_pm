@@ -43,6 +43,11 @@ const cases = [
   ['bash -c "mysql -h host"', R, 'deny'],
   ['echo $(mysql -h host -e "select 1")', R, 'deny'],
   ['cmd /c mysql -h host', R, 'deny'],
+  ["node --eval=\"require('mysql2').createConnection({})\"", R, 'deny'],
+  ['python -Ic "import pymysql; pymysql.connect()"', R, 'deny'],
+  ["node -pe \"require('mysql2')\"", R, 'deny'],
+  ['python -Ic "print(1)"', R, null],
+  ['node --eval="console.log(1)"', R, null],
 
   // ---- 数据库：未认可的直连脚本，问 ----
   ['node cost_probe1.js', 'd:/code/.dbprobe', 'ask'],
