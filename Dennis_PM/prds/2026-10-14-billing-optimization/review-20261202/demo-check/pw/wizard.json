@@ -1,0 +1,254 @@
+[
+ {
+  "id": "S-A3",
+  "scen": "A3",
+  "step": "选费用类型\"运费\"、不选报价模式，看复制自",
+  "expect": "复制自置灰，提示请先选择报价模式",
+  "actual": "disabled=true，首项\"请先选择报价模式\"，可选 0 个",
+  "pass": true,
+  "shot": "pw/A3-no-mode.png"
+ },
+ {
+  "id": "S-A1",
+  "scen": "A1",
+  "step": "报价模式选 US",
+  "expect": "只列 US 运费版本 87–90",
+  "actual": "可选 90,89,88,87",
+  "pass": true,
+  "shot": "pw/A1-US.png"
+ },
+ {
+  "id": "S-A2",
+  "scen": "A2",
+  "step": "报价模式改选 CN",
+  "expect": "只列 CN 运费版本 62–67，没有 87–90",
+  "actual": "可选 67,66,65,64,63,62",
+  "pass": true,
+  "shot": "pw/A2-CN.png"
+ },
+ {
+  "id": "S-A5",
+  "scen": "A5",
+  "step": "还没选复制自时改报价模式",
+  "expect": "直接切换，不弹确认",
+  "actual": "弹确认框=false",
+  "pass": true,
+  "shot": ""
+ },
+ {
+  "id": "S-A4a",
+  "scen": "A4",
+  "step": "选 CN + 复制自 62，进到第 2 步后返回，改选 US",
+  "expect": "弹确认框\"更换报价模式会清空复制自，以及第 ②、③ 步……\"",
+  "actual": "更换报价模式会清空复制自，以及第 ②、③ 步已选的服务和已录入的价格。确认更换？",
+  "pass": true,
+  "shot": "pw/A4-confirm.png"
+ },
+ {
+  "id": "S-A4b",
+  "scen": "A4",
+  "step": "确认框点取消",
+  "expect": "报价模式仍为 CN，复制自仍为 62，单选框回到 CN",
+  "actual": "{\"mode\":\"CN\",\"from\":62,\"cn\":true,\"us\":false,\"rows\":9}",
+  "pass": true,
+  "shot": "pw/A4-cancel.png"
+ },
+ {
+  "id": "S-A4c",
+  "scen": "A4",
+  "step": "再改 US 并点确认更换",
+  "expect": "复制自清空，第 ② 步内容清空，下拉只列 US",
+  "actual": "{\"mode\":\"US\",\"from\":\"\",\"rows\":0,\"lv\":[],\"max\":1} 下拉 90,89,88,87",
+  "pass": true,
+  "shot": "pw/A4-confirmed.png"
+ },
+ {
+  "id": "S-A6a",
+  "scen": "A6",
+  "step": "遍历费用类型 × 报价模式，找没有可复制版本的组合",
+  "expect": "记录",
+  "actual": "没有空组合",
+  "pass": null,
+  "shot": ""
+ },
+ {
+  "id": "S-A10a",
+  "scen": "A10",
+  "step": "62 详情点\"复制为新版本\"",
+  "expect": "报价模式预填 CN，复制自 62",
+  "actual": "{\"mode\":\"CN\",\"from\":62,\"lv\":[\"S1\"],\"name\":\"Shipping Fee-S1-2026111301-CN-VIP\"}",
+  "pass": true,
+  "shot": "pw/A10-copy62.png"
+ },
+ {
+  "id": "S-A10b",
+  "scen": "A10",
+  "step": "87 详情点\"复制为新版本\"",
+  "expect": "报价模式预填 US，复制自 87",
+  "actual": "{\"mode\":\"US\",\"from\":87,\"lv\":[\"WHOLESALE\"]}",
+  "pass": true,
+  "shot": ""
+ },
+ {
+  "id": "S-A8",
+  "scen": "A8",
+  "step": "复制自是否也按费用类型过滤",
+  "expect": "只列同费用类型",
+  "actual": "不同费用类型的选项 0 个",
+  "pass": true,
+  "shot": ""
+ },
+ {
+  "id": "S-B1",
+  "scen": "B1",
+  "step": "第 ③ 步点\"下载全部新服务\"（8 个新建费用组）",
+  "expect": "一个文件：填写说明 + 每个新建费用组一页基础运费 + 一页附加费（第一列费用组）；不含沿用的 GlobalPost",
+  "actual": "文件名 Shipping Fee-S1-2026111301-CN-VIP-运费价格.xlsx；工作表 填写说明 Instructions | 基础运费-FedEx Ground | 基础运费-Next Day Air | 基础运费-2nd Day Air | 基础运费-Amazon Shipping Ground | 基础运费-FedEx Ground Economy | 基础运费-USPS | 基础运费-UniUni | 基础运费-GOFO Parcel | 附加费；附加费页费用组 FedEx Ground、Next Day Air、2nd Day Air、Amazon Shipping Ground、FedEx Ground Economy、USPS、UniUni、GOFO Parcel；附加费表头 费用组 Service Group,附加费编码 Code,名称 Name",
+  "pass": true,
+  "shot": "pw/B1-step3.png"
+ },
+ {
+  "id": "S-B2",
+  "scen": "B2",
+  "step": "整版文件里改 FedEx Ground 基础运费 1 格、Amazon Shipping Ground 附加费 1 项后导入",
+  "expect": "两个组校验通过并显示差异；其他组与复制来源相同；顶部写明更新了哪些",
+  "actual": "顶部：上次导入：B2-two-groups.xlsx · 更新了 FedEx Ground、Next Day Air、2nd Day Air、Amazon Shipping Ground、FedEx Ground Economy、USPS、UniUni、GOFO Parcel ｜ FedEx： 校验通过 · 与复制来源：基础运费变价 1 格，平均 +3.0%，最大 +3.0%（Zone 2 · 150 lb） ｜ Amazon： 校验通过 · 与复制来源：附加费变价 1 项：地址更正 $25.50 → $26.00 ｜ USPS：与复制来源相同",
+  "pass": true,
+  "shot": "pw/B2-imported.png"
+ },
+ {
+  "id": "S-B8",
+  "scen": "B8",
+  "step": "同一次导入里未改动的组（文件里有、价格不变）",
+  "expect": "PRD 未写\"全无变化\"时新建向导怎么提示；记录实际",
+  "actual": "顶部把未改动的组也算作\"更新了\"：上次导入：B2-two-groups.xlsx · 更新了 FedEx Ground、Next Day Air、2nd Day Air、Amazon Shipping Ground、FedEx Ground Economy、USPS、UniUni、GOFO Parcel",
+  "pass": null,
+  "shot": ""
+ },
+ {
+  "id": "S-B13",
+  "scen": "B13（T-02）",
+  "step": "导入 FedEx 改动后再\"下载全部新服务\"，只改 UniUni 再导入整份",
+  "expect": "之前导入的 FedEx Ground 改动不应被悄悄改回；至少要有提示",
+  "actual": "重新下载的 FedEx 首格 = 33.23（原价 33.23，已导入的是 34.23）；导入后 FedEx：与复制来源相同 ｜ UniUni： 校验通过 · 与复制来源：基础运费变价 1 格，平均 +4.0%，最大 +4.0%（Zone 1 · 30 lb） ｜ 顶部：上次导入：B13-uniuni-only.xlsx · 更新了 FedEx Ground、Next Day Air、2nd Day Air、Amazon Shipping Ground、FedEx Ground Economy、USPS、UniUni、GOFO Parcel",
+  "pass": false,
+  "shot": "pw/B13-overwritten.png"
+ },
+ {
+  "id": "S-B3",
+  "scen": "B3",
+  "step": "删掉 GOFO Parcel 的工作表和附加费行再导入",
+  "expect": "GOFO Parcel 保持原样，顶部列为\"未包含，保持原价\"",
+  "actual": "顶部：上次导入：B3-missing-gofo.xlsx · 更新了 FedEx Ground、Next Day Air、2nd Day Air、Amazon Shipping Ground、FedEx Ground Economy、USPS、UniUni；GOFO Parcel 未包含，保持原价 ｜ GOFO：与复制来源相同",
+  "pass": true,
+  "shot": "pw/B3-missing.png"
+ },
+ {
+  "id": "S-B4a",
+  "scen": "B4",
+  "step": "FedEx Ground 一格填 abc、一格填 -1，UniUni 正常改",
+  "expect": "FedEx 校验未通过并列出工作表、行、问题；UniUni 照常通过",
+  "actual": "FedEx： 校验未通过（2 个问题） 问题清单 ｜ UniUni： 校验通过 · 与复制来源：基础运费变价 1 格，平均 +4.0%，最大 +4.0%（Zone 1 · 30 lb） ｜ 错误块：校验未通过 FedEx Ground 校验于 2026-11-13 10:00 发现 2 处错误，修改后重新导入。 行号 列 问题 填的值 基础运费-FedEx Ground 2 Zone 2 不是数字 abc 基础运费-FedEx Ground 3 Zone 3 价格不能为负数 -1",
+  "pass": true,
+  "shot": "pw/B4-errors.png"
+ },
+ {
+  "id": "S-B4b",
+  "scen": "B4",
+  "step": "点 FedEx 行的错误文件按钮（按钮文字\"问题清单\"）",
+  "expect": "PRD：\"下载错误文件\"得到整个原文件，出错格标红，每个工作表最后一列写问题",
+  "actual": "文件 B4-errors-错误文件.xlsx；工作表 填写说明 Instructions | 基础运费-FedEx Ground | 基础运费-Next Day Air | 基础运费-2nd Day Air | 基础运费-Amazon Shipping Ground | 基础运费-FedEx Ground Economy | 基础运费-USPS | 基础运费-UniUni | 基础运费-GOFO Parcel | 附加费；FedEx 页最后一列表头 问题 Problem；第 2 行问题 错误：不是数字",
+  "pass": true,
+  "shot": ""
+ },
+ {
+  "id": "S-B6a",
+  "scen": "B6",
+  "step": "导入旧的单类型模板 TPL-BASE-3349",
+  "expect": "整个文件不导入并说明",
+  "actual": "上次导入：TPL-BASE-3349_FedEx Ground_基础运费.xlsx · 整个文件未导入：不是本页下载的模板（找不到模板标识）",
+  "pass": true,
+  "shot": ""
+ },
+ {
+  "id": "S-B11",
+  "scen": "B11",
+  "step": "导入扩展名为 xlsx 的文本文件",
+  "expect": "拒绝并说明",
+  "actual": "上次导入：B11-not-excel.xlsx · 整个文件未导入：无法读取文件，请上传本页下载的 xlsx 模板 ｜ snack：已开始下载：B4-errors-错误文件.xlsx",
+  "pass": true,
+  "shot": "pw/B11-bad-file.png"
+ },
+ {
+  "id": "S-B7a",
+  "scen": "B7",
+  "step": "附加费页把一行的费用组改成 Foo Ground",
+  "expect": "整个文件不导入，指出哪一行",
+  "actual": "上次导入：B7-unknown-group.xlsx · 整个文件未导入：附加费第 2 行的费用组\"Foo Ground\"不在本文件中",
+  "pass": true,
+  "shot": ""
+ },
+ {
+  "id": "S-B7b",
+  "scen": "B7",
+  "step": "文件里多一个工作表 Sheet9",
+  "expect": "整个文件不导入",
+  "actual": "上次导入：B7-extra-sheet.xlsx · 整个文件未导入：工作表名不能改，文件中多出：Sheet9",
+  "pass": true,
+  "shot": ""
+ },
+ {
+  "id": "S-B7c",
+  "scen": "B7",
+  "step": "下载时 GlobalPost 为新建，之后改为沿用再导入该文件",
+  "expect": "PRD R12：含沿用的费用组整个文件不导入",
+  "actual": "上次导入：B7c__Shipping Fee-S1-2026111301-CN-VIP-运费价格.xlsx · 整个文件未导入：文件含本次操作以外的费用组：GlobalPost",
+  "pass": true,
+  "shot": "pw/B7c-kept-group.png"
+ },
+ {
+  "id": "S-B9",
+  "scen": "B9",
+  "step": "USPS 行内 ⤓ 下载、改一格后行内 ⤒ 导入",
+  "expect": "文件只含 USPS（文件名带费用组）；导入后只更新 USPS，其余未包含",
+  "actual": "文件名 USPS-Shipping Fee-S1-2026111301-CN-VIP-运费价格.xlsx；工作表 填写说明 Instructions | 基础运费-USPS | 附加费；顶部 上次导入：B9-usps-only.xlsx · 更新了 USPS；FedEx Ground、Next Day Air、2nd Day Air、Amazon Shipping Ground、FedEx Ground Economy、UniUni、GOFO Parcel 未包含，保持原价",
+  "pass": true,
+  "shot": "pw/B9-row.png"
+ },
+ {
+  "id": "S-B5",
+  "scen": "B5",
+  "step": "草稿 A（9001）导入草稿 B 下载的整版模板",
+  "expect": "整个文件不导入，说明属于另一个草稿",
+  "actual": "上次导入：B5other__TST-Draft-B-2027-运费价格.xlsx · 整个文件未导入：模板属于另一个草稿，不是本草稿下载的",
+  "pass": true,
+  "shot": "pw/B5-other-draft.png"
+ },
+ {
+  "id": "S-B5b",
+  "scen": "B5",
+  "step": "草稿保存前下载的模板，保存草稿后再导入",
+  "expect": "仍可导入",
+  "actual": "上次导入：B2-two-groups.xlsx · 更新了 FedEx Ground、Next Day Air、2nd Day Air、Amazon Shipping Ground、FedEx Ground Economy、USPS、UniUni、GOFO Parcel",
+  "pass": true,
+  "shot": ""
+ },
+ {
+  "id": "S-B6b",
+  "scen": "B6",
+  "step": "向导导入调价卡片下载的 62 模板",
+  "expect": "整个文件不导入，说明属于标准报价 62",
+  "actual": "上次导入：B6adj__USPS-Shipping Fee-S1-2025010601-CN-VIP-运费价格.xlsx · 整个文件未导入：模板属于标准报价 62，不是本草稿下载的",
+  "pass": true,
+  "shot": "pw/B6-adj-tpl.png"
+ },
+ {
+  "id": "S-PE",
+  "scen": "F",
+  "step": "整段操作中的页面脚本报错",
+  "expect": "0",
+  "actual": "0",
+  "pass": true,
+  "shot": ""
+ }
+]

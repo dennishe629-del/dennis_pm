@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Quote · ShipSage ADMIN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="billing-shell.css">
+<style>
+  .muted{color:var(--t2);font-size:10.5px}
+  .qgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 32px;padding:12px 13px 6px}
+  .qgrid .fld{min-width:0}
+  .qgrid .fld input[readonly]{color:var(--t2)}
+  .qft{display:flex;justify-content:flex-end;padding:4px 13px 12px}
+  .vtabs.wrap{flex-wrap:wrap;border-bottom:1px solid var(--line)}
+  .vt td a{cursor:pointer;text-decoration:none}
+  .pv{max-height:230px;overflow:auto;border:1px solid #eee;border-radius:3px;padding:0 8px 8px}
+  .pv .qd-g:first-child{margin-top:6px}
+</style>
+</head>
+<body>
+<script src="billing-quote-versions.js"></script>
+<script>
+/* 7 类费用：key = 页签 / 版本下拉 / 更新明细分类 */
+const FEES=[['storage','Storage','仓储费','Storage Config','仓储费配置'],['ship','Shipping','运费','Shipping Config','运费配置'],['handling','Handling','处理费','Handling Config','处理费配置'],
+  ['recv','Receiving','入库费','Receiving Config','入库费配置'],['ret','Return','退货费','Return Config','退货费配置'],['pack','Packing Material','包材费用','Packing Config','包材费配置'],['misc','Misc','杂费','Misc Config','杂费配置']];
+const TABS=[['ship'],['storage'],['handling'],['recv'],['ret'],['pack'],['misc'],['ver']];
+const OPTS={storage:['20221227-Inventory Age','20250106-Inventory Age'],
+  ship:['Shipping Fee-S1标准价格-2025010601-CN-VIP','Shipping Fee-S1标准价格-2026120101-CN-VIP','Shipping Fee-S2标准价格-2025010601-CN-VIP'],
+  handling:['20230701-Packing Standard','20250106-Packing Standard'],recv:['20240805-Receiving Fee By Piece','20221227-Receiving Standard'],
+  ret:['20221227-Return','20250106-Return'],pack:['20221227-Packing Material','20221227-Packing Material-Copy'],misc:['20221227-Misc','20221227-Misc-Copy']};
+/* 切换版本后与现行报价的差异（演示用固定结果；-Copy 版本价格相同 → 无差异） */
+const DIFF={
+  storage:{'20250106-Inventory Age':[qChg('storage','Standard Storage · age 31–60 days','标准存储 · 库龄 31–60 天',.4,.42,QU.m3),qChg('storage','Standard Storage · age 61–90 days','标准存储 · 库龄 61–90 天',.48,.7,QU.m3)]},
+  ship:{'Shipping Fee-S1标准价格-2026120101-CN-VIP':[qSum('ship','FedEx Ground','FedEx Ground',shipSum(1050,'+2.0%','+2.6%',8,150)),qSum('ship','USPS','USPS',shipSum(560,'+1.5%','+2.2%',8,70))],
+        'Shipping Fee-S2标准价格-2025010601-CN-VIP':[qSum('ship','FedEx Ground','FedEx Ground',shipSum(1050,'−3.2%','−4.0%',8,150)),qSum('ship','USPS','USPS',shipSum(560,'−2.8%','−3.5%',8,70)),qSum('ship','Amazon Shipping Ground','Amazon Shipping Ground',shipSum(400,'−3.0%','−3.6%',8,50))]},
+  handling:{'20250106-Packing Standard':[qChg('handling','Pick & Pack · billable weight ≤ 1.1 lb','拣货打包 · 计费重 ≤ 1.1 lb',.52,.43,QU.ea),qChg('handling','Pick & Pack · 1.1–5 lb','拣货打包 · 1.1–5 lb',.85,.96,QU.ea)]},
+  recv:{'20221227-Receiving Standard':[qDel('recv','Unloading by piece (0 < X ≤ 5 lb)','卸货费（按件计费，0 < X ≤ 5 lb）',.1,QU.ea),qAdd('recv','Loose Carton Unloading','散箱卸货费',2,QU.ctn),qAdd('recv','Loose Pallet Unloading','散托卸货费',7.5,QU.cbm),qChg('recv','Receiving Handling / Putaway','入库处理费 / 上架',0,.1,QU.ea)]},
+  ret:{'20250106-Return':[qChg('ret','Returns to ShipSage warehouse · per carton','退回仓盛仓库 · 每箱',2,2.5,QU.ctn)]},
+  pack:{}, misc:{},
+  vip:{S2:[qSum('ship','FedEx Ground','FedEx Ground',shipSum(1050,'−3.2%','−4.0%',8,150)),qSum('ship','USPS','USPS',shipSum(560,'−2.8%','−3.5%',8,70))],S3:[qSum('ship','FedEx Ground','FedEx Ground',shipSum(1050,'−5.6%','−6.9%',8,150))]},
+  mode:{US:[qSum('notice','All sections','全部章节',['Replaced with the US quote notes','替换为 US 模式的报价说明'])]},
+};
+/* 各费用页签上传公司级报价（小版本）：文件名与差异 */
+const UPFILE={recv:'3045-Receiving-20261111.xlsx',ship:'3045-Shipping-FedEx-Ground.xlsx',storage:'3045-Storage.xlsx',handling:'3045-Handling.xlsx',ret:'3045-Return.xlsx',pack:'3045-Packing.xlsx',misc:'3045-Misc.xlsx'};
+const UPDIFF={recv:[qChg('recv','SKU Variety Surcharge (over 10 SKU types)','SKU 种类附加费（超过 10 种）',5,4,QU.sku)],ship:[qSum('ship','FedEx Ground','FedEx Ground',shipSum(84,'−2.1%','−3.0%',5,10))],
+  storage:[qChg('storage','Standard Storage · age 31–60 days','标准存储 · 库龄 31–60 天',.4,.38,QU.m3)],handling:[qChg('handling','Pick & Pack · billable weight ≤ 1.1 lb','拣货打包 · 计费重 ≤ 1.1 lb',.52,.5,QU.ea)],
+  ret:[qChg('ret','Returns to ShipSage warehouse · per piece','退回仓盛仓库 · 每件',.5,.45,QU.ea)],pack:[qChg('pack','Carton L','纸箱 L',1.4,1.3,QU.pc)],misc:[qChg('misc','Photo','拍照',.6,.5,QU.pic)]};
+/* 各页签已有的报价记录（动作详情为内部文字） */
+const FT={
+  recv:[{n:'2026-09-23 19:18:00',s:'2026-09-23 19:18:00',e:'2026-09-23 19:18:59',a:'切换入库费版本：20221227-Receiving Standard → 20240805-Receiving Fee By Piece'},
+        {n:'2026-09-23 19:19:00',s:'2026-09-23 19:19:00',e:'2026-11-09 22:04:59',a:'修正卸货费（按件计费）适用重量段'},
+        {n:'3045-Receiving .xlsx',s:'2026-11-09 22:05:00',e:'2099-12-31 23:59:59',a:'单箱卸货超重费 $1 → $1.5（客户邮件确认）'}],
+  ship:[{n:'2026-01-05 00:00:00',s:'2026-01-05 00:00:00',e:'2099-12-31 23:59:59',a:'2026 年度报价'}],
+  storage:[{n:'2026-01-05 00:00:00',s:'2026-01-05 00:00:00',e:'2099-12-31 23:59:59',a:'2026 年度报价'}],
+  handling:[],ret:[],pack:[],misc:[]};
+
+/* 从标准报价"切换客户详情的标注链接进入时，链接带公司 ID，以及该客户已排期的切换（旧版本、新版本、生效时间、费用类型）；演示页其余内容仍是公司 3045 的数据 */
+const QS=new URLSearchParams(location.search), CO=(QS.get('company')||'3045').replace(/[^0-9]/g,'')||'3045';
+const SWP=QS.get('swFrom')?{from:QS.get('swFrom'),to:QS.get('swTo'),eff:QS.get('swEff'),tab:QS.get('swTab')}:null;
+window.PAGE={
+  portal:'ADMIN', user:'lily.chen',
+  ptabs:[['APPs','应用列表'],['Quote Config','报价配置'],['Customer Quote','设置客户报价'],[CO]],
+  nav:ADMIN_QUOTE_NAV('quote'),
+  i18n:{
+    en:{setMode:'Set Quote Mode',co:'Company ID',mode:'Quote Mode',vip:'VIP Level',start:'Start Time',combo:'Version Combination',save:'Save',
+        ver:'Quote Change Log',ops:'Actions',name:'Quote Name',s:'Start Time',e:'End Time',act:'Action Details',upload:'Upload quote',del:'Delete',dl:'Download',
+        saveTitle:'Save Quote',swHint:'This customer will switch from {from} to {to} on {eff}. The custom prices saved now become invalid after the switch.',file:'File',preview:'Updates the customer will see',previewTip:'Compared with the customer\'s quote in effect at the start time. Same content as the customer\'s Quote Updates.',
+        noDiff:'This save does not change the customer quote. Nothing is added to the change log and the customer is not notified.',
+        note:'Update note (visible to customer, optional)',noteTip:'If filled in, the customer is notified by message. If left empty, no message is sent, but the customer can still see this change in Quote Updates. Shown as-is, not translated. Write it in English. Up to 200 characters.',
+        actLabel:'Action details',actTip:'Internal only. The customer does not see it.',
+        saveLine:'After saving, this change is added to the quote change log. If an update note is filled in, the customer is notified.',
+        saved:'Saved',savedNew:'Saved. Added to the quote change log.',savedNo:'Saved. Customer quote unchanged.',
+        delTitle:'Delete the items',delBody:'Are you sure?',deleted:'Deleted',reading:'Reading file…'},
+    zh:{setMode:'设置报价模式',co:'公司ID',mode:'报价模式',vip:'VIP等级',start:'开始时间',combo:'版本组合',save:'保存',
+        ver:'报价修改记录',ops:'操作',name:'报价名称',s:'开始时间',e:'结束时间',act:'动作详情',upload:'上传报价',del:'删除',dl:'下载',
+        saveTitle:'保存报价',swHint:'该客户将于 {eff} 从 {from} 切换到 {to}，本次保存的定制价切换后会失效',file:'文件',preview:'客户将看到的更新',previewTip:'与开始时间时客户正在适用的报价比对；与客户「报价更新记录」中的明细一致。',
+        noDiff:'本次保存不改变客户报价，不会记入报价修改记录，也不会提醒客户',
+        note:'更新说明（客户可见，可选）',noteTip:'填写后会通过站内信提醒客户；不填写不发站内信，客户仍可在报价更新记录中看到。原样显示、不翻译，请用英文填写，最多 200 字符。',
+        actLabel:'动作详情',actTip:'仅内部可见，客户看不到。',
+        saveLine:'保存后记入报价修改记录；填写了更新说明会提醒客户',
+        saved:'保存成功',savedNew:'保存成功，已记入报价修改记录',savedNo:'保存成功，客户报价未变化',
+        delTitle:'Delete the items',delBody:'Are you sure?',deleted:'删除成功',reading:'读取文件…'}},
+  render
+};
+let F={mode:'CN',vip:'S1',start:'2026-11-12T00:00',combo:'',storage:OPTS.storage[0],ship:OPTS.ship[0],handling:OPTS.handling[0],recv:OPTS.recv[0],ret:OPTS.ret[0],pack:OPTS.pack[0],misc:OPTS.misc[0]};
+let ORIG={...F}, TAB='recv', SAME=false, SV_O=null;
+const fname=k=>{ const f=FEES.find(x=>x[0]===k); return tt(f[1],f[2]); };
+const nowStr=()=>Q_TODAY+' '+new Date().toTimeString().slice(0,5);
+
+function render(){
+  document.getElementById('page').innerHTML=`
+    <div class="anno anno-box">对应报价 PRD <b>T2 设置客户报价增强</b>（+ T6 报价更新记录与提醒）。布局按线上「设置客户报价」详情页；与线上不同的是：保存大版本、在费用页签上传小版本时弹出<b>保存报价</b>对话框（客户可见的更新说明<b>只有一个输入框</b>，填英文、客户界面原样显示；填写了才发站内信，不填写不发、客户仍能在报价更新记录看到（方案 B）；"客户将看到的更新"预览；内部"动作详情"沿用），以及新页签<b>报价修改记录</b>（一行 = 一次改变客户报价的操作，列为 更新来源（标准报价 / 定制价 / 报价设置 / 报价说明 / 分区 / 偏远）、更新内容、更新说明、生效时间、更新时间、更新人；没有状态；👁 = 与 OMS 报价更新记录同一个详情弹窗（四列 费用类型 | 项目 | 更新前 | 更新后 + ⤓ 下载明细）；撤回的不显示；回溯记录无更新人 / 更新时间 / 更新说明）。
+      客户端 OMS「我的报价 › 报价更新记录」读同一份数据（2026-11-18 取消客户报价版本：客户端去掉更新来源 / 更新时间 / 更新人后展示）。公司 3045 = OMS 演示客户 Beta Trading（按直客演示）。记录的来源：标准价调整、切换客户、设置客户报价、启用 / 停用费用组、报价说明，以及分区表 / 偏远清单导入（2026-11-19 PM 决定：更新来源"分区 / 偏远"，更新人 = 导入人、更新时间 = 导入时间，不提醒客户、更新说明为空）。这里的"大版本 / 小版本"是设置客户报价自身的概念（现网已有），与客户端无关。
+      试试：① 入库费配置 → 右上角上传 → 保存报价 → 报价修改记录多一行；② 顶部把"入库费"改为 20221227-Receiving Standard（或 VIP 等级改 S2）→ 保存；③ 什么都不改点保存 / 把"杂费"改为 -Copy 版本 → 无差异提示，不记录。
+      <div style="margin-top:6px">下次上传：<button class="xbtn" onclick="SAME=false;snack('有差异')">有价格差异</button> <button class="xbtn" onclick="SAME=true;snack('价格相同')">价格相同</button></div></div>
+    <div class="anno anno-box">从标准报价"切换客户详情"的标注链接进入时，公司 ID 取自链接，其余内容仍是公司 3045 的演示数据。该客户有已排期的切换、且上传的是对应费用类型（如入库费）的定制价时，保存对话框提示"本次保存的定制价切换后会失效"。</div>
+    <div class="card">
+      <div class="card-h">${t('setMode')}</div>
+      <div class="qgrid">
+        <span class="fld"><label>${t('co')}</label><input value="${CO}" readonly id="coId"></span>
+        <span class="fld"><label>${t('mode')}</label><select data-f="mode" onchange="setF(this)">${['CN','US'].map(o=>`<option ${o===F.mode?'selected':''}>${o}</option>`).join('')}</select></span>
+        <span class="fld"><label>${t('vip')}</label><select data-f="vip" onchange="setF(this)">${['S1','S2','S3'].map(o=>`<option ${o===F.vip?'selected':''}>${o}</option>`).join('')}</select></span>
+        <span class="fld"><label>${t('start')}</label><input type="datetime-local" data-f="start" value="${F.start}" onchange="setF(this)"></span>
+        <span class="fld"><label>${t('combo')}</label><select data-f="combo"><option value=""></option></select></span>
+        ${FEES.map(([k])=>`<span class="fld"><label>${fname(k)}</label><select data-f="${k}" onchange="setF(this)">${OPTS[k].map(o=>`<option ${o===F[k]?'selected':''}>${o}</option>`).join('')}</select></span>`).join('')}
+      </div>
+      <div class="qft"><button class="pbtn" id="saveTop" onclick="saveMajor()">${t('save')}</button></div>
+    </div>
+    <div class="card">
+      <div class="vtabs wrap">${TABS.map(([k])=>`<button class="vtab ${TAB===k?'act':''}" data-tab="${k}" onclick="TAB='${k}';render()">${k==='ver'?t('ver')+'<span class="anno anno-tag">新增</span>':tt(...FEES.find(x=>x[0]===k).slice(3,5))}</button>`).join('')}</div>
+      <div id="tb">${TAB==='ver'?'':feeTab()}</div>
+    </div>`;
+  if(TAB==='ver') renderVersions();
+}
+window.renderVersions=()=>{ const el=document.getElementById('tb'); if(el&&TAB==='ver') el.innerHTML=qlTable(qlShown().slice().sort((x,y)=>(y.at||'').localeCompare(x.at||''))); };   /* ADMIN：按更新时间倒序，回溯记录（无更新时间）在最后 */
+function setF(el){ F[el.dataset.f]=el.value; }
+function feeTab(){
+  const rows=FT[TAB].map((r,i)=>`<tr><td><button class="ibtn" title="${t('del')}" onclick="delRow(${i})">${mdi('delete-outline')}</button><button class="ibtn" title="${t('dl')}" onclick="snack(t('outOfScope'))">${mdi('download')}</button></td>
+    <td><a onclick="snack(t('outOfScope'))">${r.n}</a></td><td>${r.s}</td><td>${r.e}</td><td>${r.a||''}</td></tr>`).join('');
+  return vtable({cols:[{h:t('ops'),w:'90px'},{h:t('name'),w:'22%'},{h:t('s'),w:'16%'},{h:t('e'),w:'16%'},{h:t('act')}],rows,dl:false,
+    right:`<button class="ibtn" id="upBtn" title="${t('upload')}" onclick="upload()">${mdi('cloud-upload-outline')}</button>`,foot:FT[TAB].length?`1-${FT[TAB].length} of ${FT[TAB].length}`:true});
+}
+function delRow(i){ dialog(t('delTitle'),t('delBody'),'',()=>{ FT[TAB].splice(i,1); closeDlg(); render(); snack(t('deleted')); }); }
+
+/* 小版本：模拟选择文件 → 读取 → 保存报价对话框 */
+function upload(){
+  busy(true); setTimeout(()=>{ busy(false); openSave({kind:'minor',tab:TAB,file:UPFILE[TAB],items:SAME?[]:UPDIFF[TAB]}); },600);
+}
+/* 大版本：比对顶部字段 */
+function saveMajor(){
+  const changed=['mode','vip',...FEES.map(f=>f[0])].filter(k=>F[k]!==ORIG[k]);
+  let items=[]; changed.forEach(k=>{ items=items.concat((DIFF[k]||{})[F[k]]||[]); });
+  openSave({kind:'major',changed,items});
+}
+const startOf=o=>(o.kind==='minor'?(document.getElementById('sStart')||{}).value||'2026-11-12T00:00':F.start).replace('T',' ')+':00';
+function openSave(o){
+  SV_O=o;
+  const has=o.items.length>0;
+  dialog(t('saveTitle'),`
+    ${o.file?`<div class="frm-l">${t('file')}</div><div style="font-size:11.5px">${mdi('file-excel-outline')} ${o.file}</div>`:''}
+    ${o.kind==='minor'?`<div class="frm-l">${t('start')}</div><div class="rd"><input type="datetime-local" id="sStart" value="2026-11-12T00:00" onchange="svLine()"></div>`:''}
+    ${o.kind==='minor'&&SWP&&SWP.tab===o.tab?`<div class="info-line" id="swHint" style="margin-bottom:8px;background:#fff4e5">${mdi('alert-outline')}<span>${t('swHint').replace('{from}',SWP.from).replace('{to}',SWP.to).replace('{eff}',SWP.eff)}</span></div>`:''}
+    <div class="frm-l">${t('preview')}${help(t('previewTip'))}</div>
+    ${has?`<div class="pv" id="pv">${qvDetail(o.items)}</div><div class="muted" id="svLine" style="margin-top:6px"></div>`
+         :`<div class="info-line" id="noDiff">${mdi('information-outline')}<span>${t('noDiff')}</span></div>`}
+    ${has?`<div class="frm-l">${t('note')}${help(t('noteTip'))}</div>
+      <input class="tin" id="sNote" maxlength="200">`:''}
+    <div class="frm-l">${t('actLabel')}${help(t('actTip'))}</div>
+    <input class="tin" id="sAct" maxlength="200">`, t('save'), doSave, 640);
+  svLine();
+}
+function svLine(){
+  const el=document.getElementById('svLine'); if(el) el.textContent=t('saveLine');
+}
+function doSave(){
+  const o=SV_O, st=startOf(o), d=st.slice(0,10), act=document.getElementById('sAct').value.trim();
+  const note=((document.getElementById('sNote')||{}).value||'').trim();
+  closeDlg(); busy(true);
+  setTimeout(()=>{ busy(false);
+    const addRow=(k,name,a)=>{ const L=FT[k]; const last=L[L.length-1]; if(last&&last.e>st) last.e=qShift(st,-1); L.push({n:name,s:st,e:'2099-12-31 23:59:59',a}); };
+    if(o.kind==='minor') addRow(o.tab,o.file,act);
+    else { o.changed.filter(k=>FT[k]).forEach(k=>addRow(k,st,act||`切换${FEES.find(f=>f[0]===k)[2]}版本：${ORIG[k]} → ${F[k]}`)); ORIG={...F}; }
+    /* 有差异才记入报价修改记录（OMS 报价更新记录同一份数据）；填写了更新说明才提醒客户（方案 B） */
+    let msg=t('savedNo');
+    if(o.items.length){ QLOG.unshift({id:++QLID, src:o.kind==='minor'?'custom':'setting', eff:st.slice(0,16), at:nowStr(), by:PAGE.user, note:note||null, items:o.items}); msg=t('savedNew'); }
+    render(); snack(msg);
+  },600);
+}
+</script>
+<script src="billing-shell.js"></script>
+</body>
+</html>

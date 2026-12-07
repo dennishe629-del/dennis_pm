@@ -1,0 +1,30 @@
+{
+  "demoDir": "D:\\code\\Dennis_PM\\prds\\2026-10-14-billing-optimization\\demo\\quotation",
+  "time": "2026-12-02T07:59:10.398Z",
+  "pages": [
+    {
+      "page": "index.html",
+      "errors": [],
+      "missing": [],
+      "dead": [],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+        "https://cdn.tailwindcss.com/"
+      ],
+      "longText": [],
+      "clicks": 18,
+      "truncated": false,
+      "screenshot": "index.png"
+    }
+  ],
+  "totals": {
+    "errors": 0,
+    "missing": 0,
+    "dead": 0,
+    "blocked": 0,
+    "anno": 0
+  },
+  "passed": true
+}

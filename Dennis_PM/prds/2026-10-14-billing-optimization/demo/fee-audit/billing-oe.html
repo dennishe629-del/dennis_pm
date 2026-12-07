@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fee Review · ShipSage OE</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="billing-shell.css">
+<style>
+  .muted{color:var(--t2);font-size:10.5px}
+  .vt td.del{color:#aaa;text-decoration:line-through}
+  .urgent td{color:#c62828}
+  .filters{display:flex;gap:24px;align-items:flex-end;padding:10px 13px 6px}
+  .msgs{position:fixed;right:330px;top:36px;width:380px;background:#fff;z-index:40;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14)}
+  .msgs .m{padding:12px 16px;border-bottom:1px solid var(--line);font-size:12px;line-height:1.6}
+  .msgs .m b{font-size:12.5px}
+  .banner{display:flex;align-items:center;gap:8px;padding:8px 13px;font-size:11.5px;border-bottom:1px solid var(--line)}
+  .banner.info{background:#e8f3fd;color:#0d47a1}.banner.ok{background:var(--ok-bg);color:var(--ok)}
+</style>
+</head>
+<body>
+<script>
+const CATALOG = [
+  {cat:['Receiving Fees','入库费'], items:[['r_pallet','By Pallet','按托','plt','托'],['r_carton','By Carton','按箱','ctn','箱'],['putaway','Put Away','上架','ea','件'],['r_other','Others (note required)','其他（需说明）','','次']]},
+  {cat:['Handling Fees','操作费'], items:[['pick','Pick & Pack','拣货打包','ea','件'],['addpick','Additional Pick','额外拣货','ea','件'],['pallet','Palletizing','打托','plt','托'],['breakdown','Pallet Breakdown','拆托','plt','托'],['outbound','Pallet Outbound','整托出库','plt','托'],['fba','FBA Transfer Surcharge','FBA 调拨附加费','ea','件'],['h_other','Others (note required)','其他（需说明）','','次']]},
+  {cat:['Packing Fees','包材费'],  items:[['box_l','Carton L','纸箱 L','pc','个'],['box_m','Carton M','纸箱 M','pc','个']]},
+  {cat:['Misc Fees','杂费'],       items:[['relabel','Label','贴标','ea','张'],['ltl','LTL Freight','卡派','shpt','票'],['photo','Photo','拍照','pic','张'],['destroy','Disposal','销毁','kg','KG'],['m_other','Others (note required)','其他（需说明）','','次']]},
+  {cat:['Shipping Fees','运费'],   items:[['s_other','Others (note required)','其他（需说明）','','次']]},
+  {cat:['Return Fees','退货费'],   items:[['rt_other','Others (note required)','其他（需说明）','','次']]},
+];
+const ITEM={}; CATALOG.forEach(g=>g.items.forEach(([k,en,zh,ue,uz])=>ITEM[k]={cat:g.cat,en,zh,ue,uz,other:k.endsWith('other')}));
+const iname=k=>{const i=ITEM[k];return `${tt(i.cat[0],i.cat[1])} / ${tt(i.en,i.zh)}`;};
+const BETA_Q={r_pallet:7,r_carton:.6,putaway:.2,pick:.52,addpick:.25,pallet:13,breakdown:9,outbound:17,fba:.35,box_l:1.4,box_m:1.1,photo:.6,relabel:.6,destroy:.5};
+const TYPE={tr:['Transfer','调拨'],asn:['ASN','ASN'],vas:['VAS','VAS']};
+
+window.PAGE = {
+  portal:'OE', user:'kevin@acme', bell:2,
+  ptabs:[['APPs','应用列表'],['Fee Review','费用复核']],
+  nav:'OE:review',
+  onBell: ()=>toggleMsgs(),
+  i18n:{
+    en:{todo:'To Review',done:'Confirmed',docType:'Document Type',customer:'Customer',all:'All',ops:'Actions',type:'Type',docNo:'Document #',payable:'Payable to Upstream($)',receivable:'Receivable($)',pend:'Pending Price',due:'Due In',confAt:'Confirmed At',how:'Confirmed By',manual:'Manual',auto:'System (auto)',
+        process:'Process',view:'View',onlyDemo:'Demo only includes details for 100234',
+        feeCat:'Fee Category',feeItem:'Fee Item',pickCat:'Select category',catFirst:'Select a category first',e_cat:'Please select a fee category',qty:'Qty',price:'Price($)',amount:'Amount($)',desc:'Description',source:'Source',fees:'Fees',total:'Total Amount',readonly:'Read only',
+        upLayer:'Charged to me by ShipSage',myLayer:'I charge Beta Trading (2002)',inReview:'In Review',confirmed:'Confirmed',autoConf:'Auto-confirmed',
+        dueBanner:'Due 2026-10-18 14:02 (2d 23h left). Fees are confirmed automatically when due; items still pending a price are charged at the price ShipSage charges you.',useUp:p=>`Use upstream price $${p}`,confBanner:d=>`Confirmed ${d}`,autoBanner:'Confirmed automatically on 2026-10-18 14:02',
+        pendN:n=>`${n} pending price`,pendHint:n=>`${n} fee(s) still need a price before you can confirm`,confirmBtn:'Confirm Fees',
+        cTitle:'Confirm Fees',cBody:a=>`Beta Trading will be charged $${a} and the fees can no longer be edited. Confirm?`,cDone:'Confirmed. The customer will be charged in the next daily billing run.',
+        alreadyAuto:'These fees were already confirmed automatically on 2026-10-18 14:02',simAuto:'Simulated: the next Confirm will hit an auto-confirmed record',
+        pickFee:'Select item',enterPrice:'Enter price',needOther:'Describe the fee',e_item:'Please select a fee item',e_price:'Please enter a price',e_qty:'Quantity must be greater than 0',e_other:'Please describe the fee in Description',saved:'Saved',deleted:'Deleted',selFirst:'Select rows to delete first',saveAll:'Please save all rows first',dirtyN:n=>`${n} row(s) changed`,discard:'Discard',save:'Save',savedN:n=>`${n} row(s) saved`,invalidN:n=>`${n} row(s) incomplete, marked in red`,cUnsaved:n=>`${n} changed row(s) are not saved yet and will be saved first.`,
+        m1t:'New fees to review',m1:'Transfer 100234 (customer: Beta Trading) has fees to review. Please confirm before 2026-10-18 14:02, otherwise they will be confirmed automatically as shown.',go:'Review now',
+        m2t:'Fees will be auto-confirmed soon',m2:'ASN 88120 fees will be confirmed automatically on 2026-10-16 08:30.',
+        loadErr:'Failed to load. ',retry:'Retry',emptyTodo:'No fees waiting for review',emptyDone:'No confirmed records',back:'Back to list',history:'Change Log',sameLog:'Same change-log dialog as ADMIN'},
+    zh:{todo:'待复核',done:'已确认',docType:'单据类型',customer:'客户',all:'全部',ops:'操作',type:'类型',docNo:'单据号',payable:'应付上游($)',receivable:'向客户收取($)',pend:'待填价',due:'截止',confAt:'确认时间',how:'确认方式',manual:'手动',auto:'系统自动',
+        process:'处理',view:'查看',onlyDemo:'Demo 仅提供 100234 的明细',
+        feeCat:'费用大类',feeItem:'费用细项',pickCat:'选择大类',catFirst:'请先选择费用大类',e_cat:'请选择费用大类',qty:'数量',price:'单价($)',amount:'金额($)',desc:'描述',source:'来源',fees:'费用',total:'Total Amount',readonly:'只读',
+        upLayer:'ShipSage 向我收取',myLayer:'我向 Beta Trading (2002) 收取',inReview:'复核中',confirmed:'已确认',autoConf:'已自动确认',
+        dueBanner:'截止 2026-10-18 14:02（剩 2 天 23 小时），到期自动确认；待填价项将按 ShipSage 向我收取的单价计费',useUp:p=>`按上游单价 $${p}`,confBanner:d=>`已确认 · ${d}`,autoBanner:'已于 2026-10-18 14:02 自动确认',
+        pendN:n=>`含 ${n} 项待填价`,pendHint:n=>`还有 ${n} 项待填价，填写后才能确认`,confirmBtn:'确认费用',
+        cTitle:'确认费用',cBody:a=>`确认后将向 Beta Trading 收取 $${a}，且不能再修改。确认？`,cDone:'已确认，将在下一次每日扣费任务中扣费',
+        alreadyAuto:'该费用已于 2026-10-18 14:02 自动确认',simAuto:'已模拟：下一次确认时，该费用已被系统自动确认',
+        pickFee:'选择细项',enterPrice:'填写单价',needOther:'请说明费用内容',e_item:'请选择费用细项',e_price:'请填写单价',e_qty:'数量必须大于 0',e_other:'请在描述中说明费用内容',saved:'保存成功',deleted:'删除成功',selFirst:'请先勾选要删除的行',saveAll:'请先保存所有行',dirtyN:n=>`已修改 ${n} 行`,discard:'放弃修改',save:'保存',savedN:n=>`已保存 ${n} 行`,invalidN:n=>`${n} 行信息不完整，已标红`,cUnsaved:n=>`还有 ${n} 行修改未保存，将先保存再确认。`,
+        m1t:'有新的费用待复核',m1:'调拨单 100234（客户：Beta Trading）的费用待复核，请在 2026-10-18 14:02 前确认。逾期将按当前费用自动确认。',go:'去处理',
+        m2t:'费用即将自动确认',m2:'ASN 88120 的费用将于 2026-10-16 08:30 自动确认。',
+        loadErr:'加载失败。',retry:'重试',emptyTodo:'暂无需要复核的费用',emptyDone:'暂无已确认的记录',back:'返回列表',history:'变更记录',sameLog:'与 ADMIN 同一个变更记录弹窗'}},
+  render
+};
+
+let DOCS, TAB='todo', CUR=null, LIST_STATE='', UP_OPEN=false;
+const r=(key,qty,price,origin,desc='',extra={})=>{ const o=Object.assign({key,qty,price,origin,desc,deleted:false,saved:true},extra); o.snap={key,qty,price,desc}; return o; };
+function seed(){
+  DOCS=[
+    {id:'100234',type:'tr',customer:'Beta Trading',left:['2d 23h','2 天 23 时'],urgent:false,state:'review',
+     up:[['pick',320,.45],['pallet',6,12],['outbound',4,15],['box_l',20,1.2],['relabel',120,.5,'Label; SKU: SKU-A100; Qty: 120'],['relabel',24,.5,'Carton Label: 24 cartons'],['m_other',1,80,'加急装车']],
+     rows:[r('pick',320,.52,'sys'),r('pallet',6,13,'sync'),r('outbound',4,17,'sys'),r('box_l',20,1.4,'sys'),r('relabel',120,.6,'sync','Label; SKU: SKU-A100; Qty: 120'),r('relabel',24,.6,'sync','Carton Label: 24 cartons'),r('m_other',1,'','add','加急装车')]},
+    {id:'88120',type:'asn',customer:'Gamma Retail',left:['5h','5 时'],urgent:true,state:'review',upT:640,recT:736,pendN:0},
+    {id:'30071',type:'vas',customer:'Beta Trading',left:['1d 20h','1 天 20 时'],urgent:false,state:'review',upT:118,recT:142,pendN:0},
+    {id:'100188',type:'tr',customer:'Delta Home',at:'2026-10-14 16:40:12',how:'manual',state:'confirmed',upT:980,recT:1130},
+    {id:'88017',type:'asn',customer:'Beta Trading',at:'2026-10-13 09:12:00',how:'auto',state:'auto',upT:410,recT:472},
+  ];
+}
+const amt=x=>x.price===''||x.price==null?null:Math.round(x.qty*x.price*100)/100;
+const upPrice=x=>{ const u=CUR&&CUR.up&&CUR.up.find(([k,q,p,ds])=>k===x.key&&(ds||'')===(x.desc||'')); return u?u[2]:null; };
+function useUp(j){ const x=CUR.rows[j]; x.price=upPrice(x); x.saved=false; render(); }
+const upT=d=>d.up?d.up.reduce((a,[k,q,p])=>a+q*p,0):d.upT;
+const recT=d=>d.rows?d.rows.filter(x=>!x.deleted).reduce((a,x)=>a+(amt(x)||0),0):d.recT;
+const pendN=d=>d.rows?d.rows.filter(x=>!x.deleted&&x.key&&(x.price===''||x.price==null)).length:d.pendN;
+const chip=(a,c)=>`<span class="chip ${c}">${a}</span>`;
+
+function render(){ if(!DOCS) seed(); CUR?renderDoc():renderList(); }
+
+function renderList(){
+  const todo=TAB==='todo', list=DOCS.filter(d=>todo?d.state==='review':d.state!=='review');
+  const cols=todo?[{h:t('ops'),w:'70px'},{h:t('type')},{h:t('docNo')},{h:t('customer')},{h:t('payable')},{h:t('receivable')},{h:t('pend')},{h:t('due')}]
+                 :[{h:t('ops'),w:'70px'},{h:t('type')},{h:t('docNo')},{h:t('customer')},{h:t('payable')},{h:t('receivable')},{h:t('confAt')},{h:t('how')}];
+  let rows='';
+  if(LIST_STATE==='error') rows=`<tr><td class="empty" colspan="8">${t('loadErr')}<a href="javascript:LIST_STATE='';render()">${t('retry')}</a></td></tr>`;
+  else if(LIST_STATE==='empty'||!list.length) rows=`<tr><td class="empty" colspan="8">${todo?t('emptyTodo'):t('emptyDone')}</td></tr>`;
+  else rows=list.map(d=>`<tr class="${todo&&d.urgent?'urgent':''}">
+      <td><button class="ibtn" title="${todo?t('process'):t('view')}" onclick="openDoc('${d.id}')">${mdi(todo?'pencil-outline':'eye-outline')}</button></td>
+      <td>${tt(...TYPE[d.type])}</td><td><a href="javascript:openDoc('${d.id}')">${d.id}</a></td><td>${d.customer}</td>
+      <td>${money(upT(d))}</td><td>${money(recT(d))}</td>
+      ${todo?`<td>${pendN(d)?chip(tt(pendN(d)+' item',pendN(d)+' 项'),'c-warn'):'—'}</td><td>${tt(...d.left)}</td>`
+            :`<td>${d.at}</td><td>${d.how==='auto'?chip(t('auto'),'c-grey'):chip(t('manual'),'c-ok')}</td>`}</tr>`).join('');
+  const n=list.length;
+  document.getElementById('page').innerHTML=`
+    <div class="anno anno-box">对应费用审核 PRD <b>T2 OEM 层费用复核</b>。外框与表格沿用线上同一套 Vuetify 组件（OE 门户的菜单为示意）。
+      操作列：待复核 = <b>处理</b>（进入可编辑），已确认 = <b>查看</b>（只读）；截止不足 24 小时的行标红。点 100234 走完整流程，或点右上角铃铛看站内信。
+      <div style="margin-top:6px">列表状态：<button class="xbtn" onclick="LIST_STATE='empty';render()">空</button> <button class="xbtn" onclick="LIST_STATE='error';render()">加载失败</button> <button class="xbtn" onclick="LIST_STATE='';render()">正常</button></div></div>
+    <div class="card">
+      <div class="vtabs" style="border-bottom:1px solid var(--line)"><button class="vtab ${todo?'act':''}" onclick="TAB='todo';render()">${t('todo')} (${DOCS.filter(d=>d.state==='review').length})</button><button class="vtab ${todo?'':'act'}" onclick="TAB='done';render()">${t('done')}</button></div>
+      <div class="filters">
+        <span class="fld"><label>${t('docType')}</label><select><option>${t('all')}</option><option>ASN</option><option>${tt('Transfer','调拨')}</option><option>VAS</option></select></span>
+        <span class="fld"><label>${t('customer')}</label><select><option>${t('all')}</option><option>Beta Trading</option><option>Gamma Retail</option><option>Delta Home</option></select></span>
+      </div>
+      ${vtable({cols,rows,foot:n&&!LIST_STATE?`1-${n} of ${n}`:'–'})}
+    </div>`;
+}
+function openDoc(id){ const d=DOCS.find(x=>x.id===id); if(!d.rows) return snack(t('onlyDemo')); CUR=d; UP_OPEN=false; render(); }
+
+function renderDoc(){
+  const d=CUR, edit=d.state==='review', p=pendN(d);
+  const st=d.state==='review'?[t('inReview'),'c-blue']:d.state==='auto'?[t('autoConf'),'c-ok']:[t('confirmed'),'c-ok'];
+  const upRows=d.up.map(([k,q,pr,ds])=>`<tr>${nameTds({key:k})}<td>${q}</td><td>${money(pr)}</td><td>${money(q*pr)}</td><td>${ds||''}</td></tr>`).join('');
+  document.getElementById('page').innerHTML=`
+    <div class="anno anno-box">导入行和箱标行下传（PRD R67、R74）：ShipSage 层系统生成的「杂费 / 贴标 · Carton Label: 24 cartons」（24 × $0.50）在本层按 Beta 的贴标价重算为 24 × $0.60（每层独立判断，R74）。ShipSage 层用「按 SKU 导入计算」生成的「杂费 / 贴标」SKU-A100 × 120（单价 $0.50），按 Beta 的报价重算成 120 × $0.60，作为「上层同步」行出现在本层，没有待填价；Beta 报价里取不到单价的导入行才成为待填价（同下面的「加急装车」）。OE 费用页签不显示「来源」列，「上层同步」只出现在变更记录里。<br>复核详情：入口为「费用复核」列表的处理 / 查看，进入单据详情的「费用」页签。<b>处理模式</b>（复核中）可新建 / 删除 / 填价；不显示「来源」列和被上层删除的行（进入复核前上层变动已同步完成，变动记在变更记录里；上层删除的项仍要收就自己新建）；存在待填价时「确认费用」不可点，改动先暂存，工具栏「保存」整卡一次保存；有未保存的修改时点「确认费用」会先保存再确认。新建的行与 ADMIN 相同：「费用大类」「费用细项」两列联动；系统计算和上层下传的行，大类和细项只读。上一层显示为「{上游公司} 向我收取」（第 1 级 OEM 的上游即 ShipSage）。
+      <button class="xbtn" onclick="CUR._auto=true;snack(t('simAuto'))">模拟：确认时已被系统自动确认</button> <button class="xbtn" onclick="CUR=null;seed();render()">返回并重置</button></div>
+    <div class="card">
+      <div class="doc-h"><span class="di">${mdi('text-box-outline')}</span>${tt('Transfer','调拨')} #: ${d.id}<span class="sep"></span>${t('customer')}: ${d.customer} (2002)<span class="sep"></span>
+        ${chip(st[0],st[1])}<span class="sp"></span>
+        ${edit?`<span class="muted" style="margin-right:10px">${p?t('pendHint')(p):''}</span><button class="xbtn" ${p?'disabled':''} onclick="askConfirm()">${mdi('check-decagram-outline')} ${t('confirmBtn')}</button>`
+              :`<button class="xbtn" onclick="CUR=null;render()">${mdi('arrow-left')} ${t('back')}</button>`}</div>
+      <div class="vtabs"><button class="vtab" onclick="snack(t('outOfScope'))">General</button><button class="vtab" onclick="snack(t('outOfScope'))">Detail</button><button class="vtab act">Fees</button></div>
+    </div>
+    <div class="card">
+      <div class="card-h">${t('fees')}<span class="sp"></span><button class="xbtn" onclick="snack(t('sameLog'))">${mdi('history')} ${t('history')}</button></div>
+      <div class="banner ${edit?'info':'ok'}">${mdi(edit?'clock-outline':'check-circle-outline')} ${edit?t('dueBanner'):d.state==='auto'?t('autoBanner'):t('confBanner')(d.at)}</div>
+      <div class="info-row"><span class="cell" style="min-width:330px"><button class="ibtn" style="width:20px;height:20px;color:#666" onclick="UP_OPEN=!UP_OPEN;render()">${mdi(UP_OPEN?'chevron-down':'chevron-right')}</button>${t('upLayer')} ${chip(t('confirmed'),'c-ok')}<span class="muted">${t('readonly')}</span></span><span class="cell">${t('total')}: $ ${money(upT(d))}</span></div>
+      ${UP_OPEN?vtable({cols:[{h:t('feeCat'),w:'13%'},{h:t('feeItem'),w:'19%'},{h:t('qty'),w:'10%'},{h:t('price'),w:'12%'},{h:t('amount'),w:'12%'},{h:t('desc')}],rows:upRows,foot:false}):''}
+      <div class="info-row"><span class="cell" style="min-width:330px">${t('myLayer')} ${chip(st[0],st[1])}${edit?'':`<span class="muted">${t('readonly')}</span>`}</span>
+        <span class="cell">${t('total')}: $ ${money(recT(d))} ${p?chip(t('pendN')(p),'c-warn'):''}</span></div>
+      ${vtable({cols:[...(edit?[{h:'',w:'34px'}]:[]),{h:t('feeCat'),w:'12%'},{h:t('feeItem'),w:'17%'},{h:t('qty'),w:'9%'},{h:t('price'),w:'11%'},{h:t('amount'),w:'10%'},{h:t('desc')}],
+        rows:d.rows.map((x,j)=>edit?erow(x,j):vrow(x)).join(''),
+        left:edit?`<button class="ibtn" title="${tt('Delete','删除')}" onclick="delSel()">${mdi('delete-outline')}</button>`:'',
+        right:edit?`<span id="dirtybar" style="display:inline-flex;align-items:center">${dirtyBar()}</span><button class="new-btn" onclick="addRow()">${mdi('plus-circle-outline')} NEW</button>`:'', foot:edit?false:true})}
+    </div>`;
+}
+function vrow(x){ return `<tr>${nameTds(x)}<td>${x.qty}</td><td>${money(x.price)}</td><td>${money(amt(x))}</td><td>${x.desc}</td></tr>`; }
+function erow(x,j){
+  const it=ITEM[x.key], pend=x.key&&(x.price===''||x.price==null), E=x.err||'';
+  return `<tr class="${x.saved?'':'dirty'} ${E?'rowerr':''}" data-j="${j}">
+    <td><input type="checkbox" class="cb" data-sel="${j}"></td>
+    ${x.origin==='manual'?nameEdit(x,j):nameTds(x)}
+    <td><input class="uin ${E==='qty'?'err':''}" type="number" min="0" step="0.01" value="${x.qty}" oninput="ed(${j},'qty',this.value)"></td>
+    <td><input class="uin ${pend?'err':''}" type="number" min="0" step="0.01" value="${x.price??''}" placeholder="${pend?t('enterPrice'):''}" oninput="ed(${j},'price',this.value)">${pend&&upPrice(x)!=null?`<div style="padding:0 4px 3px"><a href="javascript:useUp(${j})" style="font-size:10.5px">${t('useUp')(money(upPrice(x)))}</a></div>`:''}</td>
+    <td class="amt">${money(amt(x))}</td>
+    <td><input class="uin ${(it&&it.other&&!x.desc)||E==='desc'?'err':''}" value="${x.desc}" maxlength="200" placeholder="${it&&it.other?t('needOther'):''}" oninput="ed(${j},'desc',this.value)"></td></tr>`;
+}
+const dirtyRows=()=>CUR.rows.filter(x=>!x.saved&&!x.deleted);
+const snapOf=x=>({key:x.key,cat:x.cat,qty:x.qty,price:x.price,desc:x.desc});
+const dirtyBar=()=>{ const n=dirtyRows().length; return n?`<span class="muted" style="margin-right:8px">${t('dirtyN')(n)}</span><button class="xbtn" style="margin-right:6px" onclick="discard()">${t('discard')}</button><button class="new-btn" style="margin-right:8px" onclick="saveAll()">${mdi('content-save-outline')} ${t('save')}</button>`:''; };
+function validate(x){ const it=ITEM[x.key];
+  if(catOf(x)==null) return 'cat'; if(!it) return 'item'; if(!(x.qty>0)) return 'qty';
+  if(x.price===''||x.price==null||x.price<0) return 'price'; if(it.other&&!x.desc) return 'desc'; return ''; }
+function markErrors(){ let bad=0; dirtyRows().forEach(x=>{ x.err=validate(x); if(x.err) bad++; }); return bad; }
+function saveAll(silent){ const rows=dirtyRows(), bad=markErrors();
+  if(bad){ render(); snack(t('invalidN')(bad)); return false; }
+  rows.forEach(x=>{ x.saved=true; x.err=''; x.isNew=false; x.snap=snapOf(x); }); render(); if(!silent) snack(t('savedN')(rows.length)); return true; }
+function discard(){ CUR.rows=CUR.rows.filter(x=>!(x.isNew&&!x.snap)).map(x=>x.saved?x:Object.assign(x,x.snap,{saved:true,err:''})); render(); }
+window.addEventListener('beforeunload',e=>{ if(CUR&&dirtyRows().length){ e.preventDefault(); e.returnValue=''; } });
+function ed(j,f,v){ const x=CUR.rows[j]; x[f]=f==='desc'?v:(v===''?'':Number(v)); x.saved=false;
+  const tr=document.querySelector(`tr[data-j="${j}"]`); tr.classList.add('dirty'); tr.querySelector('.amt').textContent=money(amt(x)); document.getElementById('dirtybar').innerHTML=dirtyBar();
+  if(x.err&&!validate(x)){ x.err=''; tr.classList.remove('rowerr'); tr.querySelectorAll('.err').forEach(e=>e.classList.remove('err')); } }
+function addRow(){ CUR.rows.push({key:null,qty:1,price:'',origin:'manual',desc:'',deleted:false,saved:false,isNew:true}); render(); const tr=[...document.querySelectorAll('tr.dirty')].pop(); tr&&tr.querySelector('.uin').focus(); }
+function delSel(){ const sel=[...document.querySelectorAll('[data-sel]:checked')].map(c=>+c.dataset.sel); if(!sel.length) return snack(t('selFirst'));
+  dialog('Delete the items','Are you sure?','',()=>{ CUR.rows=CUR.rows.filter((_,j)=>!sel.includes(j)); closeDlg(); render(); snack(t('deleted')); }); }
+let MJ=null;
+/* 费用大类 + 费用细项两列联动（PRD V1.2 T3 R22a、R23）：六个大类与单据类型无关 */
+const ROWS=()=>CUR.rows;
+const cidx=k=>CATALOG.findIndex(g=>g.items.some(i=>i[0]===k));
+const catOf=r=>r.key?cidx(r.key):(r.cat??null);
+const cname=c=>c==null?'':tt(CATALOG[c].cat[0],CATALOG[c].cat[1]);
+const itname=k=>k?tt(ITEM[k].en,ITEM[k].zh):'';
+const nameTds=(r,cls='')=>`<td class="${cls}">${cname(catOf(r))}</td><td class="${cls}">${itname(r.key)}</td>`;
+const nameEdit=(r,j)=>{ const c=catOf(r); return `<td><input class="uin ${c==null?'err':''}" readonly style="cursor:pointer" value="${cname(c)}" placeholder="${t('pickCat')}" onfocus="openCat(this,${j})" onclick="openCat(this,${j})"></td>
+    <td><input class="uin ${c!=null&&!r.key?'err':''}" ${c==null?'disabled':''} value="${itname(r.key)}" placeholder="${c==null?t('catFirst'):t('pickFee')}" onfocus="this.select();openMenu(this,${j})" oninput="openMenu(this,${j},this.value)"></td>`; };
+function openCat(inp,j){ MJ=j; const rc=inp.getBoundingClientRect(), cur=catOf(ROWS()[j]);
+  document.getElementById('menu').innerHTML=`<div class="menu" style="left:${rc.left}px;top:${rc.bottom+2}px;width:${Math.max(rc.width,150)}px">`+CATALOG.map((g,i)=>`<div class="it" style="padding-left:14px" onmousedown="pickCat(${i})">${tt(g.cat[0],g.cat[1])}<span>${i===cur?mdi('check'):''}</span></div>`).join('')+'</div>'; }
+function pickCat(c){ const r=ROWS()[MJ], j=MJ; if(catOf(r)!==c){ r.cat=c; r.key=null; r.price=''; r.base=null; r.saved=false; }
+  document.getElementById('menu').innerHTML=''; render(); const tr=document.querySelector(`tr[data-j="${j}"]`); const el=tr&&tr.querySelectorAll('.uin')[1]; el&&el.focus(); }
+function openMenu(inp,j,q=''){
+  MJ=j; const g=CATALOG[catOf(ROWS()[j])]; if(!g) return; const rc=inp.getBoundingClientRect(),pq=BETA_Q,ql=q.toLowerCase();
+  const its=g.items.filter(([k,en,zh])=>!q||tt(en,zh).toLowerCase().includes(ql));
+  const html=its.map(([k,en,zh,ue,uz])=>`<div class="it" style="padding-left:14px" onmousedown="pick('${k}')">${tt(en,zh)}<span>${pq[k]!=null?'$'+money(pq[k])+' / '+tt(ue,uz):''}</span></div>`).join('') || `<div class="it" style="color:#999">${t('noData')}</div>`;
+  document.getElementById('menu').innerHTML=`<div class="menu" style="left:${rc.left}px;top:${rc.bottom+2}px;width:${Math.max(rc.width,300)}px">${html}</div>`;
+}
+document.addEventListener('mousedown',e=>{ if(!e.target.closest('.menu')&&!e.target.classList.contains('uin')) document.getElementById('menu').innerHTML=''; });
+function pick(k){ const x=CUR.rows[MJ]; x.key=k; x.price=BETA_Q[k]??''; x.saved=false; document.getElementById('menu').innerHTML=''; render(); }
+function askConfirm(){
+  const n=dirtyRows().length;
+  if(n&&markErrors()){ const bad=dirtyRows().filter(x=>x.err).length; render(); return snack(t('invalidN')(bad)); }
+  dialog(t('cTitle'),(n?t('cUnsaved')(n)+'<br>':'')+t('cBody')(money(recT(CUR))),'',()=>{ if(n&&!saveAll(true)) return closeDlg(); closeDlg(); busy(true);
+    setTimeout(()=>{ busy(false);
+      if(CUR._auto){ CUR.state='auto'; CUR.how='auto'; CUR.at='2026-10-18 14:02:00'; render(); return snack(t('alreadyAuto')); }
+      CUR.state='confirmed'; CUR.how='manual'; CUR.at='2026-10-15 '+new Date().toTimeString().slice(0,8); render(); snack(t('cDone')); },800); });
+}
+function toggleMsgs(){
+  const ex=document.getElementById('msgs'); if(ex) return ex.remove();
+  document.body.insertAdjacentHTML('beforeend',`<div class="msgs" id="msgs"><div class="m"><b>${t('m1t')}</b><br>${t('m1')}<br><a href="javascript:document.getElementById('msgs').remove();openDoc('100234')">${t('go')}</a></div><div class="m"><b>${t('m2t')}</b><br>${t('m2')}</div></div>`);
+  document.getElementById('bellCnt').style.display='none';
+}
+</script>
+<script src="billing-shell.js"></script>
+</body>
+</html>

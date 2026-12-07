@@ -1,0 +1,248 @@
+[
+ {
+  "id": "W01",
+  "name": "正常文件：结果弹窗 7 行、合计 $2,770.72、无错误、无重复提示",
+  "ok": true,
+  "detail": "Import result\nsku-import-normal.xlsx\n7 row(s) generated, total $2,770.72\nFee\tQty\tPrice($)\tAmount($)\tDescription\nHandling Fees / Pick & Pack\t400\t0.48\t192.00\tSKU-A100 · 400 pcs · billable weight 0.35 kg\nHandling Fees / Pick & Pack\t120\t0.62\t74.40\tSKU-B200 · 120 pcs · billable weight 0.82 kg\nHandling Fees / Pick & Pack\t40\t1.30\t52.00\tSKU-C300 · 40 pcs · billable weight 3.4 kg\nMisc Fees / Label\t500\t0.50"
+ },
+ {
+  "id": "W02",
+  "name": "生成后：7 个导入行未保存，合计含未保存行",
+  "ok": true,
+  "detail": "7"
+ },
+ {
+  "id": "W03",
+  "name": "费用卡合计 = 拍照费 0.55 + 2,770.72 = 3,321.27?(核对 Demo 实际值)",
+  "ok": true,
+  "detail": "Total Amount: $ 2771.27"
+ },
+ {
+  "id": "W04",
+  "name": "逐行金额手算一致",
+  "ok": true,
+  "detail": "{\"pick|400\":192,\"pick|120\":74.4,\"pick|40\":52,\"relabel|500\":250,\"destroy|2880\":1440,\"destroy|1472.64\":736.32,\"box_l|20\":26}"
+ },
+ {
+  "id": "W05",
+  "name": "保存：导入行生效，变更记录有\"导入…7 行 $2,770.72\"和 7 条新增",
+  "ok": true,
+  "detail": "[\"imp|sku-import-normal.xlsx · 7 rows · $2,770.72\",\"add|20 × 1.30 Carton L · 20 pcs\",\"add|1472.64 × 0.50 SKU-D300 · 767 pcs × 1.92 kg\",\"add|2880 × 0.50 SKU-D200 · 1,200 pcs × 2.40 kg\",\"add|500 × 0.50 SKU-A100 · 500 pcs\",\"add|40 × 1.30 SKU-C300 · 40 pcs · billable weight 3.4 kg\",\"add|120 × 0.62 SKU-B200 · 120 pcs · billable weight 0.82 kg\",\"add|400 × 0.48 SKU-A100 · 400 pcs · billable weight 0.35 kg\"]"
+ },
+ {
+  "id": "W06",
+  "name": "再次导入：替换提示\"6 行（拣货3/贴标1/销毁2）\"；包材全部有错未替换 1 行；生成 4 行合计 $1,908.40；未生成 5 行",
+  "ok": true,
+  "detail": "Import result\nsku-import-errors.xlsx\n4 row(s) generated, total $1,908.405 row(s) not generated\nThe 6 row(s) from the last import will be replaced (Pick 3, Label 1, Disposal 2).\nPacking: all rows have errors, the 1 row(s) from the last import were not replaced\nFee\tQty\tPrice($)\tAmount($)\tDescription\nHandling Fees / Pick & Pack\t300\t0.48\t144.00\tSKU-A100 · 300 pcs · billable weight 0.35 kg\nHandling Fees / Pick & Pack\t120\t0.62\t74.40\tSKU-B200 · 120 pcs · billable weight 0.82 kg\nMisc Fees / Label\t500\t0.50\t250.00\tSKU-A100 · 500 pcs\nMisc Fees / Disposal\t2,880.00\t0.50\t1,440.00\tSKU-D200 · 1,200 pcs × 2.40 kg\nRows not generated\nFile row\tFee\tSKU\tQty\tReason\n6\tPick\tSKU-Z999\t10\tSKU does not exist or does not belong to this customer\n7\tPick\tSKU-A100\t-5\tQty must be a positive integer\n8\tDisposal\tSKU-X900\t30\tMissing weight, cannot be calculated\n9\tPacking\tCarton XXL\t5\tNo price in the quote\n10\tPacking\tMailer\t8\t"
+ },
+ {
+  "id": "W07",
+  "name": "出错行文件行号 6..10 逐行列出",
+  "ok": true,
+  "detail": "able weight 0.82 kg\nMisc Fees / Label\t500\t0.50\t250.00\tSKU-A100 · 500 pcs\nMisc Fees / Disposal\t2,880.00\t0.50\t1,440.00\tSKU-D200 · 1,200 pcs × 2.40 kg\nRows not generated\nFile row\tFee\tSKU\tQty\tReason\n6\tPick\tSKU-Z999\t10\tSKU does not exist or does not belong to this customer\n7\tPick\tSKU-A100\t-5\tQty must be a positive integer\n8\tDisposal\tSKU-X900\t30\tMissing weight, cannot be calculated\n9\tPacking\tCarton XXL\t5\tNo price in the quote\n10\tPacking\tMailer\t8\tNo price in the quote\nCANCEL\nREPLACE AND GENERATE 4 ROWS"
+ },
+ {
+  "id": "W08",
+  "name": "确认替换后：6 个旧行标将删除，新行 4 个，包材旧行保留",
+  "ok": true,
+  "detail": "{\"pd\":6}"
+ },
+ {
+  "id": "W09",
+  "name": "放弃修改：新行移除、旧行 7 行恢复原样",
+  "ok": true,
+  "detail": "7"
+ },
+ {
+  "id": "W10",
+  "name": "重新导入后保存：旧 6 行删除并记\"删除（重新导入）\"6 条，包材行保留，新行 4",
+  "ok": true,
+  "detail": "[\"imp|sku-import-errors.xlsx · 4 rows · $1,908.40\",\"add|2880 × 0.50 SKU-D200 · 1,200 pcs × 2.40 kg\",\"add|500 × 0.50 SKU-A100 · 500 pcs\",\"add|120 × 0.62 SKU-B200 · 120 pcs · billable weight 0.82 kg\",\"add|300 × 0.48 SKU-A100 · 300 pcs · billable weight 0.35 kg\",\"delre|1472.64 × 0.50\",\"delre|2880 × 0.50\",\"delre|500 × 0.50\",\"delre|40 × 1.30\",\"delre|120 × 0.62\",\"delre|400 × 0.48\",\"imp|sku-import-normal.xlsx · 7 rows · $2,770.72\",\"add|20 × 1.30 Carton L · 20 pcs\",\"add|1472.64 × 0.50 SKU-D300 · 767 pcs × 1.92 kg\"]"
+ },
+ {
+  "id": "W11",
+  "name": "全部错误文件：只显示原因，无\"生成\"按钮，不替换",
+  "ok": true,
+  "detail": "Import failed\nsku-import-all-errors.xlsx\nAll rows have errors. No fees were generated.\nFile row\tFee\tSKU\tQty\tReason\n2\tPick\tSKU-Z999\t10\tSKU does not exist or does not belong to this customer\n3\tDisposal\tSKU-X900\t30\tMissing weight, cannot be calculated\n4\tPacking\tCarton XXL\t5\tNo price in the quote\n5\tPick"
+ },
+ {
+  "id": "W12",
+  "name": "全部错误后费用卡不变（已保存的导入行仍在）",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "W13D",
+  "name": "整份不导入：D",
+  "ok": true,
+  "detail": "Import failed\nsku-import-header-only.xlsx\nThe file has no data rows.\nCLOSE"
+ },
+ {
+  "id": "W13E",
+  "name": "整份不导入：E",
+  "ok": true,
+  "detail": "Import failed\nsku-import-wrong-columns.xlsx\nTemplate columns do not match. Required columns: Fee, SKU, Qty.\nCLOSE"
+ },
+ {
+  "id": "W13G",
+  "name": "整份不导入：G",
+  "ok": true,
+  "detail": "Import failed\nsku-import-empty.xlsx\nThe file is empty.\nCLOSE"
+ },
+ {
+  "id": "W13H",
+  "name": "整份不导入：H",
+  "ok": true,
+  "detail": "Import failed\nsku-import-1200-rows.xlsx\nThe file has 1,200 rows, over the limit of 1,000. Please split it and import again.\nCLOSE"
+ },
+ {
+  "id": "W14",
+  "name": "未保存时再导入：提示替换 6 行",
+  "ok": true,
+  "detail": "Import result\nsku-import-errors.xlsx\n4 row(s) generated, total $1,908.405 row(s) not generated\nThe 6 row(s) from the last import will be replaced (Pick 3, Label 1, Disposal 2).\nPacking: all rows have errors, the 1 row(s) from the last import were not replaced\nFee\tQty\tPrice($)\tAmount($)\tDescription\nH"
+ },
+ {
+  "id": "W15",
+  "name": "从未保存过的旧行直接去掉，不记\"删除（重新导入）\"",
+  "ok": true,
+  "detail": "[\"imp|sku-import-errors.xlsx · 4 rows · $1,908.40\",\"imp|sku-import-normal.xlsx · 1 rows · $26.00\",\"add|2880 × 0.50 SKU-D200 · 1,200 pcs × 2.40 kg\",\"add|500 × 0.50 SKU-A100 · 500 pcs\",\"add|120 × 0.62 SKU-B200 · 120 pcs · billable weight 0.82 kg\",\"add|300 × 0.48 SKU-A100 · 300 pcs · billable weight 0.35 kg\",\"add|20 × 1.30 Carton L · 20 pcs\"]"
+ },
+ {
+  "id": "W16",
+  "name": "导入行大类、细项只读（无输入框）",
+  "ok": true,
+  "detail": "{\"inputs\":4,\"firstIsInput\":false}"
+ },
+ {
+  "id": "W17",
+  "name": "改导入行数量保存后来源\"导入 ✎\"",
+  "ok": true,
+  "detail": "impEdit"
+ },
+ {
+  "id": "W18",
+  "name": "改单价不填原因不能保存",
+  "ok": true,
+  "detail": "{\"key\":\"pick\",\"qty\":120,\"price\":0.77,\"origin\":\"imp\",\"desc\":\"SKU-B200 · 120 pcs · billable weight 0.82 kg\",\"saved\":false,\"deleted\":false,\"pendingDel\":false}"
+ },
+ {
+  "id": "W19",
+  "name": "填原因后保存，来源\"导入 ✎\"",
+  "ok": true,
+  "detail": "impEdit"
+ },
+ {
+  "id": "W20",
+  "name": "有未保存导入行点完成审核：提示\"还有 7 行修改未保存，将先保存再完成审核\"",
+  "ok": true,
+  "detail": "Complete Audit\n7 changed row(s) are not saved yet and will be saved first.\nAfter completing the audit, the fees will be charged and can no longer be edited.\nComplete the audit?\nCANCEL\nCONFIRM"
+ },
+ {
+  "id": "W21",
+  "name": "完成审核后导入行已保存，且入口消失（查看模式）",
+  "ok": true,
+  "detail": "btn=0"
+ },
+ {
+  "id": "W22",
+  "name": "缺尺寸/重量：拣货 E500 报错，销毁 E500 60kg×0.5=30、贴标 X900 200×0.5=100 生成，合计 130",
+  "ok": true,
+  "detail": "Import result\nsku-import-missing-data.xlsx\n2 row(s) generated, total $130.001 row(s) not generated\nFee\tQty\tPrice($)\tAmount($)\tDescription\nMisc Fees / Label\t200\t0.50\t100.00\tSKU-X900 · 200 pcs\nMisc Fees / Disposal\t60.00\t0.50\t30.00\tSKU-E500 · 100 pcs × 0.60 kg\nRows not generated\nFile row\tFee\tSKU\tQty\tReason\n2\tPick\tSKU-E500\t50\tMissing size, cannot be calculated\nCANCEL\nGENERATE 2 ROWS"
+ },
+ {
+  "id": "W23",
+  "name": "ShipSage SKU 导入：拣货 120×0.62=74.40 + 贴标 50×0.5=25.00 = 99.40",
+  "ok": true,
+  "detail": "Import result\nsku-import-shipsage-sku.xlsx\n2 row(s) generated, total $99.40\nFee\tQty\tPrice($)\tAmount($)\tDescription\nHandling Fees / Pick & Pack\t120\t0.62\t74.40\tSKU-B200 · 120 pcs · billable weight 0.82 kg\nMisc Fees / Label\t50\t0.50\t25.00\tSKU-A100 · 50 pcs\nCANCEL\nGENERATE 2 ROWS"
+ },
+ {
+  "id": "W24",
+  "name": "US 拣货 23 件：2 行首件 1×7.00、续件 22×0.40，合计 15.80",
+  "ok": true,
+  "detail": "Import result\nsku-import-us.xlsx\n2 row(s) generated, total $15.80\nFee\tQty\tPrice($)\tAmount($)\tDescription\nHandling Fees / Pick & Pack\t1\t7.00\t7.00\tFirst piece · largest billable weight 2.8 lb (SKU-U200)\nHandling Fees / Pick & Pack\t22\t0.40\t8.80\tAdditional pieces · 23 pieces in total, minus 1 included piece\nCANCEL\nGENERATE 2 ROWS"
+ },
+ {
+  "id": "W25",
+  "name": "US 生成 2 个拣货行",
+  "ok": true,
+  "detail": "[{\"key\":\"pick\",\"qty\":1,\"price\":7,\"origin\":\"imp\",\"desc\":\"First piece · largest billable weight 2.8 lb (SKU-U200)\",\"saved\":false,\"deleted\":false,\"pendingDel\":false},{\"key\":\"pick\",\"qty\":22,\"price\":0.4,\"origin\":\"imp\",\"desc\":\"Additional pieces · 23 pieces in total, minus 1 included piece\",\"saved\":false,\"deleted\":false,\"pendingDel\":false}]"
+ },
+ {
+  "id": "W26",
+  "name": "US 拣货有无效行：整单拣货不生成（无首件续件），出错行列出，销毁 SKU-U100 20 件照常",
+  "ok": true,
+  "detail": "Import result\nsku-import-us-missing.xlsx\n1 row(s) generated, total $5.402 row(s) not generated\nUS pricing: Pick (first piece + additional pieces) was not generated because 2 Pick row(s) are invalid.\nFee\tQty\tPrice($)\tAmount($)\tDescription\nMisc Fees / Disposal\t10.80\t0.50\t5.40\tSKU-U100 · 20 pcs × 0.54 kg\nRows not generated\nFile row\tFee\tSKU\tQty\tReason\n4\tPick\tSKU-U900\t5\tMissing size and weight, cannot be calculated\n5\tPick\tSKU-Z999\t3\tSKU does not exist or does not belong to this customer\nCANCEL\nGENERATE 1 ROWS"
+ },
+ {
+  "id": "W27",
+  "name": "US 无效行后只生成销毁 1 行",
+  "ok": true,
+  "detail": "[{\"key\":\"destroy\",\"qty\":10.8,\"price\":0.5,\"origin\":\"imp\",\"desc\":\"SKU-U100 · 20 pcs × 0.54 kg\",\"saved\":false,\"deleted\":false,\"pendingDel\":false}]"
+ },
+ {
+  "id": "W28",
+  "name": "调拨单有系统箱标行：杂费/贴标 24×0.50，描述\"箱标 24 箱\"，来源系统",
+  "ok": true,
+  "detail": "{\"key\":\"relabel\",\"qty\":24,\"price\":0.5,\"origin\":\"sys\",\"desc\":\"Carton labels · 24 cartons\",\"saved\":true,\"deleted\":false,\"pendingDel\":false}"
+ },
+ {
+  "id": "W29",
+  "name": "审核员改箱标数量 24→48 保存：来源\"系统 ✎\"",
+  "ok": true,
+  "detail": "{\"key\":\"relabel\",\"qty\":48,\"price\":0.5,\"origin\":\"sysEdit\",\"desc\":\"Carton labels · 24 cartons\",\"saved\":true,\"deleted\":false,\"pendingDel\":false}"
+ },
+ {
+  "id": "W30",
+  "name": "数量改 0 不能保存（提示必须大于 0）",
+  "ok": true,
+  "detail": "{\"key\":\"relabel\",\"qty\":0,\"price\":0.5,\"origin\":\"sysEdit\",\"desc\":\"Carton labels · 24 cartons\",\"saved\":false,\"deleted\":false,\"pendingDel\":false}"
+ },
+ {
+  "id": "W31",
+  "name": "放弃修改后箱标行恢复 48（上次保存值）",
+  "ok": true,
+  "detail": "{\"key\":\"relabel\",\"qty\":48,\"price\":0.5,\"origin\":\"sysEdit\",\"desc\":\"Carton labels · 24 cartons\",\"saved\":true,\"deleted\":false,\"pendingDel\":false}"
+ },
+ {
+  "id": "W32",
+  "name": "删除箱标行：行标删除，变更记录有\"删除\"",
+  "ok": true,
+  "detail": "[\"del|48 × 0.50\",\"edit|Qty 24→48\"]"
+ },
+ {
+  "id": "W33",
+  "name": "调拨单导入拣货：提示本单已有系统拣货费 1 行",
+  "ok": true,
+  "detail": "Import result\nsku-import-normal.xlsx\n7 row(s) generated, total $2,770.72\nThis document already has 1 system-calculated Pick row(s). Please make sure there is no duplicate.\nFee\tQty\tPrice($)\tAmount($)\tDescription\nHandling Fees / Pick & Pack\t400\t0.48\t192.00\tSKU-A100 · 400 pcs · billable weight 0.35 kg\n"
+ },
+ {
+  "id": "W34",
+  "name": "调拨单再次导入同文件：系统箱标行/系统拣货行不动",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "W35",
+  "name": "OEM 单据 ADMIN 只显示 ShipSage 层",
+  "ok": true,
+  "detail": "layers=1"
+ },
+ {
+  "id": "W36",
+  "name": "OE 费用页：无\"按 SKU 导入计算\"入口，无来源列",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "W37",
+  "name": "OE 下传行：贴标 120×0.60=72.00，无待填价标记在该行（仅「加急装车」1 项待填价）",
+  "ok": true,
+  "detail": "Transfer #: 100234\nCustomer: Beta Trading (2002)\nIn Review\n1 fee(s) still need a price before you can confirm\nConfirm Fees\nGeneral\nDetail\nFees\nFees\nChange Log\nDue 2026-10-18 14:02 (2d 23h left). Fees are confirmed automatically when due; items still pending a price are charged at the price ShipSage charges you.\nCharged to me by ShipSage\nConfirmed\nRead only\nTotal Amount: $ 440.00\nI charge Beta Trading (2002)\nIn Review\nTotal Amount: $ 412.40\n1 pending price\nNEW\n\tFee Category\tFee Item\tQty\tPrice($)\tAmount($)\tDescription\n\tHandling Fees\tPick & Pack\t\t\t166.40\t\n\tHandling Fees\tPalletizing\t\t\t78.00\t\n\tHand"
+ },
+ {
+  "id": "JS",
+  "name": "页面无脚本错误",
+  "ok": true,
+  "detail": ""
+ }
+]

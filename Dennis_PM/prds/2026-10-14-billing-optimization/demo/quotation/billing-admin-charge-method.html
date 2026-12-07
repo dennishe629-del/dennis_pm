@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Charge Methods · ShipSage ADMIN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="billing-shell.css">
+<style>
+  /* 现网列表页筛选：Vuetify outlined dense 方框 + 查询 / 重置（同标准报价页） */
+  .ff{display:flex;align-items:center;gap:10px;padding:16px 13px 14px;flex-wrap:wrap}
+  .fb{position:relative;display:inline-flex;align-items:center;height:32px;border:1px solid rgba(0,0,0,.38);border-radius:4px;background:#fff;min-width:150px}
+  .fb:hover{border-color:rgba(0,0,0,.87)}
+  .fb:focus-within{border-color:var(--primary-2);box-shadow:inset 0 0 0 1px var(--primary-2)}
+  .fb>label{position:absolute;left:7px;top:-7px;padding:0 3px;background:#fff;font-size:9px;line-height:12px;color:var(--t2);pointer-events:none;white-space:nowrap}
+  .fb>select{border:0;height:30px;width:100%;padding:0 28px 0 10px;font-size:11.375px;color:var(--t1);font-family:inherit;appearance:none;-webkit-appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23757575' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 4px center/22px}
+  .fb>select:focus{outline:none}
+  .ff .fb:has(option[value=""]:checked)>label{top:9px;left:9px;font-size:11.375px;line-height:14px;padding:0;background:transparent;color:rgba(0,0,0,.6)}
+  .ff .fb:has(option[value=""]:checked) select{color:transparent}
+  .fb select option{color:var(--t1)}
+  .fbtn{height:28px;padding:0 12px;border:1px solid var(--primary-2);border-radius:3px;color:var(--primary-2);background:#fff;font-size:10.5px;font-weight:500;letter-spacing:.06em}
+  .fbtn.solid{background:var(--primary-2);color:#fff;box-shadow:0 3px 1px -2px rgba(0,0,0,.2),0 2px 2px 0 rgba(0,0,0,.14)}
+  .gap6{height:6px;background:var(--page)}
+  .sw{display:inline-flex;align-items:center;gap:8px;font-size:11px;color:var(--t1);cursor:pointer;margin-left:4px}
+  .sw input{display:none}
+  .sw .tr{position:relative;width:26px;height:12px;border-radius:6px;background:rgba(0,0,0,.38)}
+  .sw .tr::after{content:'';position:absolute;left:-2px;top:-3px;width:18px;height:18px;border-radius:50%;background:#fafafa;box-shadow:0 2px 1px -1px rgba(0,0,0,.2),0 1px 1px 0 rgba(0,0,0,.14),0 1px 3px 0 rgba(0,0,0,.12);transition:left .15s}
+  .sw input:checked+.tr{background:rgba(40,120,255,.5)}
+  .sw input:checked+.tr::after{left:10px;background:var(--primary-2)}
+  .ops{display:flex;align-items:center;gap:2px;white-space:nowrap}
+  .ops .ibtn{width:24px;height:24px;font-size:15px}
+  a.lnk{color:var(--primary-2);cursor:pointer;text-decoration:none}
+  .sub2{display:block;font-size:9.5px;color:var(--t2);line-height:1.3}
+  .st-off{color:var(--t3)}
+  .hint{font-size:10.5px;color:var(--t2)}
+  .lst .vt td{padding-top:5px;padding-bottom:5px;vertical-align:middle}
+  .lst .vt td.wr{white-space:normal;min-width:150px;max-width:260px;line-height:1.45}
+  .lst .vt td.nw{white-space:nowrap}
+  /* 共通规则卡片 */
+  .cmn{background:#f5f9ff;border:1px solid #d6e4ff}
+  .cmn-h{display:flex;align-items:center;gap:6px;height:36px;padding:0 13px;font-size:12px;font-weight:500;color:#1a3d7a;cursor:pointer;user-select:none}
+  .cmn-h .mdi{font-size:16px;color:var(--primary-2)}
+  .cmn-h .chev{margin-left:auto;color:#666}
+  .cmn ul{margin:0;padding:0 18px 10px 32px;font-size:11px;line-height:1.7;color:var(--t1)}
+  /* 详情页（2026-11-16 第三轮 Q7：独立页面，不用抽屉） */
+  .dh{padding:12px 13px 10px}
+  .dh .l1{display:flex;align-items:center;gap:10px;font-size:15px;color:#333}
+  .dh .l1 .back{color:var(--primary-2);cursor:pointer;font-size:12px;display:inline-flex;align-items:center;gap:2px}
+  .dh .l1 .stx{font-size:11.5px;color:var(--t2);margin-left:6px}
+  .dh .l1 .sp{margin-left:auto;display:flex;gap:4px;align-items:center}
+  .dh .l2{font-size:11px;color:var(--t2);margin-top:6px}
+  .vtabs{border-bottom:1px solid var(--line)}
+  .vtab{cursor:pointer;background:none;min-width:0;padding:0 16px}
+  .cmb{padding:2px 13px 18px;max-width:1080px}
+  .cmb .vt{width:100%;margin:0}
+  .cmb .vt td{height:auto;padding:5px 6px;line-height:1.45;vertical-align:top}
+  .sec{font-size:12px;font-weight:500;color:#333;margin:16px 0 6px}
+  .txt{font-size:11.375px;line-height:1.65;color:var(--t1)}
+  .txt ul{margin:2px 0 0;padding-left:18px}
+  .exb{background:#fafafa;border-left:3px solid var(--line);padding:6px 10px;font-size:11px;line-height:1.7;color:var(--t1)}
+  .mono{font-family:Consolas,'Roboto Mono',Menlo,monospace;font-size:10.5px;color:#37474f;background:#f3f5f7;padding:1px 4px;border-radius:2px;white-space:nowrap}
+  .ok{color:var(--ok)}
+</style>
+</head>
+<body>
+<script src="billing-std-data.js"></script>
+<script src="billing-charge-methods.js"></script>
+<script>
+/* 计费方式说明页（只读，2026-11-16）。内容 = billing-charge-methods.js 的 CM / CM_COMMON（charge-method-analysis.md §3、§4）；
+ * "在用的标准报价"按 SD.fv（生产只读导出 2026-11-13）统计：用这种计费方式、当前有客户在用的费用版本数和客户数之和（含已停用但仍有客户的版本）。
+ * 注意：本脚本在 billing-shell.js 之前加载，顶层不能调用 tt() / t()。 */
+const DIM = {3:['Shipping','运费'], 1:['Storage','仓储费'], 2:['Handling','处理费'], 4:['Receiving','入库费'], 5:['Return','退货费'], 6:['Packing Material','包材费'], 7:['Misc','杂费']};
+const TAB_ORDER = [3,4,2,1,5,6,7];
+const STD = 'billing-admin-standard.html';
+const USE = {};   /* 计费方式 → {n 在用版本数, c 客户数之和, vs 在用版本, idle 没有客户在用的版本数} */
+for (const id in CM) USE[id] = {n:0, c:0, vs:[], idle:0};
+for (const f of SD.fv) { const u = USE[f.m]; if (!u) continue; if (f.cust > 0) { u.n++; u.c += f.cust; u.vs.push(f); } else u.idle++; }
+for (const id in USE) USE[id].vs.sort((a,b) => b.cust - a.cust || b.id - a.id);
+
+window.PAGE = {
+  portal:'ADMIN', user:'lily.chen',
+  ptabs:[['APPs','应用列表'],['Admin - Dashboard','后台管理中心 · 状态板'],['Charge Methods','计费方式']],
+  nav:'ADMIN:chargemethod',
+  i18n:{en:{}, zh:{}},
+  render
+};
+
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const fmtN = n => Number(n).toLocaleString('en-US');
+const L = o => tt(o.en, o.zh);
+const lines = o => L(o).split('\n').filter(Boolean);
+const first = o => lines(o)[0] || '—';
+const dimT = d => tt(...DIM[d]);
+/* 现网用于 = 使用这种方式、且已启用的标准报价登记的报价模式（cmUsedFor，系统计算） */
+const modeT = id => cmUsedFor(id).join(' · ') || '—';
+const nameT = c => tt(c.code, c.zh);
+const ST = {on:['Enabled','已启用'], off:['Disabled','已停用']};
+const stT = id => { const s = cmStatus(id); return `<span class="${s==='off'?'st-off':''}">${tt(...ST[s])}</span>`; };
+const keyT = k => k==='—' ? '—' : `<span class="mono">${esc(k)}</span>`;
+const useT = id => { const u = USE[id]; return u.n ? `<a class="lnk" href="${STD}#m=${id}" title="${tt('Open in Standard Quotes','在标准报价中查看')}">${tt(`${u.n} · ${fmtN(u.c)} customers`,`${u.n} 个 · 客户 ${fmtN(u.c)}`)}</a>` : '—'; };
+
+const F0 = () => ({dim:'', st:''});
+let F = F0(), CO = true, VIEW = 0, TAB = 'desc';
+const NOW = '2026-11-13 10:00';
+/* 变更记录（启用 / 停用）：上线初始化把 8 号设为停用；页面上的启用 / 停用追加在后面（演示存在 localStorage，和状态一起） */
+const LOG_KEY = 'billing-demo-cm-log';
+const LOG0 = [{id:8, at:'2026-11-13 08:00', type:'off', by:'system', init:true}];
+const cmLog = () => { let a = []; try { a = JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); } catch(e) {} return LOG0.concat(a); };
+const logOf = id => cmLog().filter(x => x.id===+id).sort((a,b) => b.at.localeCompare(a.at));
+
+function render(){
+  const h = location.hash.slice(1); VIEW = CM[h] ? +h : 0;
+  VIEW ? detail() : list();
+}
+window.addEventListener('hashchange', () => { closeDlg(); TAB = 'desc'; render(); window.scrollTo(0,0); });
+/* 列表 → 详情：地址带计费方式 ID（#12），浏览器后退回列表 */
+function openCm(id){ location.hash = String(id); }
+function back(){ history.pushState(null, '', location.pathname + location.search); TAB = 'desc'; render(); window.scrollTo(0,0); }
+function list(){
+  const rows = CM_ORDER.filter(id => { const c = CM[id];
+    return (!F.dim || c.dim===+F.dim) && (!F.st || cmStatus(id)===F.st); });
+  const sel = (lab, key, opts, w) => `<span class="fb" style="min-width:${w}px"><label>${lab}</label><select id="f_${key}" onchange="F.${key}=this.value">${[['',tt('All','全部')],...opts].map(([v,t])=>`<option value="${v}" ${F[key]===String(v)?'selected':''}>${t}</option>`).join('')}</select></span>`;
+  document.getElementById('page').innerHTML = `
+    <div class="anno anno-box">对应 charge-method-analysis.md §5 方案 A：只读的「计费方式」说明页，内容取自 §3（逐个说明）和 §4（共通规则），中英文各一份，跟随界面语言。
+      标准报价页涉及 1–12 号；100–108 只给 4PL Lite，不在本页。2026-11-16 拍板：中文名称是新增字段；英文名称就是现网的名称字段，原样单独成列，不另起英文名；
+      状态用表里现有的停用字段（现网全部未停用），上线初始化把 8 号设为"已停用"。
+      <b>第三轮（Q7）</b>：👁 / 名称打开<b>独立详情页</b>（地址带 ID，如 #11，页头"← 计费方式"回列表），不再用侧边抽屉；停用 / 启用在详情页头，变更记录在详情的"变更记录"页签（P6：只有报价组能操作）。
+      "现网用于" = 使用这种方式、且已启用的标准报价所登记的报价模式，系统计算，不手填；说明字段现网全空，中英文内容随代码发版提供，本期不做页面编辑。
+      "在用的标准报价" = 用这种方式、当前有客户在用的费用版本数 · 客户数之和（打开页面实时统计，Q1；演示为 2026-11-13 生产快照）；点击跳到标准报价列表并按计费方式过滤。</div>
+    <div class="card cmn" id="cmCommon">
+      <div class="cmn-h" onclick="CO=!CO;render()">${mdi('information-outline')}${tt('Rules for all charge methods','共通规则')}<span class="chev">${mdi(CO?'chevron-up':'chevron-down')}</span></div>
+      ${CO ? `<ul>${CM_COMMON[LANG==='en'?'en':'zh'].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    </div>
+    <div class="card lst">
+      <div class="ff">
+        ${sel(tt('Fee Type','费用类型'),'dim',TAB_ORDER.map(d=>[String(d),dimT(d)]),140)}
+        ${sel(tt('Status','状态'),'st',Object.entries(ST).map(([k,v])=>[k,tt(...v)]),120)}
+        <button class="fbtn solid" onclick="render()">${tt('Search','查询')}</button><button class="fbtn" onclick="F=F0();render()">${tt('Reset','重置')}</button>
+      </div>
+      <div class="gap6"></div>
+      ${vtable({bar:false,
+        cols:[{h:tt('Actions','操作'),w:'48px'},{h:'ID',w:'36px'},{h:tt('Chinese Name','中文名称')},{h:tt('English Name','英文名称')},{h:tt('Fee Type','费用类型')},{h:tt('Used For','现网用于')},{h:tt('When Charged','什么时候计费')},{h:tt('Charged By','按什么计')},{h:tt('Standard Quotes Using It','在用的标准报价')+liveHelp()},{h:tt('Status','状态')}],
+        rows:rows.map(id => { const c = CM[id];
+          return `<tr data-id="${id}"><td><span class="ops"><button class="ibtn" title="${tt('View','查看')}" onclick="openCm(${id})">${mdi('eye-outline')}</button></span></td><td>${id}</td>
+            <td class="nw" data-c="zh">${LANG==='en' ? esc(c.zh) : `<a class="lnk" onclick="openCm(${id})">${esc(c.zh)}</a>`}</td><td class="nw" data-c="en">${LANG==='en' ? `<a class="lnk" onclick="openCm(${id})">${esc(c.code)}</a>` : esc(c.code)}</td><td class="nw">${dimT(c.dim)}</td><td class="nw" data-c="mode">${modeT(id)}</td>
+            <td class="wr">${esc(first(c.when))}</td><td class="wr">${esc(first(c.qty))}</td><td class="nw">${useT(id)}</td><td class="nw" data-c="st">${stT(id)}</td></tr>`; }).join(''),
+        foot:rows.length?`1-${rows.length} of ${rows.length}`:'–'})}
+    </div>`;
+}
+/* ───── 详情页 ───── */
+function detail(){
+  const id = VIEW, c = CM[id], u = USE[id], it = c.items[LANG==='en'?'en':'zh'], nt = c.notes[LANG==='en'?'en':'zh'], logs = logOf(id);
+  const para = o => { const ls = lines(o); return `<div class="txt">${esc(ls[0]||'—')}${ls.length > 1 ? `<ul>${ls.slice(1).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`; };
+  const ex = lines(c.ex);
+  const desc = `<div class="cmb">
+      <div class="sec">${tt('In one sentence','一句话')}</div><div class="txt">${esc(L(c.one))}</div>
+      <div class="sec">${tt('When charged','什么时候计费')}</div>${para(c.when)}
+      <div class="sec">${tt('Charged by','按什么计')}</div>${para(c.qty)}
+      <div class="sec">${tt('Quote items it reads','读哪些报价项')}</div>
+      <div id="cmItems">${vtable({bar:false, foot:false, cols:[{h:tt('Quote Item Key','报价项键')},{h:tt('Meaning','含义')},{h:tt('Unit','单位')},{h:tt('Required','必配'),w:'52px'}],
+        rows:it.map(([k,m,un,rq])=>`<tr><td>${keyT(k)}</td><td>${esc(m)}</td><td style="white-space:nowrap">${esc(un)}</td><td class="ok">${rq?mdi('check'):''}</td></tr>`).join('')})}</div>
+      <div class="sec">${tt('How it is calculated','怎么算')}</div>${para(c.calc)}
+      ${ex.length ? `<div class="sec">${tt('Example','例子')}</div><div class="exb">${ex.map(esc).join('<br>')}</div>` : ''}
+      ${nt.length ? `<div class="sec">${tt('Notes','注意')}</div><div class="txt"><ul style="margin:0">${nt.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      <div class="sec">${tt('Standard quotes using this method','使用这种方式的标准报价')}</div>
+      <div id="cmVers">${u.vs.length ? vtable({bar:false, foot:false, cols:[{h:'Fee Version ID'},{h:tt('Version Name','版本名称')},{h:tt('Status','状态')},{h:tt('Customers Using','使用中的客户')+liveHelp(),r:1}],
+          rows:u.vs.map(f=>`<tr><td><a class="lnk" href="${STD}#${f.id}">${f.id}</a></td><td><a class="lnk" href="${STD}#${f.id}">${esc(f.n)}</a></td><td class="${f.dis?'st-off':''}">${f.dis?tt('Disabled','已停用'):tt('Enabled','已启用')}</td><td class="r">${fmtN(f.cust)}</td></tr>`).join('')})
+        : `<div class="hint">${tt('No version with customers using it.','没有客户在用的版本。')}</div>`}
+        ${u.idle ? `<div class="hint" style="margin-top:4px">${tt(`${u.idle} more version(s) with no customers using them are not listed.`,`另有 ${u.idle} 个没有客户在用的版本未列出。`)}</div>` : ''}</div>
+    </div>`;
+  const logT = `<div class="cmb" id="cmLog">${vtable({bar:false, foot:false,
+      cols:[{h:tt('Time','时间'),w:'130px'},{h:tt('Type','类型'),w:'80px'},{h:tt('Details','内容')},{h:tt('Operator','操作人'),w:'100px'}],
+      rows:logs.map(x=>`<tr><td>${x.at}</td><td>${x.type==='off'?tt('Disabled','停用'):tt('Enabled','启用')}</td><td>${x.init ? tt('Go-live initialization · disabled','上线初始化 · 停用') : x.type==='off' ? tt('Status: Enabled → Disabled','状态：已启用 → 已停用') : tt('Status: Disabled → Enabled','状态：已停用 → 已启用')}</td><td>${x.by}</td></tr>`).join('')})}</div>`;
+  document.getElementById('page').innerHTML = `
+    <div class="anno anno-box">计费方式详情（第三轮 Q7）：独立页面，地址带计费方式 ID；标准报价页问号弹卡的"查看完整说明"打开这里。停用 / 启用按钮只有<b>报价组</b>可见可操作（P6，原写"定价运营"）；
+      停用确认框写明"使用这种方式的标准报价不能再被复制"（P3）。变更记录 = 启用 / 停用记录，8 号的"上线初始化 · 停用"是上线脚本写的；在本页启用 / 停用会追加（演示存在 localStorage）。</div>
+    <div class="card" id="cmDetail" data-id="${id}">
+      <div class="dh">
+        <div class="l1"><span class="back" id="cmBack" onclick="back()">${mdi('arrow-left')} ${tt('Charge Methods','计费方式')}</span><span style="color:var(--t3)">/</span>
+          <b style="font-weight:500" id="cmTitle">${nameT(c)}</b><span class="stx ${cmStatus(id)==='off'?'st-off':''}" id="cmSt">${tt(...ST[cmStatus(id)])}</span>
+          <span class="sp"><button class="lbtn" id="cmToggle" onclick="askToggle(${id})">${cmStatus(id)==='on'?tt('Disable','停用'):tt('Enable','启用')}</button></span></div>
+        <div class="l2" id="cmAlt">${tt('Chinese name: ','英文名称：')}${esc(tt(c.zh, c.code))} · ID ${id} · ${tt('Fee type: ','费用类型：')}${dimT(c.dim)} · ${tt('Used for: ','现网用于：')}${modeT(id)}</div>
+      </div>
+      <div class="vtabs" style="padding:0 6px">
+        <button class="vtab ${TAB==='desc'?'act':''}" id="tDesc" onclick="TAB='desc';render()">${tt('Description','说明')}</button>
+        <button class="vtab ${TAB==='log'?'act':''}" id="tLog" onclick="TAB='log';render()">${tt('Change History','变更记录')} (${logs.length})</button></div>
+      ${TAB==='log' ? logT : desc}
+    </div>`;
+}
+/* 停用 / 启用：确认后写状态和变更记录（演示存在 localStorage），新建标准报价向导、复制自按状态生效 */
+function askToggle(id){
+  const c = CM[id], u = USE[id], on = cmStatus(id)==='on';
+  dialog(on ? tt('Disable','停用') : tt('Enable','启用'),
+    `<div class="txt" id="cmCfm">${on ? `<p style="margin:0 0 6px">${tt('After disabling, new standard quotes can no longer select this charge method, and standard quotes using it can no longer be copied.','停用后，新建标准报价不能再选择这种计费方式，使用这种方式的标准报价不能再被复制。')}</p><p style="margin:0">${tt(`The ${u.n} standard quote(s) and ${fmtN(u.c)} customer(s) already using it are charged as usual.`,`已在用的 ${u.n} 个标准报价、${fmtN(u.c)} 个客户照常计费。`)}</p>`
+      : tt('After enabling, new standard quotes can select this charge method, and standard quotes using it can be copied again.','启用后，新建标准报价可以选择这种计费方式，使用这种方式的标准报价可以再被复制。')}</div>`,
+    on ? tt('Disable','停用') : tt('Enable','启用'), () => {
+      cmSetStatus(id, on ? 'off' : 'on');
+      let a = []; try { a = JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); } catch(e) {}
+      a.push({id:+id, at:NOW, type:on ? 'off' : 'on', by:PAGE.user}); localStorage.setItem(LOG_KEY, JSON.stringify(a));
+      closeDlg(); render(); snack(on ? tt('Disabled','已停用') : tt('Enabled','已启用')); }, 480);
+}
+</script>
+<script src="billing-shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+[
+ {
+  "id": "S-N1",
+  "scen": "F（工具判断）",
+  "step": "notice 页点 View（共 6 个），编辑语言段按钮状态，再点\"中文\"",
+  "expect": "\"中文\"本来就是选中状态时，再点不变化属正常",
+  "actual": "段按钮 {\"zhOn\":false,\"enOn\":true}；点前 58010|6601，点后 55475|4070",
+  "pass": false,
+  "shot": "pw/N1-segZh.png"
+ },
+ {
+  "id": "S-N1b",
+  "scen": "F（工具判断）",
+  "step": "点\"English\"",
+  "expect": "切到英文内容",
+  "actual": "English 选中=true",
+  "pass": true,
+  "shot": ""
+ },
+ {
+  "id": "S-N2",
+  "scen": "F（工具判断）",
+  "step": "点\"下载预览\"（rate-card 下的样例报价单）",
+  "expect": "文件存在、能下载；工具报\"缺失\"如果是下载造成的请求中断则属误报",
+  "actual": "download 事件 1 次；requestfailed：file:///D:/code/Dennis_PM/prds/2026-10-14-billing-optimization/demo/quotation/rate-card/ShipSage_Rate_Card_Beta_Trading_2026-11-09_en.xlsx net::ERR_ABORTED",
+  "pass": true,
+  "shot": "pw/N2-dl.png"
+ },
+ {
+  "id": "S-N3",
+  "scen": "F（工具判断）",
+  "step": "找发布按钮",
+  "expect": "-",
+  "actual": "当前打开的版本没有发布按钮（不是草稿）",
+  "pass": null,
+  "shot": ""
+ },
+ {
+  "id": "S-PE3",
+  "scen": "F",
+  "step": "页面脚本报错",
+  "expect": "0",
+  "actual": "0",
+  "pass": true,
+  "shot": ""
+ }
+]

@@ -1,0 +1,248 @@
+[
+ {
+  "id": "W01",
+  "name": "正常文件：结果弹窗 7 行、合计 $2,770.72、无错误、无重复提示",
+  "ok": true,
+  "detail": "导入结果\nsku-import-normal.xlsx\n生成 7 行，合计 $2,770.72\n费用\t数量\t单价($)\t金额($)\t说明\n操作费 / 拣货打包\t400\t0.48\t192.00\tSKU-A100 · 400 件 · 计费重 0.35 kg\n操作费 / 拣货打包\t120\t0.62\t74.40\tSKU-B200 · 120 件 · 计费重 0.82 kg\n操作费 / 拣货打包\t40\t1.30\t52.00\tSKU-C300 · 40 件 · 计费重 3.4 kg\n杂费 / 贴标\t500\t0.50\t250.00\tSKU-A100 · 500 件\n杂费 / 销毁\t2,880.00\t0.50\t1,440.00\tSKU-D200 · 1,200 件 × 2.40 kg\n杂费 / 销毁\t1,472.64\t0.50\t736.32\tSKU-D300 · 767 件 × 1.92 kg\n包材费 /"
+ },
+ {
+  "id": "W02",
+  "name": "生成后：7 个导入行未保存，合计含未保存行",
+  "ok": true,
+  "detail": "7"
+ },
+ {
+  "id": "W03",
+  "name": "费用卡合计 = 拍照费 0.55 + 2,770.72 = 3,321.27?(核对 Demo 实际值)",
+  "ok": true,
+  "detail": "Total Amount: $ 2771.27"
+ },
+ {
+  "id": "W04",
+  "name": "逐行金额手算一致",
+  "ok": true,
+  "detail": "{\"pick|400\":192,\"pick|120\":74.4,\"pick|40\":52,\"relabel|500\":250,\"destroy|2880\":1440,\"destroy|1472.64\":736.32,\"box_l|20\":26}"
+ },
+ {
+  "id": "W05",
+  "name": "保存：导入行生效，变更记录有\"导入…7 行 $2,770.72\"和 7 条新增",
+  "ok": true,
+  "detail": "[\"imp|sku-import-normal.xlsx · 7 行 · $2,770.72\",\"add|20 × 1.30 Carton L · 20 个\",\"add|1472.64 × 0.50 SKU-D300 · 767 件 × 1.92 kg\",\"add|2880 × 0.50 SKU-D200 · 1,200 件 × 2.40 kg\",\"add|500 × 0.50 SKU-A100 · 500 件\",\"add|40 × 1.30 SKU-C300 · 40 件 · 计费重 3.4 kg\",\"add|120 × 0.62 SKU-B200 · 120 件 · 计费重 0.82 kg\",\"add|400 × 0.48 SKU-A100 · 400 件 · 计费重 0.35 kg\"]"
+ },
+ {
+  "id": "W06",
+  "name": "再次导入：替换提示\"6 行（拣货3/贴标1/销毁2）\"；包材全部有错未替换 1 行；生成 4 行合计 $1,908.40；未生成 5 行",
+  "ok": true,
+  "detail": "导入结果\nsku-import-errors.xlsx\n生成 4 行，合计 $1,908.40未生成 5 行\n将替换上次导入的 6 行（拣货 3 行、贴标 1 行、销毁 2 行），保存时生效\n包材：全部有错，未替换上次导入的 1 行\n费用\t数量\t单价($)\t金额($)\t说明\n操作费 / 拣货打包\t300\t0.48\t144.00\tSKU-A100 · 300 件 · 计费重 0.35 kg\n操作费 / 拣货打包\t120\t0.62\t74.40\tSKU-B200 · 120 件 · 计费重 0.82 kg\n杂费 / 贴标\t500\t0.50\t250.00\tSKU-A100 · 500 件\n杂费 / 销毁\t2,880.00\t0.50\t1,440.00\tSKU-D200 · 1,200 件 × 2.40 kg\n未生成的行\n文件行\t费用\tSKU\t数量\t原因\n6\t拣货\tSKU-Z999\t10\tSKU 不存在或不属于该客户\n7\t拣货\tSKU-A100\t-5\t数量必须是正整数\n8\t销毁\tSKU-X900\t30\t缺重量，无法计算\n9\t包材\tCarton XXL\t5\t报价里没有对应单价\n10\t包材\tMailer\t8\t报价里没有对应单价\n取消\n确认替换并生成 4 行"
+ },
+ {
+  "id": "W07",
+  "name": "出错行文件行号 6..10 逐行列出",
+  "ok": true,
+  "detail": "生成 4 行，合计 $1,908.40未生成 5 行\n将替换上次导入的 6 行（拣货 3 行、贴标 1 行、销毁 2 行），保存时生效\n包材：全部有错，未替换上次导入的 1 行\n费用\t数量\t单价($)\t金额($)\t说明\n操作费 / 拣货打包\t300\t0.48\t144.00\tSKU-A100 · 300 件 · 计费重 0.35 kg\n操作费 / 拣货打包\t120\t0.62\t74.40\tSKU-B200 · 120 件 · 计费重 0.82 kg\n杂费 / 贴标\t500\t0.50\t250.00\tSKU-A100 · 500 件\n杂费 / 销毁\t2,880.00\t0.50\t1,440.00\tSKU-D200 · 1,200 件 × 2.40 kg\n未生成的行\n文件行\t费用\tSKU\t数量\t原因\n6\t拣货\tSKU-Z999\t10\tSKU 不存在或不属于该客户\n7\t拣货\tSKU-A100\t-5\t数量必须是正整数\n8\t销毁\tSKU-X900\t30\t缺重量，无法计算\n9\t包材\tCarton XXL\t5\t报价里没有对应单价\n10\t包材\tMailer\t8\t报价里没有对应单价\n取消\n确认替换并生成 4 行"
+ },
+ {
+  "id": "W08",
+  "name": "确认替换后：6 个旧行标将删除，新行 4 个，包材旧行保留",
+  "ok": true,
+  "detail": "{\"pd\":6}"
+ },
+ {
+  "id": "W09",
+  "name": "放弃修改：新行移除、旧行 7 行恢复原样",
+  "ok": true,
+  "detail": "7"
+ },
+ {
+  "id": "W10",
+  "name": "重新导入后保存：旧 6 行删除并记\"删除（重新导入）\"6 条，包材行保留，新行 4",
+  "ok": true,
+  "detail": "[\"imp|sku-import-errors.xlsx · 4 行 · $1,908.40\",\"add|2880 × 0.50 SKU-D200 · 1,200 件 × 2.40 kg\",\"add|500 × 0.50 SKU-A100 · 500 件\",\"add|120 × 0.62 SKU-B200 · 120 件 · 计费重 0.82 kg\",\"add|300 × 0.48 SKU-A100 · 300 件 · 计费重 0.35 kg\",\"delre|1472.64 × 0.50\",\"delre|2880 × 0.50\",\"delre|500 × 0.50\",\"delre|40 × 1.30\",\"delre|120 × 0.62\",\"delre|400 × 0.48\",\"imp|sku-import-normal.xlsx · 7 行 · $2,770.72\",\"add|20 × 1.30 Carton L · 20 个\",\"add|1472.64 × 0.50 SKU-D300 · 767 件 × 1.92 kg\"]"
+ },
+ {
+  "id": "W11",
+  "name": "全部错误文件：只显示原因，无\"生成\"按钮，不替换",
+  "ok": true,
+  "detail": "导入失败\nsku-import-all-errors.xlsx\n所有行都有错误，没有生成任何费用。\n文件行\t费用\tSKU\t数量\t原因\n2\t拣货\tSKU-Z999\t10\tSKU 不存在或不属于该客户\n3\t销毁\tSKU-X900\t30\t缺重量，无法计算\n4\t包材\tCarton XXL\t5\t报价里没有对应单价\n5\t拣货\tSKU-A100\t0\t数量必须是正整数\n关闭"
+ },
+ {
+  "id": "W12",
+  "name": "全部错误后费用卡不变（已保存的导入行仍在）",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "W13D",
+  "name": "整份不导入：D",
+  "ok": true,
+  "detail": "导入失败\nsku-import-header-only.xlsx\n文件没有数据行。\n关闭"
+ },
+ {
+  "id": "W13E",
+  "name": "整份不导入：E",
+  "ok": true,
+  "detail": "导入失败\nsku-import-wrong-columns.xlsx\n模板列不对，需要费用、SKU、数量三列。\n关闭"
+ },
+ {
+  "id": "W13G",
+  "name": "整份不导入：G",
+  "ok": true,
+  "detail": "导入失败\nsku-import-empty.xlsx\n文件是空的。\n关闭"
+ },
+ {
+  "id": "W13H",
+  "name": "整份不导入：H",
+  "ok": true,
+  "detail": "导入失败\nsku-import-1200-rows.xlsx\n文件有 1,200 行，超过 1,000 行，请拆分后导入。\n关闭"
+ },
+ {
+  "id": "W14",
+  "name": "未保存时再导入：提示替换 6 行",
+  "ok": true,
+  "detail": "导入结果\nsku-import-errors.xlsx\n生成 4 行，合计 $1,908.40未生成 5 行\n将替换上次导入的 6 行（拣货 3 行、贴标 1 行、销毁 2 行），保存时生效\n包材：全部有错，未替换上次导入的 1 行\n费用\t数量\t单价($)\t金额($)\t说明\n操作费 / 拣货打包\t300\t0.48\t144.00\tSKU-A100 · 300 件 · 计费重 0.35 kg\n操作费 / 拣货打包\t120\t0.62\t74.40\tSKU-B200 · 120 件 · 计费重 0.82 kg\n杂费 / 贴标\t500\t0.50\t250.00\tSKU-A100 · 500 件\n杂费 / 销"
+ },
+ {
+  "id": "W15",
+  "name": "从未保存过的旧行直接去掉，不记\"删除（重新导入）\"",
+  "ok": true,
+  "detail": "[\"imp|sku-import-errors.xlsx · 4 行 · $1,908.40\",\"imp|sku-import-normal.xlsx · 1 行 · $26.00\",\"add|2880 × 0.50 SKU-D200 · 1,200 件 × 2.40 kg\",\"add|500 × 0.50 SKU-A100 · 500 件\",\"add|120 × 0.62 SKU-B200 · 120 件 · 计费重 0.82 kg\",\"add|300 × 0.48 SKU-A100 · 300 件 · 计费重 0.35 kg\",\"add|20 × 1.30 Carton L · 20 个\"]"
+ },
+ {
+  "id": "W16",
+  "name": "导入行大类、细项只读（无输入框）",
+  "ok": true,
+  "detail": "{\"inputs\":4,\"firstIsInput\":false}"
+ },
+ {
+  "id": "W17",
+  "name": "改导入行数量保存后来源\"导入 ✎\"",
+  "ok": true,
+  "detail": "impEdit"
+ },
+ {
+  "id": "W18",
+  "name": "改单价不填原因不能保存",
+  "ok": true,
+  "detail": "{\"key\":\"pick\",\"qty\":120,\"price\":0.77,\"origin\":\"imp\",\"desc\":\"SKU-B200 · 120 件 · 计费重 0.82 kg\",\"saved\":false,\"deleted\":false,\"pendingDel\":false}"
+ },
+ {
+  "id": "W19",
+  "name": "填原因后保存，来源\"导入 ✎\"",
+  "ok": true,
+  "detail": "impEdit"
+ },
+ {
+  "id": "W20",
+  "name": "有未保存导入行点完成审核：提示\"还有 7 行修改未保存，将先保存再完成审核\"",
+  "ok": true,
+  "detail": "Complete Audit\n还有 7 行修改未保存，将先保存再完成审核。\n完成审核后，费用将进入扣费，且不能再修改。\n确认完成？\n取消\n确认"
+ },
+ {
+  "id": "W21",
+  "name": "完成审核后导入行已保存，且入口消失（查看模式）",
+  "ok": true,
+  "detail": "btn=0"
+ },
+ {
+  "id": "W22",
+  "name": "缺尺寸/重量：拣货 E500 报错，销毁 E500 60kg×0.5=30、贴标 X900 200×0.5=100 生成，合计 130",
+  "ok": true,
+  "detail": "导入结果\nsku-import-missing-data.xlsx\n生成 2 行，合计 $130.00未生成 1 行\n费用\t数量\t单价($)\t金额($)\t说明\n杂费 / 贴标\t200\t0.50\t100.00\tSKU-X900 · 200 件\n杂费 / 销毁\t60.00\t0.50\t30.00\tSKU-E500 · 100 件 × 0.60 kg\n未生成的行\n文件行\t费用\tSKU\t数量\t原因\n2\t拣货\tSKU-E500\t50\t缺尺寸，无法计算\n取消\n生成 2 行"
+ },
+ {
+  "id": "W23",
+  "name": "ShipSage SKU 导入：拣货 120×0.62=74.40 + 贴标 50×0.5=25.00 = 99.40",
+  "ok": true,
+  "detail": "导入结果\nsku-import-shipsage-sku.xlsx\n生成 2 行，合计 $99.40\n费用\t数量\t单价($)\t金额($)\t说明\n操作费 / 拣货打包\t120\t0.62\t74.40\tSKU-B200 · 120 件 · 计费重 0.82 kg\n杂费 / 贴标\t50\t0.50\t25.00\tSKU-A100 · 50 件\n取消\n生成 2 行"
+ },
+ {
+  "id": "W24",
+  "name": "US 拣货 23 件：2 行首件 1×7.00、续件 22×0.40，合计 15.80",
+  "ok": true,
+  "detail": "导入结果\nsku-import-us.xlsx\n生成 2 行，合计 $15.80\n费用\t数量\t单价($)\t金额($)\t说明\n操作费 / 拣货打包\t1\t7.00\t7.00\t首件 · 全单最大计费重 2.8 lb（SKU-U200）\n操作费 / 拣货打包\t22\t0.40\t8.80\t续件 · 共 23 件，扣除起算件数 1 件\n取消\n生成 2 行"
+ },
+ {
+  "id": "W25",
+  "name": "US 生成 2 个拣货行",
+  "ok": true,
+  "detail": "[{\"key\":\"pick\",\"qty\":1,\"price\":7,\"origin\":\"imp\",\"desc\":\"首件 · 全单最大计费重 2.8 lb（SKU-U200）\",\"saved\":false,\"deleted\":false,\"pendingDel\":false},{\"key\":\"pick\",\"qty\":22,\"price\":0.4,\"origin\":\"imp\",\"desc\":\"续件 · 共 23 件，扣除起算件数 1 件\",\"saved\":false,\"deleted\":false,\"pendingDel\":false}]"
+ },
+ {
+  "id": "W26",
+  "name": "US 拣货有无效行：整单拣货不生成（无首件续件），出错行列出，销毁 SKU-U100 20 件照常",
+  "ok": true,
+  "detail": "导入结果\nsku-import-us-missing.xlsx\n生成 1 行，合计 $5.40未生成 2 行\nUS 方式的拣货整单未生成：拣货有 2 行无效，见下表。\n费用\t数量\t单价($)\t金额($)\t说明\n杂费 / 销毁\t10.80\t0.50\t5.40\tSKU-U100 · 20 件 × 0.54 kg\n未生成的行\n文件行\t费用\tSKU\t数量\t原因\n4\t拣货\tSKU-U900\t5\t缺尺寸和重量，无法计算\n5\t拣货\tSKU-Z999\t3\tSKU 不存在或不属于该客户\n取消\n生成 1 行"
+ },
+ {
+  "id": "W27",
+  "name": "US 无效行后只生成销毁 1 行",
+  "ok": true,
+  "detail": "[{\"key\":\"destroy\",\"qty\":10.8,\"price\":0.5,\"origin\":\"imp\",\"desc\":\"SKU-U100 · 20 件 × 0.54 kg\",\"saved\":false,\"deleted\":false,\"pendingDel\":false}]"
+ },
+ {
+  "id": "W28",
+  "name": "调拨单有系统箱标行：杂费/贴标 24×0.50，描述\"箱标 24 箱\"，来源系统",
+  "ok": true,
+  "detail": "{\"key\":\"relabel\",\"qty\":24,\"price\":0.5,\"origin\":\"sys\",\"desc\":\"箱标 24 箱\",\"saved\":true,\"deleted\":false,\"pendingDel\":false}"
+ },
+ {
+  "id": "W29",
+  "name": "审核员改箱标数量 24→48 保存：来源\"系统 ✎\"",
+  "ok": true,
+  "detail": "{\"key\":\"relabel\",\"qty\":48,\"price\":0.5,\"origin\":\"sysEdit\",\"desc\":\"箱标 24 箱\",\"saved\":true,\"deleted\":false,\"pendingDel\":false}"
+ },
+ {
+  "id": "W30",
+  "name": "数量改 0 不能保存（提示必须大于 0）",
+  "ok": true,
+  "detail": "{\"key\":\"relabel\",\"qty\":0,\"price\":0.5,\"origin\":\"sysEdit\",\"desc\":\"箱标 24 箱\",\"saved\":false,\"deleted\":false,\"pendingDel\":false}"
+ },
+ {
+  "id": "W31",
+  "name": "放弃修改后箱标行恢复 48（上次保存值）",
+  "ok": true,
+  "detail": "{\"key\":\"relabel\",\"qty\":48,\"price\":0.5,\"origin\":\"sysEdit\",\"desc\":\"箱标 24 箱\",\"saved\":true,\"deleted\":false,\"pendingDel\":false}"
+ },
+ {
+  "id": "W32",
+  "name": "删除箱标行：行标删除，变更记录有\"删除\"",
+  "ok": true,
+  "detail": "[\"del|48 × 0.50\",\"edit|Qty 24→48\"]"
+ },
+ {
+  "id": "W33",
+  "name": "调拨单导入拣货：提示本单已有系统拣货费 1 行",
+  "ok": true,
+  "detail": "导入结果\nsku-import-normal.xlsx\n生成 7 行，合计 $2,770.72\n本单已有系统计算的拣货费 1 行，请确认没有重复\n费用\t数量\t单价($)\t金额($)\t说明\n操作费 / 拣货打包\t400\t0.48\t192.00\tSKU-A100 · 400 件 · 计费重 0.35 kg\n操作费 / 拣货打包\t120\t0.62\t74.40\tSKU-B200 · 120 件 · 计费重 0.82 kg\n操作费 / 拣货打包\t40\t1.30\t52.00\tSKU-C300 · 40 件 · 计费重 3.4 kg\n杂费 / 贴标\t500\t0.50\t250.00\tSKU-A100 · 50"
+ },
+ {
+  "id": "W34",
+  "name": "调拨单再次导入同文件：系统箱标行/系统拣货行不动",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "W35",
+  "name": "OEM 单据 ADMIN 只显示 ShipSage 层",
+  "ok": true,
+  "detail": "layers=1"
+ },
+ {
+  "id": "W36",
+  "name": "OE 费用页：无\"按 SKU 导入计算\"入口，无来源列",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "W37",
+  "name": "OE 下传行：贴标 120×0.60=72.00，无待填价标记在该行（仅「加急装车」1 项待填价）",
+  "ok": true,
+  "detail": "调拨 #: 100234\n客户: Beta Trading (2002)\n复核中\n还有 1 项待填价，填写后才能确认\n确认费用\nGeneral\nDetail\nFees\n费用\n变更记录\n截止 2026-10-18 14:02（剩 2 天 23 小时），到期自动确认；待填价项将按 ShipSage 向我收取的单价计费\nShipSage 向我收取\n已确认\n只读\nTotal Amount: $ 440.00\n我向 Beta Trading (2002) 收取\n复核中\nTotal Amount: $ 412.40\n含 1 项待填价\nNEW\n\t费用大类\t费用细项\t数量\t单价($)\t金额($)\t描述\n\t操作费\t拣货打包\t\t\t166.40\t\n\t操作费\t打托\t\t\t78.00\t\n\t操作费\t整托出库\t\t\t68.00\t\n\t包材费\t纸箱 L\t\t\t28.00\t\n\t杂费\t贴标\t\t\t72.00\t\n\t杂费\t其他（需说明）\t\t\n按上游单价 $80.00\n\t\t"
+ },
+ {
+  "id": "JS",
+  "name": "页面无脚本错误",
+  "ok": true,
+  "detail": ""
+ }
+]

@@ -1,0 +1,32 @@
+{
+  "demoDir": "D:\\code\\Dennis_PM\\prds\\2026-10-14-billing-optimization\\demo\\quotation",
+  "time": "2026-12-02T08:00:23.314Z",
+  "pages": [
+    {
+      "page": "billing-admin-group.html",
+      "errors": [],
+      "missing": [],
+      "dead": [],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+        "https://cdn.tailwindcss.com/"
+      ],
+      "longText": [
+        "2 warehouses have no available service group, so no service can be selected for them: SG-LAX1, USA-PET-LIBRO"
+      ],
+      "clicks": 250,
+      "truncated": true,
+      "screenshot": "billing-admin-group.png"
+    }
+  ],
+  "totals": {
+    "errors": 0,
+    "missing": 0,
+    "dead": 0,
+    "blocked": 0,
+    "anno": 0
+  },
+  "passed": true
+}

@@ -1,0 +1,32 @@
+{
+  "demoDir": "D:\\code\\Dennis_PM\\prds\\2026-10-14-billing-optimization\\demo\\quotation",
+  "time": "2026-12-02T08:10:27.767Z",
+  "pages": [
+    {
+      "page": "billing-admin-standard.html",
+      "errors": [],
+      "missing": [],
+      "dead": [],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMaxKUBGEe.woff2",
+        "https://cdn.tailwindcss.com/"
+      ],
+      "longText": [
+        "Only versions customers are using"
+      ],
+      "clicks": 130,
+      "truncated": false,
+      "screenshot": "billing-admin-standard.png"
+    }
+  ],
+  "totals": {
+    "errors": 0,
+    "missing": 0,
+    "dead": 0,
+    "blocked": 0,
+    "anno": 0
+  },
+  "passed": true
+}

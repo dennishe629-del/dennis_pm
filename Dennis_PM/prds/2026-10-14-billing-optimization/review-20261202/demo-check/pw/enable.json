@@ -1,0 +1,29 @@
+[
+ {
+  "id": "S-R1",
+  "scen": "回归（启用）",
+  "step": "场景七：3 个新建、6 个沿用；整版导入改 FedEx、Amazon；进入第 ④ 步",
+  "expect": "第 ④ 步列出差异，并单独提示与复制来源完全相同的新建服务 GOFO Parcel",
+  "actual": "导入：上次导入：EN-fx-az.xlsx · 更新了 FedEx Ground、Amazon Shipping Ground、GOFO Parcel ｜ 第 ④ 步：费用类型 运费 报价模式 CN VIP 等级 S1 复制自 62 · Shipping Fee-S1-2025010601-CN-VIP 版本名称 Shipping Fee-S1-2026111301-CN-VIP 更新说明 — 服务 服务 9 个：新建 3 个、沿用 6 个 Fee Version ID / Service ID 启用时生成（Fee Version ID + 3 个 Service ID） 价格 全部新服务校验通过 1 个新建服务与复制来源价格完全相同：GOFO Parcel（价格不变的费用组可改为沿用） 启用后，CN · S1 的客户在设置客户报价中可以选择该版本；客户不会自动切换，需要统一切换时，启用后使用\"切换客户\"。",
+  "pass": true,
+  "shot": "pw/R1-step4.png"
+ },
+ {
+  "id": "S-R2",
+  "scen": "回归（启用）",
+  "step": "点\"创建并启用\"并确认",
+  "expect": "提示\"已启用：Fee Version 93，新服务 3441–3443\"，详情页打开新版本",
+  "actual": "确认框：启用 启用后将生成 Fee Version ID 和 3 个 Service ID。 启用后，CN · S1 的客户在设置客户报价中可以选择该版本。客户不会自动切换。 与复制来源价格完全相同的新建服务：GOFO Parcel 确认创建并启用？ 取消 创建并启用 ｜ 提示：已启用：Fee Version 93，新服务 3441–3443 ｜ 标题：93 · Shipping Fee-S1-2026111301-CN-VIP ｜ 服务行：服务 3441 · SG Ground-Shipping Fee-S1-2026111301-CN-VIP · 渠道（12 个）",
+  "pass": true,
+  "shot": "pw/R2-enabled.png"
+ },
+ {
+  "id": "S-PE9",
+  "scen": "F",
+  "step": "页面脚本报错",
+  "expect": "0",
+  "actual": "0",
+  "pass": true,
+  "shot": ""
+ }
+]

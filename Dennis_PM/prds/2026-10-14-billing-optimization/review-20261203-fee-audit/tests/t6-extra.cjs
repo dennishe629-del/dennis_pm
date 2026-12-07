@@ -1,0 +1,22 @@
+const { chromium } = require('d:/code/node_modules/playwright');
+const DEMO='file:///d:/code/Dennis_PM/prds/2026-10-14-billing-optimization/demo/fee-audit/';
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1500,height:1000}});
+await ctx.addInitScript(()=>localStorage.setItem('billing-demo-lang','zh'));await ctx.route(/cdn\.tailwindcss|fonts\.g|jsdelivr/,r=>r.abort());
+const p=await ctx.newPage();await p.goto(DEMO+'billing-admin.html');await p.evaluate(()=>{S=seed('vas');render();});
+await p.click('button:has-text("按 SKU 导入计算")');await p.click('.dlg .pbtn');await p.waitForTimeout(150);
+await p.evaluate(()=>{S.status='done';});await p.click('.dlg .pbtn');await p.waitForTimeout(150);
+const sn=await p.evaluate(()=>document.getElementById('snack').textContent);const n=await p.evaluate(()=>S.layers[0].rows.length);
+console.log('X1 单据已完成时点生成：snack=',sn,' 行数=',n,(sn.includes('已完成审核')&&n===1)?'PASS':'FAIL');
+// 大数量
+await p.evaluate(()=>{S=seed('vas');S.status='audit';render();IMPF.A.rows=[['贴标','SKU-A100',99999999]];});
+await p.click('button:has-text("按 SKU 导入计算")');await p.click('.dlg .pbtn');await p.waitForTimeout(150);
+console.log('X2 数量 99,999,999 的贴标：',(await p.evaluate(()=>document.getElementById('modal').innerText)).replace(/\n/g,' | ').slice(0,200));
+await p.evaluate(()=>closeDlg());
+await p.evaluate(()=>{S=seed('vas');render();IMPF.A.head=['Fee','SKU','Qty'];IMPF.A.rows=[['Pick','SKU-A100',10],['Label','SKU-A100',5],['Disposal','SKU-D200',2],['Packing','Carton L',1]];});
+await p.click('button:has-text("按 SKU 导入计算")');await p.click('.dlg .pbtn');await p.waitForTimeout(150);
+console.log('X3 英文表头与英文费用：',(await p.evaluate(()=>document.getElementById('modal').innerText)).replace(/\n/g,' | ').slice(0,260));
+await p.evaluate(()=>closeDlg());
+await p.evaluate(()=>{S=seed('vas');render();IMPF.A.head=['费用','SKU','数量'];IMPF.A.rows=[['拣货','SKU-A100',2.5],['拣货','SKU-A100','abc'],['贴标','sku-a100',5],['贴标',' SKU-A100 ',5]];});
+await p.click('button:has-text("按 SKU 导入计算")');await p.click('.dlg .pbtn');await p.waitForTimeout(150);
+console.log('X4 小数/文本/小写/带空格 SKU：',(await p.evaluate(()=>document.getElementById('modal').innerText)).replace(/\n/g,' | ').slice(0,500));
+await b.close();})();

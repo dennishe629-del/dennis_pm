@@ -1,0 +1,87 @@
+{
+  "demoDir": "D:\\code\\Dennis_PM\\prds\\2026-10-14-billing-optimization\\demo\\fee-audit",
+  "time": "2026-12-03T07:52:01.832Z",
+  "pages": [
+    {
+      "page": "billing-admin.html",
+      "errors": [],
+      "missing": [],
+      "dead": [],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+        "https://cdn.tailwindcss.com/"
+      ],
+      "longText": [
+        "Pallet | LTL | Transfer #: 100234"
+      ],
+      "timeout": [],
+      "clicks": 70,
+      "truncated": false,
+      "screenshot": "billing-admin.png"
+    },
+    {
+      "page": "billing-hub.html",
+      "errors": [],
+      "missing": [],
+      "dead": [],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap",
+        "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css",
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+        "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.woff2?v=7.4.47"
+      ],
+      "longText": [],
+      "timeout": [],
+      "clicks": 4,
+      "truncated": false,
+      "screenshot": "billing-hub.png"
+    },
+    {
+      "page": "billing-oe.html",
+      "errors": [],
+      "missing": [],
+      "dead": [],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+        "https://cdn.tailwindcss.com/"
+      ],
+      "longText": [],
+      "timeout": [],
+      "clicks": 54,
+      "truncated": false,
+      "screenshot": "billing-oe.png"
+    },
+    {
+      "page": "index.html",
+      "errors": [],
+      "missing": [],
+      "dead": [],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+        "https://cdn.tailwindcss.com/"
+      ],
+      "longText": [],
+      "timeout": [],
+      "clicks": 18,
+      "truncated": false,
+      "screenshot": "index.png"
+    }
+  ],
+  "totals": {
+    "errors": 0,
+    "missing": 0,
+    "dead": 0,
+    "blocked": 0,
+    "anno": 0,
+    "timeout": 0
+  },
+  "passed": true
+}

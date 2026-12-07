@@ -1,0 +1,58 @@
+PASS [zh] 列表页：旧说法 无
+PASS [zh] 运费步骤条 4 步：1基本信息* / 2费用组 / 3价格 / 4确认
+PASS [zh] 运费第 2 步高亮：基本信息 / 2费用组* / 3价格 / 4确认
+PASS [zh] 费用组步骤列：费用组 | 渠道 | 价格 | 
+PASS [zh] USPS 共用灰字：USPS GroundAdvantage, EXP, USPS_218 独立定价 与原报价共用 与 62 共用 
+PASS [zh] 运费 · 费用组步骤：旧说法 无
+PASS [zh] 价格步骤说明：以下 8 个独立定价的费用组需要录入价格；与原报价共用的 1 个费用组不需要录入。
+PASS [zh] GlobalPost 价格行： GlobalPost 不计体积重 与复制来源相同
+PASS [zh] 运费 · 价格步骤：旧说法 无
+PASS [zh] 运费第 4 步高亮：基本信息 / 费用组 / 价格 / 4确认*
+PASS [zh] 运费 · 确认步骤：旧说法 无
+PASS [zh] 启用确认框：启用 启用后，Shipping Fee-S1-2026111301-CN-VIP 将登记到 CN · S1，设置客户报价中可以选择。客户不会自动切换。 以下独立定价的费用组与原报价价格完全相同：FedEx Ground、Next Day Air、2nd Day Air、GlobalPost、Amazon Shipping Ground、FedEx Ground Economy、UniUni、GOFO Parcel 确认创建并启用？ 取消 创建并启用
+PASS [zh] 启用成功提示：已启用：Fee Version 93
+PASS [zh] 详情价格行：价格：独立定价 · 渠道（12 个） · Service ID 3441 · SG Ground-Shipping Fee-S1-2026111301-CN-VIP
+PASS [zh] 新启用版本详情：旧说法 无
+PASS [zh] USPS 价格行：价格：与另外 1 个版本共用 · 渠道（3 个） · Service ID 3338 · SG Parcel Plus-Shipping Fee-S1-2025010601-CN-VIP
+PASS [zh] 仓内费步骤条 3 步：1基本信息* / 2价格 / 3确认
+PASS [zh] 仓内费下一步直接到价格：基本信息 / 2价格* / 3确认
+PASS [zh] 仓内费 · 价格步骤：旧说法 无
+PASS [zh] 仓内费上一步回到基本信息：1基本信息* / 2价格 / 3确认
+PASS [zh] 仓内费第 3 步为确认：基本信息 / 价格 / 3确认*
+PASS [zh] 仓内费 · 确认步骤：旧说法 无
+PASS [zh] 保存草稿后进入草稿详情
+PASS [zh] 仓内费草稿详情：旧说法 无
+PASS [zh] 编辑仓内费草稿步骤条：1基本信息* / 2价格 / 3确认
+PASS [zh] 编辑草稿下一步到价格：基本信息 / 2价格* / 3确认
+PASS [zh] 62 详情：旧说法 无
+PASS [zh] 62 价格行：价格：独立定价 · 渠道（12 个） · Service ID 3349 · SG Ground-Shipping Fee-S1-2025010601-CN-VIP
+PASS [zh] 页面脚本报错：无
+PASS [en] 列表页：旧说法 无
+PASS [en] 运费步骤条 4 步：1BasicInfo* / 2ServiceGroups / 3Prices / 4Confirm
+PASS [en] 运费第 2 步高亮：BasicInfo / 2ServiceGroups* / 3Prices / 4Confirm
+PASS [en] 费用组步骤列：Service Group | Service Codes | Prices | 
+PASS [en] USPS 共用灰字：USPS GroundAdvantage, EXP, USPS_218 Separate prices Shared with source Shared with 62 
+PASS [en] 运费 · 费用组步骤：旧说法 无
+PASS [en] 价格步骤说明：Enter prices for the 8 separately priced service group(s) below; 1 shared service group(s) need no price entry.
+PASS [en] GlobalPost 价格行： GlobalPost No dimensional weight Same as the source
+PASS [en] 运费 · 价格步骤：旧说法 无
+PASS [en] 运费第 4 步高亮：BasicInfo / ServiceGroups / Prices / 4Confirm*
+PASS [en] 运费 · 确认步骤：旧说法 无
+PASS [en] 启用确认框：Enable Once enabled, Shipping Fee-S1-2026111301-CN-VIP will be registered to CN · S1 and selectable in Customer Quote. Customers are not switched automatically. Separately priced service groups with the same prices as the source: FedEx Ground, Next Day Air, 2nd Day Air, GlobalPost, Amazon Shipping Ground, FedEx Ground Economy, UniUni, GOFO Parcel Create and enable? CANCEL CREATE & ENABLE
+PASS [en] 启用成功提示：Enabled: Fee Version 93
+PASS [en] 详情价格行：Prices: Separate prices · Service codes (12) · Service ID 3441 · SG Ground-Shipping Fee-S1-2026111301-CN-VIP
+PASS [en] 新启用版本详情：旧说法 无
+PASS [en] USPS 价格行：Prices: Shared with 1 other version(s) · Service codes (3) · Service ID 3338 · SG Parcel Plus-Shipping Fee-S1-2025010601-CN-VIP
+PASS [en] 仓内费步骤条 3 步：1BasicInfo* / 2Prices / 3Confirm
+PASS [en] 仓内费下一步直接到价格：BasicInfo / 2Prices* / 3Confirm
+PASS [en] 仓内费 · 价格步骤：旧说法 无
+PASS [en] 仓内费上一步回到基本信息：1BasicInfo* / 2Prices / 3Confirm
+PASS [en] 仓内费第 3 步为确认：BasicInfo / Prices / 3Confirm*
+PASS [en] 仓内费 · 确认步骤：旧说法 无
+PASS [en] 保存草稿后进入草稿详情
+PASS [en] 仓内费草稿详情：旧说法 无
+PASS [en] 编辑仓内费草稿步骤条：1BasicInfo* / 2Prices / 3Confirm
+PASS [en] 编辑草稿下一步到价格：BasicInfo / 2Prices* / 3Confirm
+PASS [en] 62 详情：旧说法 无
+PASS [en] 62 价格行：Prices: Separate prices · Service codes (12) · Service ID 3349 · SG Ground-Shipping Fee-S1-2025010601-CN-VIP
+PASS [en] 页面脚本报错：无

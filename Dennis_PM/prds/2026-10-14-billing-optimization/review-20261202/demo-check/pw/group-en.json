@@ -1,0 +1,47 @@
+[
+ {
+  "id": "S-E1",
+  "scen": "E1、E4",
+  "step": "打开费用组列表",
+  "expect": "客户下单代码列只读，没有新增入口；没有代码的显示\"—\"",
+  "actual": "表头：操作 | 名称 | 客户下单代码 | 可用仓库（当前） ｜ 新增代码按钮 0 个 ｜ 无代码行： DHL Expedited — USA-BOLI, USA-TRCY",
+  "pass": true,
+  "shot": "pw/E1-list.png"
+ },
+ {
+  "id": "S-E3",
+  "scen": "E1、E3、E5",
+  "step": "编辑 FedEx Ground（组 2）",
+  "expect": "客户下单代码只读（无输入框、无新增 / 删除按钮），ⓘ 写明由研发配置、向研发申请；变更记录不含客户下单代码",
+  "actual": "代码区：客户下单代码 SG Ground · FedEx Ground ｜ 代码区可操作控件 0 个 ｜ ⓘ：客户在订单 API、订单导入中指定费用组的值；由研发随新渠道上线流程配置，需要新增请向研发申请 ｜ 变更记录页签：没找到页签",
+  "pass": true,
+  "shot": "pw/E3-edit.png"
+ },
+ {
+  "id": "S-PE7",
+  "scen": "F",
+  "step": "group 页面脚本报错",
+  "expect": "0",
+  "actual": "0",
+  "pass": true,
+  "shot": ""
+ },
+ {
+  "id": "S-F1",
+  "scen": "F1",
+  "step": "英文界面走向导 ①③、改报价模式确认框、多费用组调价卡片、已排期提示条（不含标注）",
+  "expect": "没有未翻译的中文（费用组、版本名等数据除外）",
+  "actual": "没有发现中文",
+  "pass": true,
+  "shot": "pw/F1-adj-en.png"
+ },
+ {
+  "id": "S-PE8",
+  "scen": "F",
+  "step": "standard 英文页面脚本报错",
+  "expect": "0",
+  "actual": "0",
+  "pass": true,
+  "shot": ""
+ }
+]

@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Standard Quotes · ShipSage ADMIN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="billing-shell.css">
+<style>
+  /* 现网列表页筛选：Vuetify outlined dense 方框（提示文字在框内，有值后浮到边框上）+ 查询 / 重置 */
+  .ff{display:flex;align-items:center;gap:10px;padding:16px 13px 14px;flex-wrap:wrap}
+  .fb{position:relative;display:inline-flex;align-items:center;height:32px;border:1px solid rgba(0,0,0,.38);border-radius:4px;background:#fff;min-width:150px}
+  .fb:hover{border-color:rgba(0,0,0,.87)}
+  .fb:focus-within{border-color:var(--primary-2);box-shadow:inset 0 0 0 1px var(--primary-2)}
+  .fb>label{position:absolute;left:7px;top:-7px;padding:0 3px;background:#fff;font-size:9px;line-height:12px;color:var(--t2);pointer-events:none;white-space:nowrap}
+  .fb>select{border:0;height:30px;width:100%;padding:0 28px 0 10px;font-size:11.375px;color:var(--t1);font-family:inherit;appearance:none;-webkit-appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23757575' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 4px center/22px}
+  .fb>select:focus{outline:none}
+  .fb>input{border:0;height:30px;width:100%;padding:0 10px;font-size:11.375px;color:var(--t1);background:transparent;font-family:inherit}
+  .fb>input:focus{outline:none}
+  .fb>input::placeholder{color:rgba(0,0,0,.38)}
+  .ff .fb:has(option[value=""]:checked)>label{top:9px;left:9px;font-size:11.375px;line-height:14px;padding:0;background:transparent;color:rgba(0,0,0,.6)}
+  .ff .fb:has(option[value=""]:checked) select{color:transparent}
+  .fb select option{color:var(--t1)}
+  .fbtn{height:28px;padding:0 12px;border:1px solid var(--primary-2);border-radius:3px;color:var(--primary-2);background:#fff;font-size:10.5px;font-weight:500;letter-spacing:.06em}
+  .fbtn.solid{background:var(--primary-2);color:#fff;box-shadow:0 3px 1px -2px rgba(0,0,0,.2),0 2px 2px 0 rgba(0,0,0,.14)}
+  .gap6{height:6px;background:var(--page)}
+  /* Vuetify v-switch（小号） */
+  .sw{display:inline-flex;align-items:center;gap:8px;font-size:11px;color:var(--t1);cursor:pointer;margin-left:4px}
+  .sw input{display:none}
+  .sw .tr{position:relative;width:26px;height:12px;border-radius:6px;background:rgba(0,0,0,.38)}
+  .sw .tr::after{content:'';position:absolute;left:-2px;top:-3px;width:18px;height:18px;border-radius:50%;background:#fafafa;box-shadow:0 2px 1px -1px rgba(0,0,0,.2),0 1px 1px 0 rgba(0,0,0,.14),0 1px 3px 0 rgba(0,0,0,.12);transition:left .15s}
+  .sw input:checked+.tr{background:rgba(40,120,255,.5)}
+  .sw input:checked+.tr::after{left:10px;background:var(--primary-2)}
+  .ops{display:flex;align-items:center;gap:2px;white-space:nowrap}
+  .ops .ibtn{width:24px;height:24px;font-size:15px}
+  .ops a{color:var(--primary-2);cursor:pointer;font-size:10.5px;margin-left:6px}
+  .ops a.dis{color:var(--t3);cursor:not-allowed}
+  a.lnk{color:var(--primary-2);cursor:pointer;text-decoration:none}
+  .lst .vt td{white-space:nowrap}
+  .sub2{display:block;font-size:9.5px;color:var(--t2);line-height:1.3}
+  .wn{color:var(--warn)}.ok{color:var(--ok)}.bad{color:#d32f2f}.up{color:#c62828}.dn{color:var(--ok)}
+  .st-off{color:var(--t3)}.st-sched{color:var(--warn)}
+  .hint{font-size:10.5px;color:var(--t2)}
+  .code{color:var(--t3);font-size:9.5px;margin-left:6px}
+  /* 页签 */
+  .vtabs{border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .vtab{cursor:pointer;background:none;min-width:0;padding:0 16px}
+  .vtabs.sub{border-bottom:0}
+  .vtabs.sub .vtab{height:28px;padding:0 12px;letter-spacing:.6px}
+  .vtab .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--warn);margin-left:5px;vertical-align:2px}
+  /* 详情页头 */
+  .dh{padding:12px 13px 10px}
+  .dh .l1{display:flex;align-items:center;gap:10px;font-size:15px;color:#333}
+  .dh .l1 .back{color:var(--primary-2);cursor:pointer;font-size:12px;display:inline-flex;align-items:center;gap:2px}
+  .dh .l1 .stx{font-size:11.5px;color:var(--t2);margin-left:6px}
+  .dh .l1 .sp{margin-left:auto;display:flex;gap:4px;align-items:center}
+  .dh .l2{font-size:11px;color:var(--t2);margin-top:6px}
+  /* 价格页签 */
+  .svcl{padding:8px 13px 2px;font-size:11px;color:var(--t2);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .svcl a{font-size:11px}
+  .cfgbox{margin:4px 13px 4px;max-width:520px}
+  .cfgbox .vt{width:100%;margin:0}
+  .cfgbox .vt td,.cfgbox .vt th{height:24px}
+  .pbar{display:flex;align-items:center;gap:10px;padding:8px 13px 8px}
+  .pbar .sp{margin-left:auto}
+  .pbar .fb{min-width:230px}
+  .grid-w{max-height:calc(100vh - 330px);min-height:220px;overflow:auto;margin:0 13px 12px;border:1px solid var(--line)}
+  .grid-w table{border-collapse:separate;border-spacing:0;min-width:100%}
+  .grid-w th{position:sticky;top:0;z-index:2;background:var(--th);height:30px;font-size:10.5px;font-weight:700;color:#333;padding:0 10px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+  .grid-w td{height:26px;padding:2px 10px;font-size:10.5625px;color:var(--t1);background:#fff;white-space:nowrap}
+  .grid-w tbody tr:nth-child(odd) td{background:#F8FCFF}
+  .grid-w tbody tr:hover td{background:#eeeeee}
+  .grid-w .r{text-align:right}
+  .grid-w.mx th:first-child,.grid-w.mx td:first-child{position:sticky;left:0;z-index:1}
+  .grid-w.mx th:first-child{z-index:3}
+  .grid-w.mx td:first-child{font-weight:500;color:#333}
+  .grid-w td.wrap{white-space:normal;line-height:1.4;min-width:200px}
+  .grid-w td.chg{background:#ffe0b2!important;color:#bf360c;font-weight:500;cursor:help}
+  .grid-w td.old{color:var(--t3)}
+  .nodata{padding:40px 13px;text-align:center;color:var(--t2);font-size:11.5px}
+  .nodata .mdi{display:block;font-size:30px;color:var(--t3);margin-bottom:4px}
+  .alert.warn{background:var(--warn-bg);border-left-color:var(--warn);color:#bf360c;margin:0 13px 8px}
+  .alert.warn .i{color:var(--warn)}
+  .alert .sp{margin-left:auto}
+  /* 表单 / 弹窗 */
+  .frm{display:grid;grid-template-columns:110px 1fr;gap:10px 12px;align-items:center}
+  .frm .lb{font-size:10.5px;color:var(--t2)}
+  .frm .lb.req::after{content:' *';color:#d32f2f}
+  .frm select,.cin{border:0;border-bottom:1px solid rgba(0,0,0,.42);height:24px;font-size:11.375px;background:transparent;font-family:inherit;color:var(--t1)}
+  .frm select:focus,.cin:focus{outline:none;border-bottom:2px solid var(--primary-2)}
+  .frm .ro{font-size:11.375px;color:var(--t1)}
+  .rdo{display:flex;gap:16px;flex-wrap:wrap;font-size:11.375px}
+  .rdo label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+  .rdo input{accent-color:var(--primary-2);margin:0}
+  .chk{display:inline-flex;gap:4px;align-items:center;cursor:pointer;margin-right:14px;font-size:11.375px}
+  .cfm p{margin:0 0 8px}
+  .cfm .w{color:var(--warn)}
+  .vspin{display:inline-block;width:12px;height:12px;border:2px solid var(--primary-2);border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px}
+  .dlg .ft .lft{margin-right:auto}
+  .dlg .vt{width:100%;margin:0}
+  .dsum{font-size:11.375px;color:var(--t1);margin:2px 0 6px}
+  .kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 24px;font-size:11.375px}
+  .kv span{color:var(--t2)}
+  .kv b{font-weight:500;color:#333}
+  .clist{border:1px solid var(--line);max-height:170px;overflow:auto;padding:4px 8px;display:grid;grid-template-columns:repeat(2,1fr);gap:0 12px;margin-top:4px}
+  .clist label{display:flex;gap:6px;align-items:center;font-size:11px;height:22px;cursor:pointer}
+  #modal2 .ov{z-index:62}
+  /* 向导 */
+  .wz-steps{display:flex;align-items:center;padding:4px 24px 12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+  .wz-steps .s{display:flex;align-items:center;gap:8px;font-size:11.375px;color:var(--t3)}
+  .wz-steps .s .n{width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.38);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+  .wz-steps .s.act{color:#333;font-weight:500}.wz-steps .s.act .n,.wz-steps .s.done .n{background:var(--primary-2)}
+  .wz-steps .s.done{color:var(--t2);cursor:pointer}
+  .wz-steps .ln{flex:1;height:1px;background:var(--line);margin:0 12px}
+  .frm .lb .rq{color:#d32f2f}
+  /* 变更记录：分页 */
+  .vt-foot .pg{display:flex;gap:2px}
+  .vt-foot .pg .ibtn{width:24px;height:24px;font-size:16px}
+  .vt-foot .pg .ibtn:disabled{color:var(--t3);background:none;cursor:default}
+  /* 计费重规则 */
+  .dwp{padding:4px 13px 14px;max-width:980px}
+  .dwp .kv{gap:8px 28px;margin:6px 0 4px}
+  .dwp .sec{font-size:11.5px;font-weight:500;color:#333;margin:14px 0 6px;display:flex;align-items:center;gap:8px}
+  .dwp .vt{width:100%;margin:0}
+  .dwp .vt td{white-space:normal;line-height:1.5;padding-top:4px;padding-bottom:4px;height:auto}
+  .chgv{background:#ffe0b2;color:#bf360c;font-weight:500;padding:0 4px;border-radius:2px;cursor:help}
+  .sysr{font-size:10px;color:var(--t2);border:1px solid var(--line);border-radius:10px;padding:0 7px;font-weight:400}
+  /* 材积系数 / 页面改价输入 */
+  .nin{border:0;border-bottom:1px solid rgba(0,0,0,.42);height:22px;width:84px;font-size:11.375px;font-family:inherit;color:var(--t1);background:transparent;text-align:right}
+  .nin:focus{outline:none;border-bottom:2px solid var(--primary-2)}
+  .nin.chg{background:#ffe0b2;color:#bf360c;font-weight:500}
+  .nin.err{border-bottom:2px solid #d32f2f}
+  .dvf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:11.375px}
+  .dvf .u{color:var(--t2);font-size:10.5px}
+  .pe-tb{display:flex;align-items:center;gap:8px;margin:2px 0 8px;flex-wrap:wrap}
+  .pe-tb select{border:0;border-bottom:1px solid rgba(0,0,0,.42);height:24px;font-size:11px;font-family:inherit;max-width:260px}
+  .pe-w{max-height:46vh;overflow:auto;border:1px solid var(--line)}
+  .pe-w table{border-collapse:separate;border-spacing:0;min-width:100%}
+  .pe-w th{position:sticky;top:0;z-index:2;background:var(--th);height:28px;font-size:10.5px;font-weight:700;color:#333;padding:0 8px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+  .pe-w td{height:26px;padding:1px 8px;font-size:10.5625px;color:var(--t1);white-space:nowrap;border-bottom:1px solid #f0f0f0}
+  .pe-w .r{text-align:right}
+  .pe-w.mx th:first-child,.pe-w.mx td:first-child{position:sticky;left:0;z-index:1;background:#fff}
+  .pe-w.mx th:first-child{z-index:3;background:var(--th)}
+  .pe-w .nin{width:64px}
+  .pe-w tr.del td{color:var(--t3);text-decoration:line-through}
+  .pe-w tr.add td:first-child{color:var(--ok)}
+  .tag{display:inline-block;font-size:9.5px;line-height:15px;padding:0 5px;border-radius:8px;margin-left:5px;vertical-align:1px}
+  .tag.add{background:#e8f5e9;color:#2e7d32}.tag.del{background:#ffebee;color:#c62828}
+  .wz3x td{background:#fafcff}
+  .wzp{display:flex;align-items:center;gap:6px;min-height:26px;white-space:nowrap}
+  .wzp .wzp-k{display:inline-block;width:64px;color:var(--t2)}
+  .wzp .ops{margin-right:4px}
+  /* 调价卡片：费用组芯片 / 添加费用组菜单 / 状态 / 材积系数逐组（V2.3） */
+  .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .chip{display:inline-flex;align-items:center;gap:2px;height:24px;padding:0 4px 0 10px;border-radius:12px;background:#e3edff;color:#1a4fb5;font-size:11px}
+  .chip .ibtn{width:20px;height:20px;font-size:13px;color:#1a4fb5}
+  .addg{position:relative;display:inline-block}
+  .ajmenu{position:absolute;left:0;top:30px;z-index:5;background:#fff;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12);border-radius:4px;min-width:280px;max-height:260px;overflow:auto;padding:4px 0}
+  .ajmenu .mi{padding:6px 14px;font-size:11.375px;cursor:pointer;white-space:nowrap}
+  .ajmenu .mi:hover{background:#f5f5f5}
+  .ajmenu .mi.dis{color:var(--t3);cursor:not-allowed}
+  .ajmenu .mi.none{color:var(--t3);cursor:default}
+  .ajst{font-size:11.5px;font-weight:400;color:var(--t2)}.ajst.bad{color:#c62828}.ajst.pass{color:var(--ok)}
+  .ajdv{border:1px solid var(--line);border-radius:3px;padding:8px 10px;margin:10px 0 0}
+  .ajdv-h{font-size:11.375px;font-weight:500;color:#333;margin-bottom:6px}
+  .ajdv .frm{grid-template-columns:110px 1fr}
+  .wz3top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+  .wz3imp{font-size:10.5px;color:var(--t2);margin:0 0 8px}
+</style>
+</head>
+<body>
+<script src="billing-std-data.js"></script>
+<script src="billing-std-prices.js"></script>
+<script src="billing-sw-custom.js"></script>
+<script src="billing-sw-users.js"></script>
+<script src="billing-charge-methods.js"></script>
+<script>
+/* 标准报价（PRD T1，2026-11-13 简化版）：以费用版本为主体，详情以价格为主。演示"今天" = 2026-11-13 10:00，操作人 lily.chen。
+ * 数据：SD（billing-std-data.js：版本 / 费用组 → 服务 → 渠道配置 / 分段）+ PX（billing-std-prices.js：有客户在用的 45 个版本的全部价格分段）。
+ * CS = 各费用版本当前使用客户的公司 ID 样例（每个版本取 ID 最大的 20 个，来自同一次导出），用于切换客户时排除。
+ * 注意：本脚本在 billing-shell.js 之前加载，顶层不能调用 tt() / t()。 */
+const NOW = '2026-11-13 10:00', TODAY = '2026-11-13', LONG_END = '2099-12-31';
+const CS = {"4":[3093,3092,3087,3086,3083,3075,3071,3069,3058,3056,3047,3045,3044,3038,3037,3035,3032,3031,3028,3027],"7":[1641,1588,1532,1518,1507,1497,1487,1485,1482,1481,1464,1460,1457,1455,1453,1444,1439,1422,1418,1389],"8":[3093,3092,3087,3086,3083,3075,3071,3069,3058,3056,3047,3045,3044,3038,3037,3035,3032,3031,3028,3027],"11":[1555,1519,1511,1426,1363,1293],"16":[1888,1801,1731,1728],"20":[3093,3092,3087,3086,3083,3075,3071,3069,3058,3056,3047,3045,3044,3038,3037,3035,3032,3031,3028,3027],"30":[3093,3092,3087,3086,3083,3075,3071,3069,3058,3056,3047,3045,3044,3038,3037,3035,3032,3031,3028,3027],"37":[3093,3092,3087,3086,3083,3075,3071,3069,3058,3056,3047,3045,3044,3038,3037,3035,3032,3031,3028,3027],"44":[3093,3092,3087,3086,3083,3075,3071,3069,3058,3056,3047,3044,3038,3037,3035,3032,3031,3028,3027,3025],"48":[1649,1574,1138,1125],"49":[1466,1135,1075],"50":[1930,1785,1747,1717,1709,1708,1697,1691,1669,1667,1665,1601,1579,1568,1478,1472,1468,1445,1441,1430],"54":[2046],"57":[2212,2028,1938],"59":[1987],"61":[3045,2987,2903,2723,2689,2688,2687,2674,2660,2636,2628,2626,2616,2572,2567,2561,2545,2544,2535,2503],"62":[3093,3092,3086,3083,3075,3071,3069,3058,3047,3045,3044,3038,3037,3035,3031,3028,3025,3021,3013,3007],"63":[2983,2826,2726,2684,2637,2443,2347,2321,2318,2314,2295,2257,2227,2219,2159,2116,2036,2017,1996,1960],"64":[3056,3032,3027,3012,2971,2962,2919,2865,2864,2834,2830,2819,2802,2786,2737,2720,2664,2663,2656,2655],"65":[3087,2821,2757,2727,2725,2724,2686,2671,2669,2623,2559,2558,2547,2536,2485,2426,2414,2380,2379,2337],"66":[2351,2203,2031,1622,1092],"67":[2433,2038,1595],"68":[3090,3089,3085,3084,3080,3076,3074,3070,3068,3065,3064,3063,3062,3061,3060,3059,3057,3042,3040,3036],"69":[3026,2769,2709,2539,2463,2170,1850,1843,1810,1777,1757,1751,1707,1700,1672,1663,1640,1627,1596,1585],"70":[2721,2495,2374,1735,1718,1643,1635,1590,1556,1475,1419,1402,1391,1372,1361,1342,1341,1340,1339,1338],"71":[1686,1678,1599,1592,1584,1582,1564,1545,1306,1244],"72":[3090,3089,3085,3084,3080,3076,3074,3070,3068,3065,3064,3063,3062,3061,3060,3059,3057,3042,3040,3036],"73":[3026,2769,2709,2539,2463,2170,1850,1843,1810,1777,1757,1751,1707,1700,1686,1678,1672,1663,1640,1627],"74":[1641,1588,1555,1532,1519,1518,1511,1507,1497,1487,1485,1482,1481,1464,1460,1457,1455,1453,1444,1439],"75":[3090,3089,3085,3084,3080,3076,3074,3070,3068,3065,3064,3063,3062,3061,3060,3059,3057,3042,3040,3036],"76":[3026,2769,2709,2539,2463,2170,1850,1843,1810,1777,1757,1751,1707,1700,1686,1678,1672,1663,1640,1627],"77":[1641,1588,1555,1532,1519,1518,1511,1507,1497,1487,1485,1482,1481,1464,1460,1457,1455,1453,1444,1439],"78":[3090,3089,3085,3084,3080,3076,3074,3070,3068,3065,3064,3063,3062,3061,3060,3059,3057,3042,3040,3036],"79":[3026,2769,2709,2539,2463,2170,1850,1843,1810,1777,1757,1751,1707,1700,1686,1678,1672,1663,1640,1627],"80":[1641,1588,1555,1532,1519,1518,1511,1507,1497,1487,1485,1482,1481,1464,1460,1457,1455,1453,1444,1439],"81":[3090,3089,3085,3084,3080,3076,3074,3070,3068,3065,3064,3063,3062,3061,3060,3059,3057,3042,3040,3036],"82":[3026,2769,2709,2539,2463,2170,1850,1843,1810,1777,1757,1751,1707,1700,1686,1678,1672,1663,1640,1627],"83":[1641,1588,1555,1532,1519,1518,1511,1507,1497,1487,1485,1482,1481,1464,1460,1457,1455,1453,1444,1439],"84":[3090,3089,3085,3084,3080,3076,3074,3070,3068,3065,3064,3063,3062,3061,3060,3059,3057,3042,3040,3036],"85":[3026,2769,2709,2539,2463,2170,1850,1843,1810,1777,1757,1751,1707,1700,1686,1678,1672,1663,1640,1627],"86":[1641,1588,1555,1532,1519,1518,1511,1507,1497,1487,1485,1482,1481,1464,1460,1457,1455,1453,1444,1439],"87":[1641,1588,1555,1532,1519,1518,1511,1507,1497,1487,1485,1482,1481,1464,1460,1457,1455,1453,1444,1439],"88":[3026,2769,2709,2539,2463,2170,1850,1843,1810,1777,1757,1751,1707,1700,1686,1678,1672,1663,1640,1627],"89":[3091,3090,3089,3088,3085,3084,3082,3080,3079,3078,3076,3074,3073,3072,3070,3068,3067,3066,3065,3064],"90":[3008,2843,2761,2496,2139,2115,1966,1274]};
+
+/* ───── 字典 ───── */
+const DIM = {3:['Shipping','运费'], 1:['Storage','仓储费'], 2:['Handling','处理费'], 4:['Receiving','入库费'], 5:['Return','退货费'], 6:['Packing Material','包材费'], 7:['Misc','杂费']};
+const TAB_ORDER = [3,4,2,1,5,6,7];
+const DIM_BASE = {2:'Handling Fee', 4:'Receiving Fee', 5:'Return Fee', 6:'Packing Material Fee', 7:'Misc Fee'};
+const ST = {draft:['Draft','草稿'], on:['Enabled','已启用'], off:['Disabled','已停用']};
+const AST = {sched:['Scheduled','已排期'], active:['Effective','已生效'], wd:['Withdrawn','已撤回']};
+const KIND = {base:['Base Rates','基础运费'], sur:['Surcharges','附加费'], dv:['Dim Divisor','材积系数'], wh:['Quote Items','报价项']};
+const EVT = {create:['Created','新建'], enable:['Enabled','启用'], disable:['Disabled','停用'], adj:['Price Adjustment','调价'], sw:['Switch Customers','切换客户']};
+const LV = {CN:['S1','S2','S3'], US:['VIP','BEST SELLER','WHOLESALE']};
+const CN_SFX = {S1:'VIP', S2:'SVIP', S3:'SVIP-Plus'};
+/* 附加费名称（按编码前缀；现网很多行名称为空，统一用这里的双语名称，查不到再用原名称 / 编码） */
+const SURN = {ADC:['Address Correction','地址更正'], ADS:['Adult Signature Required','成人签名'], AHC:['Additional Handling - Packaging','额外处理费 - 包装'],
+  AHG:['Additional Handling - Length + Girth','额外处理费 - 长+周长'], AHL:['Additional Handling - Longest Side','额外处理费 - 最长边'], AHL47:['Additional Handling - Longest Side','额外处理费 - 最长边'],
+  AHS:['Additional Handling - Second Longest Side','额外处理费 - 次长边'], AHS42:['Additional Handling - Second Longest Side','额外处理费 - 次长边'], AHV:['Additional Handling - Volume','额外处理费 - 体积'],
+  AHW:['Additional Handling - Weight','额外处理费 - 重量'], AKC:['Remote Area - Alaska (Commercial)','阿拉斯加偏远附加费（商业）'], AKR:['Remote Area - Alaska (Residential)','阿拉斯加偏远附加费（住宅）'],
+  AKS:['Remote Area - Alaska','阿拉斯加偏远附加费'], HIC:['Remote Area - Hawaii (Commercial)','夏威夷偏远附加费（商业）'], HIR:['Remote Area - Hawaii (Residential)','夏威夷偏远附加费（住宅）'], HIS:['Remote Area - Hawaii','夏威夷偏远附加费'],
+  CAC:['Remote Area Surcharge (Commercial)','最偏远地址附加费（商业）'], CAR:['Remote Area Surcharge (Residential)','最偏远地址附加费（住宅）'],
+  RDC:['Delivery Area Surcharge (Commercial)','偏远地址附加费（商业）'], RDR:['Delivery Area Surcharge (Residential)','偏远地址附加费（住宅）'],
+  LDC:['Delivery Area Surcharge - Extended (Commercial)','超偏远地址附加费（商业）'], LDR:['Delivery Area Surcharge - Extended (Residential)','超偏远地址附加费（住宅）'],
+  SDA:['Delivery Area Surcharge','偏远地址附加费'], SDE:['Delivery Area Surcharge - Extended','超偏远地址附加费'],
+  CSG:['Signature Confirmation (Commercial)','签名确认（商业）'], DCS:['Signature Confirmation (not previously billed)','签名确认（补收）'], DHS:['Distribution Handling Surcharge','分拨处理附加费'],
+  DNC:['Dimension Non-compliance Correction','尺寸不符更正'], EVS:['Declared Value','保价费'], FSC:['Fuel Surcharge','燃油附加费'], IRW:['Return to Sender','退回发件人'], ISW:['Reroute','改派'],
+  LLC:['Large Package - Length (Commercial)','大包裹附加费 - 长度（商业）'], LLR:['Large Package - Length (Residential)','大包裹附加费 - 长度（住宅）'],
+  LPS:['Large Package (Commercial)','大包裹附加费（商业）'], LPR:['Large Package (Residential)','大包裹附加费（住宅）'],
+  LVS:['Large Package - Volume (Commercial)','大包裹附加费 - 体积（商业）'], LVR:['Large Package - Volume (Residential)','大包裹附加费 - 体积（住宅）'],
+  LWS:['Large Package - Weight (Commercial)','大包裹附加费 - 重量（商业）'], LWR:['Large Package - Weight (Residential)','大包裹附加费 - 重量（住宅）'],
+  NHL:['Non-standard - Height','非标 - 高度'], NLL:['Non-standard Large Package - Length','非标大包裹 - 长度'], NPV:['Non-standard Large Package - Volume','非标大包裹 - 体积'],
+  NSL:['Non-standard - Length','非标 - 长度'], NWL:['Non-standard - Width','非标 - 宽度'], OML:['Over Maximum Length','超长超限'], OVR:['Over Maximum Size','超尺寸超限'], OVX:['Over Maximum Weight','超重超限'],
+  GOL:['Oversize - Length','超长附加费'], GOW:['Overweight','超重附加费'], GOX:['Over Maximum Limits','超限附加费'],
+  PSC:['Peak Surcharge','高峰附加费'], PSR:['Peak Surcharge - Residential','高峰附加费 - 住宅'], SAH:['Peak Surcharge - Additional Handling','高峰附加费 - 额外处理'],
+  SLP:['Peak Surcharge - Large Package','高峰附加费 - 大包裹'], SOV:['Peak Surcharge - Over Max','高峰附加费 - 超限'], RES:['Residential Surcharge','住宅地址附加费'], SCC:['Shipping Charge Correction','运费更正']};
+const DAS = {RDC:['DAS','偏远',1], RDR:['DAS','偏远',0], LDC:['DAS Extended','超偏远',1], LDR:['DAS Extended','超偏远',0], CAC:['Remote Area','最偏远',1], CAR:['Remote Area','最偏远',0],
+  AKC:['Alaska','阿拉斯加',1], AKR:['Alaska','阿拉斯加',0], HIC:['Hawaii','夏威夷',1], HIR:['Hawaii','夏威夷',0]};
+
+/* ───── 数据 ───── */
+const normReg = r => r.replace('Important(BEST SELLER)','BEST SELLER').replace('Member(WHOLESALE)','WHOLESALE');
+let FV = SD.fv.map(f => ({...f, reg:f.reg.map(normReg), st:f.dis?'off':'on', note:'', by:''}));
+const CFG = {}; for (const k in SD.cfg) CFG[k] = SD.cfg[k].map(r => r.slice());
+const SVCN = {};
+for (const k in CFG) for (const r of CFG[k]) SVCN[r[4]] = SVCN[r[4]] || r[5];
+for (const f of FV) if (f.dim !== 3 && !SVCN[f.s]) SVCN[f.s] = f.n;
+/* fv / svc = 正式的 Fee Version ID / Service ID，只在启用时分配；dk = 新草稿的内部键（不显示，URL 用）；tmp = 草稿里新服务的内部键（界面显示"启用时生成"） */
+const NEXT = {fv:93, svc:3441, sw:3, adj:3, dk:9001, tmp:900001, tok:1};
+const isTmp = s => +s >= 900000;
+const isDraft = f => f.st === 'draft';
+
+/* 调价（PRD V2.3 R07：运费一次调价可含多个费用组，共用类型、生效时间、更新说明，一起确认 / 撤回）。
+ * svcs = 本次调价的服务；ps[svc] = 该服务的新价格：baseAB = 演示种子的基础运费系数 a + b×(分区位置×0.5 + 重量位置×0.5)，base = 导入的完整价格表 {z, r, f}；
+ * sur = {byCode 按编码给新价（种子）| chg 变价 / add 新增分段 / mod 改结束日期（导入）}；dv / dvOld = 材积系数新旧值；wh / add / del = 仓内费。
+ * cust = 使用所选服务的客户（按费用版本去重）；aff = 受影响；newv = 报价会实际变化（确认时的统计） */
+let ADJ = [
+  {id:2, fv:62, svcs:[3349], kinds:['base','sur'], eff:'2027-01-05 00:00', note:'FedEx Ground 2027 rate increase', st:'sched', by:'amy.wu', at:'2026-11-10 16:15',
+   file:'FedEx-Ground-2027.xlsx', cust:879, aff:312, newv:312, ps:{3349:{baseAB:{a:.046, b:.026}, sur:{byCode:{'RES':3.15, 'AHW-7T8':10.78}}}}},
+  {id:1, fv:62, svcs:[3338], kinds:['base'], eff:'2026-10-20 00:00', note:'USPS rate change', st:'wd', by:'tom.li', at:'2026-10-16 11:40',
+   file:'USPS-Shipping Fee-S1-2025010601-CN-VIP-运费价格.xlsx', cust:879, aff:598, newv:598, ps:{3338:{baseAB:{a:.025, b:.02}}}},
+];
+const adjSvcs = a => a.svcs || [a.svc];
+const adjP = (a, svc) => (a.ps && a.ps[svc]) || {};
+const schedAdjOf = svc => ADJ.find(a => a.st==='sched' && adjSvcs(a).includes(svc));
+/* 服务所在的费用组（显示名）；仓内费服务没有费用组，返回 '' */
+const svcGn = svc => { for (const k in CFG) { const r = CFG[k].find(x => x[4]===+svc); if (r) return r[1]; } return ''; };
+const lockTip = a => tt(`A price adjustment effective ${dOnly(a.eff)} already exists. Withdraw it or wait until it takes effect.`,`已有一个 ${dOnly(a.eff)} 生效的调价，请先撤回或等待其生效`);
+let SW = [{id:2, from:44, to:92, eff:'2027-01-01 00:00', n:948, exc:[], st:'sched', by:'amy.wu', at:'2026-11-10 17:05', note:'2027 receiving rates'}];
+let EV = [];   /* 新建 / 启用 / 停用 */
+let MADJ = [];   /* 现网历史调价（由价格分段推算，migrated，只读；种子里生成） */
+
+window.PAGE = {
+  portal:'ADMIN', user:'lily.chen',
+  ptabs:[['APPs','应用列表'],['Admin - Dashboard','后台管理中心 · 状态板'],['Standard Quotes','标准报价']],
+  nav:'ADMIN:standard',
+  i18n:{en:{}, zh:{}},
+  render
+};
+
+/* ───── 工具 ───── */
+const byId = id => FV.find(f => f.id === +id);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const z2 = n => String(n).padStart(2,'0');
+const ymd = x => `${x.getFullYear()}-${z2(x.getMonth()+1)}-${z2(x.getDate())}`;
+/* 撤回截止 = 生效前 30 分钟。按字符串的年月日时分本地计算，不经过时区换算 */
+const deadline = eff => { const [d,t] = eff.split(' '), [y,m,dd] = d.split('-').map(Number), [h,mi] = (t||'00:00').split(':').map(Number);
+  const x = new Date(y, m-1, dd, h, mi - 30); return `${ymd(x)} ${z2(x.getHours())}:${z2(x.getMinutes())}`; };
+const dayBefore = d => { const [y,m,dd] = d.slice(0,10).split('-').map(Number); return ymd(new Date(y, m-1, dd-1)); };
+const canWithdraw = r => r.st==='sched' && NOW < deadline(r.eff);
+const fmtN = n => Number(n).toLocaleString('en-US');
+const r2 = v => Math.round(v*100)/100;
+const m2 = v => v==null || v==='' ? '—' : (+v).toFixed(2);
+const pct = (a,b) => { const v = (b-a)/a*100; return (v>0?'+':'')+v.toFixed(1)+'%'; };
+const dOnly = s => s.slice(0,10);
+const dt = s => s.length > 10 && s.slice(11) !== '00:00' ? s : s.slice(0,10);
+const endT = e => e;   /* 长期有效与现网一致直接显示 2099-12-31 */
+const dimT = d => tt(...DIM[d]);
+const stT = s => tt(...ST[s]);
+const regText = reg => { if (!reg.length) return '—'; const m = {}; reg.forEach(r => { const [a,b] = r.split(' · '); (m[a] = m[a]||[]).push(b); });
+  return Object.entries(m).map(([a,b]) => `${a} · ${b.join(' / ')}`).join(tt('; ','；')); };
+/* 报价模式 / VIP 等级分开写（第三轮 Q4）：多等级写 "S1 / S2 / S3" */
+const modeOf = reg => [...new Set(reg.map(r => r.split(' · ')[0]))].join(' / ') || '—';
+const lvOf = reg => reg.map(r => r.split(' · ')[1]).join(' / ') || '—';
+const scopeT = reg => reg.length ? `${tt('Quote mode: ','报价模式：')}${modeOf(reg)} · ${tt('VIP level: ','VIP 等级：')}${lvOf(reg)}` : '—';
+/* 复制自（第三轮 P3）：计费方式已停用的版本不能复制 */
+const canCopy = f => !f.m || cmStatus(f.m)==='on';
+const isShip = f => f.dim === 3;
+const hashSeed = n => { const x = Math.sin(n*9301+49297)*233280; return x - Math.floor(x); };
+const cName = id => `${id} · US${1000000+id}`;
+function groupCfg(rows){
+  const m = new Map();
+  for (const r of rows) { const k = r[0]+'|'+r[4]; if (!m.has(k)) m.set(k, {g:r[0], gn:r[1], svc:r[4], name:r[5], cfg:[]}); m.get(k).cfg.push([r[2], r[3]]); }
+  return [...m.values()];
+}
+const svcsOf = f => isShip(f) ? [...new Set((CFG[f.id]||[]).map(r=>r[4]))] : (f.s ? [f.s] : []);
+const versionsUsing = svc => FV.filter(f => f.st!=='draft' && svcsOf(f).includes(svc));
+const custUsing = svc => versionsUsing(svc).reduce((s,f)=>s+f.cust,0);
+const swIn = f => SW.filter(s => s.to===f.id && s.st==='sched');
+const swOut = f => SW.filter(s => s.from===f.id && s.st==='sched');
+const inUse = f => f.cust > 0 || swIn(f).length > 0;
+const hasPrices = svc => !!(PX.base[svc] || PX.wh[svc]);
+
+/* ───── 附加费：名称 / 条件 / 地址类型 ───── */
+const surName = (code, name) => { const p = code.split('-')[0], d = SURN[p]; return d ? tt(...d) : (name || code); };
+const gtv = v => { const x = +v, r = Math.round(x); return Math.abs(x - r - 0.01) < 1e-6 ? r : x; };   /* "48.01" 表示 > 48 */
+const nfmt = x => String(Math.round(x*100)/100);
+function rng(min, max, lab, unit, conv=1, money=false){
+  const a = min!=null ? gtv(min)/conv : null, b = max!=null ? (+max)/conv : null;
+  const f = x => money ? '$'+nfmt(x) : nfmt(x)+unit;
+  if (a!=null && b!=null) return a <= 0 ? `${lab} ≤ ${f(b)}` : money ? `${lab} ${f(a)}–${f(b)}` : `${lab} ${nfmt(a)}–${f(b)}`;
+  if (a!=null) return `${lab} > ${f(a)}`;
+  return `${lab} ≤ ${f(b)}`;
+}
+function condOne(o){
+  if (!o || typeof o !== 'object') return '';
+  const p = [], has = k => o[k] != null;
+  if (has('AreaSurchargeZip')) { const d = DAS[o.AreaSurchargeZip];
+    p.push(d ? tt(`Area: ${d[0]} (${d[2]?'Commercial':'Residential'})`, `偏远等级：${d[1]}（${d[2]?'商业':'住宅'}）`) : tt('Area: ','偏远等级：') + o.AreaSurchargeZip); }
+  if (has('min_length') || has('max_length')) p.push(rng(o.min_length, o.max_length, tt('Length','长度'), ' in'));
+  if (has('min_width')) p.push(rng(o.min_width, null, tt('Second longest side','次长边'), ' in'));
+  if (has('min_height')) p.push(rng(o.min_height, null, tt('Third side','第三边'), ' in'));
+  if (has('min_girth') || has('max_girth')) p.push(rng(o.min_girth, o.max_girth, tt('Length + girth','长+周长'), ' in'));
+  if (has('min_sum_sides')) p.push(rng(o.min_sum_sides, null, tt('Sum of sides','三边和'), ' in'));
+  if (has('min_volume')) p.push(rng(o.min_volume, null, tt('Volume','体积'), ' in³'));
+  if (has('min_weight') || has('max_weight')) p.push(rng(o.min_weight, o.max_weight, tt('Weight','重量'), ' lb', 16));
+  if (has('min_billed_weight') || has('max_billed_weight')) p.push(rng(o.min_billed_weight, o.max_billed_weight, tt('Billed weight','计费重'), ' lb', 16));
+  if (has('min_declare_value') || has('max_declare_value')) p.push(rng(o.min_declare_value, o.max_declare_value, tt('Declared value','申报价值'), '', 1, true));
+  if (has('signature_type')) p.push(o.signature_type==='adult' ? tt('Adult signature','成人签名') : tt('Signature: ','签名：') + o.signature_type);
+  if (o.is_ahc) p.push(tt('Non-standard packaging','不规则包装'));
+  if (has('warehouse_ids')) p.push(tt('Warehouse ID ','仓库 ID ') + String(o.warehouse_ids).split(',').join(', '));
+  if (has('states')) p.push(tt('States ','州 ') + String(o.states).split(',').join(', '));
+  if (has('min_zone') || has('max_zone')) { const a = o.min_zone, b = o.max_zone;
+    p.push(a!=null && b!=null ? (a===b ? `Zone ${a}` : `Zone ${a}–${b}`) : a!=null ? `Zone ≥ ${a}` : `Zone ≤ ${b}`); }
+  return p.join(' · ');
+}
+function condText(s){
+  if (!s || !String(s).trim() || s==='null') return '—';
+  let o; try { o = JSON.parse(s); } catch(e) { return esc(s); }
+  if (Array.isArray(o)) return o.length ? tt('Any of: ','任一条件：') + o.map(condOne).join(tt('; ','；')) : '—';
+  return condOne(o) || '—';
+}
+const addrT = (cm, rs) => cm && rs ? tt('Commercial + Residential','商业 + 住宅') : cm ? tt('Commercial','商业') : rs ? tt('Residential','住宅') : '—';
+
+/* ───── 价格分段 / 生效期 ───── */
+const activeAt = (st, en, at) => st <= at && en >= dOnly(at);
+const curBaseSeg = svc => { const s = PX.base[svc] || []; return s.find(x => activeAt(x.st, x.en, NOW)) || s[s.length-1]; };
+const isShipSvc = svc => !!(PX.base[svc] || PX.dv.s[svc] || PX.dv.wr[svc]);
+/* 运费服务的分段 = 基础运费 / 附加费 / 材积系数三者开始日期的并集；仓内费 = 报价项开始日期 */
+function segsOf(svc){
+  if (isShipSvc(svc)) {
+    const base = PX.base[svc] || [], sur = PX.sur[svc] || [], dv = dvRows(svc);
+    const starts = [...new Set([...base.map(s=>s.st), ...sur.map(r=>r[6]), ...dv.map(r=>r[2])])].sort();
+    const maxEn = [...base.map(s=>s.en), ...sur.map(r=>r[7]), ...dv.map(r=>r[3])].reduce((m,x)=>x>m?x:m,'');
+    return starts.map((st,i) => { let en = i < starts.length-1 ? dayBefore(starts[i+1]) : maxEn; if (en < dOnly(st)) en = dOnly(st);
+      return {st, en, seg: base.find(s => activeAt(s.st, s.en, st))}; });
+  }
+  const rows = PX.wh[svc]; if (!rows) return [];
+  const starts = [...new Set(rows.map(r=>r[4]))].sort(), maxEn = rows.reduce((m,r)=>r[5]>m?r[5]:m,'');
+  return starts.map((st,i) => { let en = i < starts.length-1 ? dayBefore(starts[i+1]) : maxEn; if (en < dOnly(st)) en = dOnly(st); return {st, en}; });
+}
+function periodsOf(svc){
+  const P = segsOf(svc).map(s => ({key:'seg:'+s.st, st:s.st, en:s.en, seg:s.seg, kind: s.st > NOW ? 'fut' : s.en < TODAY ? 'old' : 'cur'}));
+  ADJ.filter(a => adjSvcs(a).includes(svc) && a.st==='sched').forEach(a => P.push({key:'adj:'+a.id, st:a.eff, en:LONG_END, kind:'adj', adj:a}));
+  return P.sort((a,b) => b.st.localeCompare(a.st) || (a.kind==='adj'?-1:1));
+}
+const defaultPer = P => (P.find(p=>p.kind==='cur') || P.find(p=>p.kind==='fut') || P[0] || {}).key;
+function perLabel(p, draft){
+  if (p.kind==='adj') return tt(`Scheduled · effective ${dt(p.st)}`,`已排期 · ${dt(p.st)} 生效`);
+  if (p.kind==='cur') return draft ? tt(`From ${dt(p.st)}`,`${dt(p.st)} 起`) : tt(`Current (from ${dt(p.st)})`,`当前（${dt(p.st)} 起）`);
+  if (p.kind==='fut') return tt(`From ${dt(p.st)} (not yet effective)`,`${dt(p.st)} 起（未生效）`);
+  return `${dt(p.st)} – ${p.en}`;
+}
+/* 某生效期要显示的区间：当前段从今天起（已结束的高峰段不再显示），历史段 / 已排期段按自身起止 */
+const perRange = p => p.kind==='adj' ? [dOnly(p.st), LONG_END] : [p.kind==='cur' ? TODAY : dOnly(p.st), p.en];
+function basePatched(pb, seg){
+  const nr = seg.r.length, nz = seg.z.length;
+  return seg.f.map((row,ri) => row.map((v,zi) => v==null ? v : r2(v*(1 + pb.a + pb.b*((nz>1?zi/(nz-1):0)*.5 + (nr>1?ri/(nr-1):0)*.5)))));
+}
+function surRowsAt(svc, p){
+  const [from, to] = perRange(p);
+  const P = p.kind==='adj' && p.adj.kinds.includes('sur') ? adjP(p.adj, svc).sur : null;
+  let rows = (PX.sur[svc]||[]).map(r => ({c:r[0], n:r[1], cond:r[2], cm:r[3], rs:r[4], f:r[5], st:r[6], en:r[7]}));
+  if (P) {
+    const live = x => x.st <= p.st && x.en >= dOnly(p.st), same = (x, y) => x.c===y.c && x.cond===y.cond && x.cm===y.cm && x.rs===y.rs && x.st===y.st;
+    if (P.byCode) rows = rows.map(x => { const nv = P.byCode[x.c]; return nv!=null && live(x) ? {...x, st:p.st, of:x.f, f:nv} : x; });
+    if (P.chg) rows = rows.map(x => { const c = P.chg.find(y => same(x, y)); return c ? {...x, st: live(x) ? p.st : x.st, of:x.f, f:c.f} : x; });
+    if (P.mod) rows = rows.map(x => { const m = P.mod.find(y => same(x, y)); return m ? {...x, en:m.en, oen:x.en} : x; });
+    if (P.del) rows = rows.map(x => { const d = P.del.find(y => same(x, y)); return d ? (x.st <= p.st ? {...x, en:dayBefore(p.st), oen:x.en, del:true} : null) : x; }).filter(Boolean);   /* 删除 = 从生效时间起不收 */
+    (P.add || []).forEach(a => rows.push({c:a.c, n:a.n, cond:a.cond, cm:a.cm, rs:a.rs, f:a.f, st:a.st, en:a.en, add:true}));
+  }
+  rows = rows.filter(x => dOnly(x.st) <= to && x.en >= from);
+  return rows.sort((a,b) => a.c.localeCompare(b.c, 'en', {numeric:true}) || a.st.localeCompare(b.st));
+}
+function whRowsAt(svc, p){
+  const [from, to] = perRange(p);
+  let rows = (PX.wh[svc]||[]).filter(r => dOnly(r[4]) <= to && r[5] >= from).map(r => ({n:r[0], ix:r[1], f:r[2], u:r[3], st:r[4], en:r[5]}));
+  const pw = p.kind==='adj' && p.adj.kinds.includes('wh') ? adjP(p.adj, svc) : null;
+  if (pw) {
+    const live = x => x.st <= p.st && x.en >= dOnly(p.st), del = new Set(pw.del || []);
+    rows = rows.map(x => !live(x) ? x : del.has(x.ix) ? {...x, del:true} : pw.wh && pw.wh[x.ix]!=null && pw.wh[x.ix]!==x.f ? {...x, st:p.st, of:x.f, f:pw.wh[x.ix]} : x);
+    (pw.add || []).forEach(([n, ix, f, u]) => rows.push({n, ix, f, u, st:p.st, en:LONG_END, add:true}));
+  }
+  return rows.sort((a,b) => (+a.ix - +b.ix) || a.st.localeCompare(b.st));
+}
+
+/* ───── 材积系数（服务报价项里的 5 个固定键：d 单一系数 / sv 分档阈值 / lt 低于阈值 / ge 达到阈值 / mv 最小体积门槛） ───── */
+const dvRows = svc => PX.dv.s[svc] || [];
+function dvAt(svc, at){ const o = {}; for (const [k,v,st,en] of dvRows(svc)) if (st <= at && en >= dOnly(at)) o[k] = v; return o; }
+/* 某个开始时间之前一刻的值（迁移调价的旧值） */
+function dvBefore(svc, at){ const o = {}, d0 = dayBefore(at); for (const [k,v,st,en] of dvRows(svc)) if (st < at && en >= d0) o[k] = v; return o; }
+const dvMode = o => (o.lt!=null || o.ge!=null || o.sv!=null) ? 'tier' : o.d!=null ? 'one' : 'none';
+const DVM = {one:['Single divisor','单一系数'], tier:['Tiered by volume','按体积分档'], none:['No dimensional weight','不计体积重']};
+const mvT = v => v!=null ? fmtN(v)+' in³' : tt('Off','不启用');
+function dvCore(o){ const m = dvMode(o);
+  return m==='one' ? String(o.d) : m==='tier' ? tt(`tiered at ${fmtN(o.sv)} in³: below ${o.lt} / at or above ${o.ge}`,`按体积分档（${fmtN(o.sv)} in³：低于 ${o.lt}，达到 ${o.ge}）`) : tt('No dimensional weight','不计体积重'); }
+const dvShort = o => dvCore(o) + (o.mv!=null ? tt(` · min. volume ${fmtN(o.mv)} in³`,` · 最小体积 ${fmtN(o.mv)} in³`) : '');
+const dvCoreSame = (a, b) => dvMode(a)===dvMode(b) && ['d','sv','lt','ge'].every(k => a[k]===b[k]);
+/* 变更记录 / 调价内容里的写法："材积系数 166 → 139"、"材积系数（最小体积门槛 不启用 → 1,728 in³）" */
+function dvKindTxt(a, b){
+  const lab = tt(...KIND.dv);
+  if (!a || !b) return lab;
+  const core = !dvCoreSame(a, b), mv = a.mv!==b.mv;
+  const mvx = tt(`min. volume ${mvT(a.mv)} → ${mvT(b.mv)}`,`最小体积门槛 ${mvT(a.mv)} → ${mvT(b.mv)}`);
+  if (core) return `${lab} ${dvCore(a)} → ${dvCore(b)}${mv ? tt(', ','，') + mvx : ''}`;
+  return mv ? `${lab}（${mvx}）` : lab;
+}
+function dwPanel(f, svc, p, g){
+  let o = dvAt(svc, p.st), old = null;
+  if (p.kind==='adj' && p.adj.kinds.includes('dv') && adjP(p.adj, svc).dv) { old = o; o = adjP(p.adj, svc).dv; }
+  const hl = (txt, oldTxt) => old && txt!==oldTxt ? `<span class="chgv" title="${esc(tt(`Original: ${oldTxt}`,`原值 ${oldTxt}`))}">${txt}</span>` : txt;
+  const m = dvMode(o), om = old ? dvMode(old) : m;
+  const rows = [[tt('Calculation','计算方式'), hl(tt(...DVM[m]), tt(...DVM[om]))]];
+  if (m==='one') rows.push([tt(...KIND.dv), hl(String(o.d), old ? (om==='one' ? String(old.d) : dvCore(old)) : '')]);
+  if (m==='tier') rows.push([tt('Tier threshold','分档阈值'), hl(fmtN(o.sv)+' in³', old && old.sv!=null ? fmtN(old.sv)+' in³' : '—')],
+    [tt('Divisor below threshold','低于阈值的系数'), hl(String(o.lt), old && old.lt!=null ? String(old.lt) : '—')],
+    [tt('Divisor at or above threshold','达到阈值的系数'), hl(String(o.ge), old && old.ge!=null ? String(old.ge) : '—')]);
+  rows.push([tt('Minimum volume','最小体积门槛'), hl(mvT(o.mv), old ? mvT(old.mv) : '') + (o.mv!=null ? `<span class="hint" style="margin-left:8px">${tt('At or below it, actual weight only','体积不超过门槛时只按实重')}</span>` : '')]);
+  return `<div class="dwp" id="dwPanel">
+    <div class="kv" id="dwKv">${rows.map(([a,b]) => `<span>${a}</span><b>${b}</b>`).join('')}</div>
+    <div class="hint" style="margin-top:6px">${m==='none' ? tt('No divisor is configured, so dimensional weight is 0 and only actual weight is billed.','未配置材积系数，体积重按 0 计，只按实重收费。')
+      : tt('Dimensional weight (lb) = L × W × H (in) ÷ divisor; billable weight = max(actual weight, dimensional weight).','体积重 (lb) = 长 × 宽 × 高 (in) ÷ 材积系数；计费重 = max(实重, 体积重)。')}</div>
+  </div>`;
+}
+/* 材积系数输入（调价卡片、新建向导 ③ 共用）：o = {mode, d, sv, lt, ge, mv}（字符串）；path = 状态对象的 JS 路径；after = 输入后调用；redo = 切换计算方式后重绘；
+ * lock = 计算方式只读（第三轮 P2：调价不能改计算方式，只能改数值和门槛；新建向导 ③ 的新服务可以选） */
+/* 没有材积系数的（如 62 号的 GlobalPost）保持"不计体积重"，向导里可以改选单一系数 / 按体积分档，也可以留着不配 */
+const dvInit = o => { const m = dvMode(o); return {mode: m, none0: m==='none', d:o.d ?? '', sv:o.sv ?? '', lt:o.lt ?? '', ge:o.ge ?? '', mv:o.mv ?? ''}; };
+function dvFormRows(o, path, after, redo, idp, lock){
+  const inp = (k, w) => `<input class="nin" id="${idp}${k}" inputmode="decimal" value="${esc(o[k])}" style="width:${w||72}px" oninput="${path}.${k}=this.value;${after}">`;
+  const modeCtl = lock ? `<div><span class="ro" id="${idp}modeRo">${tt(...DVM[o.mode])}</span><span class="hint" style="margin-left:10px">${tt('The calculation cannot be changed here. To change it, create a new standard quote.','调价不能改计算方式；要换计算方式请新建标准报价')}</span></div>`
+    : `<div class="rdo">${(o.none0 ? ['none','one','tier'] : ['one','tier']).map(m => `<label><input type="radio" name="${idp}mode" value="${m}" ${o.mode===m?'checked':''} onchange="${path}.mode='${m}';${redo}"> ${tt(...DVM[m])}</label>`).join('')}</div>`;
+  const head = `<span class="lb req">${tt('Calculation','计算方式')}${window.TPL ? TPL.helpIcon('dv') : ''}</span>${modeCtl}`;
+  if (o.mode==='none') return head;
+  return `${head}
+    <span class="lb req">${o.mode==='tier' ? tt('Tiers','分档') : tt(...KIND.dv)}</span>${o.mode==='tier'
+      ? `<div class="dvf">${tt('Threshold','阈值')} ${inp('sv', 80)} <span class="u">in³</span> · ${tt('below','低于阈值')} ${inp('lt', 60)} · ${tt('at or above','达到阈值')} ${inp('ge', 60)}</div>`
+      : `<div class="dvf">${inp('d')}</div>`}
+    <span class="lb">${tt('Minimum volume','最小体积门槛')}</span><div class="dvf">${inp('mv', 80)} <span class="u">in³</span><span class="hint">${tt('Optional. Empty = off; at or below it, actual weight only.','可空，空 = 不启用；体积不超过门槛时只按实重')}</span></div>`;
+}
+const pos = v => v!=='' && v!=null && isFinite(+v) && +v > 0;
+function dvErr(o){
+  if (o.mode==='none') return '';
+  if (o.mode==='one' && !pos(o.d)) return tt('Divisor must be greater than 0','材积系数必须大于 0');
+  if (o.mode==='tier' && !(pos(o.sv) && pos(o.lt) && pos(o.ge))) return tt('Tiered: threshold and both divisors are required and must be greater than 0','按体积分档时，分档阈值和两档系数都必须填写且大于 0');
+  if (String(o.mv ?? '').trim()!=='' && !pos(o.mv)) return tt('Minimum volume must be greater than 0, or leave it empty','最小体积门槛必须大于 0，或留空表示不启用');
+  return '';
+}
+function dvNorm(o){ if (o.mode==='none') return {}; const n = o.mode==='tier' ? {sv:+o.sv, lt:+o.lt, ge:+o.ge} : {d:+o.d}; if (String(o.mv ?? '').trim()!=='') n.mv = +o.mv; return n; }
+/* 差异：旧值 → 新值（逐项） */
+function dvDiffRows(a, b){
+  const out = [], ma = dvMode(a), mb = dvMode(b);
+  if (ma!==mb) out.push([tt('Calculation','计算方式'), tt(...DVM[ma]), tt(...DVM[mb])]);
+  if (ma==='one' || mb==='one') { if (a.d!==b.d) out.push([tt(...KIND.dv), a.d ?? '—', b.d ?? '—']); }
+  if (ma==='tier' || mb==='tier') [['sv',tt('Tier threshold (in³)','分档阈值 (in³)')],['lt',tt('Divisor below threshold','低于阈值的系数')],['ge',tt('Divisor at or above threshold','达到阈值的系数')]]
+    .forEach(([k,l]) => { if (a[k]!==b[k]) out.push([l, a[k]!=null ? fmtN(a[k]) : '—', b[k]!=null ? fmtN(b[k]) : '—']); });
+  if (a.mv!==b.mv) out.push([tt('Minimum volume','最小体积门槛'), mvT(a.mv), mvT(b.mv)]);
+  return out;
+}
+/* 受影响客户 = 用该服务所在版本、且该服务没有客户专属材积系数的客户 */
+function dvAffect(svc){
+  const vs = versionsUsing(svc), n = vs.reduce((s,f)=>s+f.cust,0), co = PX.dv.co[svc], m = co ? vs.reduce((s,f)=>s+(co[1][f.id]||0),0) : 0;
+  return {n, m, aff:n-m, all: co ? co[0] : 0};
+}
+function dvDiffHtml(a, b, svc, st, noSum){
+  const rows = dvDiffRows(a, b), x = st || dvAffect(svc);
+  return `${noSum ? '' : `<div class="dsum" id="diffSum">${rows.length ? tt(`${x.aff} customers affected · ${fmtN(x.n)} customers use this version, ${x.m} of them have a customer-specific divisor`,`受影响客户 ${fmtN(x.aff)} · 版本客户数 ${fmtN(x.n)}，其中有专属材积系数 ${fmtN(x.m)}`) : tt('No changes','没有变化')}${help(tt('Affected = customers using the fee version(s) of these prices whose quote has no customer-specific divisor for this service group. Customers with their own divisor keep it.','受影响 = 使用该费用组价格所在版本、且该费用组没有客户专属材积系数的客户；有专属材积系数的客户继续按专属值计算'))}${rows.length ? statAt(x.at || NOW) : ''}</div>`}
+    ${rows.length ? vtable({bar:false, foot:false, cols:[{h:tt('Item','项目')},{h:noSum ? tt('Before','原值') : tt('Current','当前'),r:1},{h:tt('New','新值'),r:1}],
+      rows:rows.map(r=>`<tr><td>${r[0]}</td><td class="r">${r[1]}</td><td class="r" style="color:#bf360c;font-weight:500">${r[2]}</td></tr>`).join('')}) : ''}`;
+}
+
+/* ───── 路由 ───── */
+let VIEW = {k:'list'}, HASH_DONE = false;
+const F0 = () => ({dim:'', mode:'', lv:'', st:'on', use:true, q:'', m:''});
+let F = F0();
+let DV = {id:0, tab:'price', ch:null, sub:'base', per:null, cfg:false, pg:1};
+function render(){
+  if (!HASH_DONE) { HASH_DONE = true; const h = decodeURIComponent(location.hash.slice(1)); if (h && byId(h)) VIEW = {k:'fv', id:+h}; else hashM(h); }
+  if (VIEW.k==='fv' && !byId(VIEW.id)) VIEW = {k:'list'};
+  VIEW.k==='fv' ? detail() : list();
+}
+function go(v){ VIEW = v; history.replaceState(null, '', location.pathname + location.search + (v.k==='fv' ? '#'+v.id : '')); render(); window.scrollTo(0,0); }
+const openFv = id => go({k:'fv', id:+id});
+window.addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); if (h && byId(h)) { closeDlg(); VIEW = {k:'fv', id:+h}; render(); window.scrollTo(0,0); } else if (hashM(h)) { closeDlg(); VIEW = {k:'list'}; render(); } });
+/* #m=6：从计费方式页过来，只看用这种计费方式、有客户在用的版本（含已停用） */
+function hashM(h){ const m = /^m=(\d+)$/.exec(h||''); if (!m || !CM[m[1]]) return false; F = {...F0(), m:m[1], st:''}; return true; }
+/* 计费方式显示：英文界面 = 英文名称（现网名称字段），中文界面 = 中文名称 */
+const cmName = m => CM[m] ? tt(CM[m].code, CM[m].zh) : '';
+/* Fee Version ID：草稿还没有，显示"—"；Service ID 只在详情页价格页签末尾灰字显示 */
+const fvIdT = f => isDraft(f) ? '—' : f.id;
+const svcRef = (svc, name) => `<span style="color:var(--t3)">${isTmp(svc) ? tt('Service ID generated after enabling','Service ID 启用后生成') : `Service ID ${svc} · ${esc(name)}`}</span>`;
+
+/* ───── 列表 ───── */
+function list(){
+  const q = F.q.trim().toLowerCase();
+  const rows = FV.filter(f => (!F.dim || f.dim===+F.dim) && (!F.st || f.st===F.st) && (!F.use || f.st==='draft' || inUse(f))
+      && (!F.mode || f.reg.some(r => r.startsWith(F.mode+' · '))) && (!F.lv || f.reg.some(r => r.endsWith(' · '+F.lv)))
+      && (!F.m || f.m===+F.m) && (!q || ((isDraft(f) ? '' : f.id+' ')+f.n).toLowerCase().includes(q)))
+    .sort((a,b) => b.c.localeCompare(a.c) || b.id - a.id);
+  const sel = (lab, key, opts, w) => `<span class="fb" style="min-width:${w}px"><label>${lab}</label><select id="f_${key}" onchange="F.${key}=this.value">${[['',tt('All','全部')],...opts].map(([v,t])=>`<option value="${v}" ${F[key]===String(v)?'selected':''}>${t}</option>`).join('')}</select></span>`;
+  const custCell = f => fmtN(f.cust);
+  const ops = f => `<span class="ops"><button class="ibtn" title="${tt('View','查看')}" onclick="openFv(${f.id})">${mdi('eye-outline')}</button>${f.st==='draft'?`<button class="ibtn" title="${tt('Edit','编辑')}" onclick="editDraft(${f.id})">${mdi('pencil-outline')}</button>`:''}</span>`;
+  document.getElementById('page').innerHTML = `
+    <div class="anno anno-box">对应报价 PRD <b>T1 标准报价</b>（2026-11-13 简化版，2026-11-16 第二轮拍板）。列表 = 现网 90 个费用版本（生产只读导出，不含 1000 号起的 4PL 计费版本）+ 演示草稿（复制自 62）、已启用 92。
+      Fee Version ID、Service ID 在<b>启用</b>时才生成：草稿行 Fee Version ID 显示"—"（按版本名称能搜到），启用时按顺序分配（演示从 93、3441 起）。
+      默认只看"已启用 + 有客户在用"（有已排期切入的 92 也算）；现网有客户在用的 45 个版本里 7 个是隐藏标记 = 已停用（如 50 号仍有 85 个客户），状态选"全部"可见。
+      行内只留 👁 查看（草稿多 ✏ 编辑）；复制 / 切换客户 / 启用 / 停用 都在详情页头。试试：打开 62 看各费用组价格、切到 2027-01-05 已排期段；打开 61 / 44 看入库费报价项。<br>
+      <b>第三轮（2026-11-16）</b>：Q4 "适用范围"拆成"报价模式""VIP 等级"两列，多等级写 S1 / S2 / S3；Q1 "使用中的客户"打开页面实时统计（表头问号）；P3 计费方式已停用的版本（如 12 号，用 8 号方式）不能复制，详情页头没有"复制为新版本"。<br>
+      <b>PRD V2.3（2026-12-02）</b>：① 新建向导基本信息步骤的"复制自"只列登记到所选报价模式的版本（R01，VIP 等级不参与）：报价模式默认不选，没选时复制自不可选；改报价模式时复制来源不在新模式下 → 清空复制自，已选的费用组和已录入的价格先确认；"复制为新版本"预填报价模式。现网没有同时登记到多个报价模式的版本（4 号的 US 登记 2023-06-17 已删除），这条规则 Demo 不演示。
+      试试：⊕ 新建 → 运费 → 不选报价模式（复制自灰）→ US（只有 87–90）→ CN（只有 62–67）；包材费选 CN 只有 4、选 US 只有 34–36、81–83。
+      ② 运费价格模板改为一个文件含一个或多个费用组（基础运费每组一页、附加费合成一页带"费用组"列），新建向导的价格步骤可一次下载 / 导入全部独立定价的费用组；版本内调价可一次选多个费用组（见详情页标注）。</div>
+    <div class="card lst">
+      <div class="vtabs" style="padding:0 6px">${[['',tt('All','全部')],...TAB_ORDER.map(d=>[String(d),dimT(d)])].map(([v,l])=>`<button class="vtab ${F.dim===v?'act':''}" data-dim="${v}" onclick="F.dim='${v}';F.m='';render()">${l}</button>`).join('')}</div>
+      <div class="ff">
+        <span class="fb" style="min-width:290px"><label>${tt('Version Name','版本名称')}</label><input id="fq" value="${esc(F.q)}" oninput="F.q=this.value" onkeydown="if(event.key==='Enter')render()" placeholder="${tt('Search version name or Fee Version ID','模糊搜索版本名称或 Fee Version ID')}"></span>
+        ${sel(tt('Quote Mode','报价模式'),'mode',[['CN','CN'],['US','US']],120)}
+        ${sel(tt('VIP Level','VIP 等级'),'lv',[...LV.CN,...LV.US].map(l=>[l,l]),140)}
+        ${sel(tt('Status','状态'),'st',Object.entries(ST).map(([k,v])=>[k,tt(...v)]),120)}
+        ${sel(tt('Charge Method','计费方式'),'m',CM_ORDER.filter(id=>CM[id] && (!F.dim || CM[id].dim===+F.dim)).map(id=>[id,cmName(id)]),200)}
+        <button class="fbtn solid" onclick="render()">${tt('Search','查询')}</button><button class="fbtn" onclick="F=F0();if(/^#m=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);render()">${tt('Reset','重置')}</button>
+        <label class="sw"><input type="checkbox" id="f_use" ${F.use?'checked':''} onchange="F.use=this.checked;render()"><span class="tr"></span>${tt('Only versions customers are using','只看有客户在用')}</label>
+      </div>
+      <div class="gap6"></div>
+      ${vtable({search:false,
+        right:`<button class="xbtn" id="btnNew" onclick="openWizard()">${mdi('plus-circle-outline')} ${tt('New Standard Quote','新建标准报价')}</button>`, dl:false, rpp:100,
+        cols:[{h:tt('Actions','操作'),w:'64px'},{h:'Fee Version ID'},{h:tt('Version Name','版本名称')},{h:tt('Fee Type','费用类型')},{h:tt('Charge Method','计费方式')},{h:tt('Quote Mode','报价模式')},{h:tt('VIP Level','VIP 等级')},{h:tt('Customers Using','使用中的客户')+liveHelp(),r:1},{h:tt('Status','状态')},{h:tt('Created','创建时间')}],
+        rows:rows.map(f=>`<tr data-id="${f.id}"><td>${ops(f)}</td><td>${fvIdT(f)}</td><td><a class="lnk" onclick="openFv(${f.id})">${f.n}</a></td><td>${dimT(f.dim)}</td><td data-c="cm">${cmName(f.m) || esc(f.mn||'')}</td>
+          <td data-c="mode">${modeOf(f.reg)}</td><td data-c="lv">${lvOf(f.reg)}</td><td class="r">${custCell(f)}</td><td class="${f.st==='off'?'st-off':''}">${stT(f.st)}</td><td>${f.c}</td></tr>`).join(''),
+        foot:rows.length?`1-${rows.length} of ${rows.length}`:'–'})}
+    </div>`;
+}
+
+/* ───── 详情 ───── */
+/* 渠道（service code）去重（第三轮 Q5：不显示包裹类型） */
+const codesOf = cfg => [...new Set(cfg.map(c => c[0]))];
+function channelsOf(f){
+  if (f.st==='draft' && f.w && isShip(f))
+    return f.w.rows.filter(r=>!r.rm).map(r => ({g:r.g, gn:r.gn, svc:r.mode==='new'?r.tk:r.osvc, name:r.mode==='new'?newSvcName(f.w,r):r.oname, cfg:r.cfg, isNew:r.mode==='new', price:r.price}));
+  return groupCfg(CFG[f.id]||[]);
+}
+function detail(){
+  const f = byId(VIEW.id);
+  if (DV.id !== f.id) DV = {id:f.id, tab:'price', ch:null, sub:'base', per:null, cfg:false, pg:1};
+  const B = (txt, fn, id) => `<button class="lbtn" ${id?`id="${id}"`:''} onclick="${fn}">${txt}</button>`;
+  const btns = f.st==='draft'
+      ? `<button class="ibtn" id="hEdit" title="${tt('Edit','编辑')}" onclick="editDraft(${f.id})">${mdi('pencil-outline')}</button><button class="ibtn" id="hDel" title="${tt('Delete','删除')}" onclick="askDelete(${f.id})">${mdi('delete-outline')}</button>${B(tt('Enable','启用'),`askEnable(${f.id})`,'hEnable')}`
+      : (f.st==='on' && canCopy(f) ? B(tt('Copy as New Version','复制为新版本'),`copyAsNew(${f.id})`,'hCopy') : '') + (f.cust>0 ? B(tt('Switch Customers','切换客户'),`openSwitch(${f.id})`,'hSwitch') : '')
+        + (f.st==='on' ? B(tt('Disable','停用'),`askDisable(${f.id})`,'hDisable') : B(tt('Enable','启用'),`askEnable(${f.id})`,'hEnable'));
+  const l2 = [dimT(f.dim), `<span id="dCm">${tt('Charge method: ','计费方式：')}${cmName(f.m) || esc(f.mn)}${cmHelp(f.m)}</span>`, `<span id="dScope">${scopeT(f.reg)}</span>`, `<span id="dCust">${tt(`${fmtN(f.cust)} customers using`,`使用中的客户 ${fmtN(f.cust)}`)}${liveHelp()}</span>`];
+  swIn(f).forEach(s => l2.push(`<span class="wn">${tt(`${fmtN(s.n)} customers switch in on ${dt(s.eff)}`,`${dt(s.eff)} 起切入 ${fmtN(s.n)} 个客户`)}</span>`));
+  swOut(f).forEach(s => l2.push(`<span class="wn">${tt(`${fmtN(s.n)} customers switch to ${s.to} on ${dt(s.eff)}`,`${dt(s.eff)} 起 ${fmtN(s.n)} 个客户切换到 ${s.to}`)}</span>`));
+  if (f.note) l2.push(tt('Update note: ','更新说明：') + esc(f.note));
+  if (f.from) l2.push(`${tt('Copied from','复制自')} <a class="lnk" onclick="openFv(${f.from})">${f.from}</a>`);
+  const nLog = logRows(f).length;
+  document.getElementById('page').innerHTML = `
+    <div class="anno anno-box">详情以价格为主。运费：每个费用组一个页签，每个费用组 = 一个服务，子页签 基础运费 | 附加费 | 材积系数；生效期下拉 = 基础运费 / 附加费 / 材积系数三者开始日期的并集（当前 / 已排期 / 历史），附加费按所选生效期显示期间内生效的行（高峰期等短期段直接看结束时间）。
+      材积系数子页签：只显示服务报价项里存的材积系数 / 分档 / 最小体积门槛（PX.dv，生产只读导出 2026-11-16）；计费重取整、90 lb / 40 lb 规则不在页面展示（2026-11-17 PM 决定）。草稿：标题"草稿 · 版本名称"，独立定价的费用组在价格信息行末尾显示灰字"Service ID 启用后生成"，价格页签显示草稿里暂存的价格。
+      调价（V2.3 R07–R26）：卡片标题"调价 · Fee Version ID · 版本名称"；运费可选多个费用组（芯片 ✕ 移出，"添加费用组"里已有已排期调价的灰显、悬停说明；只选材积系数时没配材积系数的如 GlobalPost 灰显），类型可多选、对所选费用组都适用，共用生效时间和更新说明；基础运费、附加费一个文件（只含所选费用组和类型），材积系数逐组填写；
+      校验结果按费用组分块，差异预览一个费用组 = 摘要 + 变化最大的 10 条，多个费用组 = 逐组一行 + 按客户去重的合计；所选费用组价格被其他标准报价共用时卡片顶部逐组提示；没有变化的费用组要勾选"确认时不包含"。当前费用组已有已排期调价时"调价"置灰（悬停说明）。
+      仓内费 = 报价项，没有"费用组"一行，默认页面修改（4 号仓 × 库龄段、5 号仓 × 库位类型、3 号仓一列的矩阵；新增只能从清单里选：新增仓库 / 柜型 / 包材；删除要确认"不再收费"），也可导入。
+      试试 PRD"调价 · 多个费用组"：62 → Amazon Shipping Ground 页签 → 附加费 → 调价 → 添加 Next Day Air、2nd Day Air → 生效 2027-11-21 00:00 → 卡片标注里下载"已改价"演示文件 → 导入 → 确认 → 已排期提示条"同一调价含 …"、变更记录一条、撤回确认框列出 3 个费用组。
+      已排期段 = 版本内调价，变化的格子高亮，悬停显示原价；撤回截止 = 生效前 30 分钟。价格为生产只读副本的真实数据；2027-01-05 调价（3349）的新价按当前价 × 系数生成（最大 +7.2% 在 Zone 8 / 150 lb），附加费 RES 2.98→3.15、AHW-7T8 10.18→10.78。<br>
+      <b>第三轮（2026-11-16）</b>：页头第二行报价模式、VIP 等级分开写（Q4）；配置展开的渠道只列去重后的 service code、不显示包裹类型（Q5）；
+      材积系数调价的计算方式只读（P2，想换计算方式 = 新建标准报价；新建向导的价格步骤可选）；变更记录去掉类型页签（Q6）；计费方式已停用的版本页头没有"复制为新版本"（P3，如 #12）。
+      运费价格模板（billing-ship-tpl.js）：下载时按所选费用组和类型现场生成真实 Excel（当前价预填），导入时读文件内容（"填写说明"页的模板标识 + 各工作表）逐格校验，所以可以用 Excel 改了再导入；不是本标准报价 / 本次所选费用组和类型的文件整个不导入；有错误可下载标红的错误文件。
+      仓内费仍用 templates/ 下的真实模板（billing-templates.js，按文件名识别）。问号 = 这类导入的校验规则；未通过不能进入差异预览，有警告逐条勾选后才显示差异预览、才能确认。差异预览旁"统计于"= 这一刻统计、生效时重算（Q1）。</div>
+    <div class="card" id="dv">
+      <div class="dh">
+        <div class="l1"><span class="back" onclick="go({k:'list'})">${mdi('arrow-left')} ${tt('Standard Quotes','标准报价')}</span><span style="color:var(--t3)">/</span>
+          <b style="font-weight:500" id="dTitle">${isDraft(f) ? `${tt('Draft','草稿')} · ${esc(f.n)}` : `${f.id} · ${esc(f.n)}`}</b>${isDraft(f) ? '' : `<span class="stx ${f.st==='off'?'st-off':''}" id="dSt">${stT(f.st)}</span>`}
+          <span class="sp">${btns}</span></div>
+        <div class="l2">${l2.join(' · ')}</div>
+      </div>
+      <div class="vtabs" style="padding:0 6px">
+        <button class="vtab ${DV.tab==='price'?'act':''}" id="tPrice" onclick="DV.tab='price';render()">${tt('Prices','价格')}</button>
+        <button class="vtab ${DV.tab==='log'?'act':''}" id="tLog" onclick="DV.tab='log';render()">${tt('Change History','变更记录')} (${nLog})</button></div>
+      <div id="dBody">${DV.tab==='log' ? logTab(f) : priceTab(f)}</div>
+    </div>`;
+}
+/* 更新说明输入框旁说明（2026-11-18 方案 B，业务 2026-12-02 认可：只有填写了更新说明的修改才发站内信，产生记录时发） */
+const NOTE_TIP = () => tt('If filled in, customers are notified by message. If left empty, no message is sent, but customers can still see this change in Quote Updates.','填写后会通过站内信提醒客户；不填写不发站内信，客户仍可在报价更新记录中看到');
+const noData = (msg) => `<div class="nodata">${mdi('table-off')}${msg || tt('No customers are using this version, so the demo data does not include its price details.','该版本没有客户在用，演示数据未包含其价格明细')}</div>`;
+function sharedTip(vs){
+  return tt('Standard quotes using these prices: ','同时使用这套价格的标准报价：') + '<br>' + vs.map(x => `${x.id} · ${esc(x.n)}`).join('<br>') + tt('<br>Price adjustments apply to all of them.','<br>调价对这些版本同时生效。');
+}
+function sharedNote(f, svc, draftKeep){
+  const vs = versionsUsing(svc).filter(x => x.id !== f.id);
+  if (draftKeep) return `${tt('Prices: Shared with source','价格：与原报价共用')}${vs.length ? help(sharedTip(vs)) : ''}`;
+  return vs.length
+    ? `${tt(`Prices: Shared with ${vs.length} other version(s)`,`价格：与另外 ${vs.length} 个版本共用`)}${help(sharedTip(vs))}`
+    : tt('Prices: Separate prices','价格：独立定价');
+}
+function priceTab(f){
+  const draft = f.st==='draft';
+  let svc, head = '';
+  if (isShip(f)) {
+    const chans = channelsOf(f);
+    if (!chans.length) return noData(tt('No service groups','没有费用组'));
+    if (!draft && !chans.some(c => hasPrices(c.svc))) return noData();
+    if (!chans.some(c => c.svc===DV.ch)) DV.ch = chans[0].svc;
+    const ch = chans.find(c => c.svc===DV.ch); svc = ch.svc;
+    const schedSvc = new Set(ADJ.filter(a=>a.st==='sched').flatMap(adjSvcs));
+    const pTxt = draft ? (ch.isNew ? tt('Prices: Separate prices','价格：独立定价') : sharedNote(f, svc, true)) : sharedNote(f, svc, false);
+    head = `<div class="vtabs" id="chTabs" style="padding:4px 6px 0">${chans.map(c=>`<button class="vtab ${c.svc===svc?'act':''}" data-svc="${c.svc}" onclick="DV.ch=${c.svc};DV.per=null;DV.cfg=false;render()">${c.gn}${schedSvc.has(c.svc)?`<span class="dot" title="${tt('Scheduled adjustment','有已排期调价')}"></span>`:''}</button>`).join('')}</div>
+      <div class="svcl" id="svcLine">${pTxt}
+        · <a class="lnk" id="cfgTgl" onclick="DV.cfg=!DV.cfg;render()">${tt(`Service codes (${codesOf(ch.cfg).length})`,`渠道（${codesOf(ch.cfg).length} 个）`)} ${mdi(DV.cfg?'chevron-up':'chevron-down')}</a>
+        · ${svcRef(svc, ch.name)}</div>
+      ${DV.cfg ? `<div class="cfgbox" id="cfgBox">${vtable({bar:false, foot:false, cols:[{h:tt('Service Code','渠道')}], rows:codesOf(ch.cfg).map(c=>`<tr><td>${esc(c)}</td></tr>`).join('')})}</div>` : ''}`;
+    if (!hasPrices(svc)) return head + noData(ch.isNew ? tt('Prices not imported yet. Edit the draft to import them.','未导入价格，请编辑草稿导入') : undefined);
+  } else {
+    svc = f.s;
+    const vs = draft ? [] : versionsUsing(svc).filter(x => x.id !== f.id);
+    head = `<div class="svcl" id="svcLine">${vs.length ? `${sharedNote(f, svc, false)} · ` : ''}${svcRef(svc, SVCN[svc]||f.n)}</div>`;
+    if (!hasPrices(svc)) return head + noData(draft ? tt('Prices not imported yet. Edit the draft to import them.','未导入价格，请编辑草稿导入') : undefined);
+  }
+  const P = periodsOf(svc);
+  if (!P.some(p => p.key===DV.per)) DV.per = defaultPer(P);
+  const p = P.find(x => x.key===DV.per);
+  const ship = isShip(f) || !!PX.base[svc];
+  if (ship && !['base','sur','dw'].includes(DV.sub)) DV.sub = 'base';
+  const nSur = ship ? surRowsAt(svc, p).length : 0;
+  const bar = `<div class="pbar">
+      ${ship ? `<div class="vtabs sub" id="subTabs"><button class="vtab ${DV.sub==='base'?'act':''}" data-sub="base" onclick="DV.sub='base';render()">${tt('Base Rates','基础运费')}</button><button class="vtab ${DV.sub==='sur'?'act':''}" data-sub="sur" onclick="DV.sub='sur';render()">${tt('Surcharges','附加费')} (${nSur})</button><button class="vtab ${DV.sub==='dw'?'act':''}" data-sub="dw" onclick="DV.sub='dw';render()">${tt('Dim Divisor','材积系数')}</button></div>` : `<span class="hint">${tt('Quote items','报价项')}</span>`}
+      <span class="sp"></span>
+      <span class="fb"><label>${tt('Effective period','生效期')}</label><select id="perSel" onchange="DV.per=this.value;render()">${P.map(x=>`<option value="${x.key}" ${x.key===DV.per?'selected':''}>${perLabel(x, draft)}</option>`).join('')}</select></span>
+      ${draft ? '' : (() => { const lk = schedAdjOf(svc);
+        return lk ? `<span title="${esc(lockTip(lk))}"><button class="lbtn" id="btnAdj" disabled>${tt('Adjust Prices','调价')}</button></span>`
+          : `<button class="lbtn" id="btnAdj" onclick="openAdj(${f.id},${svc})">${tt('Adjust Prices','调价')}</button>`; })()}</div>`;
+  let banner = '';
+  if (p.kind==='adj') { const a = p.adj, ss = adjSvcs(a);
+    const withG = ss.length > 1 ? tt(` · same adjustment includes ${ss.map(s => svcGn(s)).join(', ')}`,` · 同一调价含 ${ss.map(s => svcGn(s)).join('、')}`) : '';
+    banner = `<div class="alert warn" id="adjBanner"><span class="i">${mdi('calendar-clock')}</span>${tt(`Scheduled price adjustment · effective ${dt(a.eff)} · ${a.by} · withdraw before ${deadline(a.eff)}`,`已排期调价 · ${dt(a.eff)} 生效 · ${a.by} · 撤回截止 ${deadline(a.eff)}`)}${withG}
+      <span class="sp"></span>${canWithdraw(a)?`<button class="lbtn" id="bnWithdraw" onclick="askWithdrawAdj(${a.id})">${tt('Withdraw','撤回')}</button>`:`<span class="hint">${tt('Taking effect soon. Cannot withdraw.','即将生效，不能撤回')}</span>`}</div>`; }
+  let body;
+  if (!ship) body = whTable(svc, p);
+  else if (DV.sub==='sur') body = surTable(svc, p);
+  else if (DV.sub==='dw') body = dwPanel(f, svc, p, (channelsOf(f).find(c => c.svc===svc) || {}).g);
+  else body = baseGrid(svc, p);
+  return head + bar + banner + body;
+}
+const orig = v => `title="${esc(tt(`Original: ${m2(v)}`,`原价 ${m2(v)}`))}"`;
+function baseGrid(svc, p){
+  const adj = p.kind==='adj' ? p.adj : null, seg = adj ? (PX.base[svc]||[]).find(s => activeAt(s.st, s.en, p.st)) || curBaseSeg(svc) : p.seg;
+  if (!seg) return noData(tt('No base rates in this period','该生效期没有基础运费'));
+  const grid = adj && adj.kinds.includes('base') ? adjGrid(svc, adjP(adj, svc), seg) : null;
+  const cur = new Map(seg.r.map((r,i) => [r[0]+'|'+r[1], seg.f[i]]));
+  let rows = grid ? grid.r.map((r,i) => ({u:r[0], w:r[1], f:grid.f[i], o:cur.get(r[0]+'|'+r[1]) || 'add'})) : seg.r.map((r,i) => ({u:r[0], w:r[1], f:seg.f[i], o:null}));
+  rows.sort((a,b) => (a.u===b.u ? 0 : a.u==='oz' ? -1 : 1) || a.w-b.w);
+  return `<div class="grid-w mx" id="baseGrid"><table><thead><tr><th>${tt('Weight \\ Zone','重量 \\ 分区')}</th>${seg.z.map(z=>`<th class="r">Zone ${z}</th>`).join('')}</tr></thead><tbody>
+    ${rows.map(x => `<tr><td>${x.w} ${x.u}${x.o==='add'?`<span class="tag add">${tt('New','新增')}</span>`:''}</td>${seg.z.map((z,zi) => { const v = x.f[zi], o = x.o && x.o!=='add' ? x.o[zi] : null;
+      return x.o==='add' ? `<td class="r chg">${m2(v)}</td>` : o!=null && v!==o ? `<td class="r chg" ${orig(o)}>${m2(v)}</td>` : `<td class="r">${m2(v)}</td>`; }).join('')}</tr>`).join('')}
+    </tbody></table></div>`;
+}
+/* 调价的新基础运费表：种子用系数生成，导入的直接用文件里的表 */
+function adjGrid(svc, P, seg){
+  seg = seg || curBaseSeg(svc);
+  if (P.base) return P.base;
+  if (P.baseAB && seg) return {z:seg.z, r:seg.r, f:basePatched(P.baseAB, seg)};
+  return null;
+}
+function surTable(svc, p){
+  const rows = surRowsAt(svc, p);
+  if (!rows.length) return noData(tt('No surcharges in this period','该生效期没有附加费'));
+  return `<div class="grid-w" id="surTbl"><table><thead><tr><th>${tt('Surcharge','附加费')}</th><th>${tt('Condition','条件')}</th><th>${tt('Address Type','地址类型')}</th><th class="r">${tt('Price ($)','价格 ($)')}</th><th>${tt('Effective – End','生效 – 结束')}</th></tr></thead><tbody>
+    ${rows.map(x => `<tr data-code="${esc(x.c)}"><td>${esc(surName(x.c, x.n))}<span class="code">${esc(x.c)}</span>${x.add?`<span class="tag add">${tt('New','新增')}</span>`:''}</td><td class="wrap">${condText(x.cond)}</td><td>${addrT(x.cm, x.rs)}</td>
+      ${x.of!=null ? `<td class="r chg" ${orig(x.of)}>${m2(x.f)}</td>` : x.add ? `<td class="r chg">${m2(x.f)}</td>` : `<td class="r">${m2(x.f)}</td>`}<td ${x.oen?`class="chg" title="${esc(tt(`Original end: ${x.oen}`,`原结束 ${x.oen}`))}"`:''}>${dt(x.st)} – ${endT(x.en)}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+function whTable(svc, p){
+  const rows = whRowsAt(svc, p);
+  if (!rows.length) return noData(tt('No quote items in this period','该生效期没有报价项'));
+  return `<div class="grid-w" id="whTbl"><table><thead><tr><th>${tt('Quote Item','报价项')}</th><th class="r">${tt('Unit Price ($)','单价 ($)')}</th><th>${tt('Unit','单位')}</th><th>${tt('Effective – End','生效 – 结束')}</th></tr></thead><tbody>
+    ${rows.map(x => `<tr data-ix="${esc(x.ix)}" ${x.del?'style="text-decoration:line-through;color:var(--t3)"':''}><td>${esc(x.n)}${x.add?`<span class="tag add">${tt('New','新增')}</span>`:x.del?`<span class="tag del">${tt('Deleted','删除')}</span>`:''}</td>${x.of!=null || x.add ? `<td class="r chg" ${x.add?'':orig(x.of)}>${m2(x.f)}</td>` : `<td class="r">${m2(x.f)}</td>`}<td>${esc(x.u||'—')}</td><td>${dt(x.st)} – ${endT(x.en)}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+/* ───── 变更记录 ───── */
+const chanOfSvc = (f, svc) => { if (!isShip(f)) return ''; const c = channelsOf(f).find(x => x.svc===svc); return c ? c.gn : ''; };
+function logRows(f){
+  if (isDraft(f)) return [];   /* 草稿不写任何记录；"新建"在启用时补写 */
+  const svcs = isShip(f) ? channelsOf(f).map(c=>c.svc) : [f.s], out = [];
+  EV.filter(e => e.fv===f.id).forEach(e => out.push({at:e.at, type:e.type, by:e.by||'—', note:e.note||'', st:'',
+    txt: e.type==='create' ? (e.from ? tt(`Created (copied from ${e.from})`,`新建（复制自 ${e.from}）`) : tt('Created','新建'))
+       : e.type==='enable' ? tt(`Enabled for ${regText(f.reg)}`,`启用，适用范围 ${regText(f.reg)}`) : tt('Disabled','停用')}));
+  const adjTxt = a => `${[adjGroupsTxt(a, f), kindsTxt(a)].filter(Boolean).join(' ')} · ${tt(`effective ${dt(a.eff)}`,`${dt(a.eff)} 生效`)}`;
+  ADJ.filter(a => adjSvcs(a).some(s => svcs.includes(s))).forEach(a => out.push({at:a.at, type:'adj', by:a.by, note:a.note, st:a.st, adj:a, txt:adjTxt(a)}));
+  /* 现网历史调价：版本创建日之前的分段不算本版本的调价（共用服务的更早历史） */
+  MADJ.filter(a => svcs.includes(a.svc) && dOnly(a.at) >= f.c).forEach(a => out.push({at:a.at, type:'adj', by:'—', note:'', st:a.st, mig:a, txt:adjTxt(a)}));
+  SW.filter(s => s.from===f.id || s.to===f.id).forEach(s => out.push({at:s.at, type:'sw', by:s.by, note:s.note, st:s.st, sw:s,
+    txt: s.from===f.id ? tt(`${fmtN(s.n)} customers switch from this version to ${byId(s.to).n} · effective ${dt(s.eff)}`,`${fmtN(s.n)} 个客户从本版本切换到 ${byId(s.to).n} · ${dt(s.eff)} 生效`)
+                       : tt(`${fmtN(s.n)} customers switch from ${byId(s.from).n} to this version · effective ${dt(s.eff)}`,`${fmtN(s.n)} 个客户从 ${byId(s.from).n} 切换到本版本 · ${dt(s.eff)} 生效`)}));
+  /* 时间倒序；已排期的排最前（其中本系统发起的在前，迁移来的未来分段在后） */
+  const sc = r => r.st!=='sched' ? 0 : r.mig ? 1 : 2;
+  return out.sort((a,b) => sc(b) - sc(a) || b.at.localeCompare(a.at));
+}
+/* 调价类型文字；材积系数带旧值 → 新值（"材积系数 166 → 139"，只有一个费用组时写） */
+const kindsTxt = a => a.kinds.map(k => { if (k!=='dv') return tt(...KIND[k]); const ss = adjSvcs(a);
+  if (ss.length===1) return dvKindTxt(a.dvOld || adjP(a, ss[0]).dvOld, a.dvNew || adjP(a, ss[0]).dv);
+  /* 多个费用组：新旧值逐组写，"材积系数 FedEx Ground 250 → 225；USPS 139 → 130"，超过 3 个写"{前 3 个} 等 n 个费用组"，悬停显示全部（PRD 1.2 变更记录） */
+  const lab = tt(...KIND.dv), f = byId(a.fv), items = ss.map(sv => { const P = adjP(a, sv); if (!P.dv) return null;
+    const t = dvKindTxt(P.dvOld || dvAt(sv, NOW), P.dv), rest = t.startsWith(lab) ? t.slice(lab.length).trim() : t; return `${(f && chanOfSvc(f, sv)) || svcGn(sv)} ${rest}`; }).filter(Boolean);
+  if (!items.length) return lab;
+  const sep = tt('; ','；');
+  return items.length<=3 ? `${lab} ${items.join(sep)}` : `<span title="${esc(lab + ' ' + items.join(sep))}">${lab} ${items.slice(0,3).join(sep)} ${tt(`and ${items.length-3} more (${items.length} service groups)`,`等 ${items.length} 个费用组`)}</span>`; }).join(' + ');
+/* 调价涉及的费用组：一个 "FedEx Ground"；多个用顿号并列 "A、B、C"；超过 3 个 "A、B、C 等 5 个费用组"，悬停显示全部；仓内费为空 */
+function adjGroupsTxt(a, f){
+  const ss = adjSvcs(a), gn = s => (f && chanOfSvc(f, s)) || svcGn(s), sep = tt(', ','、');
+  if (ss.length===1) return gn(ss[0]) || '';
+  const all = ss.map(gn).join(sep);
+  if (ss.length<=3) return all;
+  return `<span title="${esc(all)}">${ss.slice(0,3).map(gn).join(sep)} ${tt(`and ${ss.length-3} more (${ss.length} service groups)`,`等 ${ss.length} 个费用组`)}</span>`;
+}
+/* 第三轮 Q6：不分类型页签 / 不筛选类型，只保留"类型"列 + 分页（每页 20） */
+const LOG_RPP = 20;
+function logTab(f){
+  const rows = logRows(f);
+  const pages = Math.max(1, Math.ceil(rows.length / LOG_RPP));
+  if (DV.pg > pages) DV.pg = pages; if (DV.pg < 1) DV.pg = 1;
+  const a0 = (DV.pg-1)*LOG_RPP, page = rows.slice(a0, a0+LOG_RPP);
+  const ops = r => { const o = [];
+    if (r.mig) o.push(`<button class="ibtn" title="${tt('View','查看')}" onclick="viewMig(${r.mig.id})">${mdi('eye-outline')}</button>`);
+    if (r.adj) o.push(`<button class="ibtn" title="${tt('View','查看')}" onclick="viewAdj(${r.adj.id})">${mdi('eye-outline')}</button><button class="ibtn" data-dl="${r.adj.id}" title="${tt('Download change details','下载本次变更明细')}" onclick="snack(tt('Change details downloaded','已下载本次变更明细'))">${mdi('download')}</button>`);
+    if (r.sw) o.push(`<button class="ibtn" title="${tt('View','查看')}" onclick="viewSw(${r.sw.id})">${mdi('eye-outline')}</button>`);
+    const x = r.adj || r.sw;
+    if (x && x.st==='sched') o.push(canWithdraw(x) ? `<a onclick="${r.adj?`askWithdrawAdj(${x.id})`:`askWithdrawSw(${x.id})`}">${tt('Withdraw','撤回')}</a>` : `<a class="dis" title="${tt('Taking effect soon. Cannot withdraw.','即将生效，不能撤回')}">${tt('Withdraw','撤回')}</a>`);
+    return `<span class="ops">${o.join('')}</span>`; };
+  const live = r => (r.adj || r.sw) && !(r.adj || r.sw).migrated;   /* 演示里发起的（可撤回）；现网迁移来的只读 */
+  return `<div class="anno anno-box" style="margin:8px 13px 0">历史记录由现网价格分段和客户报价记录推算（现网没有操作记录，操作人显示"—"），上线时按同样口径迁移：
+      调价 = 某服务除最早一段外的每个新生效开始日期（同一天的基础运费 / 附加费 / 材积系数 / 报价项合并成一条，材积系数写出旧值 → 新值，如 USPS 3338 "材积系数 166 → 139 · 2026-07-12 生效"；"时间"列显示生效时间；生效日在今天之后 = 已排期，这类只读、不能撤回）；
+      切换客户 = 客户报价记录里同一费用类型的费用版本从 A 变为 B，同一天 ≥ 3 个客户算一批；版本创建日期之前的分段（共用服务更早的历史）不算本版本的调价；新建 = 版本创建日期，启用 = 创建 +1 小时（有适用范围且未停用的版本）；现网没有停用时间，不生成停用记录。
+      演示数据（3349 的 2027-01-05 调价、3338 已撤回、44 → 92 已排期切换）保持原样。第三轮 Q6：去掉类型页签 / 筛选，只保留"类型"列和分页。
+      V2.3：一次调价一条记录，含多个费用组时内容写"A、B、C 类型 · 日期 生效"，超过 3 个写"前 3 个 等 n 个费用组"（悬停看全部）；材积系数的新旧值只在一个费用组时写出。已撤回的调价 👁 里可"复制为新调价"。</div>
+    <div id="logTbl">${vtable({bar:false, foot:false,
+    cols:[{h:tt('Actions','操作'),w:'110px'},{h:tt('Time','时间')},{h:tt('Type','类型')},{h:tt('Details','内容')},{h:tt('Status','状态')},{h:tt('Operator','操作人')},{h:tt('Update Note','更新说明')}],
+    rows:page.map(r=>`<tr data-type="${r.type}"><td>${ops(r)}</td><td style="white-space:nowrap">${r.at}</td><td>${tt(...EVT[r.type])}</td><td>${r.txt}</td>
+      <td class="${r.st==='sched'?'st-sched':''}">${r.st?tt(...AST[r.st]):'—'}${r.st==='sched' && live(r)?`<span class="sub2">${tt('Withdraw before','撤回截止')} ${deadline((r.adj||r.sw).eff)}</span>`:''}</td><td>${r.by}</td><td>${esc(r.note)||'—'}</td></tr>`).join('')})}
+    <div class="vt-foot" id="logFoot"><span class="rpp">${t('rpp')} <b>${LOG_RPP}</b></span><span>${rows.length ? `${a0+1}-${a0+page.length} of ${rows.length}` : '–'}</span>
+      <span class="pg"><button class="ibtn" id="pgPrev" title="${tt('Previous page','上一页')}" ${DV.pg<=1?'disabled':''} onclick="DV.pg--;render()">${mdi('chevron-left')}</button><button class="ibtn" id="pgNext" title="${tt('Next page','下一页')}" ${DV.pg>=pages?'disabled':''} onclick="DV.pg++;render()">${mdi('chevron-right')}</button></span></div></div>`;
+}
+function viewMig(id){
+  const a = MADJ.find(x=>x.id===id), f = byId(DV.id), g = (f && chanOfSvc(f, a.svc)) || svcGn(a.svc);
+  panel(g ? `${tt('Price Adjustment','调价')} · ${g}` : tt('Price Adjustment','调价'), `<div class="kv">
+      ${g ? `<span>${tt('Service group','费用组')}</span><b>${esc(g)}</b>` : ''}<span>${tt('Type','类型')}</span><b>${kindsTxt(a)}</b>
+      <span>${tt('Effective from','生效时间')}</span><b>${dt(a.eff)}</b><span>${tt('Status','状态')}</span><b>${tt(...AST[a.st])}</b>
+      <span>${tt('Rows in this period','该分段行数')}</span><b>${a.kinds.map(k=>tt(`${KIND[k][0]} ${fmtN(a.rows[k])} rows`,`${KIND[k][1]} ${fmtN(a.rows[k])} 行`)).join(' · ')}</b>
+      <span>${tt('Source','来源')}</span><b>${tt('Entered directly in the live database; no operation record','现网改库录入，无操作记录')}</b></div>
+    ${a.dvNew ? `<div style="margin-top:12px;font-weight:500;color:#333">${tt(...KIND.dv)}</div>${dvDiffHtml(a.dvOld, a.dvNew, a.svc, null, true)}` : ''}`, 560);
+}
+function viewAdj(id){
+  const a = ADJ.find(x=>x.id===id), ss = adjSvcs(a), f = byId(a.fv);
+  if (a.st==='sched') { DV.tab = 'price'; DV.ch = ss[0]; DV.sub = a.kinds[0]==='wh' ? 'base' : a.kinds[0]==='dv' ? 'dw' : a.kinds[0]; DV.per = 'adj:'+a.id; render(); return; }
+  const ship = a.kinds.some(k => k!=='wh');
+  const how = a.kinds.every(k => k==='dv') ? tt('Filled in on the card','卡片内填写') : a.mode==='page' ? tt('Edited on the page','页面修改') : `${tt('Import','导入')} · ${esc(a.file || '')}`;
+  const body = ship ? adjDiffHtml(a.fv, ss, a.kinds, s => adjP(a, s), {cust:a.cust, aff:a.aff, newv:a.newv, at:a.at, snap:true})
+    : diffHtml(ss[0], 'wh', adjP(a, ss[0]), a);
+  const title = ship
+    ? (ss.length===1 ? `${tt('Price Adjustment','调价')} · ${(f && chanOfSvc(f, ss[0])) || svcGn(ss[0])}` : `${tt('Price Adjustment','调价')} · ${tt(`${ss.length} service groups`,`${ss.length} 个费用组`)}`)
+    : (f ? `${tt('Price Adjustment','调价')} · ${f.id} · ${esc(f.n)}` : tt('Price Adjustment','调价'));
+  panel(title, `<div class="kv">
+      ${ship ? `<span>${tt('Service groups','费用组')}</span><b>${adjGroupsTxt(a, f)}</b>` : ''}<span>${tt('Type','类型')}</span><b>${kindsTxt(a)}</b>
+      <span>${tt('Effective from','生效时间')}</span><b>${a.eff}</b><span>${tt('Status','状态')}</span><b>${tt(...AST[a.st])}</b>
+      <span>${tt('Operator','操作人')}</span><b>${a.by} · ${a.at}</b><span>${tt('Update note (customer-visible)','更新说明（客户可见）')}</span><b>${esc(a.note)||'—'}</b>
+      <span>${tt('Entered by','录入方式')}</span><b>${how}
+        <button class="ibtn" id="adjDl" title="${tt('Download change details','下载本次变更明细')}" onclick="snack(tt('Change details downloaded','已下载本次变更明细'))">${mdi('download')}</button></b></div>
+    <div style="margin-top:12px;font-weight:500;color:#333">${tt('Diff preview (snapshot at confirmation)','差异预览（确认时的快照）')}</div>${body}
+    ${a.st==='wd' ? `<div style="margin-top:12px;text-align:right"><button class="lbtn" id="adjCopy" onclick="copyAdj(${a.id})">${tt('Copy as New Adjustment','复制为新调价')}</button></div>` : ''}`, 820);
+}
+/* ───── 启用 / 停用 / 删除 ───── */
+/* 草稿启用（向导 ④"创建并启用"或草稿详情"启用"）：一个事务里生成 Fee Version ID → 新服务的 Service ID → 渠道配置 → 价格（含材积系数）→ 适用范围 → 已启用；
+ * 失败整体回滚、草稿不变。演示里只模拟重名检查（两个草稿可能同名，先启用的占用）。 */
+function enableErr(f){
+  if (FV.some(x => x!==f && !isDraft(x) && x.n===f.n)) return tt(`Version name "${f.n}" is already taken. Edit the draft and rename it.`,`版本名称"${f.n}"已被占用，请编辑草稿修改后再启用`);
+  const w = f.w; if (!w) return '';
+  for (const r of w.rows) if (!r.rm && r.mode==='new') { const n = newSvcName(w, r);
+    if (Object.entries(SVCN).some(([id,nm]) => nm===n && !isTmp(id))) return r.gn
+      ? tt(`Version name ${f.n} is already used for ${r.gn}. Rename the version and enable again.`,`版本名称 ${f.n} 在费用组 ${r.gn} 上已被使用，请修改版本名称后再启用`)
+      : tt(`Version name ${f.n} is already used. Rename the version and enable again.`,`版本名称 ${f.n} 已被使用，请修改版本名称后再启用`); }
+  return '';
+}
+const nNewSvc = f => f.w ? f.w.rows.filter(r => !r.rm && r.mode==='new').length : 0;
+function enableDraft(f, at, by){
+  const e = enableErr(f); if (e) return {err:e};
+  const old = f.id, fvid = NEXT.fv++, ids = [], map = {};
+  for (const r of f.w.rows) if (!r.rm && r.mode==='new') { const nid = NEXT.svc++; map[r.tk] = nid; ids.push(nid); remapSvc(r.tk, nid); r.real = nid; }
+  if (CFG[old]) { CFG[fvid] = CFG[old].map(c => map[c[4]] ? [c[0], c[1], c[2], c[3], map[c[4]], SVCN[map[c[4]]]] : c.slice()); if (old!==fvid) delete CFG[old]; }
+  if (map[f.s]) f.s = map[f.s];
+  f.id = fvid; f.st = 'on'; f.c = dOnly(f.cat || at);
+  /* 变更记录："新建"在启用时补写（时间 = 草稿创建时间），"启用"紧跟其后 */
+  EV.push({fv:fvid, at:f.cat || at, type:'create', by:f.by || by, note:f.note, from:f.from || null});
+  EV.push({fv:fvid, at, type:'enable', by});
+  return {fvid, ids};
+}
+function remapSvc(tk, nid){
+  for (const T of [PX.base, PX.sur, PX.wh, PX.dv.s, PX.dv.wr]) if (T[tk]) { T[nid] = T[tk]; delete T[tk]; }
+  if (SVCN[tk]) { SVCN[nid] = SVCN[tk]; delete SVCN[tk]; }
+}
+const idsText = ids => !ids.length ? '' : ids.length===1 ? String(ids[0]) : ids.every((x,i) => !i || x===ids[i-1]+1) ? `${ids[0]}–${ids[ids.length-1]}` : ids.join(', ');
+const enabledMsg = res => tt(`Enabled: Fee Version ${res.fvid}`,`已启用：Fee Version ${res.fvid}`);
+const enableCfmText = (name, scope, same, ship=true) => `<p id="enCfm">${tt(`Once enabled, ${esc(name)} will be registered to ${scope} and selectable in Customer Quote. Customers are not switched automatically.`,`启用后，${esc(name)} 将登记到 ${scope}，设置客户报价中可以选择。客户不会自动切换。`)}</p>
+  ${same && same.length ? `<p class="w" id="enSame">${ship ? tt(`Separately priced service groups with the same prices as the source: ${same.join(', ')}`,`以下独立定价的费用组与原报价价格完全相同：${same.join('、')}`) : tt('Prices are identical to the source.','价格与复制来源完全相同。')}</p>` : ''}`;
+function askEnable(id){
+  const f = byId(id);
+  if (isDraft(f)) {
+    const miss = f.w ? f.w.rows.filter(r => !r.rm && r.mode==='new' && !rowReady(r, f.w)).length : 0;
+    if (miss) return snack(isShip(f)
+      ? tt(`${miss} service group(s) failed price validation or have unconfirmed warnings. Edit the draft first.`,`还有 ${miss} 个费用组的价格校验未通过或警告未确认，请先编辑草稿`)
+      : tt('Price validation failed or warnings are not confirmed. Edit the draft first.','价格校验未通过或警告未确认，请先编辑草稿'));
+    const e = enableErr(f); if (e) return snack(e);
+    return dialog(tt('Enable','启用'), `<div class="cfm">${enableCfmText(f.n, regText(f.reg), f.w ? sameAsSrc(f.w) : [], isShip(f))}<p>${tt('Enable?','确认启用？')}</p></div>`, tt('Enable','启用'), () => {
+      closeDlg(); busy(true);
+      setTimeout(() => { busy(false); const res = enableDraft(f, NOW, PAGE.user); if (res.err) return snack(res.err); go({k:'fv', id:res.fvid}); snack(enabledMsg(res)); }, 500); }, 500);
+  }
+  dialog(tt('Enable','启用'), `<div class="cfm"><p>${tt(`Once enabled, customers in ${regText(f.reg)} can select this version in Customer Quote.`,`启用后，${regText(f.reg)} 的客户在设置客户报价中可以选择该版本。`)}</p><p>${tt('Enable?','确认启用？')}</p></div>`, tt('Enable','启用'), ()=>{
+    closeDlg(); f.st = 'on'; EV.push({fv:f.id, at:NOW, type:'enable', by:PAGE.user}); render(); snack(tt('Enabled','已启用')); }, 480);
+}
+function askDisable(id){
+  const f = byId(id), sin = swIn(f);
+  if (sin.length) return snack(tt(`A scheduled customer switch into this version takes effect at ${sin[0].eff}. Withdraw it first.`,`有切换到该版本的已排期批次（${sin[0].eff} 生效），请先撤回`));
+  dialog(tt('Disable','停用'), `<div class="cfm"><p>${tt(`After disabling, this version can no longer be selected in Customer Quote. The ${fmtN(f.cust)} customers already using it are not affected.`,`停用后，设置客户报价中不能再选择该版本，已在使用的 ${fmtN(f.cust)} 个客户不受影响。`)}</p><p>${tt('Disable?','确认停用？')}</p></div>`, tt('Disable','停用'), ()=>{
+    closeDlg(); f.st = 'off'; EV.push({fv:f.id, at:NOW, type:'disable', by:PAGE.user}); render(); snack(tt('Disabled','已停用')); }, 480);
+}
+/* 删除草稿：只删草稿（含暂存价格），不涉及任何正式的版本 / 服务 */
+function dropDraftPx(f){ (f.w ? f.w.rows : []).forEach(r => { if (r.tk) for (const T of [PX.base, PX.sur, PX.wh, PX.dv.s, PX.dv.wr, SVCN]) delete T[r.tk]; }); delete CFG[f.id]; }
+function askDelete(id){
+  dialog(tt('Delete','删除'), tt('The draft will be deleted together with its saved prices. Delete?','删除后该草稿及暂存的价格一并删除。确认删除？'), tt('Delete','删除'), ()=>{
+    const f = byId(id); dropDraftPx(f); FV = FV.filter(x => x.id!==id); closeDlg(); go({k:'list'}); snack(tt('Deleted','删除成功')); });
+}
+
+/* ───── 二级确认层 ───── */
+function confirm2(title, body, okText, fn, width=480){
+  let m = document.getElementById('modal2'); if (!m) { m = document.createElement('div'); m.id = 'modal2'; document.body.appendChild(m); }
+  window._ok2 = fn;
+  m.innerHTML = `<div class="ov"><div class="dlg" style="width:${width}px"><h3>${title}</h3><div class="bd">${body}</div>
+    <div class="ft"><button class="tbtn" onclick="closeDlg2()">${t('cancel')}</button><button class="pbtn" id="ok2" onclick="_ok2()">${okText}</button></div></div></div>`;
+}
+const closeDlg2 = () => { const m = document.getElementById('modal2'); if (m) m.innerHTML = ''; };
+
+/* ───── 调价：仓内费导入的演示变价、差异（运费的差异见下方 shipGroupDiff） ───── */
+function genPatch(svc, kind){
+  const h = hashSeed(svc + (kind==='sur'?7:kind==='wh'?3:0));
+  if (kind==='base') return {base:{a:+(0.02 + h*0.02).toFixed(3), b:0.02}};
+  if (kind==='sur') { const cur = (PX.sur[svc]||[]).filter(r => activeAt(r[6], r[7], NOW) && +r[5] > 0);
+    const pick = (cur.filter(r => r[7] >= LONG_END).length ? cur.filter(r => r[7] >= LONG_END) : cur).slice(0,3);
+    return {sur:Object.fromEntries(pick.map(r => [r[0], r2(r[5]*1.06)]))}; }
+  const cur = (PX.wh[svc]||[]).filter(r => activeAt(r[4], r[5], whBase(svc)) && +r[2] > 0).slice(0,6);
+  return {wh:Object.fromEntries(cur.map(r => [r[1], r2(r[2]*1.05)]))};
+}
+/* 差异：与当前生效价格对比（仓内费另有新增 / 删除的报价项） */
+function diffOf(svc, kind, p){
+  let items = [];
+  if (kind==='base') { const seg = curBaseSeg(svc); if (!seg || !p.base) return null; const nf = basePatched(p.base, seg);
+    seg.f.forEach((row,ri) => row.forEach((v,zi) => items.push({a:`${seg.r[ri][1]} ${seg.r[ri][0]}`, b:'Zone '+seg.z[zi], cur:v, nw:nf[ri][zi], at:`Zone ${seg.z[zi]} · ${seg.r[ri][1]} ${seg.r[ri][0]}`}))); }
+  else if (kind==='sur') { if (!p.sur) return null; (PX.sur[svc]||[]).filter(r => activeAt(r[6], r[7], NOW) && p.sur[r[0]]!=null)
+    .forEach(r => items.push({a:`${surName(r[0], r[1])} <span class="code">${r[0]}</span>`, b:condText(r[2]), cur:r[5], nw:p.sur[r[0]], at:r[0]})); }
+  else { if (!p.wh && !p.add && !p.del) return null; const pw = p.wh || {};
+    (PX.wh[svc]||[]).filter(r => activeAt(r[4], r[5], whBase(svc)) && pw[r[1]]!=null)
+    .forEach(r => items.push({a:esc(r[0]), b:esc(r[3]||'—'), cur:+r[2], nw:pw[r[1]], at:r[0]})); }
+  const total = items.length;
+  const ch = items.filter(x => x.cur!=null && x.nw!==x.cur).map(x => ({...x, pc: x.cur > 0 ? (x.nw-x.cur)/x.cur : (x.nw > 0 ? Infinity : 0)})).sort((a,b) => b.pc-a.pc);
+  const curRows = kind==='wh' ? (PX.wh[svc]||[]).filter(r => activeAt(r[4], r[5], whBase(svc))) : [];
+  const add = kind==='wh' ? (p.add||[]).map(([n,ix,f,u]) => ({a:esc(n), b:esc(u||'—'), nw:f, tag:'add'})) : [];
+  const del = kind==='wh' ? (p.del||[]).map(ix => { const r = curRows.find(x => x[1]===ix) || [ix, ix, null, '']; return {a:esc(r[0]), b:esc(r[3]||'—'), cur:+r[2], tag:'del'}; }) : [];
+  if (!ch.length) return {total, n:0, rows:[], add, del};
+  const fin = ch.filter(x => isFinite(x.pc)), avg = fin.length ? fin.reduce((s,x)=>s+x.pc,0)/fin.length : 0, top = fin[0] || ch[0];
+  return {total, n:ch.length, up:ch.filter(x=>x.pc>0).length, dn:ch.filter(x=>x.pc<0).length, avg:(avg>0?'+':'')+(avg*100).toFixed(1)+'%',
+    max: isFinite(top.pc) ? (top.pc>0?'+':'')+(top.pc*100).toFixed(1)+'%' : '—', at:top.at, rows:ch.slice(0,10), add, del};
+}
+const pcT = x => !isFinite(x.pc) ? tt('from 0','原价 0') : pct(x.cur, x.nw);
+function diffHtml(svc, kind, p, a){
+  const d = diffOf(svc, kind, p);
+  if (!d) return `<div class="hint">—</div>`;
+  const cust = a ? a.cust : custUsing(svc), newv = a ? a.newv : Math.round(cust*0.355);
+  const ad = (d.add||[]).length, dl = (d.del||[]).length, any = d.n || ad || dl;
+  const extra = (ad ? tt(` · ${ad} added`,` · 新增 ${ad} 项`) : '') + (dl ? tt(` · ${dl} deleted`,` · 删除 ${dl} 项`) : '');
+  const sum = !any ? tt('No price changes','没有价格变化')
+    : (d.n ? tt(`${fmtN(d.n)} of ${fmtN(d.total)} prices change (up ${fmtN(d.up)}, down ${fmtN(d.dn)}) · average ${d.avg} · max ${d.max} (${d.at})`,
+                `变价 ${fmtN(d.n)} / ${fmtN(d.total)} 条（上调 ${fmtN(d.up)}，下调 ${fmtN(d.dn)}）· 平均 ${d.avg} · 最大 ${d.max}（${d.at}）`) : tt('No price changes on existing items','现有报价项没有变价'))
+      + extra + tt(` · ${fmtN(cust)} customers affected · customers whose quote actually changes: ${fmtN(newv)}`,` · 受影响客户 ${fmtN(cust)} · 报价会实际变化的客户数 ${fmtN(newv)}`);
+  const h = kind==='base' ? [tt('Weight','重量'), tt('Zone','分区')] : kind==='sur' ? [tt('Surcharge','附加费'), tt('Condition','条件')] : [tt('Quote Item','报价项'), tt('Unit','单位')];
+  const tagT = x => x.tag==='add' ? `<span class="tag add">${tt('New','新增')}</span>` : `<span class="tag del">${tt('Deleted · no longer charged','删除 · 不再收费')}</span>`;
+  const rows = d.rows.map(x=>`<tr><td>${x.a}</td><td style="white-space:normal">${x.b}</td><td class="r">${m2(x.cur)}</td><td class="r">${m2(x.nw)}</td><td class="r ${x.pc>0?'up':'dn'}">${pcT(x)}</td></tr>`).join('')
+    + [...(d.add||[]), ...(d.del||[])].map(x => `<tr><td>${x.a}</td><td>${x.b}</td><td class="r">${x.tag==='add'?'—':m2(x.cur)}</td><td class="r">${x.tag==='del'?'—':m2(x.nw)}</td><td class="r">${tagT(x)}</td></tr>`).join('');
+  return `<div class="dsum" id="diffSum">${sum}${help(tt('Affected = customers using this standard quote. Quote actually changes = those without a customer-specific price on the changed items; this change appears in their Quote Updates.','受影响 = 使用该标准报价的客户；报价会实际变化 = 其中变化条目没有专属价的客户，这次修改会出现在他们的报价更新记录中'))}${any ? statAt(a ? a.at : NOW) : ''}</div>
+    ${any ? vtable({bar:false, foot:false, cols:[{h:h[0]},{h:h[1]},{h:tt('Current ($)','当前价 ($)'),r:1},{h:tt('New ($)','新价 ($)'),r:1},{h:tt('Change','变化'),r:1}], rows})
+      + (d.n > 10 ? `<div class="hint" style="margin-top:4px">${tt(`Showing the 10 largest of ${fmtN(d.n)} changes`,`显示变化最大的 10 条（共 ${fmtN(d.n)} 条）`)}<button class="ibtn" title="${tt('Download full diff','下载完整差异')}" onclick="snack(tt('Full diff downloaded','已下载完整差异'))">${mdi('download')}</button></div>` : '') : ''}`;
+}
+
+/* ───── 仓内费页面修改（调价卡片 / 新建向导 ③ 共用）：只能改价格；增删报价项受计费方式的报价项清单约束 ───── */
+const AGE_SEG = [['days_leq15','0 ~ 15'],['days_geq16_leq30','16 ~ 30'],['days_geq31_leq45','31 ~ 45'],['days_geq46_leq60','46 ~ 60'],['days_geq61_leq90','61 ~ 90'],
+  ['days120','91 ~ 120'],['days180','121 ~ 180'],['days270','181 ~ 270'],['days365','271 ~ 365'],['days_other','365+']];
+const LOC_T = {1:'Bin', 2:'Pallet', 3:'Tires', 6:'Small Bin', 7:'Medium Bin', 8:'Large Bin', 9:'Shelf', 10:'ASRS'};
+const WH_UNIT = {3:'per cuft per month', 4:'per CBM per day', 5:'per month'};
+/* 在营仓库（从现网仓储费版本里出现过的仓 + SG-SJC2）、16 种柜型（61 号的柜型项）、ShipSage 包材商品（现网包材版本里的项 + 打包扫描到但报价里没有的 3 种） */
+const WHS = (() => { const m = {135:'SG-SJC2'}; for (const s in PX.wh) PX.wh[s].forEach(r => { const x = /^\(([A-Z]+-[A-Z0-9]+)\)/.exec(r[0]); if (x && /^\d+(_|$)/.test(r[1])) m[r[1].split('_')[0]] = x[1]; }); return m; })();
+const CTNS = (PX.wh[3114]||[]).filter(r => /^\d+$/.test(r[1]) && +r[1] >= 3 && +r[1] <= 18).map(r => [r[0], r[1]]);
+const PKGS = (() => { const m = new Map(); for (const s of [1000, 3383, 3384, 3385]) (PX.wh[s]||[]).forEach(r => m.set(r[1], r[0])); ['Tape','PE roll bags','Packing Paper'].forEach(k => m.set(k, k)); return [...m.entries()]; })();
+/* 仓内费调价的基准时间（2026-11-17）：服务当前有生效价格时按当前；价格还没生效（如新启用的 92 号，价格从 2027-01-01 起）时，按即将生效的第一段价格 */
+function whBase(svc){ const rs = PX.wh[svc]||[]; if (!rs.length || rs.some(r => activeAt(r[4], r[5], NOW))) return NOW; const fut = rs.map(r => r[4]).filter(t => t > NOW).sort(); return fut[0] || NOW; }
+let PE = null;
+const isMx = m => [3,4,5].includes(+m);
+function peNew(svc, m, opt){ return {svc, m:+m, ed:{}, add:[], del:[], blank:!!(opt && opt.blank), host:opt && opt.host || 'peBox', on:opt && opt.on || ''}; }
+function peCur(P){ return (PX.wh[P.svc]||[]).filter(r => activeAt(r[4], r[5], whBase(P.svc))).map(r => ({n:r[0], ix:r[1], f:P.blank ? null : +r[2], u:r[3]})); }
+function peItems(P){ const del = new Set(P.del); return [...peCur(P).map(x => ({...x, del:del.has(x.ix)})), ...P.add.map(([n,ix,f,u]) => ({n, ix, f:null, u, add:true}))]; }
+const peVal = (P, x) => P.ed[x.ix] ?? (x.f==null ? '' : String(x.f));
+function peIn(el, ix){
+  const P = PE, x = peItems(P).find(y => y.ix===ix), v = el.value.trim();
+  if (x && !x.add && x.f!=null && v!=='' && +v===x.f) delete P.ed[ix]; else P.ed[ix] = v;
+  el.classList.toggle('chg', ix in P.ed && !x.add); el.classList.toggle('err', v!=='' && !(isFinite(+v) && +v >= 0));
+  if (P.on) window[P.on]();
+}
+const peInput = (P, x) => { const v = peVal(P, x), chg = (x.ix in P.ed) && !x.add, bad = v!=='' && !(isFinite(+v) && +v >= 0);
+  return `<input class="nin ${chg?'chg':''} ${bad?'err':''}" data-ix="${esc(x.ix)}" inputmode="decimal" value="${esc(v)}" ${x.f!=null?`title="${esc(tt(`Original: ${m2(x.f)}`,`原价 ${m2(x.f)}`))}"`:''} oninput="peIn(this,'${esc(x.ix)}')">`; };
+function peWhOf(ix){ return String(ix).split('_')[0]; }
+function peHtml(P){
+  const items = peItems(P), m = P.m;
+  let tb = '', body;
+  if (isMx(m)) {
+    const whs = [...new Set(items.map(x => peWhOf(x.ix)))].sort((a,b) => +a - +b);
+    const cols = m===4 ? AGE_SEG.map(([k,l]) => [k, l]) : m===5 ? [...new Set(items.map(x => x.ix.split('_')[1]))].sort((a,b)=>+a-+b).map(k => [k, LOC_T[k] || k]) : [['', tt('Unit price ($)','单价 ($)')]];
+    const cell = (w, k) => { const ix = k ? `${w}_${k}` : w, x = items.find(y => y.ix===ix); return x ? (x.del ? `<td class="r">${m2(x.f)}</td>` : `<td class="r">${peInput(P, x)}</td>`) : '<td class="r hint">—</td>'; };
+    const rowDel = w => items.filter(x => peWhOf(x.ix)===w).every(x => x.del), rowAdd = w => items.filter(x => peWhOf(x.ix)===w).every(x => x.add);
+    body = `<div class="pe-w mx" id="peTbl"><table><thead><tr><th>${tt('Warehouse','仓库')}</th>${cols.map(c=>`<th class="r">${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>
+      ${whs.map(w => `<tr data-wh="${w}" class="${rowDel(w)?'del':rowAdd(w)?'add':''}"><td>${WHS[w] || w}${rowAdd(w)?`<span class="tag add">${tt('New','新增')}</span>`:''}</td>${cols.map(c => cell(w, c[0])).join('')}
+        <td>${rowDel(w) ? `<button class="ibtn" title="${tt('Restore','恢复')}" onclick="peRestore('${w}')">${mdi('undo')}</button>` : `<button class="ibtn" title="${tt('Delete warehouse','删除该仓')}" onclick="peAskDel('${w}')">${mdi('delete-outline')}</button>`}</td></tr>`).join('')}
+      </tbody></table></div>`;
+    const can = Object.keys(WHS).filter(w => !whs.includes(w)).sort((a,b)=>+a-+b);
+    tb = `<select id="peAddSel" ${can.length?'':'disabled'}><option value="">${can.length ? tt('Select a warehouse','选择仓库') : tt('All warehouses are listed','在营仓库已齐')}</option>${can.map(w => `<option value="${w}">${WHS[w]}</option>`).join('')}</select><button class="lbtn" id="peAddBtn" ${can.length?'':'disabled'} onclick="peAdd()">${tt('Add Warehouse','新增仓库')}</button>
+      <span class="hint">${m===4 ? tt('Adds all 10 inventory-age tiers for the warehouse','一次补齐该仓全部 10 个库龄段') : m===5 ? tt('Adds every location type used in this version','一次补齐本版本用到的全部库位类型') : ''}</span>`;
+  } else {
+    body = `<div class="pe-w" id="peTbl"><table><thead><tr><th>${tt('Quote Item','报价项')}</th><th class="r">${tt('Current ($)','当前单价 ($)')}</th><th class="r">${tt('New ($)','新单价 ($)')}</th><th>${tt('Unit','单位')}</th><th></th></tr></thead><tbody>
+      ${items.map(x => `<tr data-ix="${esc(x.ix)}" class="${x.del?'del':x.add?'add':''}"><td>${esc(x.n)}${x.add?`<span class="tag add">${tt('New','新增')}</span>`:''}</td><td class="r">${x.f==null?'—':m2(x.f)}</td><td class="r">${x.del?'—':peInput(P, x)}</td><td>${esc(x.u||'—')}</td>
+        <td>${x.del ? `<button class="ibtn" title="${tt('Restore','恢复')}" onclick="peRestore('${esc(x.ix)}')">${mdi('undo')}</button>` : `<button class="ibtn" title="${tt('Delete item','删除报价项')}" onclick="peAskDel('${esc(x.ix)}')">${mdi('delete-outline')}</button>`}</td></tr>`).join('')}
+      </tbody></table></div>`;
+    const have = new Set(items.map(x => x.ix));
+    const ctn = CTNS.filter(c => !have.has(c[1]));
+    if ([6,12].includes(m)) tb = `<select id="peAddSel" ${ctn.length?'':'disabled'}><option value="">${ctn.length ? tt('Select a container type','选择柜型') : tt('All 16 container types are listed','16 种柜型已齐')}</option>${ctn.map(c => `<option value="${c[1]}">${esc(c[0])}</option>`).join('')}</select><button class="lbtn" id="peAddBtn" ${ctn.length?'':'disabled'} onclick="peAdd()">${tt('Add Container Type','新增柜型')}</button>`;
+    else if (m===2) tb = `<select id="peAddSel"><option value="">${tt('Select a ShipSage packing material','选择 ShipSage 包材商品')}</option>${PKGS.filter(c => !have.has(c[0])).map(c => `<option value="${esc(c[0])}">${esc(c[1])}</option>`).join('')}</select><button class="lbtn" id="peAddBtn" onclick="peAdd()">${tt('Add Packing Material','新增包材')}</button>`;
+    else tb = `<span class="hint">${tt('This charge method has a fixed item list; items cannot be added.','该计费方式的报价项是固定的，不能新增')}</span>`;
+  }
+  return `<div class="pe-tb">${tb}</div>${body}`;
+}
+function peRedraw(){ const h = document.getElementById(PE.host); if (h) h.innerHTML = peHtml(PE); if (PE.on) window[PE.on](); }
+function peAdd(){
+  const v = document.getElementById('peAddSel').value; if (!v) return snack(tt('Select an item first','请先选择'));
+  const m = PE.m;
+  if (m===4) AGE_SEG.forEach(([k,l]) => PE.add.push([`(${WHS[v]})${l}`, `${v}_${k}`, null, WH_UNIT[4]]));
+  else if (m===5) { const ts = [...new Set(peItems(PE).map(x => x.ix.split('_')[1]))]; ts.forEach(k => PE.add.push([`(${WHS[v]})${LOC_T[k]||k}`, `${v}_${k}`, null, WH_UNIT[5]])); }
+  else if (m===3) PE.add.push([`(${WHS[v]})Cubic Feet Storage Fee`, v, null, WH_UNIT[3]]);
+  else if ([6,12].includes(m)) { const c = CTNS.find(x => x[1]===v); PE.add.push([c[0], v, null, 'per container']); }
+  else if (m===2) { const c = PKGS.find(x => x[0]===v); PE.add.push([c[1], v, null, 'per pcs']); }
+  peRedraw();
+}
+/* 删除报价项要确认：删除后该项不再收费（矩阵里按仓删除整行） */
+function peAskDel(key){
+  const ixs = peItems(PE).filter(x => isMx(PE.m) ? peWhOf(x.ix)===key : x.ix===key), nm = isMx(PE.m) ? (WHS[key] || key) : ixs[0].n;
+  confirm2(tt('Delete','删除'), `<div class="cfm" id="peDelCfm"><p>${tt(`Delete ${nm}? After deletion this item is no longer charged.`,`删除 ${esc(nm)}？删除后该项不再收费。`)}</p></div>`, tt('Delete','删除'), () => {
+    closeDlg2(); ixs.forEach(x => { if (x.add) PE.add = PE.add.filter(a => a[1]!==x.ix); else if (!PE.del.includes(x.ix)) PE.del.push(x.ix); delete PE.ed[x.ix]; }); peRedraw(); }, 440);
+}
+function peRestore(key){ PE.del = PE.del.filter(ix => isMx(PE.m) ? peWhOf(ix)!==key : ix!==key); peRedraw(); }
+/* 校验：价格必须是 ≥ 0 的数字；新增的项必须填价 */
+function peCheck(P){
+  const items = peItems(P).filter(x => !x.del), bad = items.filter(x => { const v = peVal(P, x); return v==='' || !(isFinite(+v) && +v >= 0); });
+  const wh = {}; items.forEach(x => { if (!x.add && x.ix in P.ed && P.ed[x.ix]!=='' && +P.ed[x.ix]!==x.f) wh[x.ix] = +P.ed[x.ix]; });
+  const add = P.add.map(([n,ix,f,u]) => [n, ix, P.ed[ix]!=null && P.ed[ix]!=='' ? +P.ed[ix] : null, u]);
+  const nCh = Object.keys(wh).length + add.length + P.del.length;
+  return {bad:bad.length, first:bad[0], patch:{wh, add, del:P.del.slice()}, n:nCh, items:items.length};
+}
+
+/* ───── 调价卡片（PRD V2.3 R07–R26）：运费一次可选多个费用组，共用类型、生效时间、更新说明；基础运费、附加费一个文件导入，材积系数逐组填写；
+ * 一起校验、确认、撤回。仓内费只有一个服务（没有"费用组"一行）。未确认的调价演示里不保存（关闭卡片即放弃）。 ───── */
+let AJ = null;
+const hasDv = svc => dvMode(dvAt(svc, NOW))!=='none';
+const ajFileKinds = () => AJ.kinds.filter(k => k==='base' || k==='sur');
+const ajGn = s => chanOfSvc(byId(AJ.fv), s) || svcGn(s);
+function openAdj(fvId, svc, pre){
+  const f = byId(fvId), ship = isShip(f) || !!PX.base[svc];
+  const lk = schedAdjOf(svc); if (lk && !pre) return snack(lockTip(lk));
+  const k0 = DV.sub==='sur' ? 'sur' : DV.sub==='dw' && hasDv(svc) ? 'dv' : 'base';
+  AJ = {fv:fvId, ship, svcs:[svc], kinds: ship ? [k0] : ['wh'], eff:'', note:'', wmode:'page', F:null, R:null, gres:{}, drop:[], dropK:[], dv:{}, nc:{}, menu:false, res:null, p:null};
+  if (pre) Object.assign(AJ, pre);
+  ajDvSync();
+  PE = ship ? null : peNew(svc, f.m, {host:'peBox', on:'ajOut'});
+  if (pre && pre.pePatch) { const p = pre.pePatch; PE.del = (p.del||[]).slice(); PE.add = (p.add||[]).map(([n,ix,v,u]) => [n, ix, null, u]);
+    Object.entries(p.wh||{}).forEach(([ix,v]) => PE.ed[ix] = String(v)); (p.add||[]).forEach(([n,ix,v]) => { if (v!=null) PE.ed[ix] = String(v); }); }
+  ajCheck(); ajRender();
+}
+function ajDvSync(){ AJ.svcs.forEach(s => { if (!AJ.dv[s]) AJ.dv[s] = dvInit(dvAt(s, NOW)); }); }
+function ajShipCtx(){
+  const f = byId(AJ.fv), names = {}; channelsOf(f).forEach(c => names['S'+c.svc] = c.gn);
+  return {own:'FV'+f.id, ownName:f.n, wizard:false, eff:AJ.eff, kinds:ajFileKinds(), names, drop:AJ.drop, dropKinds:AJ.dropK,
+    groups:AJ.svcs.map(s => ({key:'S'+s, gn:names['S'+s] || svcGn(s), svc:s, src:s, held:ajHeld(s)}))};
+}
+/* 已录入的价格（R09：再次下载的模板预填它们）：这个费用组导入过、校验没有错误的内容；没录入过的预填当前生效价格 */
+const ajHeld = s => { const G = AJ && AJ.R && !AJ.R.fileErr ? AJ.R.groups['S'+s] : null; return G && G.inFile && !G.errors.length ? G.held : null; };
+/* 校验：导入后、增减费用组、改类型或生效时间后都重新校验（R10）；结果块按费用组（R12） */
+function ajCheck(){
+  AJ.gres = {}; AJ.R = null;
+  if (!AJ.ship || !AJ.F || !ajFileKinds().length) return;
+  AJ.R = SHIP.check(AJ.F, ajShipCtx());
+  if (!AJ.R.fileErr) AJ.svcs.forEach(s => { const G = AJ.R.groups['S'+s]; if (G && G.inFile) AJ.gres[s] = SHIP.tplRes(AJ.R, G); });
+}
+const ajG = s => AJ.R && !AJ.R.fileErr ? AJ.R.groups['S'+s] : null;
+const ajDvChanged = s => AJ.kinds.includes('dv') && hasDv(s) && !dvErr(AJ.dv[s]) && dvDiffRows(dvAt(s, NOW), dvNorm(AJ.dv[s])).length > 0;
+const ajFileChanged = s => { const G = ajG(s); return !!(G && G.inFile && !G.errors.length && G.changed); };
+const ajChanged = () => AJ.svcs.filter(s => ajFileChanged(s) || ajDvChanged(s));
+/* 状态：draft 草稿（还没录入）/ bad 校验未通过 / pass 校验通过 */
+function ajState(){
+  const errs = [];
+  AJ.svcs.forEach(s => { const lk = schedAdjOf(s); if (lk) errs.push(`${ajGn(s)}：${lockTip(lk)}`); });
+  if (!AJ.ship) {
+    if (AJ.wmode==='page') { const c = peCheck(PE); if (c.bad) errs.push(tt(`${c.bad} price(s) missing or invalid (must be a number ≥ 0), e.g. ${c.first.n}`,`${c.bad} 个价格为空或无效（须为 ≥ 0 的数字），如 ${c.first.n}`)); return {st: errs.length ? 'bad' : c.n ? 'pass' : 'draft', errs, chg: c.n ? AJ.svcs.slice() : []}; }
+    if (!AJ.res) return {st: errs.length ? 'bad' : 'draft', errs, chg:[]};
+    if (!AJ.res.ok) errs.push(tt('The imported file has errors','导入的文件有错误'));
+    return {st: errs.length ? 'bad' : 'pass', errs, chg: AJ.svcs.slice()};
+  }
+  const fk = ajFileKinds(), dvOnly = !fk.length;
+  let pending = false;
+  if (fk.length) {
+    if (!AJ.F) pending = true;
+    else if (AJ.R && AJ.R.fileErr) errs.push(tt(`The whole file was not imported: ${AJ.R.fileErr.en}`,`整个文件未导入：${AJ.R.fileErr.zh}`));
+    else AJ.svcs.forEach(s => { const G = ajG(s); if (G && G.errors.length) errs.push(tt(`${ajGn(s)}: ${G.errors.length} error(s)`,`${ajGn(s)}：${G.errors.length} 个错误`)); });
+  }
+  if (AJ.kinds.includes('dv')) AJ.svcs.forEach(s => {
+    if (!hasDv(s)) { if (dvOnly) errs.push(tt(`${ajGn(s)} has no dim divisor; it cannot be added when only Dim Divisor is selected. Remove it.`,`${ajGn(s)} 没有配置材积系数，只调材积系数时不能加入，请移出`)); }
+    else { const e = dvErr(AJ.dv[s]); if (e) errs.push(`${ajGn(s)}：${e}`); } });
+  const chg = ajChanged();
+  if (dvOnly && !chg.length && !errs.length) pending = true;
+  if (!errs.length && !pending && !chg.length) errs.push(tt('No price changes in this adjustment','本次调价没有任何价格变化'));
+  return {st: errs.length ? 'bad' : pending ? 'draft' : 'pass', errs, chg};
+}
+const ST_AJ = {draft:['Draft','草稿'], bad:['Validation failed','校验未通过'], pass:['Validation passed','校验通过']};
+function ajReady(){
+  const x = ajState(); if (x.st!=='pass') return false;
+  if (!AJ.ship) return AJ.wmode==='page' || !!(AJ.res && TPL.canContinue(AJ.res));
+  if (!AJ.svcs.every(s => !AJ.gres[s] || TPL.canContinue(AJ.gres[s]))) return false;
+  return AJ.svcs.filter(s => !x.chg.includes(s)).every(s => AJ.nc[s]);
+}
+/* 客户数（演示的统计方式，与改版前一致）：使用该服务的客户 = 用到该服务的费用版本的在用客户数之和（多个服务按费用版本去重）；
+ * 受影响 = 其中变化条目没有专属价格的客户，演示按 35.5% 估算；材积系数 = 版本客户 − 有专属材积系数的客户（PX.dv.co，生产导出） */
+function adjStats(svcs, kinds){
+  const vs = new Map(); svcs.forEach(s => versionsUsing(s).forEach(f => vs.set(f.id, f)));
+  const cust = [...vs.values()].reduce((t,f) => t + f.cust, 0), nonDv = kinds.some(k => k!=='dv'), dvS = kinds.includes('dv') ? svcs.filter(hasDv) : [];
+  const m = dvS.length ? Math.min(...dvS.map(s => dvAffect(s).m)) : 0;
+  const aff = Math.max(nonDv ? Math.round(cust*0.355) : 0, dvS.length ? cust - m : 0);
+  const per = {}; svcs.forEach(s => { const u = custUsing(s); per[s] = {cust:u, aff:Math.max(nonDv ? Math.round(u*0.355) : 0, kinds.includes('dv') && hasDv(s) ? dvAffect(s).aff : 0)}; });
+  return {cust, aff, newv:aff, per, m};
+}
+/* 一个费用组的变化（与当前生效价格比）：文字摘要 + 变化最大的条目 */
+function shipGroupDiff(svc, P, kinds){
+  const parts = [], top = [], sep = tt('; ','；'), fp = v => (v>0?'+':'')+(v*100).toFixed(1)+'%';
+  if (kinds.includes('base')) { const seg = curBaseSeg(svc), g = adjGrid(svc, P, seg);
+    if (g && seg) { const cur = new Map(seg.r.map((r,i) => [r[0]+'|'+r[1], seg.f[i]])); let n = 0; const pcs = [];
+      g.r.forEach((r,i) => { const c = cur.get(r[0]+'|'+r[1]); if (!c) return; g.f[i].forEach((v,zi) => { if (c[zi]!=null && v!=null && Math.abs(v-c[zi]) > 1e-9) { n++; const pc = c[zi] > 0 ? (v-c[zi])/c[zi] : Infinity; if (isFinite(pc)) pcs.push(pc);
+        top.push({a:`${tt('Base rates','基础运费')} · Zone ${g.z[zi]} · ${r[1]} ${r[0]}`, at:`Zone ${g.z[zi]} · ${r[1]} ${r[0]}`, cur:c[zi], nw:v, pc}); } }); });
+      const fk = new Set(g.r.map(r => r[0]+'|'+r[1])), ad = g.r.filter(r => !cur.has(r[0]+'|'+r[1])).length, rm = seg.r.filter(r => !fk.has(r[0]+'|'+r[1])).length;
+      if (n) { const avg = pcs.reduce((s,x)=>s+x,0)/(pcs.length||1), mx = top.filter(x => isFinite(x.pc)).sort((a,b) => Math.abs(b.pc)-Math.abs(a.pc))[0];
+        parts.push(tt(`Base rates: ${fmtN(n)} cells change, average ${fp(avg)}, max ${mx?fp(mx.pc):'—'}${mx?` (${mx.at})`:''}`,`基础运费变价 ${fmtN(n)} 格，平均 ${fp(avg)}，最大 ${mx?fp(mx.pc):'—'}${mx?`（${mx.at}）`:''}`)); }
+      if (ad) parts.push(tt(`${ad} weight tier(s) added`,`新增 ${ad} 个重量档`)); if (rm) parts.push(tt(`${rm} weight tier(s) removed`,`删除 ${rm} 个重量档`)); } }
+  if (kinds.includes('sur') && P.sur) { const S = P.sur, chg = S.chg ? S.chg.slice() : [];
+    if (S.byCode) (PX.sur[svc]||[]).filter(r => activeAt(r[6], r[7], NOW) && S.byCode[r[0]]!=null).forEach(r => chg.push({c:r[0], n:surName(r[0], r[1]), of:r[5], f:S.byCode[r[0]]}));
+    chg.forEach(x => top.push({a:`${tt('Surcharges','附加费')} · ${x.n || surName(x.c)}`, cur:x.of, nw:x.f, pc: x.of > 0 ? (x.f-x.of)/x.of : Infinity}));
+    if (chg.length) parts.push(tt(`Surcharges: ${chg.length} changed: `,`附加费变价 ${chg.length} 项：`) + chg.slice(0,2).map(x => `${x.n || surName(x.c)} $${m2(x.of)} → $${m2(x.f)}`).join(tt(', ','、')) + (chg.length > 2 ? tt(' …',' 等') : ''));
+    const add = S.add || [];
+    if (add.length) { const f0 = add.slice().sort((a,b) => a.st.localeCompare(b.st))[0], codes = new Set(add.map(x => x.c));
+      parts.push(tt(`Surcharges: ${codes.size} item(s) added (${dOnly(f0.st)} – ${f0.en})`,`附加费新增 ${codes.size} 项（${dOnly(f0.st)} – ${f0.en}）`)); }
+    const mod = (S.mod || []).filter(x => !add.some(y => y.c===x.c)); if (mod.length) parts.push(tt(`Surcharges: ${mod.length} end date(s) changed`,`附加费调整结束日期 ${mod.length} 项`));
+    const del = S.del || []; if (del.length) parts.push(tt(`Surcharges: ${del.length} removed`,`附加费删除 ${del.length} 项`)); }
+  if (kinds.includes('dv') && P.dv) { const o = P.dvOld || dvAt(svc, NOW); if (dvDiffRows(o, P.dv).length) parts.push(dvKindTxt(o, P.dv)); }
+  return {txt: parts.join(sep) || tt('No change','没有变化'), top: top.sort((a,b) => Math.abs(b.pc)-Math.abs(a.pc)).slice(0,10)};
+}
+/* 差异预览：一个费用组 = 摘要 + 客户数 + 变化最大的 10 条；多个费用组 = 逐组一行 + 按客户去重的合计（R17） */
+function adjDiffHtml(fvId, svcs, kinds, getP, st){
+  const f = byId(fvId), gn = s => (f && chanOfSvc(f, s)) || svcGn(s), X = st && st.snap ? {...adjStats(svcs, kinds), cust:st.cust, aff:st.aff, newv:st.newv} : adjStats(svcs, kinds);
+  const at = st && st.at || NOW, dvOnly = kinds.every(k => k==='dv');
+  const btns = `<button class="xbtn" onclick="snack(tt('Full diff downloaded','已下载全部差异'))">${mdi('download')} ${tt('Full diff','全部差异')}</button> <button class="xbtn" onclick="snack(tt('Customer list downloaded','已下载客户清单'))">${mdi('download')} ${tt('Customer list','客户清单')}</button>`;
+  const hlp = help(tt('Customers using = customers of all standard quotes that use these prices, each counted once. Affected = those without a customer-specific price on the changed items (for dim divisor: without a customer-specific divisor). Quote actually changes = this change will appear in their Quote Updates.','使用所选费用组价格的客户 = 用到这些价格的标准报价的客户（共用时含其他共用版本的客户），每个客户只算一次；受影响 = 其中在变化的条目上没有专属价格的客户（材积系数：没有专属材积系数的客户）；报价会实际变化 = 这次修改会出现在其报价更新记录中的客户'));
+  const sumLine = lab => `<div class="dsum" id="diffCust">${lab}${tt(`${fmtN(X.cust)} customers using these prices${kinds.includes('dv')?`, ${fmtN(X.m)} of them with a customer-specific divisor`:''}; affected ${fmtN(X.aff)}; quote actually changes ${fmtN(X.newv)}`,
+      `使用${svcs.length>1?'所选费用组价格':'该费用组价格'}的客户 ${fmtN(X.cust)} 个${kinds.includes('dv')?`，其中有专属材积系数 ${fmtN(X.m)} 个`:''}，受影响 ${fmtN(X.aff)} 个，报价会实际变化 ${fmtN(X.newv)} 个`)}${hlp}${statAt(at)}<div style="margin-top:6px">${btns}</div></div>`;
+  if (svcs.length===1) { const d = shipGroupDiff(svcs[0], getP(svcs[0]), kinds);
+    return `<div class="dsum" id="diffSum">${d.txt}</div>${sumLine('')}
+      ${d.top.length && !dvOnly ? `<div class="hint" style="margin:6px 0 2px">${tt('Top 10 changes','变化最大的 10 条')}</div>${vtable({bar:false, foot:false, cols:[{h:tt('Item','项目')},{h:tt('Current ($)','当前价 ($)'),r:1},{h:tt('New ($)','新价 ($)'),r:1},{h:tt('Change','变化'),r:1}],
+        rows:d.top.map(x => `<tr><td>${x.a}</td><td class="r">${m2(x.cur)}</td><td class="r">${m2(x.nw)}</td><td class="r ${x.pc>0?'up':'dn'}">${pcT(x)}</td></tr>`).join('')})}` : ''}`; }
+  return `<div id="diffSum">${vtable({bar:false, foot:false, cols:[{h:tt('Service Group','费用组')},{h:tt('Change','变化')},{h:tt('Affected Customers','受影响客户'),r:1}],
+      rows:svcs.map(s => `<tr data-svc="${s}"><td style="white-space:nowrap">${gn(s)}</td><td style="white-space:normal">${shipGroupDiff(s, getP(s), kinds).txt}</td><td class="r">${fmtN(X.per[s].aff)}</td></tr>`).join('')})}</div>
+    ${sumLine(tt('Total (each customer counted once): ','合计（按客户去重）：'))}`;
+}
+/* 卡片里某个服务"将写入"的内容 */
+function ajPOf(s){
+  const G = ajG(s), P = {dvOld: dvAt(s, NOW)};
+  if (G && G.inFile && !G.errors.length) { if (G.base && (G.base.n || G.base.added || G.base.removed)) P.base = G.base.grid; if (G.sur && (G.sur.chg.length || G.sur.add.length || G.sur.mod.length || G.sur.del.length)) P.sur = G.sur; }
+  if (ajDvChanged(s)) P.dv = dvNorm(AJ.dv[s]);
+  return P;
+}
+function ajValHtml(x){
+  const out = [];
+  AJ.svcs.forEach(s => { const lk = schedAdjOf(s); if (lk) out.push(`<div class="bad">${mdi('close-circle')} ${ajGn(s)}：${lockTip(lk)}</div>`); });
+  const fk = ajFileKinds();
+  if (fk.length) {
+    if (!AJ.F) out.push(`<div class="hint">${tt('Not imported','未导入')}</div>`);
+    else if (AJ.R.fileErr) out.push(`<div class="tplres bad" id="ajFileErr"><div class="tplres-h"><span class="ic bad">${mdi('close-circle')}</span>${tt('The whole file was not imported','整个文件未导入')}<span class="fn">${esc(AJ.F.name)}</span></div><div class="tplres-m">${tt(AJ.R.fileErr.en, AJ.R.fileErr.zh)}</div></div>`);
+    else {
+      const nErr = AJ.svcs.reduce((t,s) => t + ((ajG(s)||{errors:[]}).errors.length), 0), nIn = AJ.svcs.filter(s => ajG(s) && ajG(s).inFile).length;
+      if (!nIn && !nErr) out.push(`<div class="hint" id="ajValSum">${tt('The file has none of the selected service groups','文件里没有本次所选的费用组')}</div>`); else out.push(`<div class="dsum" id="ajValSum">${nErr ? `<span class="bad">${mdi('close-circle')} ${tt(`Failed (${nErr} error${nErr>1?'s':''})`,`未通过（${nErr} 个错误）`)}</span> <button class="xbtn" id="ajErrDl" onclick="SHIP.errorFile(AJ.R)">${mdi('download')} ${tt('Download error file','下载错误文件')}</button>`
+        : `<span class="ok">${mdi('check-circle')} ${tt(`Passed (${nIn} service group${nIn>1?'s':''})`,`通过（${nIn} 个费用组）`)}</span>`}</div>`);
+      AJ.svcs.forEach(s => { if (AJ.gres[s]) out.push(TPL.resultHtml(AJ.gres[s]));
+        else out.push(`<div class="hint" data-miss="${s}" style="margin:4px 0">${ajGn(s)}：${tt('not in the file, prices unchanged','文件中没有，保持原价')}</div>`); });
+    }
+  }
+  if (AJ.kinds.includes('dv')) AJ.svcs.forEach(s => { if (hasDv(s)) { const e = dvErr(AJ.dv[s]); if (e) out.push(`<div class="bad">${mdi('close-circle')} ${ajGn(s)}：${e}</div>`); }
+    else if (!fk.length) out.push(`<div class="bad">${mdi('close-circle')} ${tt(`${ajGn(s)} has no dim divisor; remove it from this adjustment`,`${ajGn(s)} 没有配置材积系数，只调材积系数时不能加入，请移出`)}</div>`); });
+  if (x.st!=='draft') {
+    const nc = AJ.svcs.filter(s => !x.chg.includes(s) && !(ajG(s) && ajG(s).errors.length) && !(AJ.kinds.includes('dv') && hasDv(s) && dvErr(AJ.dv[s])));
+    if (nc.length && x.chg.length) out.push(`<div class="tplres-w" id="ajNc">${nc.map(s => `<label><input type="checkbox" class="cb" data-nc="${s}" ${AJ.nc[s]?'checked':''} onchange="AJ.nc[${s}]=this.checked;ajOut()"><span>${tt(`${ajGn(s)} has no change; it is left out when you confirm`,`${ajGn(s)} 没有任何变化，确认时不包含该费用组`)}</span></label>`).join('')}</div>`);
+    else if (!x.chg.length && x.st==='bad' && !out.some(h => /class="(bad|tplres bad)"/.test(h))) out.push(`<div class="bad">${mdi('close-circle')} ${x.errs[x.errs.length-1]}</div>`);
+  }
+  return out.join('');
+}
+/* 局部刷新：校验块、差异预览、状态、确认按钮（输入材积系数、勾选警告时不重绘输入框） */
+function ajOut(){
+  if (!AJ) return;
+  const v = document.getElementById('ajVal'), o = document.getElementById('ajOutBox'), ok = document.getElementById('ajOk'), stEl = document.getElementById('ajSt');
+  if (!v || !o) return;
+  const x = ajState();
+  if (stEl) { stEl.textContent = tt(...ST_AJ[x.st]); stEl.className = 'ajst ' + x.st; }
+  if (AJ.ship) {
+    v.innerHTML = ajValHtml(x);
+    o.innerHTML = x.st==='pass' && AJ.svcs.every(s => !AJ.gres[s] || TPL.canContinue(AJ.gres[s]))
+      ? `<div style="margin-top:12px;font-weight:500;color:#333">${tt('Diff preview','差异预览')}</div>${adjDiffHtml(AJ.fv, x.chg, AJ.kinds, ajPOf)}` : '';
+  } else if (AJ.wmode==='page') {
+    const c = peCheck(PE), lk = schedAdjOf(AJ.svcs[0]);
+    v.innerHTML = lk ? `<span class="bad">${mdi('close-circle')} ${lockTip(lk)}</span>` : c.bad ? `<span class="bad">${mdi('close-circle')} ${x.errs[x.errs.length-1]}</span>`
+      : c.n ? `<span class="ok">${mdi('check-circle')} ${tt(`Passed · ${c.n} change(s)`,`校验通过 · 变更 ${c.n} 项`)}</span>` : `<span class="hint">${tt('Edit prices in the table; changed cells are highlighted','在表格里改价，改过的格子高亮')}${whBase(AJ.svcs[0]) > NOW ? tt(` · Based on the prices from ${dOnly(whBase(AJ.svcs[0]))} (not yet effective)`,` · 以 ${dOnly(whBase(AJ.svcs[0]))} 起的价格（未生效）为基准`) : ''}</span>`;
+    o.innerHTML = !c.bad && c.n && !lk ? `<div style="margin-top:14px;font-weight:500;color:#333">${tt('Diff preview','差异预览')}</div>${diffHtml(AJ.svcs[0], 'wh', c.patch)}` : '';
+  } else {
+    const lk = schedAdjOf(AJ.svcs[0]);
+    v.innerHTML = lk ? `<span class="bad">${mdi('close-circle')} ${lockTip(lk)}</span>` : AJ.res ? '' : `<span class="hint">${tt('Not imported','未导入')}</span>`;
+    o.innerHTML = AJ.res && TPL.canContinue(AJ.res) && !lk ? `<div style="margin-top:14px;font-weight:500;color:#333">${tt('Diff preview','差异预览')}</div>${diffHtml(AJ.svcs[0], 'wh', AJ.p)}` : '';
+  }
+  if (ok) ok.disabled = !ajReady();
+}
+function ajMenuHtml(){
+  const f = byId(AJ.fv), opts = channelsOf(f).filter(c => !AJ.svcs.includes(c.svc)), dvOnly = AJ.kinds.length===1 && AJ.kinds[0]==='dv';
+  return `<div class="ajmenu" id="ajMenu">${opts.length ? opts.map(c => { const lk = schedAdjOf(c.svc), why = lk ? lockTip(lk) : dvOnly && !hasDv(c.svc) ? tt('No dim divisor is configured for this service group','该费用组没有配置材积系数') : '';
+      return `<div class="mi ${why?'dis':''}" data-svc="${c.svc}" ${why?`title="${esc(why)}" onclick="snack(this.title)"`:`onclick="ajAddSvc(${c.svc})"`}>${c.gn}</div>`; }).join('')
+    : `<div class="mi none">${tt('All service groups are selected','已全部选中')}</div>`}</div>`;
+}
+function ajRender(){
+  const f = byId(AJ.fv), x = ajState(), ship = AJ.ship, page = !ship && AJ.wmode==='page', fk = ship ? ajFileKinds() : [];
+  const shared = AJ.svcs.map(s => { const vs = versionsUsing(s).filter(v => v.id!==AJ.fv); if (!vs.length) return '';
+    const ids = vs.map(v => v.id).join(tt(', ','、'));
+    return `<div class="alert warn" style="margin:0 0 6px" data-shared="${s}">${mdi('alert-outline')} ${ship ? tt(`${ajGn(s)} prices are also used by ${ids}; the adjustment applies to their customers too.`,`${ajGn(s)} 的价格同时被 ${ids} 使用，调价对这些标准报价的客户同时生效`)
+      : tt(`These prices are also used by ${ids}; the adjustment applies to their customers too.`,`这套价格同时被 ${ids} 使用，调价对这些标准报价的客户同时生效`)}${help(vs.map(v => `${v.id} · ${esc(v.n)}`).join('<br>'))}</div>`; }).join('');
+  const chips = AJ.svcs.map(s => `<span class="chip" data-svc="${s}">${ajGn(s)}${AJ.svcs.length>1?`<button class="ibtn" title="${tt('Remove from this adjustment','移出本次调价')}" onclick="ajRmSvc(${s})">${mdi('close')}</button>`:''}</span>`).join('');
+  const kindsCtl = ship ? `<div class="rdo" id="ajKinds">${['base','sur','dv'].map(k => { const dis = k==='dv' && !AJ.svcs.some(hasDv);
+      return `<label ${dis?`title="${esc(tt('The selected service groups have no dim divisor','所选费用组都没有配置材积系数'))}"`:''}><input type="checkbox" class="cb" value="${k}" ${AJ.kinds.includes(k)?'checked':''} ${dis?'disabled':''} onchange="ajKind('${k}',this.checked)"> ${tt(...KIND[k])}</label>`; }).join('')}</div>` : `<span class="ro">${tt(...KIND.wh)}</span>`;
+  const fileRow = fk.length ? `<span class="lb">${fk.map(k => tt(...KIND[k])).join(tt(', ','、'))}</span><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <button class="xbtn" id="ajDl" onclick="SHIP.download(ajShipCtx())">${mdi('download')} ${tt('Download template','下载模板')}${AJ.svcs.length>1?tt(` (${AJ.svcs.length} groups)`,`（${AJ.svcs.length} 个费用组）`):''}</button>
+      <button class="xbtn" id="ajUp" onclick="ajImport()">${mdi('cloud-upload-outline')} ${tt('Import','导入')}</button>${SHIP.helpIcon()}
+      ${AJ.F ? `<span class="hint">${tt('Imported','已导入')} ${esc(AJ.F.name)}</span>` : ''}</div>` : '';
+  const dvBlocks = ship && AJ.kinds.includes('dv') ? AJ.svcs.filter(hasDv).map(s => `<div class="ajdv" data-dv="${s}"><div class="ajdv-h">${AJ.svcs.length>1 ? `${ajGn(s)} · ` : ''}${tt('Dim divisor','材积系数')} <span class="hint">${tt('Current: ','当前：')}${dvShort(dvAt(s, NOW))}</span></div>
+      <div class="frm">${dvFormRows(AJ.dv[s], `AJ.dv[${s}]`, 'ajOut()', 'ajRender()', `ajdv${s}_`, true)}</div></div>`).join('') : '';
+  const whRows = !ship ? `<span class="lb req">${tt('Entry method','录入方式')}</span><div class="rdo" id="ajWm">${[['page',tt('Edit on page','页面修改')],['imp',tt('Import','导入')]].map(([k,l])=>`<label><input type="radio" name="ajwm" value="${k}" ${AJ.wmode===k?'checked':''} onchange="ajSet('wmode','${k}')"> ${l}</label>`).join('')}</div>
+      ${AJ.wmode==='imp' ? `<span class="lb req">${tt('Price file','价格文件')}</span><div style="display:flex;align-items:center;gap:4px">
+        <button class="ibtn" id="ajWDl" title="${tt('Download template (current prices)','下载模板（含当前价格）')}" onclick="TPL.download(TPL.keyFor('wh', ajCtx()))">${mdi('download')}</button>
+        <button class="ibtn" id="ajWUp" title="${tt('Import','导入')}" onclick="ajImport()">${mdi('cloud-upload-outline')}</button>${TPL.helpIcon('wh')}
+        ${AJ.F ? `<span style="margin-left:6px">${mdi('file-excel-outline')} ${esc(AJ.F.name)}</span>` : ''}</div>` : ''}` : '';
+  const demo = fk.length ? `<div class="anno anno-box" style="margin:8px 0 0">演示文件（按本卡片当前选的费用组、类型、生效时间生成，下载后点"导入"选它）：
+      <a class="lnk" onclick="SHIP.downloadDemo(ajShipCtx(),'chg')">已改价</a> · <a class="lnk" onclick="SHIP.downloadDemo(ajShipCtx(),'warn')">有警告</a> · <a class="lnk" onclick="SHIP.downloadDemo(ajShipCtx(),'err')">校验未通过</a>。
+      "已改价"= 基础运费 +2%–6%；附加费：生效时间在 10–12 月、且该费用组有今年的高峰期分段时，照今年的高峰期加一段（如 62 选 Amazon Shipping Ground、Next Day Air、2nd Day Air，只勾附加费，生效 2027-11-21 → 各新增 4 项 2027-11-21 – 2027-12-26，即 PRD"调价 · 多个费用组"示例），否则 3 项附加费 +6%。
+      直接导入"下载模板"得到的文件 = 没有任何变化。文件也可以用 Excel 改了再导入（按文件内容逐格校验）。客户数按演示的统计方式现算：使用 = 用到这些价格的标准报价在用客户数之和（按版本去重），受影响 = 其中 35.5%，材积系数 = 版本客户 − 有专属材积系数的客户。</div>` : '';
+  document.getElementById('modal').innerHTML = `<div class="ov"><div class="dlg" id="ajCard" style="width:${page && isMx(PE.m) ? 980 : 860}px" onclick="ajMenuOff(event)">
+    <h3 style="display:flex;align-items:center;gap:8px">${tt('Adjust Prices','调价')} · ${f.id} · ${esc(f.n)}<span class="ajst ${x.st}" id="ajSt" style="margin-left:auto">${tt(...ST_AJ[x.st])}</span></h3>
+    <div class="bd" style="max-height:70vh;overflow:auto">
+    ${shared}
+    <div class="frm">
+      ${ship ? `<span class="lb req" style="align-self:start;margin-top:4px">${tt('Service groups','费用组')}</span><div class="chips" id="ajGroups">${chips}
+        <span class="addg"><button class="xbtn" id="ajAddG" onclick="AJ.menu=!AJ.menu;ajRender()">${mdi('plus')} ${tt('Add service group','添加费用组')} ${mdi(AJ.menu?'menu-up':'menu-down')}</button>${AJ.menu ? ajMenuHtml() : ''}</span></div>` : ''}
+      <span class="lb req">${tt('Type','类型')}</span>${kindsCtl}
+      <span class="lb req">${tt('Effective from','生效时间')}</span><div><input class="cin" id="ajEff" type="datetime-local" style="width:220px" value="${AJ.eff.replace(' ','T')}" onchange="ajSet('eff',this.value)"> <span class="hint">${tt('System time zone. Must be later than now.','系统时区，须晚于当前时间')}</span></div>
+      <span class="lb">${tt('Update note','更新说明')}${help(NOTE_TIP())}</span><input class="cin" id="ajNote" maxlength="200" value="${esc(AJ.note)}" oninput="AJ.note=this.value" placeholder="${tt('Customer-visible, shown as entered, e.g. FedEx Ground 2027 rate increase','客户可见，原样显示，如 FedEx Ground 2027 rate increase')}">
+      ${fileRow}${whRows}
+    </div>
+    ${dvBlocks}
+    ${page ? `<div id="peBox" style="margin-top:10px">${peHtml(PE)}</div>` : ''}
+    ${!ship && AJ.wmode==='imp' && AJ.res ? `<div id="ajRes">${TPL.resultHtml(AJ.res)}</div>` : ''}
+    ${demo}
+    <div class="frm" style="margin-top:10px"><span class="lb" style="align-self:start">${tt('Validation','校验')}</span><div id="ajVal"></div></div>
+    <div id="ajOutBox"></div>
+    </div><div class="ft"><button class="tbtn" onclick="AJ=null;PE=null;closeDlg()">${t('cancel')}</button><button class="pbtn" id="ajOk" disabled onclick="ajConfirm()">${tt('Confirm Adjustment','确认调价')}</button></div></div></div>`;
+  ajOut();
+}
+/* 添加费用组菜单：点菜单以外的地方关闭 */
+function ajMenuOff(e){ if (AJ && AJ.menu && !e.target.closest('.addg')) { AJ.menu = false; const m = document.getElementById('ajMenu'); if (m) m.remove(); const b = document.getElementById('ajAddG'); if (b) b.innerHTML = `${mdi('plus')} ${tt('Add service group','添加费用组')} ${mdi('menu-down')}`; } }
+function ajAddSvc(s){ AJ.svcs.push(s); AJ.drop = AJ.drop.filter(k => k!=='S'+s); ajDvSync(); AJ.menu = false; ajCheck(); ajRender(); }
+/* 移出费用组：连同已录入的内容一起去掉（R10）——文件里这个费用组的工作表 / 行不再参与校验 */
+function ajRmSvc(s){ AJ.svcs = AJ.svcs.filter(x => x!==s); if (AJ.F) AJ.drop.push('S'+s); delete AJ.nc[s]; ajCheck(); ajRender(); }
+function ajKind(k, on){
+  if (!on && AJ.kinds.length===1) { snack(tt('Select at least one type','至少选择一种类型')); return ajRender(); }
+  AJ.kinds = on ? ['base','sur','dv'].filter(x => x===k || AJ.kinds.includes(x)) : AJ.kinds.filter(x => x!==k);
+  if (k!=='dv') { if (on) AJ.dropK = AJ.dropK.filter(x => x!==k); else if (AJ.F) AJ.dropK.push(k); }
+  if (!ajFileKinds().length) { AJ.F = null; AJ.drop = []; AJ.dropK = []; }
+  ajDvSync(); ajCheck(); ajRender();
+}
+/* 仓内费模板上下文（billing-templates.js） */
+const ajCtx = () => ({serviceId:AJ.svcs[0], feeVersionId:AJ.fv, chargeMethod:byId(AJ.fv).m});
+function ajSet(k, v){
+  if (k==='wmode') { AJ.wmode = v; AJ.F = null; AJ.res = null; AJ.p = null; }
+  if (k==='eff') { const e = v.replace('T',' '), b = AJ.ship ? NOW : whBase(AJ.svcs[0]);
+    if (e && e <= NOW) { snack(tt('Effective time must be later than now','生效时间必须晚于当前时间')); AJ.eff = ''; }
+    else if (e && b > NOW && e < b) { snack(AJ.ship
+      ? tt(`Prices for this service group start on ${b}; the effective time cannot be earlier`,`该费用组的价格从 ${b} 起生效，调价生效时间不能早于它`)
+      : tt(`Prices for this standard quote start on ${b}; the effective time cannot be earlier`,`该标准报价的价格从 ${b} 起生效，调价生效时间不能早于它`)); AJ.eff = ''; }
+    else AJ.eff = e;
+    ajCheck(); }
+  ajRender();
+}
+/* 导入：运费 = 读文件里的模板标识和各工作表，按费用组分别校验；仓内费 = billing-templates.js 按文件名识别 */
+function ajImport(){
+  if (!AJ.ship) { if (!window.TPL) return;
+    return TPL.pick('wh', ajCtx()).then(res => { if (!res || !AJ) return; res.at = NOW; AJ.res = res; AJ.F = {name:res.file}; AJ.p = res.ok ? genPatch(AJ.svcs[0], 'wh') : null; if (document.getElementById('ajCard')) ajRender(); }); }
+  SHIP.pick().then(F => { if (!F || !AJ) return; const cx = ajShipCtx(), keep = cx.groups.map(g => g.key);
+    /* 每次导入只覆盖文件里有的费用组，之前录入的其余费用组保留（R09） */
+    AJ.F = SHIP.check(F, cx).fileErr ? F : SHIP.merge(AJ.F ? SHIP.restrict(AJ.F, keep, cx.names, cx.kinds) : null, F, cx.names); AJ.drop = []; AJ.dropK = []; AJ.nc = {}; ajCheck(); if (document.getElementById('ajCard')) ajRender(); });
+}
+function ajConfirm(){
+  if (!AJ.eff) return snack(tt('Please set the effective time','请设置生效时间'));
+  if (AJ.eff <= NOW) return snack(tt('Effective time must be later than now','生效时间必须晚于当前时间'));
+  const lk = AJ.svcs.map(schedAdjOf).find(Boolean); if (lk) { snack(lockTip(lk)); return ajRender(); }
+  if (!ajReady()) return;
+  const x = ajState(), chg = x.chg, excl = AJ.svcs.filter(s => !chg.includes(s));
+  let cust, aff, newv, ps = {}, kinds = AJ.kinds.slice(), mode = '', file = AJ.F ? AJ.F.name : '';
+  if (AJ.ship) { const S = adjStats(chg, AJ.kinds); cust = S.cust; aff = S.aff; newv = S.newv;
+    chg.forEach(s => ps[s] = ajPOf(s));
+    kinds = ['base','sur','dv'].filter(k => chg.some(s => ps[s][k])); }
+  else { const s = AJ.svcs[0]; cust = custUsing(s); aff = newv = Math.round(cust*0.355);
+    if (AJ.wmode==='page') { mode = 'page'; ps[s] = peCheck(PE).patch; } else ps[s] = AJ.p; }
+  const sep = tt(', ','、');
+  const body = `<div class="cfm"><p>${tt(`Takes effect at ${AJ.eff} and affects ${fmtN(aff)} customers; the quotes of ${fmtN(newv)} of them actually change. If an update note is filled in, these customers are notified. You can withdraw before ${deadline(AJ.eff)}.`,
+      `确认后将于 ${AJ.eff} 生效，影响 ${fmtN(aff)} 个客户，其中 ${fmtN(newv)} 个客户的报价会实际变化，填写了更新说明会提醒这些客户。${deadline(AJ.eff)} 之前可以撤回。`)}</p>
+    ${chg.length > 1 ? `<p id="cfmGroups">${tt(`This adjustment includes ${chg.length} service groups, which take effect and are withdrawn together: ${chg.map(ajGn).join(sep)}.`,`本次调价含 ${chg.length} 个费用组，一起生效、一起撤回：${chg.map(ajGn).join(sep)}。`)}</p>` : ''}
+    ${excl.length ? `<p class="w" id="cfmExcl">${tt(`Left out (no change): ${excl.map(ajGn).join(sep)}`,`不包含（没有任何变化）：${excl.map(ajGn).join(sep)}`)}</p>` : ''}
+    ${AJ.note ? '' : `<p class="w">${mdi('alert-outline')} ${tt('No update note. No message will be sent; customers can still see this change in Quote Updates.','未填写更新说明，不会发站内信，客户仍可在报价更新记录中看到这次修改。')}</p>`}
+    <p>${tt('Confirm the adjustment?','确认调价？')}</p></div>`;
+  confirm2(tt('Confirm Adjustment','确认调价'), body, tt('Confirm Adjustment','确认调价'), () => {
+    closeDlg2(); closeDlg(); busy(true);
+    const a = {id:NEXT.adj++, fv:AJ.fv, svcs:chg, kinds, eff:AJ.eff, note:AJ.note, st:'sched', by:PAGE.user, at:NOW, file, mode, cust, aff, newv, ps, F:AJ.ship ? AJ.F : null};
+    AJ = null; PE = null;
+    setTimeout(() => { busy(false); ADJ.unshift(a); DV.tab = 'price'; if (a.kinds[0]!=='wh') { DV.ch = a.svcs[0]; DV.sub = a.kinds[0]==='dv' ? 'dw' : a.kinds[0]; } DV.per = 'adj:'+a.id; render(); snack(tt('Scheduled','已排期')); }, 600);
+  }, 560);
+}
+/* 复制为新调价（R26）：复制费用组、类型、更新说明和录入内容，生效时间重新设置，进入"草稿"并自动校验 */
+function copyAdj(id){
+  const a = ADJ.find(x => x.id===id), ss = adjSvcs(a), f = byId(a.fv); closeDlg();
+  if (!a.kinds.some(k => k!=='wh')) return openAdj(a.fv, ss[0], {note:a.note, wmode:'page', pePatch:adjP(a, ss[0])});
+  const pre = {svcs:ss.slice(), kinds:a.kinds.slice(), note:a.note, dv:{}, drop:[], dropK:[], nc:{}};
+  ss.forEach(s => { const P = adjP(a, s); if (P.dv) pre.dv[s] = dvInit(P.dv); });
+  if (a.kinds.some(k => k==='base' || k==='sur')) { const names = {}; channelsOf(f).forEach(c => names['S'+c.svc] = c.gn);
+    pre.F = SHIP.restrict(a.F || adjFileOf(a, f), ss.map(s => 'S'+s), names, a.kinds);   /* 只复制确认时写入的费用组；被排除的组不复制（R26） */ }
+  openAdj(a.fv, ss[0], pre);
+}
+/* 演示种子没有原文件：按种子的新价格生成一份同内容的文件（模板 + 新价） */
+function adjFileOf(a, f){
+  const ss = adjSvcs(a), gn = s => chanOfSvc(f, s) || svcGn(s);
+  const ctx = {own:'FV'+f.id, ownName:f.n, wizard:false, eff:'', kinds:a.kinds.filter(k => k==='base' || k==='sur'), groups:ss.map(s => ({key:'S'+s, gn:gn(s), svc:s, src:s}))};
+  const sheets = SHIP.sheetsOf(ctx).map(sh => ({name:sh.name, rows:sh.rows.map(r => (r||[]).map(c => c && typeof c==='object' ? c.v : c))}));
+  ss.forEach(s => { const P = adjP(a, s), g = adjGrid(s, P), sh = sheets.find(x => x.name===SHIP.baseSN(gn(s)));
+    if (g && sh) { const m = new Map(g.r.map((r,i) => [r[0]+'|'+r[1], g.f[i]])); sh.rows.slice(1).forEach(r => { const v = m.get(r[0]+'|'+r[1]); if (v) v.forEach((x,zi) => r[2+zi] = x); }); }
+    const su = sheets.find(x => x.name==='附加费'); if (su && P.sur && P.sur.byCode) su.rows.slice(1).forEach(r => { if (r[0]===gn(s) && P.sur.byCode[r[1]]!=null && !r[7]) r[9] = P.sur.byCode[r[1]]; }); });
+  return {name:a.file || SHIP.fileName(ctx), sheets};
+}
+/* 撤回：一次调价的费用组一起撤回，确认框列出这些费用组（R24、R25） */
+function askWithdrawAdj(id){
+  const a = ADJ.find(x=>x.id===id); if (!canWithdraw(a)) return;
+  const ss = adjSvcs(a), f = byId(a.fv), sep = tt(', ','、');
+  const g0 = (f && chanOfSvc(f, ss[0])) || svcGn(ss[0]);
+  const who = ss.length===1 ? (g0 || tt('this standard quote','该标准报价')) : '';
+  const list = ss.length > 1 ? `<ul id="wdList" style="margin:4px 0 8px;padding-left:18px">${ss.map(s => `<li>${(f && chanOfSvc(f, s)) || svcGn(s)}</li>`).join('')}</ul>` : '';
+  dialog(tt('Withdraw','撤回'), `<div class="cfm">${ss.length > 1
+      ? `<p>${tt(`These ${ss.length} service groups in this adjustment are withdrawn together and keep using the current prices:`,`本次调价的 ${ss.length} 个费用组将一起撤回，继续使用当前价格：`)}</p>${list}`
+      : `<p>${tt(`After withdrawal, ${who} keeps using the current prices.`,`撤回后，${who} 将继续使用当前价格。`)}</p>`}
+    <p>${tt('This change is removed from the Quote Updates of the related customers; customers already notified receive a cancellation notice. A withdrawn adjustment cannot be confirmed again; to adjust, copy it as a new adjustment.','相关客户报价更新记录中的这次修改将删除，已提醒的客户会收到取消提醒。撤回的调价不能再确认，如需调整请复制为新调价。')}</p>
+    <p>${tt('Withdraw?','确认撤回？')}</p></div>`, tt('Withdraw','撤回'), () => {
+      Object.assign(a, {st:'wd', by:PAGE.user, at:NOW}); if (DV.per==='adj:'+a.id) DV.per = null; closeDlg(); render(); snack(tt('Withdrawn','已撤回')); }, 520);
+}
+
+/* ───── 新建标准报价（向导） ───── */
+/* 草稿只存在草稿里：版本信息、各费用组的新建 / 沿用、按费用组暂存的价格、材积系数；Fee Version ID / Service ID 启用时才生成（enableDraft）。
+ * 关掉向导不保存 = 什么都不留；新服务在向导里用内部键 tk（NEXT.tmp），界面显示"启用时生成"。 */
+let W = null;
+const snap = o => JSON.parse(JSON.stringify(o));
+/* 报价模式默认不选（V2.3 R01：没选报价模式时复制自不可选）；tok = 草稿的模板标识（运费价格模板按它识别"本草稿下载的"）；max = 走到过的最远一步 */
+function openWizard(pre){
+  W = pre || {id:null, step:1, dim:'', mode:'', lv:[], m:'', from:'', name:'', touched:false, note:'', rows:[]};
+  W.step = W.step || 1; W.max = Math.max(W.max || 1, W.step); W.tok = W.tok || 'w' + (NEXT.tok++); W.imp = W.imp || null; W.peI = null; PE = null; wzFixM(); wzRender();
+}
+/* 复制为新版本：预填复制自和报价模式（复制来源登记的报价模式；登记了多个时不预填，由用户选） */
+function copyAsNew(id){
+  const f = byId(id), modes = [...new Set(f.reg.map(r=>r.split(' · ')[0]))], mode = modes.length===1 ? modes[0] : '';
+  const w = {id:null, step:1, dim:f.dim, mode, lv:mode ? f.reg.filter(r=>r.startsWith(mode+' · ')).map(r=>r.split(' · ')[1]) : [], m:f.m, from:f.id, name:'', touched:false, note:'', rows:[]};
+  w.rows = buildRows(w); w.name = suggestName(w); openWizard(w);
+}
+function editDraft(id){ const f = byId(id); const w = snap(f.w); w.id = id; w.step = 1; w.touched = true; w.max = 4;
+  w.rows.forEach(r => { if (r.pr) Object.values(r.pr).forEach(x => delete x._id); if (r.fres) delete r.fres._id; }); openWizard(w); }
+/* 计费方式：只列该费用类型下已启用的（状态字段）；选了复制自 = 来源方式 + 与之兼容且已启用的方式（CM_COMPAT） */
+const methodsOf = dim => CM_ORDER.filter(id => CM[id].dim===+dim && cmStatus(id)==='on');
+function methodOpts(w){
+  if (!w.dim || +w.dim===3) return [];
+  const src = w.from ? byId(w.from) : null;
+  if (!src) return methodsOf(w.dim);
+  return [src.m, ...Object.keys(CM_COMPAT[src.m] || {}).map(Number)].filter(id => CM[id] && cmStatus(id)==='on');
+}
+/* 选项变化后修正当前计费方式：只有一个可选就自动带出；复制自默认跟随来源 */
+function wzFixM(){
+  if (!W.dim) return; if (+W.dim===3) { W.m = 1; return; }
+  const o = methodOpts(W);
+  if (!o.includes(+W.m)) W.m = o.length===1 ? o[0] : '';
+}
+/* 复制自（2026-11-17；V2.3 R01）：只列登记到所选报价模式、已启用、且计费方式已启用的版本；VIP 等级不参与过滤 */
+const regIn = (f, mode) => !!mode && f.reg.some(r => r.startsWith(mode+' · '));
+const srcOpts = dim => FV.filter(f=>f.dim===+dim && f.st==='on' && canCopy(f) && f.id!==W.id && regIn(f, W.mode)).sort((a,b)=>(inUse(b)-inUse(a)) || b.c.localeCompare(a.c) || b.id-a.id);
+function buildRows(w){
+  if (!w.dim) return [];
+  if (+w.dim===3) { if (!w.from) return []; return groupCfg(CFG[w.from]||[]).map(g => { const dv = dvAt(g.svc, NOW);
+    return {g:g.g, gn:g.gn, cfg:g.cfg, osvc:g.svc, oname:g.name, mode:'new', tk:null, price:null, rm:false, dv:dvInit(dv), dv0:dv}; }); }
+  const src = w.from ? byId(w.from) : null;
+  return [{g:0, gn:'', cfg:[], osvc:src?src.s:null, oname:src?SVCN[src.s]:'', mode:'new', tk:null, price:null, rm:false}];
+}
+function suggestName(w){
+  if (!w.dim || !w.mode) return '';
+  const d = TODAY.replace(/-/g,''), names = new Set(FV.filter(f=>f.id!==w.id).map(f=>f.n)), one = w.lv.length===1;
+  const uniq = mk => { for (let i=1;i<100;i++) { const n = mk(i); if (!names.has(n)) return n; } return mk(1); };
+  if (+w.dim===3) {
+    if (w.mode==='CN') return uniq(i => `Shipping Fee-${w.lv.join('+')||'S1'}-${d}${z2(i)}-CN-${one?CN_SFX[w.lv[0]]:'VIP'}`);
+    return uniq(i => `Shipping Fee-${d}${i>1?z2(i):''}-US-${one?w.lv[0]:'VIP'}`);
+  }
+  const base = +w.dim===1 ? (CM[w.m] ? CM[w.m].code : 'Storage Fee') : DIM_BASE[w.dim];
+  return uniq(i => (w.mode==='CN' ? `${base}-CN-${d}` : `${base}-${one?w.lv[0]:''}${one?'-':''}US-${d}`) + (i>1?`-${z2(i)}`:''));
+}
+function assignIds(w){ for (const r of w.rows) r.nid = r.mode==='new' && !r.rm ? (r.tk || (r.tk = NEXT.tmp++)) : null; }
+/* 新服务名 = {服务名前缀}-{版本名称}；服务名前缀 = 原服务名里版本名称之前的部分（如 SG Ground） */
+const prefixOf = name => name.split('-Shipping Fee')[0];
+const newSvcName = (w, r) => +w.dim===3 ? `${prefixOf(r.oname)}-${w.name}` : w.name;
+const liveRows = () => W.rows.filter(r => !r.rm);
+const tplName = r => `${r.gn ? r.gn + '_' : ''}${W.name}.xlsx`;
+function step1Err(){
+  if (!W.dim) return tt('Please select a fee type','请选择费用类型');
+  if (!W.mode) return tt('Please select a quote mode','请选择报价模式');
+  if (!W.lv.length) return tt('Select at least one VIP level','请至少选择一个 VIP 等级');
+  if (+W.dim===3 && !W.from) return tt('Shipping versions are copied from an existing version (service groups and service code configuration). Please select Copy From.','运费版本需要复制自已有版本带出费用组和渠道配置，请选择复制自');
+  if (+W.dim!==3 && !W.m) return tt('No enabled charge method for this fee type','该费用类型没有已启用的计费方式');
+  if (!W.name.trim()) return tt('Please enter a version name','请填写版本名称');
+  /* 草稿之间可以同名，启用时再查（先启用的占用） */
+  if (FV.some(f => f.id!==W.id && !isDraft(f) && f.n===W.name.trim())) return tt('Version name already exists','版本名称已存在');
+  return '';
+}
+function step2Err(){
+  if (!liveRows().length) return tt('Keep at least one service group','至少保留一个费用组');
+  assignIds(W); const mine = new Set();
+  for (const r of liveRows()) if (r.mode==='new') { const n = newSvcName(W, r);
+    if (mine.has(n) || Object.entries(SVCN).some(([id,nm]) => nm===n && !isTmp(id))) return r.gn
+      ? tt(`Version name ${W.name} is already used for ${r.gn}. Rename the version.`,`版本名称 ${W.name} 在费用组 ${r.gn} 上已被使用，请修改版本名称`)
+      : tt(`Version name ${W.name} is already used. Rename the version.`,`版本名称 ${W.name} 已被使用，请修改版本名称`);
+    mine.add(n); }
+  return '';
+}
+function step3Err(){
+  for (const r of liveRows()) if (r.mode==='new' && r.dv) { const e = dvErr(r.dv); if (e) return `${r.gn}：${e}`; }
+  if (W.peI!=null) return tt('Finish or cancel the page edit first','请先完成或取消页面修改');
+  return '';
+}
+function wzSet(k, v){
+  if (k==='dim') { W.dim = v; W.from = ''; W.m = ''; W.lv = W.lv.filter(l => (LV[W.mode]||[]).includes(l)); }
+  if (k==='mode') { if (!wzModeChange(v)) return; }
+  if (k==='lv') W.lv = [...document.querySelectorAll('input[name=wlv]:checked')].map(x=>x.value);
+  if (k==='m') W.m = +v;
+  if (k==='from') { W.from = v ? +v : ''; const s = byId(v); W.m = s && +W.dim!==3 ? s.m : ''; }
+  if (k==='dim' || k==='from') { W.rows = buildRows(W); W.imp = null; W.peI = null; PE = null; }
+  wzFixM();
+  if (!W.touched) W.name = suggestName(W);
+  wzRender();
+}
+const wzShip = () => +W.dim===3;
+const wzSteps = () => wzShip()
+  ? [[1, tt('Basic Info','基本信息')], [2, tt('Service Groups','费用组')], [3, tt('Prices','价格')], [4, tt('Confirm','确认')]]
+  : [[1, tt('Basic Info','基本信息')], [3, tt('Prices','价格')], [4, tt('Confirm','确认')]];
+function wzBack(){
+  W.step = W.step===3 && !wzShip() ? 1 : W.step - 1; W.peI = null; wzRender();
+}
+function wzRender(){
+  if (!wzShip() && W.step===2) W.step = 3;
+  const steps = wzSteps();
+  const head = `<div class="wz-steps">${steps.map(([st,s],i)=>`${i?'<span class="ln"></span>':''}<span class="s ${W.step===st?'act':W.step>st?'done':''}" ${W.step>st?`onclick="W.step=${st};W.peI=null;wzRender()"`:''}><span class="n">${W.step>st?mdi('check'):i+1}</span>${s}</span>`).join('')}</div>`;
+  const body = [wz1, wz2, wz3, wz4][W.step-1]();
+  const isLast = W.step===4;
+  const sc = document.querySelector('#wzDlg .bd'), top = sc && sc.dataset.step===String(W.step) ? sc.scrollTop : 0;
+  document.getElementById('modal').innerHTML = `<div class="ov"><div class="dlg wz" id="wzDlg" style="width:${W.peI!=null && isMx(W.m) ? 1040 : 900}px"><h3>${W.id ? `${tt('Edit Draft','编辑草稿')} · ${esc(byId(W.id).n)}` : tt('New Standard Quote','新建标准报价')}</h3>${head}
+    <div class="bd" data-step="${W.step}" style="max-height:62vh;overflow:auto;min-height:220px">${body}</div>
+    <div class="ft"><button class="tbtn lft" onclick="W=null;PE=null;closeDlg()">${t('cancel')}</button>
+      ${W.step>1?`<button class="tbtn" onclick="wzBack()">${tt('Back','上一步')}</button>`:''}
+      <button class="tbtn" id="wzDraft" onclick="wzSave(false)">${tt('Save as Draft','保存为草稿')}</button>
+      ${isLast?`<button class="pbtn" id="wzEnable" onclick="wzSave(true)">${W.id?tt('Save & Enable','保存并启用'):tt('Create & Enable','创建并启用')}</button>`:`<button class="pbtn" id="wzNext" onclick="wzNext()">${tt('Next','下一步')}</button>`}</div></div></div>`;
+  if (top) document.querySelector('#wzDlg .bd').scrollTop = top;
+  if (W.step===3 && W.peI!=null && PE) wzPeOut();
+}
+function wzNext(){
+  if (W.step===1) { const e = step1Err(); if (e) return snack(e); if (!wzShip()) { const e2 = step2Err(); if (e2) return snack(e2); } }
+  if (W.step===2) { const e = step2Err(); if (e) return snack(e); }
+  if (W.step===3) { const e = step3Err(); if (e) return snack(e); }
+  W.step = W.step===1 && !wzShip() ? 3 : W.step + 1; W.max = Math.max(W.max || 1, W.step); wzRender();
+}
+/* 改报价模式（V2.3 R01）：复制来源也登记在新报价模式下时保留；否则清空复制自——第 ②、③ 步已有内容时先确认，取消则报价模式不变 */
+const wzHasContent = () => (W.max || 1) >= 2 || W.rows.some(r => r.mode!=='new' || r.rm || r.fres || r.price || (r.dv && r.dv0 && !dvErr(r.dv) && dvDiffRows(r.dv0, dvNorm(r.dv)).length));
+function wzModeChange(v){
+  const src = W.from ? byId(W.from) : null;
+  const apply = () => { W.mode = v; W.lv = []; if (src && !regIn(src, v)) { W.from = ''; W.m = ''; W.rows = buildRows(W); W.imp = null; W.peI = null; PE = null; W.max = 1; } };
+  if (!src || regIn(src, v) || !wzHasContent()) { apply(); return true; }
+  confirm2(tt('Change quote mode','更换报价模式'), `<div class="cfm" id="modeCfm"><p>${(wzShip() ? tt('Changing the quote mode clears Copy From, selected service groups, and entered prices. Change it?','更换报价模式会清空复制自，以及已选的费用组和已录入的价格。确认更换？') : tt('Changing the quote mode clears Copy From and entered prices. Change it?','更换报价模式会清空复制自和已录入的价格。确认更换？'))}</p></div>`,
+    tt('Change','确认更换'), () => { closeDlg2(); apply(); wzFixM(); if (!W.touched) W.name = suggestName(W); wzRender(); }, 460);
+  wzRender();   /* 先把单选框恢复成原来的报价模式，确认后再切换 */
+  return false;
+}
+function wz1(){
+  const dim = +W.dim, srcs = dim ? srcOpts(dim) : [], showM = dim && dim!==3, opts = methodOpts(W), src = W.from ? byId(W.from) : null;
+  let mField = '';
+  if (showM) {
+    const ctl = !opts.length ? `<span class="wn" id="wMNone">${tt('No enabled charge method for this fee type','该费用类型没有已启用的计费方式')}</span>`
+      : opts.length===1 ? `<span class="ro" id="wMRo">${cmName(opts[0])}</span>`
+      : `<select id="wM" style="width:320px" onchange="wzSet('m',this.value)">${W.m ? '' : `<option value="">${tt('Select','请选择')}</option>`}${opts.map(v=>`<option value="${v}" ${+W.m===v?'selected':''}>${cmName(v)}</option>`).join('')}</select>`;
+    const comp = src && W.m && +W.m!==src.m && CM_COMPAT[src.m] && CM_COMPAT[src.m][W.m];
+    mField = `<span class="lb">${tt('Charge method','计费方式')}<span class="rq"> *</span>${cmHelp(W.m)}</span><div>${ctl}
+      ${CM[W.m] ? `<div class="hint" id="wMOne" style="margin-top:3px">${tt(CM[W.m].one.en, CM[W.m].one.zh)}</div>` : ''}
+      ${comp ? `<div class="wn" id="wMComp" style="margin-top:3px;font-size:10.5px">${mdi('alert-outline')} ${tt(`Changed from the source (${cmName(src.m)}): ${comp.en}`,`与复制来源（${cmName(src.m)}）不同：${comp.zh}`)}</div>` : ''}
+      ${src && opts.length > 1 ? `<div class="hint" id="wMSrc" style="margin-top:2px">${tt('Follows Copy From; only compatible methods are listed. To use another method, clear Copy From.','跟随复制来源，只列出与之兼容的方式；要换别的方式请清空复制自')}</div>` : ''}</div>`;
+  }
+  return `<div class="frm" style="grid-template-columns:120px 1fr">
+    <span class="lb req">${tt('Fee type','费用类型')}</span><select id="wDim" style="width:220px" onchange="wzSet('dim',+this.value||'')" ${W.id?'disabled':''}><option value="">${tt('Select','请选择')}</option>${TAB_ORDER.map(d=>`<option value="${d}" ${dim===d?'selected':''}>${dimT(d)}</option>`).join('')}</select>
+    <span class="lb req">${tt('Quote mode','报价模式')}</span><div class="rdo">${['CN','US'].map(m=>`<label><input type="radio" name="wmode" value="${m}" ${W.mode===m?'checked':''} onchange="wzSet('mode',this.value)"> ${m}</label>`).join('')}</div>
+    <span class="lb req">${tt('VIP level','VIP 等级')}</span><div class="rdo" id="wLv">${W.mode ? LV[W.mode].map(l=>`<label class="chk" style="margin:0"><input type="checkbox" class="cb" name="wlv" value="${l}" ${W.lv.includes(l)?'checked':''} onchange="wzSet('lv')"> ${l}</label>`).join('') : `<span class="hint">${tt('Select a quote mode first','请先选择报价模式')}</span>`}</div>
+    <span class="lb ${dim===3?'req':''}">${tt('Copy from','复制自')}</span>
+      <select id="wFrom" style="width:520px" onchange="wzSet('from',this.value)" ${dim && W.mode?'':'disabled'}><option value="">${!dim ? tt('Select a fee type first','请先选择费用类型') : !W.mode ? tt('Select a quote mode first','请先选择报价模式') : dim===3?tt('Select','请选择'):tt('None','不复制')}</option>${srcs.map(f=>`<option value="${f.id}" ${+W.from===f.id?'selected':''}>${f.id} · ${f.n}</option>`).join('')}</select>
+    ${mField}
+    <span class="lb req">${tt('Version name','版本名称')}</span><input class="cin" id="wName" maxlength="80" value="${esc(W.name)}" oninput="W.name=this.value;W.touched=true" style="width:520px">
+    <span class="lb">${tt('Update note','更新说明')}${help(NOTE_TIP())}</span><input class="cin" id="wNote" maxlength="200" value="${esc(W.note)}" oninput="W.note=this.value" placeholder="${tt('Customer-visible, shown as entered, e.g. 2027 standard rates','客户可见，原样显示，如 2027 standard rates')}" style="width:520px">
+  </div>`;
+}
+function wz2(){
+  assignIds(W);
+  if (!wzShip()) return '';
+  const src = byId(W.from), rm = W.rows.filter(r=>r.rm).length;
+  const keepNote = r => {
+    if (r.mode!=='keep') return '';
+    const vs = versionsUsing(r.osvc);
+    const tip = vs.map(v => `${v.id} · ${esc(v.n)}`).join('<br>') + tt('<br>Price adjustments apply to all of them.','<br>在任一版本调价，这些版本的客户同时生效。');
+    const title = vs.map(v => `${v.id} · ${v.n}`).join('\n') + tt('\nPrice adjustments apply to all of them.','\n在任一版本调价，这些版本的客户同时生效。');
+    const txt = vs.length > 1
+      ? tt(`Shared with ${W.from} and ${vs.length - 1} other version(s)`,`与 ${W.from} 等 ${vs.length} 个版本共用`)
+      : tt(`Shared with ${W.from}`,`与 ${W.from} 共用`);
+    return ` <span class="hint" style="margin-left:6px" title="${esc(title)}">${txt}${help(tip)}</span>`;
+  };
+  return `<div class="hint" style="margin-bottom:8px;line-height:1.6">${tt(
+      `Service groups from ${W.from} · ${esc(src.n)}. Choose a pricing option for each group: <b>Separate prices</b> (default) — copies the source prices first and adjusts independently without affecting other versions; customers switched from the source lose their custom prices for this group. <b>Shared with source</b> — shares one set of prices with the source and other linked versions so adjustments apply to all of them; customers switched from the source keep their custom prices for this group. Service groups can be removed but not added.`,
+      `费用组来自 ${W.from} · ${esc(src.n)}。每个费用组选一种价格：<b>独立定价</b>（默认）——先复制原报价的价格，之后单独调价，不影响其他版本；从原报价切换到本版本的客户，在这个费用组上的定制价会失效，需要重新配置。<b>与原报价共用</b>——和原报价等版本用同一套价格，在任一版本调价，这些版本的客户同时生效；从原报价切换到本版本的客户，这个费用组的定制价继续有效。费用组可以移除，不能新增。`)}
+      ${rm ? ` · ${tt(`${rm} removed`,`已移除 ${rm} 个`)} <a class="lnk" onclick="W.rows.forEach(r=>r.rm=false);wzRender()">${tt('Restore','恢复')}</a>` : ''}</div>`
+    + vtable({bar:false, foot:false, cols:[{h:tt('Service Group','费用组')},{h:tt('Service Codes','渠道')},{h:tt('Prices','价格'),w:'340px'},{h:'',w:'40px'}],
+      rows:W.rows.map((r,i)=> r.rm ? '' : `<tr data-g="${r.g}"><td>${r.gn}</td><td class="wz-codes" style="white-space:normal;max-width:260px">${codesOf(r.cfg).map(esc).join(', ')}</td>
+        <td style="white-space:nowrap"><select class="cin" data-i="${i}" onchange="W.rows[${i}].mode=this.value;wzRender()"><option value="new" ${r.mode==='new'?'selected':''}>${tt('Separate prices','独立定价')}</option><option value="keep" ${r.mode==='keep'?'selected':''}>${tt('Shared with source','与原报价共用')}</option></select>${keepNote(r)}</td>
+        <td><button class="ibtn" title="${tt('Remove service group','移除费用组')}" onclick="W.rows[${i}].rm=true;wzRender()">${mdi('delete-outline')}</button></td></tr>`).join('')});
+}
+/* ③ 价格（PRD V2.3 R03）：新服务默认带入复制来源的价格和材积系数（状态"与复制来源相同"）。
+ * 运费：一个文件含一个或多个新服务（基础运费每个费用组一页、附加费合成一页），顶部 ⤓ 下载全部新服务 / 行内 ⤓ 只下载该费用组，两处 ⤒ 都接受多个费用组的文件；
+ * 文件里有的费用组各自覆盖、各自校验（r.fres = 校验结果块，r.fg = 导入的价格），没有的保持原样。仓内费：一份模板（billing-templates.js）或页面修改。 */
+const wzParts = () => +W.dim===3 ? ['base','sur'] : ['wh'];
+const wzCtx = r => ({serviceId:r.osvc || priceSrc(W, r), feeVersionId:W.from || null, chargeMethod:+W.dim===3 ? 1 : +W.m});
+const wzNewRows = () => W.rows.filter(r => !r.rm && r.mode==='new');
+function wzShipCtx(rows){
+  const names = {}; W.rows.forEach(r => names['G'+r.g] = r.gn);
+  return {own:'DR'+W.tok, ownName:W.name.trim() || tt('Draft','草稿'), wizard:true, eff:'', kinds:['base','sur'], names, drop:[], dropKinds:[],
+    groups:(rows || wzNewRows()).map(r => ({key:'G'+r.g, gn:r.gn, svc:null, src:r.osvc, held:r.fg && !r.fg.errors ? r.held : null}))};
+}
+/* 新服务的价格是否就绪（能启用）：运费 = 没导入（带入复制来源）或导入的校验通过且警告都已确认；仓内费 = 校验通过，或有复制来源且没导入 */
+function rowReady(r, w){
+  w = w || W;
+  if (+w.dim===3) return !r.fres || (r.fres.ok && TPL.canContinue(r.fres));
+  if (r.price && r.price.st==='pass') return true;
+  if (r.pr && Object.values(r.pr).some(x => x)) return false;
+  return !!w.from;
+}
+const rowDvChanged = r => !!(r.dv && r.dv0 && !dvErr(r.dv) && dvDiffRows(r.dv0, dvNorm(r.dv)).length);
+/* 与复制来源相比有没有变化 */
+const rowChanged = r => !!((r.fg && r.fg.changed && !r.fg.errors) || (r.price && (r.price.pct || r.price.nCh)) || rowDvChanged(r));
+/* 新服务的价格内容（与复制来源比）：导入的 / 演示种子按比例上调的 */
+function rowP(r){
+  const P = {};
+  if (r.fg && !r.fg.errors) { if (r.fg.base) P.base = r.fg.base; if (r.fg.sur) P.sur = r.fg.sur; }
+  else if (r.price && r.price.pct && r.osvc && PX.base[r.osvc]) { const seg = curBaseSeg(r.osvc); if (seg) P.base = {z:seg.z, r:seg.r, f:seg.f.map(row => row.map(v => v==null ? v : r2(v*(1+r.price.pct))))}; }
+  if (rowDvChanged(r)) { P.dv = dvNorm(r.dv); P.dvOld = r.dv0; }
+  return P;
+}
+function wzRowStatus(r, i){
+  if (r.fres && !r.fres.ok) return `<span class="bad">${mdi('close-circle')} ${tt(`Validation failed (${r.fres.errors.length} problem${r.fres.errors.length>1?'s':''})`,`校验未通过（${r.fres.errors.length} 个问题）`)}</span>
+    ${W.imp && W.imp.R ? `<button class="xbtn" data-err="${i}" onclick="SHIP.errorFile(W.imp.R)">${mdi('download')} ${tt('Download error file','下载错误文件')}</button>` : ''}`;
+  if (r.fres && !TPL.canContinue(r.fres)) return `<span class="wn">${mdi('alert-outline')} ${tt(`${r.fres.warnings.length} warning(s) to confirm`,`${r.fres.warnings.length} 条警告待确认`)}</span>`;
+  if (!rowChanged(r)) return `<span class="hint">${tt('Same as the source','与复制来源相同')}</span>`;
+  return `<span class="ok">${mdi('check-circle')} ${tt('Validation passed','校验通过')}</span> · ${tt('vs source: ','与复制来源：')}${shipGroupDiff(r.osvc, rowP(r), ['base','sur','dv']).txt}`;
+}
+function wzSync(r){
+  if (+W.dim===3 || !r.pr || (r.price && r.price.mode==='page')) return;
+  const ks = wzParts(), all = ks.every(k => r.pr[k] && TPL.canContinue(r.pr[k]));
+  if (!all) { r.price = null; return; }
+  const s = priceSrc(W, r);
+  r.price = {st:'pass', file:ks.map(k => r.pr[k].file).join(', '), src:s, pct:+(0.02 + hashSeed(r.nid)*0.04).toFixed(3), n:ks.reduce((n,k) => n + (r.pr[k].stats.rows||0), 0)};
+}
+function wzUpload(i, kind){
+  const r = W.rows[i]; assignIds(W); if (!window.TPL) return;
+  TPL.pick(kind, wzCtx(r)).then(res => { if (!res || !W) return;
+    res.at = NOW;   /* 演示"现在" */
+    r.pr = r.pr || {}; r.pr[kind] = res;
+    if (r.price && r.price.mode==='page') r.price = null;   /* 导入覆盖页面修改 */
+    wzSync(r); if (document.getElementById('wzDlg')) wzRender(); });
+}
+/* 运费导入（顶部和行内的 ⤒ 相同）：文件里有的费用组覆盖该组暂存的价格并分别校验，没有的保持原样 */
+function wzShipImport(){
+  assignIds(W);
+  SHIP.pick().then(F => { if (!F || !W) return;
+    const R = SHIP.check(F, wzShipCtx()), rows = wzNewRows();
+    W.imp = {name:F.name, R, fileErr:R.fileErr, upd:[], same:[], miss:[]};
+    if (!R.fileErr) rows.forEach(r => { const G = R.groups['G'+r.g];
+      if (G && G.inFile) { r.fres = SHIP.tplRes(R, G); const o = r.fg || {};   /* 文件里没有的类型保留之前导入的（R03：整版预填已录入的价格） */
+        r.fg = {base:G.base ? G.base.grid : (G.errors.length ? null : o.base || null), sur:G.sur || (G.errors.length ? null : o.sur || null), cb:G.base ? G.cb : (o.cb || 0), cs:G.sur ? G.cs : (o.cs || 0), errors:G.errors.length};
+        r.fg.changed = G.changed || (r.fg.cb > 0 && !G.base) || (r.fg.cs > 0 && !G.sur);
+        if (!G.errors.length) r.held = {base:G.held.base || (r.held && r.held.base) || null, sur:G.held.sur || (r.held && r.held.sur) || null};
+        r.price = null; if (!G.errors.length) (r.fg.changed ? W.imp.upd : W.imp.same).push(r.gn); }
+      else W.imp.miss.push(r.gn); });
+    if (document.getElementById('wzDlg')) wzRender(); });
+}
+/* 演示：仓内费没有复制自时取同计费方式最近一个有价格的版本的报价项清单 */
+function priceSrc(w, r){
+  if (r.osvc && hasPrices(r.osvc)) return r.osvc;
+  const f = FV.filter(x => x.dim===+w.dim && x.m===+w.m && x.s && PX.wh[x.s]).sort((a,b)=>b.c.localeCompare(a.c))[0]
+         || FV.filter(x => x.dim===+w.dim && x.s && PX.wh[x.s]).sort((a,b)=>b.c.localeCompare(a.c))[0];
+  return f ? f.s : null;
+}
+function wzTpl(i, kind){ const r = W.rows[i]; assignIds(W); if (window.TPL) TPL.download(TPL.keyFor(kind, wzCtx(r))); }
+/* ③ 仓内费页面修改：同调价卡片的编辑器，内嵌在服务行下方 */
+function wzEditPage(i){
+  const r = W.rows[i], src = priceSrc(W, r);
+  if (!src) return snack(tt('No quote item list for this charge method','该计费方式没有可用的报价项清单'));
+  PE = peNew(src, W.m, {host:'wzPe', on:'wzPeOut', blank:!W.from});
+  if (r.price && r.price.mode==='page') { const p = r.price.patch; PE.del = p.del.slice(); PE.add = p.add.map(([n,ix,f,u]) => [n, ix, null, u]);
+    Object.entries(p.wh).forEach(([ix,v]) => PE.ed[ix] = String(v)); p.add.forEach(([n,ix,f]) => { if (f!=null) PE.ed[ix] = String(f); }); }
+  W.peI = i; wzRender();
+}
+function wzPeOut(){
+  const v = document.getElementById('wzPeVal'); if (!v || !PE) return; const c = peCheck(PE);
+  v.innerHTML = c.bad ? `<span class="bad">${mdi('close-circle')} ${tt(`${c.bad} price(s) missing or invalid`,`${c.bad} 个价格为空或无效`)}</span>` : `<span class="ok">${mdi('check-circle')} ${tt(`Passed · ${c.items} items · ${c.n} change(s)`,`校验通过 · 共 ${c.items} 项 · 变更 ${c.n} 项`)}</span>`;
+}
+function wzPeDone(){
+  const c = peCheck(PE); if (c.bad) return snack(tt(`${c.bad} price(s) missing or invalid`,`${c.bad} 个价格为空或无效`));
+  const r = W.rows[W.peI]; r.price = {st:'pass', mode:'page', src:PE.svc, patch:c.patch, n:c.items, nCh:c.n, pct:0}; delete r.pr;
+  W.peI = null; PE = null; wzRender();
+}
+function wz3(){
+  assignIds(W);
+  const ship = +W.dim===3, ks = wzParts();
+  const nw = W.rows.map((r,i)=>({r,i})).filter(x => !x.r.rm && x.r.mode==='new');
+  const dvCell = (r, i) => { const e = dvErr(r.dv), n = e ? null : dvNorm(r.dv), chg = n && r.dv0 && dvDiffRows(r.dv0, n).length;
+    return `<span id="wzDv${i}">${e ? `<span class="bad">${e}</span>` : `${dvShort(n)}${chg ? ` <span class="wn">${tt('(changed)','（已修改）')}</span>` : ''}`}</span>
+      <button class="ibtn" data-dv="${i}" title="${tt('Edit dim divisor','修改材积系数')}" onclick="W.rows[${i}].dvOpen=!W.rows[${i}].dvOpen;wzRender()">${mdi('pencil-outline')}</button>`; };
+  if (ship) {
+    const kept = W.rows.filter(r => !r.rm && r.mode==='keep').length, sep = tt(', ','、');
+    const imp = W.imp ? `<div class="wz3imp" id="wzImpLine">${tt('Last import: ','上次导入：')}${esc(W.imp.name)} · ${W.imp.fileErr ? `<span class="bad">${tt(`whole file not imported: ${W.imp.fileErr.en}`,`整个文件未导入：${W.imp.fileErr.zh}`)}</span>`
+      : (W.imp.upd.length ? tt(`changed: ${W.imp.upd.join(sep)}`,`有变化：${W.imp.upd.join(sep)}`) : tt('no service group changed','没有有变化的费用组'))
+        + (W.imp.same && W.imp.same.length ? tt(`; in the file, no change: ${W.imp.same.join(sep)}`,`；在文件中但没有变化：${W.imp.same.join(sep)}`) : '')
+        + (W.imp.miss.length ? tt(`; ${W.imp.miss.join(sep)} not included, prices unchanged`,`；${W.imp.miss.join(sep)} 未包含，保持原价`) : '')}</div>` : '';
+    const top = `<div class="wz3top"><span class="lb" style="font-size:11px;color:var(--t2)">${tt('Base rates, surcharges','基础运费、附加费')}${help(tt('Separately priced service groups start with the source\'s prices and dim divisors. Download all (one file) or a single service group from its row, edit, then import; either import accepts a file with one or more service groups. Click ✏ to change a dim divisor. All separately priced service groups must pass validation, with warnings confirmed, before enabling.','独立定价的费用组默认带入复制来源的价格和材积系数。顶部下载全部（一个文件）或行内只下载该费用组 → 修改 → 导入（两处的导入都接受含一个或多个费用组的文件）；材积系数点 ✏ 直接修改。全部独立定价的费用组校验通过、警告都已确认后才能启用。'))}</span>
+      <button class="xbtn" id="wzDlAll" onclick="SHIP.download(wzShipCtx())">${mdi('download')} ${tt('Download all','下载全部')}</button>
+      <button class="xbtn" id="wzUpAll" onclick="wzShipImport()">${mdi('cloud-upload-outline')} ${tt('Import (one or more groups)','导入（可含多个费用组）')}</button>${SHIP.helpIcon()}</div>
+      <div class="hint" id="wz3Sub" style="margin:0 0 8px">${tt(`Enter prices for the ${nw.length} separately priced service group(s) below; ${kept} shared service group(s) need no price entry.`,`以下 ${nw.length} 个独立定价的费用组需要录入价格；与原报价共用的 ${kept} 个费用组不需要录入。`)}</div>`;
+    const demo = `<div class="anno anno-box" style="margin:0 0 8px">演示文件（按本草稿独立定价的费用组生成，下载后点"导入"选它）：<a class="lnk" onclick="SHIP.downloadDemo(wzShipCtx(),'chg')">已改价</a> · <a class="lnk" onclick="SHIP.downloadDemo(wzShipCtx(),'warn')">有警告</a> · <a class="lnk" onclick="SHIP.downloadDemo(wzShipCtx(),'err')">校验未通过</a>；
+      行内 ⤓ 下载的是只含该费用组的文件，导入后其他费用组"未包含，保持原价"。文件按内容识别：不是本草稿下载的（如别的草稿、调价卡片下载的）、含与原报价共用或已移除的费用组时，整个文件不导入（R12）。</div>`;
+    return top + imp + demo + vtable({bar:false, foot:false, cols:[{h:tt('Actions','操作'),w:'64px'},{h:tt('Service Group','费用组')},{h:tt('Dim Divisor','材积系数'),w:'200px'},{h:tt('Status','状态')}],
+      rows:nw.map(({r,i}) => `<tr data-row="${i}"><td><span class="ops"><button class="ibtn" data-dl="${i}" title="${tt('Download this service group','下载该费用组')}" onclick="SHIP.download(wzShipCtx([W.rows[${i}]]))">${mdi('download')}</button><button class="ibtn" data-up="${i}" title="${tt('Import (one or more groups)','导入（可含多个费用组）')}" onclick="wzShipImport()">${mdi('cloud-upload-outline')}</button></span></td>
+          <td>${r.gn}</td><td>${dvCell(r, i)}</td><td class="wrap" style="white-space:normal" data-st="${i}">${wzRowStatus(r, i)}</td></tr>`
+        + (r.dvOpen ? `<tr class="wz3x"><td colspan="4"><div class="frm" style="grid-template-columns:110px 1fr;padding:6px 4px">${dvFormRows(r.dv, `W.rows[${i}].dv`, `wzDvOut(${i})`, 'wzRender()', `wdv${i}_`)}</div></td></tr>` : '')
+        + (r.fres && (!r.fres.ok || r.fres.warnings.length) ? `<tr class="wz3x"><td colspan="4">${TPL.resultHtml(r.fres)}</td></tr>` : '')).join('')});
+  }
+  /* 仓内费：每份模板一行（⤓ 下载 ⤒ 导入 ? 规则 + 状态），或页面修改 */
+  const part = (r, i, k) => { const res = r.pr && r.pr[k], legacy = !r.pr && r.price && r.price.st==='pass' && r.price.mode!=='page';
+    const st = res ? (!res.ok ? `<span class="bad">${mdi('close-circle')} ${tt('Validation failed','校验未通过')}</span>`
+        : TPL.warningsConfirmed(res) ? `<span class="ok">${mdi('check-circle')} ${tt('Passed','校验通过')}</span>` : `<span class="wn">${mdi('alert-outline')} ${tt('Warnings to confirm','警告待确认')}</span>`)
+      : legacy ? `<span class="ok">${mdi('check-circle')} ${tt('Passed','校验通过')}</span>` : W.from ? `<span class="hint">${tt('Same as the source','与复制来源相同')}</span>` : `<span class="hint">${tt('Not entered','未录入')}</span>`;
+    return `<div class="wzp" data-part="${k}"><span class="ops"><button class="ibtn" data-dl="${i}-${k}" title="${tt('Download template','下载模板')}" onclick="wzTpl(${i},'${k}')">${mdi('download')}</button><button class="ibtn" data-up="${i}-${k}" title="${tt('Import','导入')}" onclick="wzUpload(${i},'${k}')">${mdi('cloud-upload-outline')}</button>${window.TPL ? TPL.helpIcon(k) : ''}</span>${st}</div>`; };
+  const pageSt = r => r.price && r.price.mode==='page' ? `<div class="wzp"><span class="ok">${mdi('check-circle')} ${tt(`Passed · ${fmtN(r.price.n)} items`,`校验通过 · ${fmtN(r.price.n)} 项`)}</span> <span class="hint">${tt(`Edited on page · ${r.price.nCh} change(s)`,`页面修改 · 变更 ${r.price.nCh} 项`)}</span></div>` : '';
+  const resRow = (r, cols) => r.pr && ks.some(k => r.pr[k]) ? `<tr class="wz3x"><td colspan="${cols}">${ks.map(k => r.pr[k] ? TPL.resultHtml(r.pr[k]) : '').join('')}</td></tr>` : '';
+  return vtable({bar:false, foot:false, cols:[{h:tt('Prices','价格')},{h:tt('Actions','操作'),w:'64px'}],
+      rows:nw.map(({r,i}) => `<tr data-row="${i}"><td>${pageSt(r) || part(r, i, 'wh')}</td><td><button class="ibtn" data-pe="${i}" title="${tt('Edit on page','页面修改')}" onclick="wzEditPage(${i})">${mdi('table-edit')}</button></td></tr>`
+        + resRow(r, 2)
+        + (W.peI===i && PE ? `<tr class="wz3x"><td colspan="2"><div id="wzPe">${peHtml(PE)}</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span id="wzPeVal"></span><span class="sp" style="margin-left:auto"></span>
+              <button class="tbtn" onclick="W.peI=null;PE=null;wzRender()">${t('cancel')}</button><button class="lbtn" id="wzPeOk" onclick="wzPeDone()">${tt('Done','完成')}</button></div></td></tr>` : '')).join('')});
+}
+function wzDvOut(i){
+  const r = W.rows[i], el = document.getElementById('wzDv'+i); if (!el) return;
+  const e = dvErr(r.dv), n = e ? null : dvNorm(r.dv), chg = n && r.dv0 && dvDiffRows(r.dv0, n).length;
+  el.innerHTML = e ? `<span class="bad">${e}</span>` : `${dvShort(n)}${chg ? ` <span class="wn">${tt('(changed)','（已修改）')}</span>` : ''}`;
+  const s = document.querySelector(`[data-st="${i}"]`); if (s) s.innerHTML = wzRowStatus(r, i);
+}
+/* 与复制来源完全相同的新建服务（启用页 ④ 和启用确认框里提示，R05） */
+const sameAsSrc = w => w.from ? w.rows.filter(r => !r.rm && r.mode==='new' && !rowChanged(r)).map(r => r.gn || newSvcName(w, r)) : [];
+function wz4(){
+  assignIds(W);
+  const ship = wzShip(), live = liveRows(), nw = live.filter(r=>r.mode==='new'), miss = nw.filter(r => !rowReady(r)).length, src = W.from ? byId(W.from) : null, same = sameAsSrc(W);
+  const scope = regText(W.lv.map(l=>`${W.mode} · ${l}`));
+  return `<div class="kv">
+      <span>${tt('Fee type','费用类型')}</span><b>${dimT(+W.dim)}</b>
+      ${!ship ? `<span>${tt('Charge method','计费方式')}</span><b>${cmName(W.m)}</b>` : ''}
+      <span>${tt('Quote mode','报价模式')}</span><b>${W.mode}</b>
+      <span>${tt('VIP level','VIP 等级')}</span><b>${W.lv.join(' / ') || '—'}</b>
+      <span>${tt('Copy from','复制自')}</span><b>${src?`${src.id} · ${src.n}`:'—'}</b>
+      <span>${tt('Version name','版本名称')}</span><b>${esc(W.name)}</b>
+      <span>${tt('Update note','更新说明')}</span><b>${esc(W.note)||'—'}</b>
+      ${ship ? `<span>${tt('Service groups','费用组')}</span><b>${tt(`${live.length} service groups: ${nw.length} separate prices, ${live.length-nw.length} shared with source`,`费用组 ${live.length} 个：独立定价 ${nw.length} 个、与原报价共用 ${live.length-nw.length} 个`)}</b>` : ''}
+      <span>Fee Version ID</span><b id="wzIds">${tt('Generated on enable','启用后生成')}</b>
+      <span>${tt('Prices','价格')}</span><b>${miss?`<span class="wn">${ship ? tt(`${miss} service group(s) failed price validation or have unconfirmed warnings. You can save as draft first.`,`还有 ${miss} 个费用组的价格校验未通过或警告未确认，可先保存为草稿`) : tt('Price validation failed or warnings are not confirmed. You can save as draft first.','价格校验未通过或警告未确认，可先保存为草稿')}</span>`:`<span class="ok">${tt('All prices ready','全部校验通过')}</span>`}</b>
+    </div>
+    ${same.length ? `<div class="alert warn" id="wzSame" style="margin:10px 0 0">${mdi('alert-outline')} ${ship
+      ? tt(`${same.length} separately priced service group(s) have the same prices as the source: ${same.join(', ')} (if you do not plan to adjust them separately, switch to Shared with source)`,`${same.length} 个独立定价的费用组与原报价价格完全相同：${same.join('、')}（不打算单独调价的，可改为与原报价共用）`)
+      : tt('Prices are identical to the source.','价格与复制来源完全相同。')}</div>` : ''}
+    <div class="hint" style="margin-top:12px">${tt(`Enabling makes it selectable in Customer Quote for ${scope}. Customers are not switched automatically; to move them, use Switch Customers after enabling.`,`启用后，${scope} 的客户在设置客户报价中可以选择该版本；客户不会自动切换，需要统一切换时，启用后使用"切换客户"。`)}</div>`;
+}
+function wzSave(enable){
+  let e = step1Err(); if (e) { W.step = 1; wzRender(); return snack(e); }
+  e = step2Err(); if (e) { W.step = wzShip() ? 2 : 1; wzRender(); return snack(e); }
+  e = step3Err(); if (e) { W.step = 3; wzRender(); return snack(e); }
+  assignIds(W);
+  if (enable) {
+    const miss = liveRows().filter(r=>r.mode==='new' && !rowReady(r)).length;
+    if (miss) { W.step = 3; wzRender(); return snack(wzShip() ? tt(`${miss} service group(s) failed price validation or have unconfirmed warnings`,`还有 ${miss} 个费用组的价格校验未通过或警告未确认`) : tt('Price validation failed or warnings are not confirmed','价格校验未通过或警告未确认')); }
+    const scope = regText(W.lv.map(l=>`${W.mode} · ${l}`));
+    return confirm2(tt('Enable','启用'), `<div class="cfm">${enableCfmText(W.name.trim(), scope, sameAsSrc(W), wzShip())}<p>${W.id?tt('Save and enable?','确认保存并启用？'):tt('Create and enable?','确认创建并启用？')}</p></div>`,
+      W.id?tt('Save & Enable','保存并启用'):tt('Create & Enable','创建并启用'), () => {
+        closeDlg2(); const f = saveDraft(); W = null; closeDlg(); busy(true);
+        setTimeout(() => { busy(false); const res = enableDraft(f, NOW, PAGE.user);
+          if (res.err) { openFv(f.id); return snack(res.err); }
+          openFv(res.fvid); snack(enabledMsg(res)); }, 500); }, 520);
+  }
+  const f = saveDraft(); W = null; closeDlg(); openFv(f.id); snack(tt('Saved as draft','已保存为草稿'));
+}
+function copyPrices(src, nid, pc, start){
+  const b = curBaseSeg(src);
+  if (b) PX.base[nid] = [{st:start, en:LONG_END, z:b.z.slice(), r:b.r.map(x=>x.slice()), f:b.f.map(row=>row.map(v=>v==null?v:r2(v*(1+pc))))}];
+  if (PX.sur[src]) PX.sur[nid] = PX.sur[src].filter(r=>r[7]>=TODAY).map(r=>{ const x = r.slice(); if (x[6] < start) x[6] = start; return x; });
+  if (PX.wh[src]) PX.wh[nid] = PX.wh[src].filter(r=>r[5]>=TODAY).map(r=>{ const x = r.slice(); if (x[4] < start) x[4] = start; x[2] = +x[2] ? r2(+x[2]*(1+pc)) : x[2]; return x; });
+}
+/* 页面修改的结果写进暂存价格：改价 / 新增 / 删除；没有复制来源时只留填了价的项 */
+function applyPePatch(nid, p, start, blank){
+  let rows = (PX.wh[nid]||[]).filter(r => !p.del.includes(r[1]));
+  rows = rows.map(r => p.wh[r[1]]!=null ? [r[0], r[1], p.wh[r[1]], r[3], r[4], r[5]] : r).filter(r => !blank || p.wh[r[1]]!=null);
+  p.add.forEach(([n, ix, f, u]) => rows.push([n, ix, f, u, start, LONG_END]));
+  PX.wh[nid] = rows;
+}
+/* 保存草稿：只写草稿本身（版本信息、新建 / 沿用、按费用组暂存的价格和材积系数，键是内部 tk），不生成任何正式 ID */
+function saveDraft(at, by){
+  assignIds(W);
+  at = at || NOW; by = by || PAGE.user;
+  let f = W.id ? byId(W.id) : null;
+  if (f) dropDraftPx(f);
+  else { f = {id:NEXT.dk++, c:dOnly(at), cat:at, cust:0, dis:0, s:0, by}; FV.push(f); }
+  const start = dOnly(at)+' 00:00';
+  Object.assign(f, {n:W.name.trim(), dim:+W.dim, m:+W.m||1, mn:CM[+W.m||1] ? CM[+W.m||1].code : '', reg:W.lv.map(l=>`${W.mode} · ${l}`), note:W.note, st:'draft', from:W.from||null});
+  for (const r of liveRows()) if (r.mode==='new') { SVCN[r.tk] = newSvcName(W, r);
+    if (r.price && r.price.st==='pass' && r.price.src) { copyPrices(r.price.src, r.tk, r.price.pct || 0, start); if (r.price.mode==='page') applyPePatch(r.tk, r.price.patch, start, !W.from); }
+    else if (W.from && priceSrc(W, r)) { const src = priceSrc(W, r); copyPrices(src, r.tk, 0, start);   /* 没录入 = 带入复制来源的价格（R03） */
+      if (+W.dim===3 && r.fg && !r.fg.errors) { if (r.fg.base) PX.base[r.tk] = [{st:start, en:LONG_END, z:r.fg.base.z.slice(), r:r.fg.base.r.map(x=>x.slice()), f:r.fg.base.f.map(x=>x.slice())}];
+        if (r.fg.sur) PX.sur[r.tk] = surPatched(src, r.fg.sur, start); } }
+    if (+W.dim===3) { if (!dvErr(r.dv)) { const n = dvNorm(r.dv); PX.dv.s[r.tk] = Object.entries(n).map(([k,v]) => [k, v, start, LONG_END]); }
+      if (PX.dv.wr[r.osvc]) PX.dv.wr[r.tk] = PX.dv.wr[r.osvc].map(x => x.slice()); } }
+  if (+W.dim===3) CFG[f.id] = (CFG[W.from]||[]).filter(c => liveRows().some(x => x.g===c[0] && x.osvc===c[4]))
+      .map(c => { const r = W.rows.find(x => x.g===c[0] && x.osvc===c[4]); return r.mode==='new' ? [c[0], c[1], c[2], c[3], r.tk, SVCN[r.tk]] : c.slice(); });
+  else f.s = W.rows[0].tk;
+  f.w = snap({...W, id:null, step:1, peI:null, imp:W.imp ? {...W.imp, R:null} : null});
+  return f;
+}
+/* 导入的附加费写进暂存价格：变价、改结束日期按原分段匹配，新增分段追加；早于草稿起点的开始时间按起点算 */
+function surPatched(src, S, start){
+  const same = (r, y) => r[0]===y.c && r[2]===y.cond && r[3]===y.cm && r[4]===y.rs && r[6]===y.st;
+  const rows = (PX.sur[src]||[]).filter(r => r[7]>=TODAY && !(S.del||[]).some(y => same(r, y))).map(r => { const x = r.slice(), c = (S.chg||[]).find(y => same(r, y)), m = (S.mod||[]).find(y => same(r, y));
+    if (c) x[5] = c.f; if (m) x[7] = m.en; return x; });   /* 标删除的分段不带入新服务 */
+  (S.add||[]).forEach(a => rows.push([a.c, a.n, a.cond, a.cm, a.rs, a.f, a.st, a.en]));
+  return rows.map(x => { if (x[6] < start) x[6] = start; return x; });
+}
+
+/* ───── 切换客户 · 对话框 ───── */
+/* "不能切换"按现网全部在用客户算（billing-sw-users.js：SWUV 各版本在用的公司、SWU 公司的报价模式 / VIP 等级），公司不存在 = 不在这份名单里。
+ * 公司已在另一个已排期的切换中、生效时间之后已有保存的大版本：演示里没有现网数据，已排期的切换按演示里已确认的记录算，
+ * 大版本按"公司 ID 能被 25 整除的客户 2027-03-01 起已有保存的大版本"模拟（生效时间早于这一天才算冲突）。 */
+let SWD = null;
+const SWSIM = new Set();   /* 演示按钮：模拟名单里的客户在打开对话框后刚被别人排期（T4-01） */
+const swInUse = f => new Set(SWUV[f.id] || CS[f.id] || []);
+const swSavedAfter = c => c % 25 === 0 ? '2027-03-01' : '';
+const swVip = v => v.replace('Important(BEST SELLER)', 'BEST SELLER').replace('Member(WHOLESALE)', 'WHOLESALE');
+const swRegOk = (c, to) => { const u = SWU[c]; return !u || to.reg.some(r => r.split(' · ')[0] === u[0] && r.split(' · ')[1] === swVip(u[1])); };
+/* "切换到"只列登记到旧版本所属报价模式、且登记了旧版本任一 VIP 等级（登记多个时取并集）的同费用类型、已启用、不同于旧版本的标准报价（PRD R30） */
+function swTargets(f){
+  const modes = new Set(f.reg.map(r => r.split(' · ')[0])), vips = new Set(f.reg.map(r => r.split(' · ')[1]));
+  return FV.filter(x => x.dim===f.dim && x.st==='on' && x.id!==f.id && x.reg.some(r => modes.has(r.split(' · ')[0]) && vips.has(r.split(' · ')[1]))).sort((a,b)=>b.c.localeCompare(a.c)||b.id-a.id);
+}
+/* 不能切换的原因，每个 ID 取第一条命中的：格式错误 → 公司不存在 → 不在使用旧版本 → 未登记到新版本的报价模式 / VIP 等级 → 已在另一个已排期的切换中 → 生效时间之后已有保存的大版本 */
+function swReason(c, f, to, use){
+  if (!SWU[c]) return tt('Company does not exist', '公司不存在');
+  if (!use.has(c)) return tt(`Not using ${f.n}`, `不在使用旧版本（${f.n}）`);
+  if (!swRegOk(c, to)) return tt(`New version is not registered for its quote mode / VIP level (${SWU[c].join(' · ')})`, `新版本未登记到其报价模式 / VIP 等级（${SWU[c].join(' · ')}）`);
+  if (SWSIM.has(c)) return tt('Already in a scheduled switch (just scheduled by someone else)', '已在另一个已排期的切换中（刚被他人排期）');
+  const o = SW.find(s => s.st==='sched' && s.from===f.id && (s.ids ? s.ids.includes(c) : use.has(c)));
+  if (o) return tt(`Already in a scheduled switch to ${byId(o.to).n} (effective ${o.eff})`, `已在切换到 ${byId(o.to).n} 的已排期切换中（${o.eff} 生效）`);
+  const sa = swSavedAfter(c); if (sa && SWD.eff && SWD.eff.slice(0, 10) < sa) return tt(`A saved quote version already exists from ${sa}`, `${sa} 起已有保存的大版本`);
+  return '';
+}
+/* 校验：默认全部 = 旧版本的全部在用客户；只切换部分客户 = 粘贴 / 导入的公司 ID。返回名单个数、可切换、不能切换及原因 */
+function swEval(){
+  if (!SWD.to) return null;   /* 还没选"切换到"：不统计 */
+  const f = byId(SWD.from), to = byId(SWD.to), use = swInUse(f), bad = [], ok = new Set();
+  if (!SWD.part) {
+    use.forEach(c => { const r = swReason(c, f, to, use); if (r) bad.push({raw:String(c), id:String(c), reason:r}); else ok.add(c); });
+    return {a:use.size, b:ok.size, c:bad.length, bad, ok, all:true, dup:0};
+  }
+  if (!SWD.raw) return null;
+  const seen = new Set();
+  SWD.raw.forEach(({row, v}) => {
+    if (!/^\d+$/.test(v)) { if (!seen.has(v)) { seen.add(v); bad.push({raw:v, id:'', reason:tt(`Row ${row}: invalid format (not a number)`, `第 ${row} 行：格式错误（不是数字）`)}); } return; }
+    const c = +v; if (seen.has(String(c))) return; seen.add(String(c));
+    const r = swReason(c, f, to, use); if (r) bad.push({raw:v, id:String(c), reason:r}); else ok.add(c);
+  });
+  return {a:seen.size, b:ok.size, c:bad.length, bad, ok, all:false, dup:SWD.raw.length - seen.size};
+}
+/* 有定制价的客户（PRD T1 R30）：只算本次实际切换的客户中、切换后真正会失效的定制价。
+ * 运费：新版本中新建服务的费用组（同一费用组在新版本的服务号与旧版本不同）；新旧共用同一服务的、新版本没有的费用组都不算。
+ * 仓内费：只有一个服务，新旧版本的服务不同即全部失效。没有 billing-sw-custom.js 数据的版本按 0 个。 */
+function swCalc(fromId, toId, okFn){
+  const f = byId(fromId), to = byId(toId), data = SWCP[fromId]; if (!data || !to) return [];
+  const sv2g = {}, tg = {};
+  if (isShip(f)) { (CFG[f.id]||[]).forEach(r => { sv2g[r[4]] = {g:r[0], gn:r[1]}; }); (CFG[to.id]||[]).forEach(r => { tg[r[0]] = r[4]; }); }
+  const out = [];
+  Object.keys(data).forEach(k => { const c = +k; if (!okFn(c)) return;
+    const items = [];
+    data[k].forEach(([svc, kind]) => {
+      if (isShip(f)) { const g = sv2g[svc]; if (!g) return; const ns = tg[g.g]; if (!ns || ns === svc) return; items.push({gn:g.gn, kind}); }
+      else { if (!to.s || to.s === svc) return; items.push({gn:'', kind}); }
+    });
+    if (items.length) out.push({c, items});
+  });
+  return out.sort((a, b) => b.c - a.c);
+}
+/* 费用项：运费写"费用组 · 类别"，仓内费只写费用大类；一个客户同一费用项只出一行，不写数量和价格 */
+const swKindName = (k, zh) => k==='b' ? (zh ? '基础运费' : tt('Base rates', '基础运费')) : k==='s' ? (zh ? '附加费' : tt('Surcharges', '附加费')) : (zh ? '材积系数' : tt('Volumetric factor', '材积系数'));
+function swFeeItems(fromId, row, zh){
+  const f = byId(fromId), seen = new Set(), out = [];
+  row.items.forEach(x => { const n = x.gn ? `${x.gn} · ${swKindName(x.kind, zh)}` : (zh ? DIM[f.dim][1] : dimT(f.dim)); if (!seen.has(n)) { seen.add(n); out.push(n); } });
+  return out;
+}
+/* 下载名单：公司 ID、客户名称、费用项（Excel，列固定中文） */
+function swNameXlsx(fromId, list, name){
+  const rows = [[tt('Company ID','公司 ID'), tt('Customer name','客户名称'), tt('Fee item','费用项')].map(v => ({v, s:'hl'}))];
+  list.forEach(r => swFeeItems(fromId, r, false).forEach(it => rows.push([r.c, `US${1000000 + r.c}`, it])));
+  XL.save(XL.blob([{name:tt('Customers with custom prices','有定制价的客户'), rows, widths:[10, 16, 34], freeze:1}]), name);
+  snack(tt('Downloading: ', '已开始下载：') + name);
+}
+/* 下载名单：一份 Excel，表"有定制价的客户"（公司 ID、客户名称、费用项）和表"不能切换的客户"（原始值、公司 ID、原因），没有内容的表不出现；语言跟随界面 */
+function swListXlsx(fromId, lost, bad, name){
+  const sheets = [];
+  if (lost.length) { const rows = [[tt('Company ID','公司 ID'), tt('Customer name','客户名称'), tt('Fee item','费用项')].map(v => ({v, s:'hl'}))];
+    lost.forEach(r => swFeeItems(fromId, r, false).forEach(it => rows.push([r.c, `US${1000000 + r.c}`, it])));
+    sheets.push({name:tt('Customers with custom prices','有定制价的客户'), rows, widths:[10, 16, 34], freeze:1}); }
+  if (bad.length) { const rows = [[tt('Raw value','原始值'), tt('Company ID','公司 ID'), tt('Reason','原因')].map(v => ({v, s:'hl'}))]; bad.forEach(b => rows.push([b.raw, b.id, b.reason]));
+    sheets.push({name:tt('Customers not switchable','不能切换的客户'), rows, widths:[14, 14, 60], freeze:1}); }
+  if (!sheets.length) return;
+  XL.save(XL.blob(sheets), name); snack(tt('Downloading: ', '已开始下载：') + name);
+}
+function swTplXlsx(){ const n = tt('Switch-customers-list-template.xlsx', '切换客户名单模板.xlsx'); XL.save(XL.blob([{name:tt('List','名单'), rows:[[{v:tt('Company ID','公司 ID'), s:'hl'}]], widths:[16]}]), n); snack(tt('Downloading: ', '已开始下载：') + n); }
+function openSwitch(id){
+  const f = byId(id);
+  const out = SW.find(s => s.from===f.id && s.st==='sched' && !s.ids);   /* 已有一次"全部"的排期切换时，旧版本的客户都已在里面（演示简化：PRD 是逐客户判断，可切换为 0） */
+  if (out) return snack(tt(`This version already has a scheduled switch of all customers (effective ${out.eff}). Withdraw it first.`,`该版本已有已排期的切换客户（全部客户，${out.eff} 生效），请先撤回`));
+  const targets = swTargets(f);
+  if (!targets.length) return snack(tt('No other version with the same quote mode to switch to', '没有同报价模式的其他版本可切换'));
+  SWSIM.clear(); SWD = {from:f.id, to:null, part:false, text:'', draft:undefined, raw:null, err:'', file:'', eff:'', note:'', calc:false, m:null, timer:null};
+  swRender();
+}
+/* 统计有定制价的客户（62 号现网约 3–4 秒）：统计期间汇总句显示"正在统计…"，按钮不可点；改切换到、生效时间、名单后重算 */
+function swCalcing(){
+  SWD.calc = true; swRender(); const d = SWD;
+  setTimeout(() => { if (SWD === d && document.getElementById('swDlg')) { SWD.calc = false; swRender(); } }, 700);
+}
+const swPartOpen = () => { SWD.part = true; swRender(); };
+function swAll(){ clearTimeout(SWD.timer); SWD.part = false; SWD.raw = null; SWD.text = ''; SWD.draft = undefined; SWD.err = ''; SWD.file = ''; swCalcing(); }
+const swParse = txt => { const out = []; txt.split(/\r?\n/).forEach((line, i) => line.split(/[,;\s，、]+/).filter(Boolean).forEach(v => out.push({row:i + 1, v}))); return out; };
+/* 名单上限 5,000 行；所有行都不是数字提示用模板；不合格时不识别、原名单不变 */
+function swLoad(raw){
+  if (raw.length > 5000) { SWD.err = tt('The list has at most 5,000 rows. Please switch in batches.', '名单最多 5,000 行，请分批切换'); SWD.raw = null; return false; }
+  if (raw.length && raw.every(x => !/^\d+$/.test(x.v))) { SWD.err = tt('The first column should be company IDs. Please use the list template.', '第一列应为公司 ID，请使用名单模板'); SWD.raw = null; return false; }
+  SWD.err = ''; SWD.raw = raw; return true;
+}
+/* 粘贴 / 输入：停止约 1 秒后自动识别，没有"识别"按钮；等待期间汇总句显示"正在统计…"、按钮不可点 */
+function swType(v){
+  SWD.draft = v; SWD.calc = true; swUi(); clearTimeout(SWD.timer); const d = SWD;
+  SWD.timer = setTimeout(() => { if (SWD !== d || !document.getElementById('swDlg')) return;
+    if (swLoad(swParse(v))) { SWD.text = v; SWD.file = ''; swCalcing(); } else { SWD.calc = false; swRender(); } }, 1000);
+}
+/* 导入 Excel / CSV：读第一个工作表的第一列，首行不是数字当表头；再次导入整份替换 */
+async function swImport(file){
+  if (!file) return;
+  clearTimeout(SWD.timer);
+  if (!/\.(xlsx|xls|csv)$/i.test(file.name)) { SWD.err = tt('Please import an Excel or CSV file', '请导入 Excel 或 CSV 文件'); SWD.raw = null; SWD.calc = false; return swRender(); }
+  let col;
+  try {
+    if (/\.csv$/i.test(file.name)) col = (await file.text()).split(/\r?\n/).map(l => l.split(/[,\t;]/)[0]);
+    else col = (await XL.read(file))[0].rows.map(r => r[0]);
+  } catch (e) { SWD.err = tt('Cannot read this file', '无法读取该文件'); SWD.raw = null; SWD.calc = false; return swRender(); }
+  const raw = []; col.forEach((v, i) => { v = v == null ? '' : String(v).trim(); if (!v || (i === 0 && !/^\d+$/.test(v))) return; raw.push({row:i + 1, v}); });
+  clearTimeout(SWD.timer);
+  if (!swLoad(raw)) { SWD.calc = false; return swRender(); }
+  SWD.text = ''; SWD.draft = undefined; SWD.file = file.name; swCalcing();
+}
+/* 汇总一句话和按钮文字 */
+function swSummary(ev, M){
+  const pl = (n, one, many) => n === 1 ? one : many;
+  if (!SWD.to) return {txt:'', btn:tt('Select the version to switch to', '请选择切换到的版本'), off:true, dl:false};
+  if (SWD.calc) return {txt:tt('Counting…', '正在统计…'), btn:tt('Confirm switch', '确认切换'), off:true, dl:false};
+  if (SWD.err) return {txt:`<span id="swErr" style="color:var(--warn)">${SWD.err}</span>`, btn:tt('Paste or import a list', '请粘贴或导入名单'), off:true, dl:false};   /* 名单无效：汇总句处显示提示，不保留上一次的结果 */
+  if (!ev) return {txt:'', btn:tt('Paste or import a list', '请粘贴或导入名单'), off:true, dl:false};
+  const bits = ev.all ? (ev.c ? [tt(`${ev.c} cannot be switched`, `${ev.c} 个不能切换`)] : [])
+    : [tt(`${ev.a} in the list`, `名单 ${ev.a} 个`), ev.dup ? tt(`${ev.dup} ${pl(ev.dup, 'duplicate', 'duplicates')} removed`, `已去掉重复 ${ev.dup} 个`) : '', ev.c ? tt(`${ev.c} cannot be switched`, `${ev.c} 个不能切换`) : ''].filter(Boolean);
+  const par = bits.length ? tt(` (${bits.join(', ')})`, `（${bits.join('，')}）`) : '';
+  const txt = ev.b ? tt(`${fmtN(ev.b)} ${pl(ev.b, 'customer', 'customers')} will be switched${par}${M ? `, <b id="swM">${fmtN(M)}</b> of them ${pl(M, 'has', 'have')} custom prices that become invalid after the switch.` : `, ${ev.b === 1 ? 'it has' : 'none of them has'} no custom prices.`}`,
+        `将切换 ${fmtN(ev.b)} 个客户${par}${M ? `，其中 <b id="swM">${fmtN(M)}</b> 个有定制价，切换后会失效。` : '，都没有定制价。'}`)
+    : tt(`No customers can be switched${par}.`, `没有可切换的客户${par}。`);
+  return {txt, btn:ev.b ? tt(`Confirm switch for ${fmtN(ev.b)} ${pl(ev.b, 'customer', 'customers')}`, `确认切换 ${fmtN(ev.b)} 个客户`) : tt('No customers can be switched', '没有可切换的客户'), off:!ev.b, dl:!!(M || ev.c)};
+}
+/* 输入中只更新汇总句和按钮，不整页重绘（不丢光标） */
+function swUi(){ const s = swSummary(SWD.ev, SWD.m), e = document.getElementById('swSummary'), b = document.getElementById('swOk'), d = document.getElementById('swDl');
+  if (e) e.innerHTML = s.txt; if (b) { b.textContent = s.btn; b.disabled = s.off; } if (d) d.style.display = 'none'; }
+function swRender(){
+  const f = byId(SWD.from), targets = swTargets(f);
+  const ev = swEval(), lost = ev ? swCalc(SWD.from, SWD.to, c => ev.ok.has(c)) : [], M = lost.length; SWD.m = M; SWD.ev = ev;
+  const sm = swSummary(ev, M);
+  const part = SWD.part ? `<div style="margin-top:8px"><textarea id="swTxt" rows="4" style="width:100%;border:1px solid var(--line);padding:6px;font-size:11px" oninput="swType(this.value)" placeholder="${tt('Paste company IDs, one per line (commas, spaces and tabs also work)', '粘贴公司 ID，每行一个（也可用逗号、空格、制表符分隔）')}">${esc(SWD.draft !== undefined ? SWD.draft : SWD.text)}</textarea>
+      <div style="display:flex;gap:14px;align-items:center;margin-top:4px">
+        <label class="lnk" id="swImp">${mdi('cloud-upload-outline')} ${tt('Import', '导入')}<input type="file" id="swFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="swImport(this.files[0]);this.value=''"></label>
+        <a class="lnk" id="swTpl" onclick="swTplXlsx()">${mdi('download')} ${tt('List template', '名单模板')}</a>
+        <a class="lnk" id="swAll" onclick="swAll()" style="margin-left:auto">${tt('Switch all customers instead', '改回全部客户')}</a></div>
+      ${SWD.file ? `<div class="hint">${esc(SWD.file)}</div>` : ''}</div>`
+    : `<div style="margin-top:6px"><a class="lnk" id="swPart" onclick="swPartOpen()">${tt('Switch only some customers?', '只切换部分客户？')}</a></div>`;
+  document.getElementById('modal').innerHTML = `<div class="ov"><div class="dlg" id="swDlg" style="width:620px"><h3>${tt('Switch Customers','切换客户')} · ${f.id} · ${f.n}</h3><div class="bd" style="max-height:72vh;overflow:auto"><div class="frm">
+      <span class="lb req">${tt('Switch to','切换到')}</span><select id="swTo" onchange="SWD.to=+this.value||null;SWD.to?swCalcing():swRender()"><option value="" ${SWD.to?'':'selected'}>${tt('Select', '请选择')}</option>${targets.map(x=>`<option value="${x.id}" ${SWD.to===x.id?'selected':''}>${x.id} · ${x.n} · ${tt('Quote mode','报价模式')} ${modeOf(x.reg)} · ${tt('VIP level','VIP 等级')} ${lvOf(x.reg)}</option>`).join('')}</select>
+      <span class="lb req">${tt('Effective from','生效时间')}</span><div><input class="cin" id="swEff" type="datetime-local" style="width:220px" value="${SWD.eff.replace(' ','T')}" onchange="SWD.eff=this.value.replace('T',' ');SWD.to?swCalcing():swRender()"> <span class="hint">${tt('System time zone. Must be later than now.','系统时区，须晚于当前时间')}</span></div>
+      <span class="lb">${tt('Update note','更新说明')}${help(NOTE_TIP())}</span><input class="cin" id="swNote" maxlength="200" value="${esc(SWD.note)}" oninput="SWD.note=this.value" placeholder="${tt('Customer-visible, shown as entered','客户可见，原样显示')}">
+    </div>
+    <div id="swSumLine" style="margin-top:14px;line-height:1.7"><span id="swSummary">${sm.txt}</span>${sm.dl ? ` <a class="lnk" id="swDl" onclick="swListXlsx(${f.id},swCalc(SWD.from,SWD.to,c=>SWD.ev.ok.has(c)),SWD.ev.bad,'${tt('Switch-customers-list', '切换客户名单')}-${f.id}.xlsx')">${mdi('download')} ${tt('Download list', '下载名单')}</a>` : ''}</div>
+    ${part}
+    <div class="anno anno-box" style="margin:10px 0 0">有定制价的客户数由现网数据算出（生产只读，2026-12-03；只有 44 入库费、62 运费有定制价数据，其他版本显示"都没有定制价"）：运费只算新版本中独立定价的费用组，与原报价共用、新版本没有的费用组不计入；只算本次实际切换的客户。"切换到"只列同报价模式的版本。不能切换按现网全部在用客户算（公司是否在用旧版本、新版本是否登记到其报价模式 / VIP 等级都是现网数据）；已排期的切换按演示里的记录算，公司 ID 能被 25 整除的客户视为 2027-03-01 起已有保存的大版本（生效时间早于这一天计入不能切换，改生效时间会重新校验）。已有一次"全部"的排期切换时，演示直接提示先撤回（PRD 是逐客户判断，可切换为 0）。点确认时再校验一次，与这里不一致就不能确认。演示新出现不能切换的客户：<button class="lbtn" id="swSim" onclick="swSim()">模拟名单里一个客户刚被别人排期</button>，再点确认会被拦下并刷新。</div></div>
+    <div class="ft"><button class="tbtn" onclick="closeDlg()">${t('cancel')}</button><button class="pbtn" id="swOk" ${sm.off?'disabled':''} onclick="swSubmit()">${sm.btn}</button></div></div></div>`;
+}
+function swSim(){ const c = SWD.ev && [...SWD.ev.ok].sort((a, b) => a - b)[0]; if (!c) return snack(tt('No customer to simulate', '没有可模拟的客户')); SWSIM.add(c); snack(tt(`Simulated: company ${c} was just scheduled in another switch. Click Confirm.`, `已模拟：公司 ${c} 刚被另一个切换排期，点确认看看`)); }
+function swSubmit(){
+  const f = byId(SWD.from), to = byId(SWD.to), ev = swEval(); if (!to) return snack(tt('Please select the version to switch to','请选择切换到的版本')); if (!ev || !ev.b) return snack(tt('No customers can be switched', '没有可切换的客户'));
+  if (!to) return snack(tt('Please select the version to switch to','请选择切换到的版本'));
+  if (!SWD.eff) return snack(tt('Please set the effective time','请设置生效时间'));
+  if (SWD.eff <= NOW) return snack(tt('Effective time must be later than now','生效时间必须晚于当前时间'));
+  /* 确认时先校验可切换的客户有没有变化（PRD R30）：新出现不能切换的客户就不能确认，刷新后显示新的人数和原因 */
+  const same = ev.c === SWD.ev.c && ev.b === SWD.ev.b && [...ev.ok].every(c => SWD.ev.ok.has(c));
+  if (!same) { swRender(); return snack(tt('The status of some customers has changed. Please refresh and confirm again.', '有客户状态已变化，请刷新后重新确认')); }
+  /* 确认时再算一次（PRD R30）：与对话框显示的人数不一致不能确认，按新数重新显示 */
+  const lost = swCalc(f.id, to.id, c => ev.ok.has(c)), M = lost.length, n = ev.b;
+  if (M !== SWD.m) { swRender(); return snack(tt(`The number of customers with custom prices is now ${M}. Please check and confirm again.`,`有定制价的客户数已变为 ${M}，请核对后再确认`)); }
+  const ids = ev.all ? undefined : [...ev.ok];
+  confirm2(tt('Switch Customers','切换客户'), `<div class="cfm"><p>${tt(`Effective ${SWD.eff}. You can withdraw before ${deadline(SWD.eff)}. Confirm?`, `将于 ${SWD.eff} 生效，${deadline(SWD.eff)} 之前可以撤回。确认切换？`)}</p>
+      ${SWD.note?'':`<p class="w">${mdi('alert-outline')} ${tt('No update note. No message will be sent; customers can still see this change in Quote Updates.','未填写更新说明，不发站内信；客户仍可在报价更新记录中看到这次修改。')}</p>`}</div>`, tt('Confirm','确认'), () => {
+    closeDlg2(); closeDlg(); busy(true);
+    setTimeout(() => { busy(false); SW.unshift({id:NEXT.sw++, from:f.id, to:to.id, eff:SWD.eff, n, exc:[], ids, st:'sched', by:PAGE.user, at:NOW, note:SWD.note, lost}); DV.tab = 'log'; render(); snack(tt('Scheduled','已排期')); }, 600);
+  }, 520);
+}
+/* 切换客户详情：只留有定制价的客户名单（公司 ID、客户名称、费用项）和下载；名单在确认时固化 */
+function swLost(s){ if (s.migrated) return null; if (s.lost === undefined) { s.lost = swCalc(s.from, s.to, c => !s.ids || s.ids.includes(c)); } return s.lost; }
+function swBlock(s){
+  const L = swLost(s); if (!L) return '';
+  const hd = `<div style="margin-top:14px;font-weight:500;color:#333">${tt('Customers with custom prices', '有定制价的客户')}${s.st==='wd' ? '' : `（${fmtN(L.length)}）`}`;
+  if (s.st==='wd') return `${hd}</div><div id="swLostWd" style="margin-top:6px;color:var(--t2)">${tt('Switch withdrawn. Custom prices are not affected.','切换已撤回，定制价未受影响')}</div>`;
+  const rows = []; L.forEach(r => swFeeItems(s.from, r, false).forEach(it => rows.push([r.c, it])));
+  return `${hd}</div>
+    <div style="display:flex;align-items:center;margin:6px 0"><span style="margin-left:auto"><a class="lnk" id="swDlDetail" onclick="swNameXlsx(${s.from},swLost(SW.find(x=>x.id===${s.id})),'${tt('Customers with custom prices', '有定制价的客户名单')}-${s.from}-${s.to}.xlsx')">${mdi('download')} ${tt('Download list', '下载名单')}</a></span></div>
+    <div class="grid-w" id="swLostTbl" style="margin:0;max-height:300px"><table><thead><tr><th>${tt('Company ID','公司 ID')}</th><th>${tt('Customer','客户名称')}</th><th>${tt('Fee item','费用项')}</th></tr></thead><tbody>
+    ${rows.map(([c, it]) => `<tr><td>${c}</td><td>US${1000000 + c}</td><td>${esc(it)}</td></tr>`).join('') || `<tr><td colspan="3" class="hint">${t('noData')}</td></tr>`}</tbody></table></div>`;
+}
+function viewSw(id){
+  const s = SW.find(x=>x.id===id);
+  const L = swLost(s), q = L && L.length && s.st==='sched' ? `billing-admin-quote.html?company=${L[0].c}&swFrom=${encodeURIComponent(byId(s.from).n)}&swTo=${encodeURIComponent(byId(s.to).n)}&swEff=${encodeURIComponent(dt(s.eff))}&swTab=${byId(s.from).dim===4 ? 'recv' : 'ship'}` : '';
+  panel(tt('Switch Customers','切换客户'), `<div class="kv">
+    <span>${tt('From','从')}</span><b>${s.from} · ${byId(s.from).n}</b><span>${tt('Switch to','切换到')}</span><b>${s.to} · ${byId(s.to).n}</b>
+    <span>${tt('Customers','客户')}</span><b>${fmtN(s.n)}${s.ids ? ` ${tt('(by list)','（按名单）')}` : ''}</b>
+    <span>${tt('Effective from','生效时间')}</span><b>${s.eff}</b><span>${tt('Status','状态')}</span><b>${tt(...AST[s.st])}${s.st==='sched'?` · ${tt('withdraw before','撤回截止')} ${deadline(s.eff)}`:''}</b>
+    <span>${tt('Operator','操作人')}</span><b>${s.migrated ? '—' : `${s.by} · ${s.at}`}</b><span>${tt('Update note (customer-visible)','更新说明（客户可见）')}</span><b>${esc(s.note)||'—'}</b>
+    ${s.migrated ? `<span>${tt('Source','来源')}</span><b>${tt('Derived from live customer quote records; no operation record','由现网客户报价记录推算，无操作记录')}</b>` : ''}</div>${swBlock(s)}
+    ${s.migrated ? '' : `<div class="anno anno-box" style="margin-top:10px">名单在确认时固化，之后旧定制价再变化不影响；生效时系统补算，确认后新增的标"生效前新增"、详情人数显示 {M + n}；写入失败的客户标"切换失败，定制价仍适用"（演示没有这两类数据）。设置客户报价里为排期中的客户保存定制价时的提醒，可在演示页看到：${q ? `<a href="${q}" target="_blank" rel="noopener">打开客户 ${L[0].c} 的设置客户报价，上传后保存</a>` : '（这条切换没有名单）'}。</div>`}`, 760);
+}
+function askWithdrawSw(id){
+  const s = SW.find(x=>x.id===id); if (!canWithdraw(s)) return;
+  dialog(tt('Withdraw','撤回'), tt(`The ${fmtN(s.n)} customers will keep using ${byId(s.from).n}. Withdraw?`,`撤回后，这 ${fmtN(s.n)} 个客户继续使用 ${byId(s.from).n}。确认撤回？`), tt('Withdraw','撤回'), () => {
+    Object.assign(s, {st:'wd', by:PAGE.user, at:NOW}); closeDlg(); render(); snack(tt('Withdrawn','已撤回')); }, 480);
+}
+
+/* ───── 演示种子（顶层执行，不能调用 tt） ───── */
+(function seed(){
+  for (const f of FV) EV.push({fv:f.id, at:f.c, type:'create', by:'—'});
+  /* 启用：有适用范围且未停用的现网版本 = 创建同日 +1 小时；现网没有停用时间，不生成停用记录 */
+  for (const f of FV) if (f.reg.length && !f.dis) EV.push({fv:f.id, at:f.c+' 01:00', type:'enable', by:'—'});
+  /* 历史调价：各服务的价格分段（b 基础运费 / u 附加费 / w 报价项）按生效开始日期去重，最早一天之外每天 = 一次调价，同日合并；演示 ADJ 同服务同日优先。
+   * 运费服务的报价项就是材积系数：有 PX.dv 的按 PX.dv 的分段（带旧值 → 新值），没有的按 SD.seg 的 w 记为"材积系数" */
+  const KM = {b:'base', u:'sur', w:'wh'}, svcSet = new Set(), shipSet = new Set();
+  FV.forEach(f => svcsOf(f).forEach(s => { svcSet.add(s); if (isShip(f)) shipSet.add(s); }));
+  let mid = 1000;
+  for (const svc of [...svcSet].sort((a,b)=>a-b)) { const g = SD.seg[svc] || {}, ship = shipSet.has(svc), dvs = dvRows(svc);
+    const days = {}, add = (st, kind, n) => { const d = st.slice(0,10), x = days[d] = days[d] || {eff:st, kinds:new Set(), rows:{}};
+      if (st < x.eff) x.eff = st; x.kinds.add(kind); x.rows[kind] = (x.rows[kind]||0) + n; };
+    for (const k in KM) { if (k==='w' && ship && dvs.length) continue; for (const [st, , n] of (g[k]||[])) add(st, ship && k==='w' ? 'dv' : KM[k], n); }
+    if (ship) dvs.forEach(([k, v, st]) => add(st, 'dv', 1));
+    if (!Object.keys(days).length) continue;
+    Object.keys(days).sort().slice(1).forEach(d => { if (ADJ.some(a => adjSvcs(a).includes(svc) && dOnly(a.eff)===d)) return; const x = days[d];
+      const m = {id:mid++, svc, kinds:['base','sur','dv','wh'].filter(k => x.kinds.has(k)), eff:x.eff, st: d <= TODAY ? 'active' : 'sched', by:'—', at:x.eff, note:'', migrated:true, rows:x.rows};
+      if (x.kinds.has('dv') && dvs.length) { const st = dvs.filter(r => r[2].slice(0,10)===d).map(r => r[2]).sort()[0]; m.dvOld = dvBefore(svc, st); m.dvNew = dvAt(svc, st); }
+      MADJ.push(m); });
+  }
+  /* 历史切换客户：SD.swh（现网客户报价记录推算），from / to 不在 FV 里的跳过 */
+  let sid = 1000;
+  for (const [t, from, to, d, n] of (SD.swh||[])) { if (!byId(from) || !byId(to)) continue;
+    SW.push({id:sid++, from, to, eff:d+' 00:00', n, exc:[], st:'active', by:'—', at:d+' 00:00', note:'', migrated:true}); }
+  /* 草稿（内部键 91，界面没有 Fee Version ID）：复制自 62，FedEx Ground / Amazon Shipping Ground / GOFO Parcel 新建服务（启用时生成 ID），其余沿用；
+   * 材积系数带入复制来源 250 / 225 / 166；FedEx Ground、Amazon Shipping Ground 已导入新价（演示 +4%），GOFO Parcel 没导入 = 与复制来源相同 */
+  const w = {id:null, step:1, dim:3, mode:'CN', lv:['S1'], m:1, from:62, name:'Shipping Fee-S1-2027010501-CN-VIP', touched:true, note:'2027 standard shipping rates', rows:[], tok:'w0', max:4};
+  w.rows = buildRows(w);
+  const nw = [2, 16, 32];
+  for (const r of w.rows) r.mode = nw.includes(r.g) ? 'new' : 'keep';
+  assignIds(w);
+  for (const r of w.rows) if (r.mode==='new' && r.g!==32) r.price = {st:'pass', file:`${r.gn}_${w.name}.xlsx`, src:r.osvc, pct:0.04,
+    n:curBaseSeg(r.osvc).r.length*curBaseSeg(r.osvc).z.length + (PX.sur[r.osvc]||[]).filter(x=>x[7]>=TODAY).length};
+  W = w; NEXT.dk = 91; saveDraft('2026-11-12 15:20', 'lily.chen');
+  /* 92：复制自 44 并已启用（Fee Version 92、服务 3440，2027-01-01 起；演示价格 = 44 当前报价项 × 1.05） */
+  W = {id:null, step:1, dim:4, mode:'CN', lv:['S1','S2','S3'], m:6, from:44, name:'Receiving Fee-CN-20270101', touched:true, note:'2027 receiving rates', rows:[], tok:'w00', max:4};
+  W.rows = buildRows(W); W.rows[0].price = {st:'pass', file:'Receiving Fee-CN-20270101.xlsx', src:2008, pct:0.05, n:28};
+  NEXT.dk = 9001; NEXT.fv = 92; NEXT.svc = 3440;
+  const f92 = saveDraft('2026-11-10 16:40', 'amy.wu'); enableDraft(f92, '2026-11-10 16:52', 'amy.wu');
+  delete PX.wh[3440]; copyPrices(2008, 3440, 0.05, '2027-01-01 00:00');
+  W = null; NEXT.fv = 93; NEXT.svc = 3441; NEXT.dk = 9001;
+})();
+</script>
+<script src="billing-shell.js"></script>
+<script src="billing-templates.js"></script>
+<script src="billing-xlsx.js"></script>
+<script src="billing-ship-tpl.js"></script>
+<script>
+/* 勾选导入警告后刷新：调价卡片只刷新差异预览和按钮；新建向导 ③ 重新计算各服务的价格状态 */
+document.addEventListener('tpl-warn', () => { if (AJ && document.getElementById('ajCard')) ajOut(); if (W && W.step===3 && document.getElementById('wzDlg')) { W.rows.forEach(wzSync); wzRender(); } });
+</script>
+</body>
+</html>

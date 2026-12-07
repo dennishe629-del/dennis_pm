@@ -1,0 +1,29 @@
+[
+ {
+  "id": "S-N1c",
+  "scen": "F（工具判断）",
+  "step": "第一个版本点\"中文\"后返回，打开第二个版本再点\"中文\"",
+  "expect": "编辑语言保持中文，\"中文\"已是选中状态，再点不变属正常（工具误报）",
+  "actual": "第二个版本\"中文\"已选中=true；点击前后页面长度 55328 → 55328",
+  "pass": true,
+  "shot": "pw/N1c-segZh.png"
+ },
+ {
+  "id": "S-N3",
+  "scen": "F（工具判断）",
+  "step": "新建草稿 → 发布，对话框默认生效时间 2026-11-14T00:00（演示\"今天\" 2026-11-13），连点两次\"Publish\"",
+  "expect": "有提示；第二次提示文字相同时页面无变化，工具会判\"没反应\"",
+  "actual": "新建对话框：New Quote Notes Quote Mode CN US Starts from the latest content of this quote mo ｜ 第一次提示：CN already has a scheduled version (effective 2027-01-05 00:00). Modify that version, or withdraw it before publishing this one. ｜ 第二次提示：CN already has a scheduled version (effective 2027-01-05 00:00). Modify that version, or withdraw it before publishing this one. ｜ 页面长度 66382 → 66382",
+  "pass": true,
+  "shot": "pw/N3-publish.png"
+ },
+ {
+  "id": "S-PE6",
+  "scen": "F",
+  "step": "页面脚本报错",
+  "expect": "0",
+  "actual": "0",
+  "pass": true,
+  "shot": ""
+ }
+]

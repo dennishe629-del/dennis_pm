@@ -1,0 +1,80 @@
+[
+ {
+  "id": "E01",
+  "name": "付款方 ACME：同一文件按 ACME 报价 = 2,747.92（拣货 .45/.58/1.20，包材 1.20）",
+  "ok": true,
+  "detail": "导入结果\nsku-import-normal.xlsx\n生成 7 行，合计 $2,747.92\n本单已有系统计算的拣货费 1 行，请确认没有重复\n费用\t数量\t单价($)\t金额($)\t说明\n操作费 / 拣货打包\t400\t0.45\t180.00\tSKU-A100 · 400 件 · 计费重 0.35 kg\n操作费 / 拣货打包\t120\t0.58\t69.60\tSKU-B200 · 120 件 · 计费重"
+ },
+ {
+  "id": "E02",
+  "name": "结果弹窗点取消：什么都不生成",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "E03",
+  "name": "完成审核提示含将删除的旧行数（6+4=10 行）",
+  "ok": true,
+  "detail": "Complete Audit\n还有 10 行修改未保存，将先保存再完成审核。\n完成审核后，费用将进入扣费，且不能再修改。\n确认完成？\n取消\n确认"
+ },
+ {
+  "id": "E04",
+  "name": "先保存再完成：旧 6 行删除，记 6 条\"删除（重新导入）\"，新 4 行生效",
+  "ok": true,
+  "detail": "[\"done|\",\"imp|sku-import-errors.xlsx · 4 行 · $1,908.40\",\"add|2880 × 0.50 SKU-D200 · 1,200 件 × 2.40 kg\",\"add|500 × 0.50 SKU-A100 · 500 件\",\"add|120 × 0.62 SKU-B200 · 120 件 · 计费重 0.82 kg\"]"
+ },
+ {
+  "id": "E05",
+  "name": "被改过数量的导入行再次导入同文件：提示替换 7 行（含改过的）",
+  "ok": true,
+  "detail": "导入结果\nsku-import-normal.xlsx\n生成 7 行，合计 $2,770.72\n将替换上次导入的 7 行（拣货 3 行、贴标 1 行、销毁 2 行、包材 1 行），保存时生效\n费用\t数量\t单价($)\t金额($)\t说明\n操作费 / 拣货打包\t400\t0.48\t192.00\tSKU-A100 · 400 件 · 计费重 0.35 kg\n操作费 / 拣货打包\t120\t0.62\t74.40\tSKU-B200 · 120 件 · 计费重 0.82 kg\n操作费 / 拣货打包\t40\t1.30\t52.00\tSKU"
+ },
+ {
+  "id": "E06",
+  "name": "替换后改过的旧行标将删除（7 个）",
+  "ok": true,
+  "detail": 7
+ },
+ {
+  "id": "E07",
+  "name": "手工删掉 1 个导入行后再导入：提示替换 6 行",
+  "ok": true,
+  "detail": "导入结果\nsku-import-normal.xlsx\n生成 7 行，合计 $2,770.72\n将替换上次导入的 6 行（拣货 2 行、贴标 1 行、销毁 2 行、包材 1 行），保存时生效\n费用\t数量\t单价($)\t金额($)\t说明\n操作费 / 拣货打包\t400\t0.48\t192.00\tSKU-A100 · 400 件 · 计费重 0.35 kg\n操作费 / 拣货打包\t120\t0.62\t74.40\tSKU-B200 · 120 件 · 计费重 0.82 kg\n操作费 / 拣货打包\t40\t1.30\t52.00\tSKU"
+ },
+ {
+  "id": "E08",
+  "name": "导入行数量改 0 不能保存",
+  "ok": true,
+  "detail": "{\"key\":\"pick\",\"qty\":0,\"price\":0.62,\"origin\":\"imp\",\"saved\":false,\"deleted\":false,\"pd\":false,\"kind\":\"pick\"}"
+ },
+ {
+  "id": "E09",
+  "name": "文件 I 在已导入 A 之后：拣货全部有错未替换 3 行；销毁、贴标各替换",
+  "ok": true,
+  "detail": "导入结果\nsku-import-missing-data.xlsx\n生成 2 行，合计 $130.00未生成 1 行\n将替换上次导入的 3 行（贴标 1 行、销毁 2 行），保存时生效\n拣货：全部有错，未替换上次导入的 3 行\n费用\t数量\t单价($)\t金额($)\t说明\n杂费 / 贴标\t200\t0.50\t100.00\tSKU-X900 · 200 件\n杂费 / 销毁\t60.00\t0.50\t30.00\tSKU-E500 · 100 件 × 0.60 kg\n未生成的行\n文件行\t费用\tSKU\t数量\t原因\n2\t拣货\tSKU-E500\t50\t缺尺寸，无法计算\n取消\n确认替换并生成 2 行"
+ },
+ {
+  "id": "E10",
+  "name": "US 再导入拣货：提示替换 2 行",
+  "ok": true,
+  "detail": "导入结果\nsku-import-us.xlsx\n生成 2 行，合计 $15.80\n将替换上次导入的 2 行（拣货 2 行），保存时生效\n费用\t数量\t单价($)\t金额($)\t说明\n操作费 / 拣货打包\t1\t7.00\t7.00\t首件 · 全单最大计费重 2.8 lb（SKU-U200）\n操作费 / 拣货打包\t22\t0.40\t8.80\t续件 · 共 23 件，扣除起算件数 1 件\n取消\n确认替换并生成 2 行"
+ },
+ {
+  "id": "E11",
+  "name": "US 重新导入保存后只剩首件、续件各 1 行（未保存旧行不重复）",
+  "ok": true,
+  "detail": "[{\"key\":\"pick\",\"qty\":1,\"price\":7,\"origin\":\"imp\",\"saved\":true,\"deleted\":true,\"pd\":false,\"kind\":\"pick\"},{\"key\":\"pick\",\"qty\":22,\"price\":0.4,\"origin\":\"imp\",\"saved\":true,\"deleted\":true,\"pd\":false,\"kind\":\"pick\"},{\"key\":\"pick\",\"qty\":1,\"price\":7,\"origin\":\"imp\",\"saved\":true,\"deleted\":false,\"pd\":false,\"kind\":\"pick\"},{\"key\":\"pick\",\"qty\":22,\"price\":0.4,\"origin\":\"imp\",\"saved\":true,\"deleted\":false,\"pd\":false,\"kind\":\"pick\"}]"
+ },
+ {
+  "id": "E12",
+  "name": "调拨单：系统箱标行 24×0.50 与导入贴标 500×0.50 并存；再导入不动系统箱标行",
+  "ok": true,
+  "detail": "[{\"key\":\"relabel\",\"qty\":24,\"price\":0.5,\"origin\":\"sys\",\"saved\":true,\"deleted\":false,\"pd\":false},{\"key\":\"relabel\",\"qty\":500,\"price\":0.5,\"origin\":\"imp\",\"saved\":true,\"deleted\":false,\"pd\":true,\"kind\":\"label\"},{\"key\":\"relabel\",\"qty\":500,\"price\":0.5,\"origin\":\"imp\",\"saved\":false,\"deleted\":false,\"pd\":false,\"kind\":\"label\"}]"
+ },
+ {
+  "id": "JS",
+  "name": "无脚本错误",
+  "ok": true,
+  "detail": ""
+ }
+]

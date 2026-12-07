@@ -1,0 +1,194 @@
+[
+ {
+  "id": "zh V1",
+  "n": "over-limit 合并后 120,000：错误行显示\"2、3\"",
+  "ok": true,
+  "d": "导入结果\nsku-import-over-limit.xlsx\n生成 1 行，合计 $50.00未生成 2 行\n费用\t数量\t单价($)\t金额($)\t说明\n杂费 / 贴标\t100\t0.50\t50.00\tLabel; SKU: SKU-B200; Qty: 100\n未生成的行\n文件行\t费用\tSKU\t数量\t原因\n2、3\t贴标\tSKU-A100\t120000\t数量不能超过 99,999\n4\t销毁\tSKU-W900\t60000\t数量或金额超出系统上限\n取消\n生成 1 行"
+ },
+ {
+  "id": "zh V2",
+  "n": "销毁 1,200,000 kg：报\"数量或金额超出系统上限\"",
+  "ok": true,
+  "d": "导入结果\nsku-import-over-limit.xlsx\n生成 1 行，合计 $50.00未生成 2 行\n费用\t数量\t单价($)\t金额($)\t说明\n杂费 / 贴标\t100\t0.50\t50.00\tLabel; SKU: SKU-B200; Qty: 100\n未生成的行\n文件行\t费用\tSKU\t数量\t原因\n2、3\t贴标\tSKU-A100\t120000\t数量不能超过 99,999\n4\t销毁\tSKU-W900\t60000\t数量或金额超出系统上限\n取消\n生成 1 行"
+ },
+ {
+  "id": "zh V3",
+  "n": "贴标 SKU-B200 × 100 正常 $50.00，只生成 1 行",
+  "ok": true,
+  "d": "导入结果\nsku-import-over-limit.xlsx\n生成 1 行，合计 $50.00未生成 2 行\n费用\t数量\t单价($)\t金额($)\t说明\n杂费 / 贴标\t100\t0.50\t50.00\tLabel; SKU: SKU-B200; Qty: 100\n未生成的行\n文件行\t费用\tSKU\t数量\t原因\n2、3\t贴标\tSKU-A100\t120000\t数量不能超过 99,999\n4\t销毁\tSKU-W900\t60000\t数量或金额超出系统上限\n取消\n生成 1 行"
+ },
+ {
+  "id": "zh V4",
+  "n": "生成后只有 1 个导入行 50.00",
+  "ok": true,
+  "d": "[{\"key\":\"relabel\",\"qty\":100,\"price\":0.5,\"desc\":\"Label; SKU: SKU-B200; Qty: 100\",\"amt\":50}]"
+ },
+ {
+  "id": "zh G1",
+  "n": "回归正常文件 7 行 $2,770.72",
+  "ok": true,
+  "d": "2770.72"
+ },
+ {
+  "id": "zh G2",
+  "n": "回归有错误行的文件 4 行 $1,908.40，未生成 5 行，行号 6-10",
+  "ok": true,
+  "d": "导入结果\nsku-import-errors.xlsx\n生成 4 行，合计 $1,908.40未生成 5 行\n将替换上次导入的 6 行（拣货 3 行、贴标 1 行、销毁 2 行），保存时生效\n包材：全部有错，未替换上次导入的 1 行\n费用\t数量\t单价($)\t金额($)\t说明\n操作费 / 拣货打包\t300\t0.48\t144.00\tPick & Pack; SKU: SKU-A100; Qty: 300; Billed Weight: 0.35 kg\n操作费 / 拣货打包\t120\t0.62\t74.40\tPick & Pack; SKU: SKU-B200; Qty: 120; Billed Weight: 0.82 kg\n杂费 / 贴标\t500\t0.50\t250.00\tLabel; SKU: SKU-A100; Qty: 500\n杂费 / 销毁\t2,880.00\t0.50\t1,440.00\tDisposal; SKU: SKU-D200; Qty: 1200; Unit Weight: 2.40 kg\n未生成的行\n文件行\t费用\tSKU\t数量\t原因\n6\t拣货\tSKU-Z999\t10\tSKU "
+ },
+ {
+  "id": "zh G3",
+  "n": "回归 formats：合计 14.80、\"7、9\"、99,999",
+  "ok": true,
+  "d": "导入结果\nsku-import-formats.xlsx\n生成 2 行，合计 $14.80未生成 5 行\n费用\t数量\t单价($)\t金额($)\t说明\n操作费 / 拣货打包\t10\t0.48\t4.80\tPick & Pack; SKU: SKU-A100; Qty: 10; Billed Weight: 0.35 kg\n杂费 / 贴标\t20\t0.50\t10.00\tLabel; SKU: SKU-A100; Qty: 20\n未生成的行\n文件行\t费用\tSKU\t数量\t原因\n3\t贴标\tSKU-A100\t2.5\t数量必须是正整数\n4\t贴标\tSKU-A100\tabc\t数量必须是正整数\n5\t贴标\tSKU-A100"
+ },
+ {
+  "id": "zh G4",
+  "n": "回归 US 装箱 12.80",
+  "ok": true,
+  "d": "12.8"
+ },
+ {
+  "id": "zh G5",
+  "n": "回归 US 超 20 磅 15.40",
+  "ok": true,
+  "d": "15.4"
+ },
+ {
+  "id": "zh D1",
+  "n": "T3-13 描述写客户 SKU：填 ShipSage SKU 490001 → SKU: SKU-DUP1",
+  "ok": true,
+  "d": "[{\"key\":\"relabel\",\"qty\":10,\"price\":0.5,\"desc\":\"Label; SKU: SKU-DUP1; Qty: 10\",\"amt\":5}]"
+ },
+ {
+  "id": "zh D2",
+  "n": "ShipSage SKU 290909/290910 描述为客户 SKU",
+  "ok": true,
+  "d": "[\"Pick & Pack; SKU: SKU-B200; Qty: 120; Billed Weight: 0.82 kg\",\"Label; SKU: SKU-A100; Qty: 50\"]"
+ },
+ {
+  "id": "zh B1",
+  "n": "箱标行 24 箱描述不变",
+  "ok": true,
+  "d": "Carton Label: 24 cartons"
+ },
+ {
+  "id": "zh H1",
+  "n": "T3-15 hub 默认视图无任务号",
+  "ok": true,
+  "d": "← 应用列表\n费用审核 · Demo 导航\n标注\nSHIPSAGE ADMIN\n分层费用审核\n调拨单、VAS 单详情 · 费用区\nSHIPSAGE OE（OEM）\n费用复核\n复核向自己客户收取的费用"
+ },
+ {
+  "id": "zh H2",
+  "n": "打开标注后任务号出现",
+  "ok": true,
+  "d": "← 应用列表\n费用审核 · Demo 导航\n标注\n\n对应《费用审核 PRD》（第一批，T1、T2、T3、T6）。两页数据独立，页面之间不联动；各页右上角「标注」可显示演示说明与对应的 PRD 规则；顶栏语言下拉可切换 English / 中文。按 SKU 导入计算、箱标行在 ADMIN 页：切换页面上方的场景按钮（VAS 单、调拨单）。\n\nSHIPSAGE ADMIN\n分层费用审核\n调拨单、VAS 单详情 · 费用区\nT1、T3、T6\nSHIPSAGE OE（OEM）\n费用复核\n复核向自己客户收取的费用\nT2\n建议演示顺序\nADMIN：切到「VAS 单（问题库存，CN 方式）」，按 SKU 导"
+ },
+ {
+  "id": "zh O1",
+  "n": "回归 OE 箱标下传 24×0.60",
+  "ok": true,
+  "d": "{\"key\":\"relabel\",\"qty\":24,\"price\":0.6,\"origin\":\"sync\",\"desc\":\"Carton Label: 24 cartons\",\"deleted\":false,\"saved\":true,\"snap\":{\"key\":\"relabel\",\"qty\":24,\"price\":0.6,\"desc\":\"Carton Label: 24 cartons\"}}"
+ },
+ {
+  "id": "zh JS",
+  "n": "无脚本错误",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "id": "en V1",
+  "n": "over-limit 合并后 120,000：错误行显示\"2、3\"",
+  "ok": true,
+  "d": "Import result\nsku-import-over-limit.xlsx\n1 row(s) generated, total $50.002 row(s) not generated\nFee\tQty\tPrice($)\tAmount($)\tDescription\nMisc Fees / Label\t100\t0.50\t50.00\tLabel; SKU: SKU-B200; Qty: 100\nRows not generated\nFile row\tFee\tSKU\tQty\tReason\n2、3\tLabel\tSKU-A100\t120000\tQty must not exceed 99,999\n4\tDisposal\tSKU-W900\t60000\tQty or amount exceeds the system limit\nCANCEL\nGENERATE 1 ROWS"
+ },
+ {
+  "id": "en V2",
+  "n": "销毁 1,200,000 kg：报\"数量或金额超出系统上限\"",
+  "ok": true,
+  "d": "Import result\nsku-import-over-limit.xlsx\n1 row(s) generated, total $50.002 row(s) not generated\nFee\tQty\tPrice($)\tAmount($)\tDescription\nMisc Fees / Label\t100\t0.50\t50.00\tLabel; SKU: SKU-B200; Qty: 100\nRows not generated\nFile row\tFee\tSKU\tQty\tReason\n2、3\tLabel\tSKU-A100\t120000\tQty must not exceed 99,999\n4\tDisposal\tSKU-W900\t60000\tQty or amount exceeds the system limit\nCANCEL\nGENERATE 1 ROWS"
+ },
+ {
+  "id": "en V3",
+  "n": "贴标 SKU-B200 × 100 正常 $50.00，只生成 1 行",
+  "ok": true,
+  "d": "Import result\nsku-import-over-limit.xlsx\n1 row(s) generated, total $50.002 row(s) not generated\nFee\tQty\tPrice($)\tAmount($)\tDescription\nMisc Fees / Label\t100\t0.50\t50.00\tLabel; SKU: SKU-B200; Qty: 100\nRows not generated\nFile row\tFee\tSKU\tQty\tReason\n2、3\tLabel\tSKU-A100\t120000\tQty must not exceed 99,999\n4"
+ },
+ {
+  "id": "en V4",
+  "n": "生成后只有 1 个导入行 50.00",
+  "ok": true,
+  "d": "[{\"key\":\"relabel\",\"qty\":100,\"price\":0.5,\"desc\":\"Label; SKU: SKU-B200; Qty: 100\",\"amt\":50}]"
+ },
+ {
+  "id": "en G1",
+  "n": "回归正常文件 7 行 $2,770.72",
+  "ok": true,
+  "d": "2770.72"
+ },
+ {
+  "id": "en G2",
+  "n": "回归有错误行的文件 4 行 $1,908.40，未生成 5 行，行号 6-10",
+  "ok": true,
+  "d": "Import result\nsku-import-errors.xlsx\n4 row(s) generated, total $1,908.405 row(s) not generated\nThe 6 row(s) from the last import will be replaced (Pick 3, Label 1, Disposal 2).\nPacking: all rows have errors, the 1 row(s) from the last import were not replaced\nFee\tQty\tPrice($)\tAmount($)\tDescription\nHandling Fees / Pick & Pack\t300\t0.48\t144.00\tPick & Pack; SKU: SKU-A100; Qty: 300; Billed Weight: 0.35 kg\nHandling Fees / Pick & Pack\t120\t0.62\t74.40\tPick & Pack; SKU: SKU-B200; Qty: 120; Billed Weight: "
+ },
+ {
+  "id": "en G3",
+  "n": "回归 formats：合计 14.80、\"7、9\"、99,999",
+  "ok": true,
+  "d": "Import result\nsku-import-formats.xlsx\n2 row(s) generated, total $14.805 row(s) not generated\nFee\tQty\tPrice($)\tAmount($)\tDescription\nHandling Fees / Pick & Pack\t10\t0.48\t4.80\tPick & Pack; SKU: SKU-A100; Qty: 10; Billed Weight: 0.35 kg\nMisc Fees / Label\t20\t0.50\t10.00\tLabel; SKU: SKU-A100; Qty: 20\nRows "
+ },
+ {
+  "id": "en G4",
+  "n": "回归 US 装箱 12.80",
+  "ok": true,
+  "d": "12.8"
+ },
+ {
+  "id": "en G5",
+  "n": "回归 US 超 20 磅 15.40",
+  "ok": true,
+  "d": "15.4"
+ },
+ {
+  "id": "en D1",
+  "n": "T3-13 描述写客户 SKU：填 ShipSage SKU 490001 → SKU: SKU-DUP1",
+  "ok": true,
+  "d": "[{\"key\":\"relabel\",\"qty\":10,\"price\":0.5,\"desc\":\"Label; SKU: SKU-DUP1; Qty: 10\",\"amt\":5}]"
+ },
+ {
+  "id": "en D2",
+  "n": "ShipSage SKU 290909/290910 描述为客户 SKU",
+  "ok": true,
+  "d": "[\"Pick & Pack; SKU: SKU-B200; Qty: 120; Billed Weight: 0.82 kg\",\"Label; SKU: SKU-A100; Qty: 50\"]"
+ },
+ {
+  "id": "en B1",
+  "n": "箱标行 24 箱描述不变",
+  "ok": true,
+  "d": "Carton Label: 24 cartons"
+ },
+ {
+  "id": "en H1",
+  "n": "T3-15 hub 默认视图无任务号",
+  "ok": true,
+  "d": "← 应用列表\n费用审核 · Demo 导航\n标注\nSHIPSAGE ADMIN\n分层费用审核\n调拨单、VAS 单详情 · 费用区\nSHIPSAGE OE（OEM）\n费用复核\n复核向自己客户收取的费用"
+ },
+ {
+  "id": "en H2",
+  "n": "打开标注后任务号出现",
+  "ok": true,
+  "d": "← 应用列表\n费用审核 · Demo 导航\n标注\n\n对应《费用审核 PRD》（第一批，T1、T2、T3、T6）。两页数据独立，页面之间不联动；各页右上角「标注」可显示演示说明与对应的 PRD 规则；顶栏语言下拉可切换 English / 中文。按 SKU 导入计算、箱标行在 ADMIN 页：切换页面上方的场景按钮（VAS 单、调拨单）。\n\nSHIPSAGE ADMIN\n分层费用审核\n调拨单、VAS 单详情 · 费用区\nT1、T3、T6\nSHIPSAGE OE（OEM）\n费用复核\n复核向自己客户收取的费用\nT2\n建议演示顺序\nADMIN：切到「VAS 单（问题库存，CN 方式）」，按 SKU 导"
+ },
+ {
+  "id": "en O1",
+  "n": "回归 OE 箱标下传 24×0.60",
+  "ok": true,
+  "d": "{\"key\":\"relabel\",\"qty\":24,\"price\":0.6,\"origin\":\"sync\",\"desc\":\"Carton Label: 24 cartons\",\"deleted\":false,\"saved\":true,\"snap\":{\"key\":\"relabel\",\"qty\":24,\"price\":0.6,\"desc\":\"Carton Label: 24 cartons\"}}"
+ },
+ {
+  "id": "en JS",
+  "n": "无脚本错误",
+  "ok": true,
+  "d": ""
+ }
+]

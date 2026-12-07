@@ -1,0 +1,20 @@
+[
+ {
+  "id": "S-E5",
+  "scen": "E3、E5",
+  "step": "列表 🕘（openEdit(2, \"log\")）打开 FedEx Ground 变更记录页签",
+  "expect": "只有映射新增 / 结束 / 删除，没有客户下单代码",
+  "actual": "变更记录 (0) ｜ 时间 类型 内容 操作人 暂无数据",
+  "pass": true,
+  "shot": "pw/E5-log.png"
+ },
+ {
+  "id": "S-PE10",
+  "scen": "F",
+  "step": "页面脚本报错",
+  "expect": "0",
+  "actual": "0",
+  "pass": true,
+  "shot": ""
+ }
+]

@@ -1,0 +1,267 @@
+{
+  "demoDir": "D:\\code\\Dennis_PM\\prds\\2026-10-14-billing-optimization\\demo\\quotation",
+  "time": "2026-12-02T07:55:09.815Z",
+  "pages": [
+    {
+      "page": "billing-admin-charge-method.html",
+      "errors": [
+        {
+          "where": "点击 「3 · 39 customers」",
+          "error": "脚本错误：SD is not defined"
+        },
+        {
+          "where": "点击 「3 · 39 customers」",
+          "error": "脚本错误：PAGE is not defined"
+        }
+      ],
+      "missing": [
+        {
+          "ref": "billing-admin-charge-method.html",
+          "from": "页面加载或点击时请求"
+        },
+        {
+          "ref": "billing-std-data.js",
+          "from": "页面加载或点击时请求"
+        },
+        {
+          "ref": "billing-std-prices.js",
+          "from": "页面加载或点击时请求"
+        },
+        {
+          "ref": "billing-charge-methods.js",
+          "from": "页面加载或点击时请求"
+        },
+        {
+          "ref": "billing-templates.js",
+          "from": "页面加载或点击时请求"
+        },
+        {
+          "ref": "billing-xlsx.js",
+          "from": "页面加载或点击时请求"
+        },
+        {
+          "ref": "billing-ship-tpl.js",
+          "from": "页面加载或点击时请求"
+        }
+      ],
+      "dead": [],
+      "blocked": [
+        {
+          "control": "「Storage Fee-Inventory Age」",
+          "detail": "点击超时（不可见或被挡住）"
+        }
+      ],
+      "anno": [],
+      "external": [
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+        "https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap",
+        "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css"
+      ],
+      "longText": [
+        "Rules for all charge methods",
+        "Billing time: a scheduled job runs 3 times a day and scans activity from 2 days ago through tomorrow; each activity is charged once; prices come from the price ",
+        "Customer-specific prices can only override quote items that already exist in the service; they cannot add new ones. An item missing from the standard quote is n",
+        "Rounding: each charge is rounded to the cent, but any non-zero amount is at least $0.01, which affects small daily fees such as storage.",
+        "Not charged: storage, receiving, returns and handling in customer-operated warehouses (4PL Lite); platform blank products.",
+        "Missing key = not charged: true for every method, with no warning. This is the most common mistake when creating a standard quote."
+      ],
+      "clicks": 76,
+      "truncated": false,
+      "screenshot": "billing-admin-charge-method.png"
+    },
+    {
+      "page": "billing-admin-group.html",
+      "errors": [],
+      "missing": [],
+      "dead": [],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+        "https://cdn.tailwindcss.com/"
+      ],
+      "longText": [
+        "2 warehouses have no available service group, so no service can be selected for them: SG-LAX1, USA-PET-LIBRO"
+      ],
+      "clicks": 250,
+      "truncated": true,
+      "screenshot": "billing-admin-group.png"
+    },
+    {
+      "page": "billing-admin-notice.html",
+      "errors": [],
+      "missing": [
+        {
+          "ref": "rate-card/ShipSage_Rate_Card_Beta_Trading_2026-11-09_zh.xlsx",
+          "from": "页面加载或点击时请求"
+        }
+      ],
+      "dead": [
+        {
+          "control": "「View」 → 「中文」"
+        },
+        {
+          "control": "「MODIFY」 → 「中文」"
+        },
+        {
+          "control": "「View」 → 「中文」"
+        },
+        {
+          "control": "「View」 → 「中文」"
+        },
+        {
+          "control": "「MODIFY」 → 「中文」"
+        },
+        {
+          "control": "「View」 → 「中文」"
+        },
+        {
+          "control": "「View」 → 「中文」"
+        },
+        {
+          "control": "「Edit」 → 「中文」"
+        },
+        {
+          "control": "「PUBLISH」 → 「Publish」"
+        },
+        {
+          "control": "「View」 → 「中文」"
+        },
+        {
+          "control": "「MODIFY」 → 「中文」"
+        }
+      ],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+        "https://cdn.tailwindcss.com/"
+      ],
+      "longText": [],
+      "clicks": 250,
+      "truncated": true,
+      "screenshot": "billing-admin-notice.png"
+    },
+    {
+      "page": "billing-admin-quote.html",
+      "errors": [],
+      "missing": [],
+      "dead": [],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://cdn.tailwindcss.com/"
+      ],
+      "longText": [],
+      "clicks": 74,
+      "truncated": false,
+      "screenshot": "billing-admin-quote.png"
+    },
+    {
+      "page": "billing-admin-standard.html",
+      "errors": [],
+      "missing": [],
+      "dead": [],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://cdn.tailwindcss.com/"
+      ],
+      "longText": [
+        "Only versions customers are using"
+      ],
+      "clicks": 130,
+      "truncated": false,
+      "screenshot": "billing-admin-standard.png"
+    },
+    {
+      "page": "billing-hub.html",
+      "errors": [],
+      "missing": [],
+      "dead": [],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap",
+        "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css",
+        "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.woff2?v=7.4.47",
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMaxKUBGEe.woff2"
+      ],
+      "longText": [
+        "对应《报价 PRD》（第二批）。我的报价按「按日期查看 + 报价更新记录」口径演示（2026-11-18 取消客户报价版本），客户 Beta Trading（公司 3045）按直客演示，今天 = 2026-11-11；我的报价里的分区表、偏远邮编清单使用生产只读库导出的真实数据（费用组与渠道、7 个仓的完整分区表、偏远",
+        "计费 › 报价配置。以费用版本为主体（真实数据：90 个版本、各版本的费用组 → 服务 → 渠道、价格分段历史、在用客户数）：新建标准报价（复制自只列登记到所选报价模式的版本，按费用组新建服务或沿用原服务；运费价格一个文件可含全部新服务，没导入的带入复制来源价格；改材积系数；草稿没有 ID，启用时才生成 Fee Ver",
+        "计费 › 报价配置。12 种计费方式（中文名称 / 英文名称 / 状态，可停用 / 启用，8 号已停用）逐个说明：什么时候计费、按什么计、读哪些报价项（键 / 含义 / 单位 / 必配）、怎么算、例子、注意，顶部共通规则；在用的标准报价（真实统计）。详情是独立页面（如 #11，含启用 / 停用的变更记录）；新建向导和标",
+        "32 个费用组与组 → 仓映射（真实数据）。本页只维护组 → 仓映射（按生效期维护：重叠校验、结束、显示历史）；名称、客户下单代码（真实 19 个）只读，由研发随新渠道上线流程配置，需要新增代码向研发申请。没有映射的仓库顶部告警（现网 SG-LAX1、USA-PET-LIBRO）；各费用组的变更记录（只含映射）。",
+        "按日期查看报价（默认今天，可选历史或未来任一天）：一级页签按费用类型铺开；运费页签选渠道产品（芯片）后有子页签 基础运费 | 附加费 | 分区表 | 偏远邮编清单（分区、偏远并入，取消独立页面；多张表时按承运商分行）；未来日期页头注明尚未生效；报价更新记录（生效时间、更新内容、更新说明，即将生效标注，👁 详情弹窗（费",
+        "计费 › 报价配置。保存大版本、在费用页签上传小版本时弹出「保存报价」：客户可见的更新说明 + \"客户将看到的更新\"预览，无差异时不记录；新页签「报价修改记录」（更新来源、更新内容、更新说明、生效时间、更新时间、更新人）。",
+        "计费 › 报价配置。按报价模式（CN / US）维护客户须知、库内费用说明、增值服务、渠道产品说明、赔偿标准、违禁品（CN 内容取自销售报价模板）；中英文必填；草稿 → 已排期 → 已生效，已排期可撤回；新建带入最新内容；已生效「修改」保存即生效（原记录变已失效）、已排期「修改」生效时间不变；编辑页标出每块在报价单的位",
+        "ADMIN 标准报价：打开 62 号 Shipping Fee-S1-2025010601-CN-VIP → 服务 3349 查看价格（真实网格与价格分段、高峰附加费周期）→ 已排期的 2027-01-05 调价（客户报价更新记录中 2027-01-05 那条的来源）；多个费用组一起调价：Amazon Shipping",
+        "OMS 我的报价（报价更新记录含价格、报价说明以及不提醒的分区 / 偏远变化）：日期选 2027-01-05 看 FedEx Ground 运费（页头注明尚未生效）；点提示条「查看更新」→ 报价更新记录弹出 2027-01-05 详情（提示条和\"新\"标记消失），⤓ 导出筛选结果；「导出报价」→ 右上角下载。",
+        "OMS 我的报价 · 分区 / 偏远（真实数据）：FedEx Ground → 分区表（承运商列 FedEx / OnTrac）→ 邮编 10001；USPS → 分区表 → 仓库全部、邮编 99501（DHL 阿拉斯加）；Amazon Shipping Ground → 分区表（一张表，无承运商列）；FedEx Gr",
+        "ADMIN 设置客户报价：入库费配置 → 右上角上传 → 保存报价（填更新说明）→ 报价修改记录页签多出一行（定制价）；什么都不改点保存 → \"本次保存不改变客户报价\"。",
+        "ADMIN 报价说明：新建 → CN → 带入 2027-01-05 已排期内容；CN 已生效 →「修改」→ 保存即生效（将影响 186 家客户的报价，填写了更新说明会提醒；提示 2027-01-05 生效的新版本不包含本次修改，可跳转）；CN 已排期 →「修改」生效时间不变；US 草稿点「发布」→ English 未",
+        "ADMIN 费用组：编辑 FedEx Ground → 给 SG-LAX1 添加仓库映射 → 保存后顶部告警只剩 USA-PET-LIBRO；客户下单代码只读（旁边问号说明由研发配置）；行内 🕘 看该费用组的变更记录（只含映射）。",
+        "各页面数据独立，页面之间不联动；\"我的报价\"导出的报价单是真实生成的 Excel 样例（rate-card 目录，固定为报价日期 2026-11-09，语言跟随界面）。"
+      ],
+      "clicks": 7,
+      "truncated": false,
+      "screenshot": "billing-hub.png"
+    },
+    {
+      "page": "billing-oms.html",
+      "errors": [],
+      "missing": [],
+      "dead": [
+        {
+          "control": "「Quote UpdatesNew」 → 「Search」"
+        },
+        {
+          "control": "「Quote UpdatesNew」 → 「Reset」"
+        }
+      ],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMaxKUBGEe.woff2",
+        "https://cdn.tailwindcss.com/"
+      ],
+      "longText": [
+        "Your quote has updates: from 2027-01-05, Shipping · Base Rates, Shipping · Surcharges (upcoming), 2 updates in total",
+        "Carriers: FedEx, OnTrac (the system picks the carrier for each shipment by cost)",
+        "Available warehouses: SG-ABE1, SG-ATL1, SG-IAH2, SG-MDW1, SG-ONT5 +2",
+        "Fuel surcharge is charged separately at the carrier's weekly rate: 18.25% (since 2026-11-09)",
+        "Billable weight = greater of actual and dimensional weight; dimensional weight (lb) = L × W × H (in) ÷ 250",
+        "150 weight breaks · scroll to see all"
+      ],
+      "clicks": 71,
+      "truncated": false,
+      "screenshot": "billing-oms.png"
+    },
+    {
+      "page": "index.html",
+      "errors": [],
+      "missing": [],
+      "dead": [],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+        "https://cdn.tailwindcss.com/"
+      ],
+      "longText": [],
+      "clicks": 18,
+      "truncated": false,
+      "screenshot": "index.png"
+    }
+  ],
+  "totals": {
+    "errors": 2,
+    "missing": 8,
+    "dead": 13,
+    "blocked": 1,
+    "anno": 0
+  },
+  "passed": false
+}

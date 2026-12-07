@@ -1,0 +1,69 @@
+{
+  "demoDir": "D:\\code\\Dennis_PM\\prds\\2026-10-14-billing-optimization\\demo\\quotation",
+  "time": "2026-12-02T08:31:34.880Z",
+  "pages": [
+    {
+      "page": "billing-admin-notice.html",
+      "errors": [],
+      "missing": [
+        {
+          "ref": "rate-card/ShipSage_Rate_Card_Beta_Trading_2026-11-09_zh.xlsx",
+          "from": "页面加载或点击时请求"
+        }
+      ],
+      "dead": [
+        {
+          "control": "「View」 → 「中文」"
+        },
+        {
+          "control": "「MODIFY」 → 「中文」"
+        },
+        {
+          "control": "「View」 → 「中文」"
+        },
+        {
+          "control": "「View」 → 「中文」"
+        },
+        {
+          "control": "「MODIFY」 → 「中文」"
+        },
+        {
+          "control": "「View」 → 「中文」"
+        },
+        {
+          "control": "「View」 → 「中文」"
+        },
+        {
+          "control": "「Edit」 → 「中文」"
+        },
+        {
+          "control": "「PUBLISH」 → 「Publish」"
+        },
+        {
+          "control": "「View」 → 「中文」"
+        },
+        {
+          "control": "「MODIFY」 → 「中文」"
+        }
+      ],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+        "https://cdn.tailwindcss.com/"
+      ],
+      "longText": [],
+      "clicks": 260,
+      "truncated": false,
+      "screenshot": "billing-admin-notice.png"
+    }
+  ],
+  "totals": {
+    "errors": 0,
+    "missing": 1,
+    "dead": 11,
+    "blocked": 0,
+    "anno": 0
+  },
+  "passed": false
+}

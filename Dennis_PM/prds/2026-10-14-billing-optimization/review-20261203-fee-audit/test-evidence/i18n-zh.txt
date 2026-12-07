@@ -1,0 +1,413 @@
+## vas 初始
+VAS | Problem Inventory | VAS #: 106719
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 0.55
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+
+## 导入弹窗
+VAS | Problem Inventory | VAS #: 106719
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 0.55
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-normal.xlsx · 正常文件（8 行，四种费用）
+sku-import-errors.xlsx · 有错误行的文件（9 行，其中 5 行有错）
+sku-import-missing-data.xlsx · 缺尺寸或重量（拣货报错，销毁、贴标照常）
+sku-import-shipsage-sku.xlsx · 用 ShipSage SKU 导入
+sku-import-all-errors.xlsx · 所有行都有错
+sku-import-header-only.xlsx · 只有表头
+sku-import-wrong-columns.xlsx · 模板列不对
+sku-import-empty.xlsx · 空文件
+sku-import-1200-rows.xlsx · 超过 1,000 行（1,200 行）
+
+## vas 结果 A
+VAS | Problem Inventory | VAS #: 106719
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 0.55
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-normal.xlsx
+包材费 / 纸箱 L	20	1.30	26.00	Carton L · 20 个
+
+## vas 费用卡 A
+VAS | Problem Inventory | VAS #: 106719
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 2771.27
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+
+## vas 变更记录
+VAS | Problem Inventory | VAS #: 106719
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 2771.27
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+2026-10-15 15:24:56	Lily Chen	导入	sku-import-normal.xlsx · 7 行 · $2,770.72
+2026-10-15 15:24:56	Lily Chen	新增	包材费 / 纸箱 L 20 × 1.30 Carton L · 20 个
+2026-10-15 15:24:56	Lily Chen	新增	杂费 / 销毁 1472.64 × 0.50 SKU-D300 · 767 件 × 1.92 kg
+2026-10-15 15:24:56	Lily Chen	新增	杂费 / 销毁 2880 × 0.50 SKU-D200 · 1,200 件 × 2.40 kg
+2026-10-15 15:24:56	Lily Chen	新增	杂费 / 贴标 500 × 0.50 SKU-A100 · 500 件
+2026-10-15 15:24:56	Lily Chen	新增	操作费 / 拣货打包 40 × 1.30 SKU-C300 · 40 件 · 计费重 3.4 kg
+2026-10-15 15:24:56	Lily Chen	新增	操作费 / 拣货打包 120 × 0.62 SKU-B200 · 120 件 · 计费重 0.82 kg
+2026-10-15 15:24:56	Lily Chen	新增	操作费 / 拣货打包 400 × 0.48 SKU-A100 · 400 件 · 计费重 0.35 kg
+
+## vas 结果 B
+VAS | Problem Inventory | VAS #: 106719
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 2771.27
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-errors.xlsx
+9	包材	Carton XXL	5	报价里没有对应单价
+10	包材	Mailer	8	报价里没有对应单价
+
+## vas 费用卡 B
+VAS | Problem Inventory | VAS #: 106719
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 1934.95
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+
+## vas 结果 I
+VAS | Problem Inventory | VAS #: 106719
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 1934.95
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-missing-data.xlsx
+
+## vas 费用卡 I
+VAS | Problem Inventory | VAS #: 106719
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 374.95
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+
+## vas 结果 K
+VAS | Problem Inventory | VAS #: 106719
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 374.95
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-shipsage-sku.xlsx
+
+## vas 费用卡 K
+VAS | Problem Inventory | VAS #: 106719
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 155.95
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+
+## vas 结果 C
+VAS | Problem Inventory | VAS #: 106719
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 155.95
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-all-errors.xlsx
+4	包材	Carton XXL	5	报价里没有对应单价
+
+## vas 结果 D
+VAS | Problem Inventory | VAS #: 106719
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 155.95
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-header-only.xlsx
+
+## vas 结果 E
+VAS | Problem Inventory | VAS #: 106719
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 155.95
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-wrong-columns.xlsx
+
+## vas 结果 G
+VAS | Problem Inventory | VAS #: 106719
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 155.95
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-empty.xlsx
+
+## vas 结果 H
+VAS | Problem Inventory | VAS #: 106719
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 155.95
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-1200-rows.xlsx
+
+## vasus 初始
+VAS | Problem Inventory | VAS #: 106714
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 4010
+Total Amount: $ 0.50
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+
+## vasus 结果 F
+VAS | Problem Inventory | VAS #: 106714
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 4010
+Total Amount: $ 0.50
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-us.xlsx
+
+## vasus 费用卡 F
+VAS | Problem Inventory | VAS #: 106714
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 4010
+Total Amount: $ 16.30
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+
+## vasus 结果 J
+VAS | Problem Inventory | VAS #: 106714
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 4010
+Total Amount: $ 16.30
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-us-missing.xlsx
+
+## vasus 费用卡 J
+VAS | Problem Inventory | VAS #: 106714
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 4010
+Total Amount: $ 21.70
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+
+## direct 初始
+Pallet | LTL | Transfer #: 100251
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 1601.60
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+
+## direct 结果 A
+Pallet | LTL | Transfer #: 100251
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 1601.60
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-normal.xlsx
+包材费 / 纸箱 L	20	1.30	26.00	Carton L · 20 个
+
+## direct 费用卡 A
+Pallet | LTL | Transfer #: 100251
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 4372.32
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+
+## direct 变更记录
+Pallet | LTL | Transfer #: 100251
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 4372.32
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+变更记录 · Transfer #100251
+2026-10-15 15:25:00	Lily Chen	导入	sku-import-normal.xlsx · 7 行 · $2,770.72
+2026-10-15 15:25:00	Lily Chen	新增	包材费 / 纸箱 L 20 × 1.30 Carton L · 20 个
+2026-10-15 15:25:00	Lily Chen	新增	杂费 / 销毁 1472.64 × 0.50 SKU-D300 · 767 件 × 1.92 kg
+2026-10-15 15:25:00	Lily Chen	新增	杂费 / 销毁 2880 × 0.50 SKU-D200 · 1,200 件 × 2.40 kg
+2026-10-15 15:25:00	Lily Chen	新增	杂费 / 贴标 500 × 0.50 SKU-A100 · 500 件
+2026-10-15 15:25:00	Lily Chen	新增	操作费 / 拣货打包 40 × 1.30 SKU-C300 · 40 件 · 计费重 3.4 kg
+2026-10-15 15:25:00	Lily Chen	新增	操作费 / 拣货打包 120 × 0.62 SKU-B200 · 120 件 · 计费重 0.82 kg
+2026-10-15 15:25:00	Lily Chen	新增	操作费 / 拣货打包 400 × 0.48 SKU-A100 · 400 件 · 计费重 0.35 kg
+
+## direct 结果 B
+Pallet | LTL | Transfer #: 100251
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 4372.32
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-errors.xlsx
+9	包材	Carton XXL	5	报价里没有对应单价
+10	包材	Mailer	8	报价里没有对应单价
+
+## direct 费用卡 B
+Pallet | LTL | Transfer #: 100251
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 3536.00
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+
+## direct 结果 I
+Pallet | LTL | Transfer #: 100251
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 3536.00
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-missing-data.xlsx
+
+## direct 费用卡 I
+Pallet | LTL | Transfer #: 100251
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 1976.00
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+
+## direct 结果 K
+Pallet | LTL | Transfer #: 100251
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 1976.00
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-shipsage-sku.xlsx
+
+## direct 费用卡 K
+Pallet | LTL | Transfer #: 100251
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 1757.00
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+
+## direct 结果 C
+Pallet | LTL | Transfer #: 100251
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 1757.00
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-all-errors.xlsx
+4	包材	Carton XXL	5	报价里没有对应单价
+
+## direct 结果 D
+Pallet | LTL | Transfer #: 100251
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 1757.00
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-header-only.xlsx
+
+## direct 结果 E
+Pallet | LTL | Transfer #: 100251
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 1757.00
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-wrong-columns.xlsx
+
+## direct 结果 G
+Pallet | LTL | Transfer #: 100251
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 1757.00
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-empty.xlsx
+
+## direct 结果 H
+Pallet | LTL | Transfer #: 100251
+Warehouse: SG-ONT5
+Status: Billing Audit
+Complete Audit
+Root Company ID: 3005
+Total Amount: $ 1757.00
+Box Name	数量	备注
+Carton L (24×18×18)	20	
+sku-import-1200-rows.xlsx

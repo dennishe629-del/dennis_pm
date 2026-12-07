@@ -1,0 +1,29 @@
+{
+  "demoDir": "D:\\code\\Dennis_PM\\prds\\2026-10-14-billing-optimization\\demo\\quotation",
+  "time": "2026-12-02T08:08:25.611Z",
+  "pages": [
+    {
+      "page": "billing-admin-quote.html",
+      "errors": [],
+      "missing": [],
+      "dead": [],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://cdn.tailwindcss.com/"
+      ],
+      "longText": [],
+      "clicks": 74,
+      "truncated": false,
+      "screenshot": "billing-admin-quote.png"
+    }
+  ],
+  "totals": {
+    "errors": 0,
+    "missing": 0,
+    "dead": 0,
+    "blocked": 0,
+    "anno": 0
+  },
+  "passed": true
+}

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>客户报价 · Demo 导航</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{font-family:Roboto,Inter,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}</style>
+</head>
+<body class="bg-[#f4f6f9] text-[#111418]">
+<div class="max-w-4xl mx-auto py-12 px-6">
+  <a href="index.html" class="text-[12.5px] text-[#2878FF]">← 应用列表</a>
+  <h1 class="text-2xl font-semibold mt-2">客户报价 · Demo 导航</h1>
+  <p class="text-[13px] text-[#5c6066] mt-2">对应《报价 PRD》（第二批）。我的报价按「按日期查看 + 报价更新记录」口径演示（2026-11-18 取消客户报价版本），客户 Beta Trading（公司 3045）按直客演示，今天 = 2026-11-11；我的报价里的分区表、偏远邮编清单使用生产只读库导出的真实数据（费用组与渠道、7 个仓的完整分区表、偏远清单与价格）；2026-11-19 起分区、偏远并入我的报价，没有独立页面。ADMIN「分区」「偏远地址邮编」两页保持现网、不在本次范围（2026-11-17 去掉 ADMIN 分区 / 偏远维护）；分区表、偏远清单导入新数据也进报价更新记录，但不发站内信、不触发"有更新"提示（2026-11-19）。站内信只发填写了更新说明的修改，在产生记录时（确认排期、保存、发布）发，生效前不另提醒（业务 2026-12-02 确认）。已对齐 PRD V2.3（2026-12-02）。各页右上角「标注」可显示演示说明与对应的 PRD 规则；顶栏语言下拉可切换 English / 中文（默认 English）。外观按线上 ShipSage 界面还原。</p>
+
+  <div class="grid grid-cols-3 gap-4 mt-8">
+    <a href="billing-admin-standard.html" class="bg-white rounded-lg border border-[#e3e6ea] p-5 hover:border-[#2878FF] hover:shadow">
+      <div class="text-[11px] text-[#2878FF] font-semibold">SHIPSAGE ADMIN</div>
+      <div class="text-[16px] font-semibold mt-1">标准报价</div>
+      <div class="text-[12.5px] text-[#5c6066] mt-2 leading-relaxed">计费 › 报价配置。以费用版本为主体（真实数据：90 个版本、各版本的费用组与渠道、价格分段历史、在用客户数）：新建标准报价（运费 4 步、仓内费 3 步；复制自只列登记到所选报价模式的版本，运费按费用组选独立定价或与原报价共用；运费价格一个文件可含全部独立定价的费用组，没导入的带入复制来源价格；改材积系数；草稿没有 ID，启用后才生成 Fee Version ID）；运费详情 基础运费 | 附加费 | 材积系数；版本内调价（运费一次可选多个费用组、共用生效时间，基础运费 / 附加费一个文件导入、材积系数卡片内逐组填、仓内费页面修改或导入 → 校验 → 差异 → 排期 → 一起撤回）；切换客户（把用旧版本的客户统一切到新版本）。</div>
+      <div class="text-[11.5px] text-[#9aa0a6] mt-3">报价 PRD · T1</div>
+    </a>
+    <a href="billing-admin-charge-method.html" class="bg-white rounded-lg border border-[#e3e6ea] p-5 hover:border-[#2878FF] hover:shadow">
+      <div class="text-[11px] text-[#2878FF] font-semibold">SHIPSAGE ADMIN</div>
+      <div class="text-[16px] font-semibold mt-1">计费方式</div>
+      <div class="text-[12.5px] text-[#5c6066] mt-2 leading-relaxed">计费 › 报价配置。12 种计费方式（中文名称 / 英文名称 / 状态，可停用 / 启用，8 号已停用）逐个说明：什么时候计费、按什么计、读哪些报价项（键 / 含义 / 单位 / 必配）、怎么算、例子、注意，顶部共通规则；在用的标准报价（真实统计）。详情是独立页面（如 #11，含启用 / 停用的变更记录）；新建向导和标准报价详情里计费方式旁的问号点开是摘要，"查看完整说明"打开详情页。</div>
+      <div class="text-[11.5px] text-[#9aa0a6] mt-3">计费方式分析 · §5</div>
+    </a>
+    <a href="billing-admin-group.html" class="bg-white rounded-lg border border-[#e3e6ea] p-5 hover:border-[#2878FF] hover:shadow">
+      <div class="text-[11px] text-[#2878FF] font-semibold">SHIPSAGE ADMIN</div>
+      <div class="text-[16px] font-semibold mt-1">费用组（物流管理）</div>
+      <div class="text-[12.5px] text-[#5c6066] mt-2 leading-relaxed">32 个费用组与组 → 仓映射（真实数据）。本页只维护组 → 仓映射（按生效期维护：重叠校验、结束、显示历史）；名称、客户下单代码（真实 19 个）只读，由研发随新渠道上线流程配置，需要新增代码向研发申请。没有映射的仓库顶部告警（现网 SG-LAX1、USA-PET-LIBRO）；各费用组的变更记录（只含映射）。</div>
+      <div class="text-[11.5px] text-[#9aa0a6] mt-3">报价 PRD · T4</div>
+    </a>
+    <a href="billing-oms.html" class="bg-white rounded-lg border border-[#e3e6ea] p-5 hover:border-[#2878FF] hover:shadow">
+      <div class="text-[11px] text-[#2878FF] font-semibold">SHIPSAGE OMS（客户）</div>
+      <div class="text-[16px] font-semibold mt-1">我的报价</div>
+      <div class="text-[12.5px] text-[#5c6066] mt-2 leading-relaxed">按日期查看报价（默认今天，可选历史或未来任一天）：一级页签按费用类型铺开；运费页签选渠道产品（芯片）后有子页签 基础运费 | 附加费 | 分区表 | 偏远邮编清单（分区、偏远并入，取消独立页面；多张表时按承运商分行）；未来日期页头注明尚未生效；报价更新记录（生效时间、更新内容、更新说明，即将生效标注，👁 详情弹窗（费用类型 | 项目 | 更新前 | 更新后 + 下载明细），时间筛选，⤓ 导出筛选结果），有新记录时提示条 +「新」标记；「导出报价」点击即导出所选日期的报价（Excel，语言跟随界面）。</div>
+      <div class="text-[11.5px] text-[#9aa0a6] mt-3">报价 PRD · T5、T6</div>
+    </a>
+    <a href="billing-admin-quote.html" class="bg-white rounded-lg border border-[#e3e6ea] p-5 hover:border-[#2878FF] hover:shadow">
+      <div class="text-[11px] text-[#2878FF] font-semibold">SHIPSAGE ADMIN</div>
+      <div class="text-[16px] font-semibold mt-1">设置客户报价</div>
+      <div class="text-[12.5px] text-[#5c6066] mt-2 leading-relaxed">计费 › 报价配置。保存大版本、在费用页签上传小版本时弹出「保存报价」：客户可见的更新说明 + "客户将看到的更新"预览，无差异时不记录；新页签「报价修改记录」（更新来源、更新内容、更新说明、生效时间、更新时间、更新人）。</div>
+      <div class="text-[11.5px] text-[#9aa0a6] mt-3">报价 PRD · T2、T6</div>
+    </a>
+    <a href="billing-admin-notice.html" class="bg-white rounded-lg border border-[#e3e6ea] p-5 hover:border-[#2878FF] hover:shadow">
+      <div class="text-[11px] text-[#2878FF] font-semibold">SHIPSAGE ADMIN</div>
+      <div class="text-[16px] font-semibold mt-1">报价说明</div>
+      <div class="text-[12.5px] text-[#5c6066] mt-2 leading-relaxed">计费 › 报价配置。按报价模式（CN / US）维护客户须知、库内费用说明、增值服务、渠道产品说明、赔偿标准、违禁品（CN 内容取自销售报价模板）；中英文必填；草稿 → 已排期 → 已生效，已排期可撤回；新建带入最新内容；已生效「修改」保存即生效（原记录变已失效）、已排期「修改」生效时间不变；编辑页标出每块在报价单的位置，右侧按报价单版式实时预览，可下载预览。</div>
+      <div class="text-[11.5px] text-[#9aa0a6] mt-3">报价 PRD · T3</div>
+    </a>
+  </div>
+
+  <div class="mt-8 bg-white rounded-lg border border-[#e3e6ea] p-5 text-[13px] leading-relaxed">
+    <b>建议演示顺序</b>
+    <ol class="list-decimal ml-5 mt-2 space-y-1 text-[#3a3f45]">
+      <li>ADMIN 标准报价：打开 62 号 Shipping Fee-S1-2025010601-CN-VIP → FedEx Ground（Service ID 3349）查看价格（真实网格与价格分段、高峰附加费周期）→ 已排期的 2027-01-05 调价（客户报价更新记录中 2027-01-05 那条的来源）；多个费用组一起调价：Amazon Shipping Ground 页签 → 调价 → 添加 Next Day Air、2nd Day Air → 附加费、2027-11-21 生效 → 导入 → 确认；新建标准报价：报价模式选 CN / US 看复制自的范围变化，复制 62，USPS 与原报价共用，其余独立定价 → 下载全部、导入 → 创建并启用；切换客户：44 → Receiving Fee-CN-20270101 的已排期批次。</li>
+      <li>OMS 我的报价（报价更新记录含价格、报价说明以及不提醒的分区 / 偏远变化）：日期选 2027-01-05 看 FedEx Ground 运费（页头注明尚未生效）；点提示条「查看更新」→ 报价更新记录弹出 2027-01-05 详情（提示条和"新"标记消失），⤓ 导出筛选结果；「导出报价」→ 右上角下载。</li>
+      <li>OMS 我的报价 · 分区 / 偏远（真实数据）：FedEx Ground → 分区表（承运商列 FedEx / OnTrac）→ 邮编 10001；USPS → 分区表 → 仓库全部、邮编 99501（DHL 阿拉斯加）；Amazon Shipping Ground → 分区表（一张表，无承运商列）；FedEx Ground → 偏远邮编清单（住宅价 / 商业价）；USPS → 偏远邮编清单 = "该渠道产品不收偏远地区附加费"；日期选 2027-01-01 → Amazon Shipping Ground 偏远邮编清单标"新增 / 移除"（演示虚构）。</li>
+      <li>ADMIN 设置客户报价：入库费配置 → 右上角上传 → 保存报价（填更新说明）→ 报价修改记录页签多出一行（定制价）；什么都不改点保存 → "本次保存不改变客户报价"。</li>
+      <li>ADMIN 报价说明：新建 → CN → 带入 2027-01-05 已排期内容；CN 已生效 →「修改」→ 保存即生效（将影响 186 家客户的报价，填写了更新说明会提醒；提示 2027-01-05 生效的新版本不包含本次修改，可跳转）；CN 已排期 →「修改」生效时间不变；US 草稿点「发布」→ English 未填完，不能发布。</li>
+      <li>ADMIN 费用组：编辑 FedEx Ground → 给 SG-LAX1 添加仓库映射 → 保存后顶部告警只剩 USA-PET-LIBRO；客户下单代码只读（旁边问号说明由研发配置）；行内 🕘 看该费用组的变更记录（只含映射）。</li>
+    </ol>
+    <div class="text-[12px] text-[#9aa0a6] mt-3">各页面数据独立，页面之间不联动；"我的报价"导出的报价单是真实生成的 Excel 样例（rate-card 目录，固定为报价日期 2026-11-09，语言跟随界面）。</div>
+  </div>
+</div>
+</body>
+</html>

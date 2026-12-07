@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quote Notes · ShipSage ADMIN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="billing-shell.css">
+<style>
+  .muted{color:var(--t2);font-size:10.5px}
+  /* 方框筛选 + 查询 / 重置（同标准报价列表） */
+  .ff{display:flex;align-items:center;gap:10px;padding:16px 13px 14px;flex-wrap:wrap}
+  .fb{position:relative;display:inline-flex;align-items:center;height:32px;border:1px solid rgba(0,0,0,.38);border-radius:4px;background:#fff;min-width:150px}
+  .fb:hover{border-color:rgba(0,0,0,.87)}
+  .fb:focus-within{border-color:var(--primary-2);box-shadow:inset 0 0 0 1px var(--primary-2)}
+  .fb>label{position:absolute;left:7px;top:-7px;padding:0 3px;background:#fff;font-size:9px;line-height:12px;color:var(--t2);pointer-events:none;white-space:nowrap}
+  .fb>select{border:0;height:30px;width:100%;padding:0 28px 0 10px;font-size:11.375px;color:var(--t1);font-family:inherit;appearance:none;-webkit-appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23757575' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 4px center/22px}
+  .fb>select:focus{outline:none}
+  .ff .fb:has(option[value=""]:checked)>label{top:9px;left:9px;font-size:11.375px;line-height:14px;padding:0;background:transparent;color:rgba(0,0,0,.6)}
+  .ff .fb:has(option[value=""]:checked) select{color:transparent}
+  .fb select option{color:var(--t1)}
+  .fbtn{height:28px;padding:0 12px;border:1px solid var(--primary-2);border-radius:3px;color:var(--primary-2);background:#fff;font-size:10.5px;font-weight:500;letter-spacing:.06em}
+  .fbtn.solid{background:var(--primary-2);color:#fff;box-shadow:0 3px 1px -2px rgba(0,0,0,.2),0 2px 2px 0 rgba(0,0,0,.14)}
+  .gap6{height:6px;background:var(--page)}
+  .ops{display:flex;align-items:center;gap:2px;white-space:nowrap}
+  .ops .ibtn{width:24px;height:24px;font-size:15px}
+  .lst .vt td{white-space:nowrap}
+  .lst .vt td.nt{white-space:normal}
+  /* 编辑页 */
+  .seg{display:inline-flex;border:1px solid var(--primary-2);border-radius:3px;overflow:hidden;margin-right:12px}
+  .seg button{height:22px;padding:0 12px;font-size:10.5px;color:var(--primary-2)}
+  .seg button.on{background:var(--primary-2);color:#fff}
+  .hbtns{display:inline-flex;align-items:center;gap:8px}
+  .nwrap{display:flex;gap:6px;align-items:flex-start}
+  .nleft{flex:1;min-width:0}
+  .src{padding:0 13px 8px 47px;margin-top:-6px;font-size:10.5px;color:var(--t2)}
+  .info-line.warn{background:var(--warn-bg)}
+  .info-line.warn .mdi{color:var(--warn)}
+  .info-line a{color:var(--primary-2)}
+  .loc{padding:8px 13px 0;font-size:10.5px;color:var(--t2);line-height:1.6}
+  .blks{padding:4px 13px 14px}
+  .blk{display:grid;grid-template-columns:110px 1fr 32px;gap:6px 12px;align-items:start;padding:8px 0;border-bottom:1px solid #f0f0f0}
+  .blk .no{font-size:11px;color:var(--t2);padding-top:6px}
+  .blk textarea{width:100%;min-height:52px;resize:vertical;line-height:1.55}
+  .blk .ro{font-size:11.5px;line-height:1.65;white-space:pre-wrap;color:var(--t1);padding-top:4px}
+  .blk .ttl{font-weight:500;font-size:11.5px;margin-bottom:4px}
+  .blk .ttl-in{margin-bottom:6px}
+  .blk .long{display:none;font-size:10.5px;color:var(--warn);margin-top:3px}
+  .blk .long.on{display:block}
+  .vtab .dot{display:inline-block;min-width:14px;height:14px;line-height:14px;border-radius:7px;background:#ff5252;color:#fff;font-size:9px;margin-left:4px;letter-spacing:0;padding:0 3px}
+  .addb{margin-top:10px}
+  /* 右侧预览：按报价单版式（灰色网格线、列宽按 rate-card 对应工作表的比例、自动换行） */
+  .npv{width:40%;flex:none;position:sticky;top:40px;max-height:calc(100vh - 48px);display:flex;flex-direction:column}
+  .npv-h{display:flex;align-items:center;min-height:40px;padding:6px 13px;font-size:12.5px;font-weight:500;color:#333;border-bottom:1px solid var(--line)}
+  .npv-b{overflow:auto;padding:10px 13px 14px;background:#fafafa}
+  .xl-cap{font-size:10.5px;color:var(--t2);margin:10px 0 3px}
+  .xl-cap:first-child{margin-top:0}
+  .xl{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;font-family:Calibri,Roboto,"Microsoft YaHei",sans-serif;font-size:10.5px;line-height:1.4;color:#000}
+  .xl th{background:#efefef;color:#666;font-weight:400;font-size:9.5px;height:16px;border:1px solid #d4d4d4;text-align:center}
+  .xl td{border:1px solid #d4d4d4;padding:2px 4px;vertical-align:top;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .xl td.hd{background:#dce6f1;font-weight:700}
+  .xl td.b{font-weight:700}
+  .xl td.c{text-align:center}
+  .xl td.g{color:#9e9e9e}
+  .xl td.emp{background:#fff4f4;color:#c62828}
+  .xl tr.hi td{background:#fff8d6}
+</style>
+</head>
+<body>
+<script src="billing-quote-versions.js"></script>
+<script>
+/* 章节：客户须知 | 库内费用说明 | 增值服务 | 渠道产品说明 | 赔偿标准 | 违禁品。块 = {t:[en,zh] 标题, b:[en,zh] 正文}；客户须知无标题，按序号 */
+const SECS=[['notice','Customer Notices','客户须知'],['wh','Warehouse Fee Notes','库内费用说明'],['vas','Value-added Services','增值服务'],['chan','Service Group Notes','渠道产品说明'],['comp','Compensation','赔偿标准'],['proh','Prohibited Items','违禁品']];
+const B=(en,zh,ten,tzh)=>({t:ten!=null?[ten,tzh]:null,b:[en,zh]});
+/* CN 初始内容：从《2025仓盛海外仓服务报价表-S1 2024.12.30》导入（中文为模板原文，个别长条目节选；英文为对应译文） */
+const CN={
+  notice:[
+    B('All fees must be prepaid. The system deducts fees as they are incurred.','所有费用客户须预先充值，系统根据实际发生费用进行扣费。'),
+    B('ShipSage and its affiliates may only be the Notify Party. Customers may not use the US warehouse as consignee or importer.','Shipsage及其关联公司只允许作为收货Notify party，不允许任何客户把美仓作为consignee或进口商。'),
+    B('All goods delivered to the US warehouse must be correctly packed and labeled. Download and attach labels and carton marks before shipping.','为确保货物能按时正常出运，所有交付给美仓的商品都要正确的包装和贴标，请在出运前下载并张贴标签和箱唛。'),
+    B('Battery-powered goods require prior approval, can only ship by ground from the warehouse, and need an SDS report before inbound. The customer bears the product liability risk and related surcharges.','带电货物需提前向Shipsage申请，自仓库发出只能发陆运渠道，且入仓前必须提供对应货物的SDS报告，并承担产品责任的风险和相应的附加费。'),
+    B('Please do not send mixed cartons, to keep receiving and putaway efficient.','为了提高入库上架效率，请客户不要安排混装。'),
+    B('Any extra cost caused by non-compliant products is borne by the customer. The US warehouse reserves the right to pursue liability.','如果因为客户自身产品不合规定，导致任何额外费用，须由客户自身承担费用，美仓保留追责权利。'),
+    B('Amazon warehouse requirements: at least two FBA labels per carton; single items within 50 lb; over 50 lb needs a Team Lift label, over 100 lb a Mech Lift label.','亚马逊仓库要求：每箱货物必须粘贴两张以上的亚马逊入仓识别标签；单件货物重量限制50lbs以内；如单件超过50lbs，请按照亚马逊仓库规定粘贴Team Lift标签，如果超过100lbs，必须黏贴Mech Lift标签，具体请参照入库标准文件。'),
+    B('Counterfeits, powders, medicines, flammables and explosives, antiques, currency, unauthorized branded goods and other prohibited items are not accepted. See "Prohibited Items".','不接受仿牌、粉末、药品、易燃易爆、古董、货币及无授权品牌产品等中国大陆及香港禁止出口及航空公司、船公司禁运物品和美国本地禁售物品；如有隐瞒，我司有权作扣货处理或通过法律途径解决，禁运标准见《违禁品》。'),
+    B('Please buy insurance yourself for high-value goods shipped by last-mile carriers.','尾程快递运输高价值货物请客户自行购买保险。'),
+    B('If an Amazon warehouse refuses or returns goods due to packaging or labels, or because the declared name, brand or quantity does not match, we will help negotiate but accept no liability.','如亚马逊仓库因货物包装或标签原因，产生拒收或退件问题，或因申报品名、品牌、数量与实际不符，我司配合协商处理但不承担任何赔偿责任。'),
+    B('For branded goods or goods requiring certification (BQB, HDMI, FDA, FCC, Lacey Act, DOT, CPSIA, DOE, CEC, etc.), the shipper must provide authorization or certificates before shipping; all costs of holds or returns are borne by the shipper.','美国海关认定货物是品牌货物，或者如蓝牙BQB、HDMI、FDA、FCC、Lacey Act、DOT、CPSIA、DOE、CEC（不限于以上列举）等等认证的问题，或者货物属于当地反倾销货物或不符合美国进口要求的货物，发件人应于发货前提供相应授权书或认证报告，如未提供导致货物扣关甚至退运而产生的，所有责任和相关费用将由发件人承担。'),
+    B('US Customs audits e-commerce importers for the past 5 years. Duties must be declared at the rate determined by Customs and the true US selling price.','美国海关已经对所有电商产品的进口商进行调查，追溯5年以内从事电商进口的记录核实所有进口申报有无虚假，低报价格以及不法的偷税漏税问题。凡是进口的关税税率必须以最终报关时海关判定的税率以及真实的在美销售的价格申报，否则进口商及相关公司将被十倍以上的罚款，严重的将会承担法律责任。'),
+    B('Goods stored must be safe and stable. Flammable, explosive and infringing products are prohibited. The warehouse is ambient temperature only.','存放在美仓仓库内货物必须是安全稳定的，禁止一切易燃易爆物品，和侵权违规产品；另美仓仓库是常温仓，如客户货物是需要有温度要求的，则不适合存放在美仓库内。'),
+    B('Shipping rates are based on the published rates of UPS, FedEx, USPS, etc. If a carrier changes its published rates or peak surcharges, this quote is updated per the contracted discount.','此报价中运费的报价是基于UPS，FedEx以及USPS 等实时的公布价，如渠道供应商变更公布价，则根据合同中约定的折扣来收取费用，如高峰附加费变动，本报价亦会更新调整。'),
+    B('Additional charges: warehouse fees and last-mile carrier charges caused by product attributes or packaging are charged back to the seller, per the carrier quote or carrier invoice.','费用补收：因卖家的产品属性或包装问题产生库内费用以及尾程渠道服务商的额外费用，仓盛将向卖家补收对应订单相应费用。包含但不限于：运输费、渠道附加费、运费复核费、退件费用、操作费等。尾程渠道费用将根据尾程渠道报价或者服务商账单补收。'),
+    B('Order cut-off: local business days, 12:00 local warehouse time. Orders synced after the cut-off may be processed the next day.','海外仓截单时间：服务时间为仓库当地工作日。当地仓库时间上午12:00。当地仓库当日优先处理截单时间前同步到海外仓的订单，超过截单时间提交的订单，当地仓库或将于次日进行处理。'),
+    B('Receiving: full containers within 3 business days, loose cargo and air/express within 2–3 business days after signing. Outbound: orders approved before the 12:00 cut-off ship the same day. Peak season (Oct–Dec) may be slower.','入库和出库参考时效：入库从签收次工作日起算，海运铁运整柜3个工作日内，散货及空运快递2-3个工作日内完成收货上架（退件除外）。出库每日截单时间为当地中午12点，截单时间内审核的标准订单和仓配分离订单当日打包出库（自提订单及额外操作增值服务订单除外）。如遇旺季（10-12月）入库时效和出库时效将会延迟。'),
+    B('Label-only orders (not using ShipSage shipping): we only attach the shipping label; choose the matching channel; no claims service; the label ship-from address must match the warehouse.','仓配分离订单（未使用仓盛运输服务的订单）服务说明：1）本服务只提供贴物流面单；2）请务必选择与仓配分离订单现有特定物流产品一致的物流渠道；3）本服务内所有订单尾程物流均不提供代客索赔服务；4）Wayfair订单支持LTL发货，需卖家自己预约取件；5）仅限使用平台面单，须保证面单发货地址与实际发货仓库一致。'),
+  ],
+  wh:[
+    B('Charged by inbound type. Example: a 40 ft container with 800 cartons (200 cartons at 55 lb) and 15 SKU types: unloading $400, carton overweight $200, SKU variety surcharge 5 × $5 = $25.','该费用适用于按照来货类型计费。计费样例：40尺整柜入库，一柜800箱，其中200箱重量为55磅，共15种SKU；整柜卸货费为400 USD，单箱卸货超重费为200 USD，SKU种类附加费为5种*$5/SKU种类=$25。','Unloading fee','卸货费'),
+    B('Covers customer returns, returns for wrong address, refusals, etc. Includes receiving, identifying the label and checking the outer packaging (relabeling extra).','包括但不限于涉及到顾客退货，地址错误退回，拒收等原因导致不能妥投的包裹，费用已包含接收费用，辨别包裹label信息，检查外包装（贴标费另算）。','Return handling fee','退仓处理费'),
+    B('Charged by billable weight tier. Billable weight = the greater of actual weight and dimensional weight; dimensional weight (lb) = L × W × H (in) / 260. Dropship and pickup orders are charged per shipment.','计费重处于不同分段收费标准不同。订单计费重计算方法：如实重大于体积重，计费重则为实重；如体积重大于实重，计费重则为体积重，体积重(磅)＝长×宽×高(英寸)/260；（一件代发或自提订单类型按照shipment收费）。','Order handling fee','订单处理费'),
+    B('Unit: per cubic meter per day, by the dimensions of each unit in stock. Minimum daily charge $0.01.','单位：立方米/每天，按天收取每立方米的仓租，以单位库存的尺寸计算体积；每日最小收费金额$0.01。','Storage fee','仓储费'),
+  ],
+  vas:[
+    B('Print and apply new labels or cover existing ones. Removing labels or non-standard printing is quoted separately; outbound handling for removed stock is extra.','打印标签、并新增贴标或覆盖原有标签（撕掉原有标签，或非常规打印覆盖原有标签的操作单询价格，产品下架的订单处理费另计）。','Labeling · $0.5/label','贴标服务 · $0.5/标签'),
+    B('Overtime on weekdays is charged at 1.5×, weekends and holidays at 2×. Rush operations are charged at the overtime rate.','周一到周五加班按照1.5倍收费，周末和节假日加班按照2.0倍收费。需要加急操作的按加班工时费收费。','Labor · $40/person/hour','工时费 · $40/人/小时'),
+    B('Normal phone photos. Special image quality is quoted separately.','普通手机拍照，如有特殊画质要求，另行报价。','Photo · $0.5/photo','拍照 · $0.5/张'),
+    B('The warehouse picks one unit at random, re-measures dimensions and weight, takes photos and corrects billing.','仓库随机抽取一件库存，下架复核尺寸(测量标准为：商品的长/宽/高最高点)和重量，并拍照，含费用修正。','Re-measure · $5/SKU','复尺 · $5/SKU'),
+    B('Count by the SKU list provided by the seller; system stock is updated to the latest count. Outbound handling extra.','根据卖家提供需清点库存数量商品(不接受指定批次)，仓库下架清点，并反馈清点数据。如清点结果与系统数据不一致，以最新清点结果为准更新系统数据。(下架订单处理费另算）','Stock count · $0.2/unit','库存盘点 · $0.2/件'),
+    B('Wrong inbound information: inbound type, packing list etc. does not match the actual delivery.','未提供正确来货信息，预报来货类型与实际到货不一致，预报来货packing list信息有误等ASN信息错误。','ASN information error · $20/ASN','ASN信息错误 · $20/ASN'),
+  ],
+  chan:[
+    B('SG Ground combines UPS Ground and FedEx Ground/Home Delivery at their best price ranges. The actual carrier is decided by the system and cannot be specified; extra cost from a specified carrier will be charged back.','SG Ground 是组合的物流产品，整合了UPS Ground 和 FedEx Ground/Home Delivery等渠道的不同优势区间价格（渠道持续优化中）。实际发货渠道以系统为准，不可指定发货渠道，因指定渠道产生额外成本将进行补收。','SG Ground · Product','SG Ground · 产品说明'),
+    B('Actual weight over 150 lb cannot ship. No P.O. Box, and no AK, HI, PR, VI or other islands. Reference transit time: 2–5 business days.','实重大于150磅不可发；派送地址不接受P.O.box，及AK,HI,PR,VI等离岛地区。参考时效：2~5个工作日。','SG Ground · Limits','SG Ground · 限制条件'),
+    B('SG Parcel combines USPS Ground Advantage and other services at their best price ranges. The actual carrier is decided by the system and cannot be specified.','SG Parcel 是组合的物流产品，整合了USPS Ground Advantage等渠道的不同优势区间价格（渠道持续优化中）。实际发货渠道以系统为准，不可指定发货渠道，因指定渠道产生额外成本将进行补收。','SG Parcel · Product','SG Parcel · 产品说明'),
+    B('Max actual weight 70 lb; length + (W + H) × 2 ≤ 108 in; minimum 6 × 4 × 0.5 in. No interception or rerouting.','最大实重为70磅；最长边+（宽+高）*2 ≤ 108英寸；最小尺寸限制：6*4*0.5英寸。不支持拦截改派。','SG Parcel · Limits','SG Parcel · 限制条件'),
+    B('Billable weight under 50 lb; longest side under 59 in, L + 2W + 2H under 130 in; lithium batteries under 100 Wh. No P.O. Box, no signature service, no interception or rerouting. Reference transit time: 2–5 business days.','重量限制：计费重<50磅；尺寸限制：最长边<59英寸，长+2*宽+2*高<130英寸；含锂离子的带电产品，电功率<100WH；不支持派往PO BOX地址，无签名服务，无改派拦截服务。参考时效：2~5个工作日。','Amazon Shipping · Limits','Amazon Shipping · 限制条件'),
+  ],
+  comp:[
+    B('Fewer or more units than forecast: based on the actual quantity received; claims within one week of arrival.','实际入库数量小于/大于预报数量：以仓库实际收货为准，可协助联系头程承运人。受理期限：货物到仓一周内。','ShipSage warehouse · Receiving quantity','仓盛库内赔偿 · 入库数量差异'),
+    B('Loss or damage in storage beyond the contracted allowance: pay the goods value, one of: purchase value × quantity; 30% of the selling price; max $100 per unit.','库内丢失或损毁且超过合同约定的免责数量：需赔付产品的货值，以下任选一个：采购货值*数量；销售价格的30%；单品最高赔付上限100美金。','ShipSage warehouse · Loss / damage in storage','仓盛库内赔偿 · 库内丢失 / 损毁'),
+    B('Wrong, missing or extra items shipped: goods value as above, plus refund of handling and shipping for the order. Claims within 60 days.','错发、漏发、多发：按上述标准赔付货值，并返还该订单的操作费和物流费用。受理期限：出现次日开始60天内。','ShipSage warehouse · Wrong / missing shipment','仓盛库内赔偿 · 错发 / 漏发 / 多发'),
+    B('FedEx Ground/Home Delivery, UPS Ground, Amazon Shipping: lost (no tracking update for 10 business days), delivered but not received, damaged. Claims within 60 days of shipping; max $100. Adjusted on the statement after the carrier pays.','FedEx Ground/Home Delivery、UPS Ground、Amazon Shipping：未妥投丢件（运输途中超过10个工作日无物流更新）、妥投未收到、破损。发货后60天内受理，赔付上限100美金，经物流商调查确认及仓盛收到赔付支票后在账单中调整费用。','Carrier · FedEx / UPS / Amazon','承运人赔偿 · FedEx / UPS / Amazon'),
+    B('These are the carriers\' compensation standards and are updated when the carriers change them. Packages with no carrier scan ("Label Created") may be refused.','以上赔偿标准为承运人赔付的标准，会根据承运人标准的变化而更新。无物流商揽收信息的包裹（物流信息只显示“Label Created”），物流商可能会以未收到包裹为由拒绝赔付。','Carrier · Notes','承运人赔偿 · 注'),
+  ],
+  proh:[
+    B('Explosives, gases, flammable liquids and solids, oxidizers, toxic and infectious substances, radioactive material, corrosives, unshielded magnets; any medicines; narcotics; weapons and antiques; animals and plants; powders, liquids, and items marked as dangerous.','爆炸品、气体、易燃液体、易燃固体、氧化剂和有机过氧化物、毒性和传染性物品、放射性物质、腐蚀品、未加消磁防护包装的磁铁；任何药品；各类烈性毒药、麻醉药物；国家法令禁止流通或寄运的物品（文物、武器、弹药、仿真武器等）；动物、植物及其标本；粉末状物品、液体、外包装有危险标志的货品等。','Air embargo','空运禁运品'),
+    B('Securities and valuables (bills of lading, passports, cash, jewelry, mobile phones); dangerous goods; narcotics; prohibited publications; unidentified white powders; personal letters.','难以估算价值的有价证券及易丢失的贵重物品（提货单、护照、现金、金银饰物、手机等）；易燃易爆、腐蚀性、毒性、强酸碱性和放射性的各种危险品；各类烈性毒药、麻醉药物；含有反动、淫秽内容的出版物；难以辨认成分的白色粉末；私人信函等。','Express embargo','快递禁运品'),
+    B('Goods that damage or corrode containers without proper packing; fresh perishables; goods prohibited by the state, including flammable, explosive and strongly corrosive items.','易损坏箱体或腐蚀箱体无适当包装的货物；鲜活易腐货物；国家禁止运输的货物，包括易燃、易爆、有强烈腐蚀性的物品。','Ocean embargo','海运禁运品'),
+  ],
+};
+const clone=o=>JSON.parse(JSON.stringify(o));
+/* CN 2027-01-05 排期版本：第 16 条截单时间改为 14:00 */
+const CN2=clone(CN); CN2.notice[15].b=['Order cut-off: local business days, 14:00 local warehouse time. Orders synced after the cut-off may be processed the next day.','海外仓截单时间：服务时间为仓库当地工作日。当地仓库时间下午14:00。当地仓库当日优先处理截单时间前同步到海外仓的订单，超过截单时间提交的订单，当地仓库或将于次日进行处理。'];
+const CN3=clone(CN); CN3.comp[1].b=[CN.comp[1].b[0].replace('$100','$150'),CN.comp[1].b[1].replace('100美金','150美金')];
+/* CN 2026-05-01 版本（已失效）：还没有第 18 条仓配分离订单说明 */
+const CN0=clone(CN); CN0.notice.pop();
+/* US（演示数据）：在 CN 基础上去掉进口 / 清关相关的 3 条（第 2、11、12 条）；草稿在编辑中，English 未填完 */
+const US=clone(CN); US.notice=US.notice.filter((_,i)=>![1,10,11].includes(i));
+const USD=clone(US); USD.notice[12].b=['Order cut-off: local business days, 14:00 local warehouse time. Orders synced after the cut-off may be processed the next day.','海外仓截单时间：服务时间为仓库当地工作日。当地仓库时间下午14:00。当地仓库当日优先处理截单时间前同步到海外仓的订单，超过截单时间提交的订单，当地仓库或将于次日进行处理。'];
+USD.notice[USD.notice.length-1].b[0]=''; USD.proh.forEach(x=>x.b[0]='');
+/* 报价模式：只列当前有客户在用的（生产库只有 CN、US）；各模式客户数（不含 OEM 下游客户，演示数） */
+const MODES=['CN','US'];
+const NCUST={CN:186,US:42};
+const NST={draft:['Draft','草稿',''],scheduled:['Scheduled','已排期','st-warn'],active:['In Effect','已生效',''],expired:['Expired','已失效',''],withdrawn:['Withdrawn','已撤回','']};
+let NV=[
+  {id:1,mode:'CN',eff:'2027-01-05 00:00',st:'scheduled',note:'Notice 16: order cut-off moved to 14:00 local time',by:'lily.chen',at:'2026-11-10 16:20',c:CN2},
+  {id:2,mode:'CN',eff:'2026-12-01 00:00',st:'withdrawn',note:'Warehouse compensation cap raised to $150 per unit',by:'lily.chen',at:'2026-11-05 10:40',c:CN3},
+  {id:3,mode:'CN',eff:'2026-11-01 00:00',st:'active',note:'Notice 18 added: label-only order service',by:'dennis.he',at:'2026-10-28 11:02',c:CN},
+  {id:4,mode:'CN',eff:'2026-05-01 00:00',st:'expired',note:'Imported from the sales quote template',by:'dennis.he',at:'2026-04-24 15:30',c:CN0},
+  {id:5,mode:'US',eff:'',st:'draft',note:'',by:'amy.wu',at:'2026-11-08 14:12',c:USD,src:'2026-11-01 00:00'},
+  {id:6,mode:'US',eff:'2026-11-01 00:00',st:'active',note:'Provided by Sales',by:'amy.wu',at:'2026-10-30 09:15',c:US},
+];
+
+window.PAGE={
+  portal:'ADMIN', user:'lily.chen',
+  ptabs:[['APPs','应用列表'],['Quote Config','报价配置'],['Quote Notes','报价说明']],
+  nav:ADMIN_QUOTE_NAV('notice'),
+  i18n:{
+    en:{title:'Quote Notes',ops:'Actions',mode:'Quote Mode',eff:'Effective',status:'Status',note:'Update Note',by:'Modified By',at:'Modified At',all:'All',search:'Search',reset:'Reset',
+        view:'View',edit:'Edit',publish:'Publish',withdraw:'Withdraw',modify:'Modify',saveDraft:'Save Draft',back:'Back',item:n=>`No. ${n}`,addItem:'Add item',
+        newBtn:'New Quote Notes',newTitle:'New Quote Notes',newBody:'Starts from the latest content of this quote mode (the scheduled version if there is one, otherwise the version in effect).',
+        del:'Delete',dTitle:'Delete Draft',dBody:'The draft will be deleted and cannot be restored.',deleted:'Draft deleted',save:'Save',
+        lTitle:'Save Changes',lBody:n=>`Takes effect immediately on saving. Affects the quotes of ${n} customers; if an update note is filled in, these customers are notified.`,
+        lSched:d=>`The new version effective ${d} does not include these changes. Please modify that version too.`,lGo:'Save, then modify that version',lDraft:'The unpublished draft does not include these changes. Please modify the draft too.',lGoDraft:'Save, then modify the draft',
+        lvTitle:'You have unsaved changes. Leave anyway?',lvBody:'Your changes will not be saved.',leave:'Leave',liveSaved:'Saved. In effect now.',
+        sBody:d=>`The effective time stays ${d}. After saving, this change in the affected customers' Quote Updates is updated accordingly.`,sSaved:'Saved. Effective time unchanged.',
+        modLive:'Editing the content in effect. Takes effect when saved.',modSched:d=>`Editing the scheduled version. Effective time stays ${d}.`,effLater:'The effective time must be later than now',
+        pTitle:'Publish Quote Notes',pEff:'Effective time',pNote:'Update note (visible to customer, optional)',pNoteTip:'If filled in, customers are notified by message. If left empty, no message is sent, but customers can still see this change in Quote Updates. Shown as-is, not translated. Write it in English. Up to 200 characters.',
+        pN:n=>`Affects the quotes of ${n} customers; if an update note is filled in, these customers are notified.`,
+        pSched:(m,d)=>`${m} already has a scheduled version (effective ${d}). Modify that version, or withdraw it before publishing this one.`,
+        miss:(l,list)=>`${l} content is incomplete (${list}). Cannot publish.`,missS:(l,list)=>`${l} content is incomplete (${list}). Cannot save.`,pEffErr:'Please set the effective time',
+        wTitle:'Withdraw',wBody:'This version will not take effect and the change no longer appears in customers\' Quote Updates. Customers already notified will receive a cancellation notice.',
+        saved:'Draft saved',published:d=>`Published. Effective ${d}.`,withdrawn:'Withdrawn',hasDraft:'A draft already exists. Continue editing.',
+        titlePh:'Title',bodyPh:'Content',dlPv:'Download preview',pvGen:'Preview file generated',long:'Long item. Consider splitting it into several items.',loc:'Position in the rate card: ',src:d=>`Content from the version effective ${d}`},
+    zh:{title:'报价说明',ops:'操作',mode:'报价模式',eff:'生效时间',status:'状态',note:'更新说明',by:'修改人',at:'修改时间',all:'全部',search:'查询',reset:'重置',
+        view:'查看',edit:'编辑',publish:'发布',withdraw:'撤回',modify:'修改',saveDraft:'保存草稿',back:'返回',item:n=>`第 ${n} 条`,addItem:'添加条目',
+        newBtn:'新建报价说明',newTitle:'新建报价说明',newBody:'带入该报价模式的最新内容（有已排期取已排期，否则取已生效）。',
+        del:'删除',dTitle:'删除草稿',dBody:'删除后不可恢复。',deleted:'草稿已删除',save:'保存',
+        lTitle:'保存修改',lBody:n=>`保存后立即生效，将影响 ${n} 家客户的报价；填写了更新说明会提醒这些客户`,
+        lSched:d=>`${d} 生效的新版本不包含本次修改，请同时修改该版本`,lGo:'保存后去修改该版本',lDraft:'未发布的草稿不包含本次修改，请同时修改该草稿',lGoDraft:'保存后去修改该草稿',
+        lvTitle:'有未保存的修改，确定离开？',lvBody:'离开后本次修改不会保存。',leave:'离开',liveSaved:'已保存，已生效',
+        sBody:d=>`生效时间不变（${d}）；保存后相关客户报价更新记录中的这次修改随之更新`,sSaved:'已保存，生效时间不变',
+        modLive:'正在修改当前生效的内容，保存后立即生效',modSched:d=>`正在修改已排期版本，生效时间不变（${d}）`,effLater:'生效时间须晚于当前时间',
+        pTitle:'发布报价说明',pEff:'生效时间',pNote:'更新说明（客户可见，可选）',pNoteTip:'填写后会通过站内信提醒客户；不填写不发站内信，客户仍可在报价更新记录中看到。原样显示、不翻译，请用英文填写，最多 200 字符。',
+        pN:n=>`将影响 ${n} 家客户的报价；填写了更新说明会提醒这些客户`,
+        pSched:(m,d)=>`${m} 已有已排期版本（${d} 生效）；请直接修改该版本，或先撤回再发布`,
+        miss:(l,list)=>`${l}内容未填写完整（${list}），不能发布`,missS:(l,list)=>`${l}内容未填写完整（${list}），不能保存`,pEffErr:'请设置生效时间',
+        wTitle:'撤回',wBody:'撤回后该版本不会生效，客户的报价更新记录中不再显示这次修改；已提醒的客户将收到取消提醒。',
+        saved:'草稿已保存',published:d=>`已发布，${d} 起生效`,withdrawn:'已撤回',hasDraft:'已有草稿，继续编辑',
+        titlePh:'标题',bodyPh:'内容',dlPv:'下载预览',pvGen:'预览文件已生成',long:'内容较长，建议拆成多条',loc:'在报价单的位置：',src:d=>`内容来自 ${d} 生效的版本`}},
+  render
+};
+const F0=()=>({mode:'',st:''});
+let F=F0(), AF=F0();   /* F = 筛选框里的值，AF = 点「查询」后生效的值 */
+let ED=null, RO=true, SEC='notice', EL=null, SHOWERR=false, DIRTY=false;   /* DIRTY：编辑页有未保存的改动 */   /* RO：只读查看；EL：编辑语言 0 = English，1 = 中文（默认跟随界面） */
+const nowStr=()=>Q_TODAY+' '+new Date().toTimeString().slice(0,5);
+const secName=k=>tt(...SECS.find(s=>s[0]===k).slice(1));
+const stHtml=v=>`<span class="${NST[v.st][2]}">${tt(NST[v.st][0],NST[v.st][1])}</span>`;
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+
+function render(){ if(EL==null) EL=LANG==='zh'?1:0; if(!ED) DIRTY=false; ED?editor():list(); }
+/* 有未保存的改动时，返回 / 切走 / 关闭标签前确认；没有改动直接走 */
+function leave(fn){ if(ED&&DIRTY) dialog(t('lvTitle'),t('lvBody'),t('leave'),()=>{ closeDlg(); DIRTY=false; fn(); }); else fn(); }
+window.addEventListener('beforeunload',e=>{ if(ED&&DIRTY){ e.preventDefault(); e.returnValue=''; } });
+document.addEventListener('click',e=>{   /* 侧栏跳转、Logo、应用列表页签、外链：先确认 */
+  if(!(ED&&DIRTY)) return;
+  const el=e.target.closest('.nav-sub div[onclick], a[href]:not([download]), .ptab[data-home], .ptab.act .x'); if(!el) return;
+  e.preventDefault(); e.stopPropagation();
+  leave(()=>{ if(el.matches('.ptab.act .x')){ ED=null; render(); } else el.click(); });
+},true);
+/* ───── 列表 ───── */
+function list(){
+  const vs=NV.filter(v=>(!AF.mode||v.mode===AF.mode)&&(!AF.st||v.st===AF.st)).sort((a,b)=>a.mode.localeCompare(b.mode)||(b.eff||'9').localeCompare(a.eff||'9'));
+  const B=(op,id,txt,fn)=>`<button class="lbtn" data-op="${op}" onclick="${fn}(${id})">${txt}</button>`;
+  const ops=v=>`<span class="ops"><button class="ibtn" data-op="view" title="${t('view')}" onclick="openEd(${v.id},true)">${mdi('eye-outline')}</button>${v.st==='draft'?`<button class="ibtn" data-op="edit" title="${t('edit')}" onclick="openEd(${v.id},false)">${mdi('pencil-outline')}</button>`:''}
+${v.st==='draft'?`<button class="ibtn" data-op="del" title="${t('del')}" onclick="askDel(${v.id})">${mdi('delete-outline')}</button>`:''}
+      ${v.st==='draft'?B('publish',v.id,t('publish'),'askPublish'):v.st==='scheduled'?B('modify',v.id,t('modify'),'modify')+B('withdraw',v.id,t('withdraw'),'askWithdraw'):v.st==='active'?B('modify',v.id,t('modify'),'modify'):''}</span>`;
+  const rows=vs.map(v=>`<tr data-id="${v.id}" data-mode="${v.mode}" data-st="${v.st}"><td>${ops(v)}</td><td>${v.mode}</td><td>${v.eff||'—'}</td><td>${stHtml(v)}</td><td class="nt">${esc(v.note)||'—'}</td><td>${v.by}</td><td>${v.at}</td></tr>`).join('');
+  const sel=(lab,key,opts,w)=>`<span class="fb" style="min-width:${w}px"><label>${lab}</label><select id="f_${key}" onchange="F.${key}=this.value">${[['',t('all')],...opts].map(([v,l])=>`<option value="${v}" ${F[key]===v?'selected':''}>${l}</option>`).join('')}</select></span>`;
+  document.getElementById('page').innerHTML=`
+    <div class="anno anno-box">对应报价 PRD <b>T3 报价说明（ADMIN）</b>（2026-11-17 第二次决定）。按报价模式维护，报价模式只有 <b>CN、US</b>（生产库当前有客户在用的只有这两个）；中英文必填。同一报价模式同一时间最多一份草稿、一份已排期。
+      <b>新建</b>：选报价模式后带入该模式最新内容（有已排期取已排期，否则取已生效），编辑页顶部灰字写"内容来自 {日期} 生效的版本"；保存草稿 → 发布（生效时间须晚于当前 + 更新说明）→ 已排期 → 到时生效，上一份同时失效；生效前可撤回。已有草稿时新建直接打开那份草稿。
+      <b>修改（已生效）</b>：直接改当前生效的内容，<b>保存即生效</b>：列表新增一条生效时间 = 保存时间的已生效记录，原记录变已失效（历史可查，不能撤回，改错了再改一次）；照常记入相关客户的报价更新记录（填写了更新说明才提醒，方案 B）。若该模式有已排期版本，保存前提示"{日期} 生效的新版本不包含本次修改，请同时修改该版本"并给跳转；有未发布的草稿同样提示"未发布的草稿不包含本次修改，请同时修改该草稿"（可同时出现），跳转都是先保存再打开；不自动合并。
+      编辑页（新建草稿、修改已排期、修改已生效）有未保存的改动时，返回 / 侧栏切走 / 关闭标签前确认"有未保存的修改，确定离开？"，没有改动直接返回（关闭浏览器标签时是浏览器自带的离开提示）。
+      <b>修改（已排期）</b>：生效时间不变，保存后相关客户报价更新记录中的这次修改按 T6 随之更新。按钮：草稿 👁 ✏ 🗑 + 发布；已排期 👁 + 修改、撤回；已生效 👁 + 修改；已失效 / 已撤回 👁。
+      CN 内容从销售报价模板导入（中文为模板原文，个别长条目节选）；US 为演示数据；影响客户数为演示数。<b>OEM 下游客户不计入</b>（其导出也不含客户须知、两张赔偿标准、违禁品）。<br>
+      试试：新建 → CN → 带入 2027-01-05 已排期内容（第 16 条 14:00）；CN 已生效 →「修改」→ 保存（提示 2027-01-05 新版本不包含本次修改，可跳转去改）→ 列表多一条已生效、原记录已失效；CN 已排期 →「修改」→ 保存（生效时间不变）；US 草稿点「发布」→ English 未填完，不能发布。</div>
+    <div class="card lst">
+      <div class="card-h">${t('title')}</div>
+      <div class="ff">
+        ${sel(t('mode'),'mode',MODES.map(m=>[m,m]),130)}
+        ${sel(t('status'),'st',Object.entries(NST).map(([k,v])=>[k,tt(v[0],v[1])]),140)}
+        <button class="fbtn solid" id="fSearch" onclick="AF={...F};render()">${t('search')}</button><button class="fbtn" id="fReset" onclick="F=F0();AF=F0();render()">${t('reset')}</button>
+      </div>
+      <div class="gap6"></div>
+      ${vtable({search:false,dl:false,cols:[{h:t('ops'),w:'170px'},{h:t('mode'),w:'80px'},{h:t('eff'),w:'120px'},{h:t('status'),w:'80px'},{h:t('note')},{h:t('by'),w:'90px'},{h:t('at'),w:'120px'}],rows,
+        right:`<button class="xbtn" id="btnNew" onclick="askNew()">${mdi('plus-circle-outline')} ${t('newBtn')}</button>`,foot:vs.length?`1-${vs.length} of ${vs.length}`:'–'})}</div>`;
+}
+const byId=id=>NV.find(v=>v.id===id);
+function openEd(id,ro){ DIRTY=false; ED=byId(id); RO=!!ro||ED.st!=='draft'; SEC='notice'; SHOWERR=false; render(); scrollTo(0,0); }
+function newDraft(c,mode,src){ const id=Math.max(...NV.map(v=>v.id))+1; const v={id,mode,eff:'',st:'draft',note:'',by:PAGE.user,at:nowStr(),c:clone(c),src}; NV.push(v); return v; }
+/* 修改（已生效 / 已排期）：直接编辑一份工作副本，保存时才写回——已生效 = 保存即生效（新记一条已生效，原记录变已失效）；已排期 = 生效时间不变 */
+function modify(id){ DIRTY=false; const v=byId(id); ED={...v,c:clone(v.c),_mod:v.st,_id:v.id}; RO=false; SEC='notice'; SHOWERR=false; render(); scrollTo(0,0); }
+/* 新建：带入该报价模式的最新内容（有已排期取已排期，否则取已生效；都没有则空白）；已有草稿 → 直接打开那份 */
+const BLANK=()=>Object.fromEntries(SECS.map(([k])=>[k,[k==='notice'?{t:null,b:['','']}:{t:['',''],b:['','']}]]));
+const latest=m=>NV.find(x=>x.mode===m&&x.st==='scheduled')||NV.find(x=>x.mode===m&&x.st==='active');
+function askNew(){
+  dialog(t('newTitle'),`<div class="frm-l">${t('mode')}</div><div class="rd"><select id="nm">${MODES.map(m=>`<option value="${m}">${m}</option>`).join('')}</select></div>
+    <div class="muted" id="newMsg" style="margin-top:8px">${t('newBody')}</div>`,'',()=>{
+    const m=document.getElementById('nm').value, d=NV.find(x=>x.mode===m&&x.st==='draft'); closeDlg();
+    if(d){ openEd(d.id,false); return snack(t('hasDraft')); }
+    const b=latest(m), v=newDraft(b?b.c:BLANK(),m,b?b.eff:''); openEd(v.id,false); });
+}
+function askDel(id){ dialog(t('dTitle'),t('dBody'),t('del'),()=>{ NV=NV.filter(v=>v.id!==id); closeDlg(); ED=null; render(); snack(t('deleted')); }); }
+function askWithdraw(id){ dialog(t('wTitle'),t('wBody'),t('withdraw'),()=>{ const v=byId(id); v.st='withdrawn'; v.by=PAGE.user; v.at=nowStr(); closeDlg(); if(ED&&ED.id===id) RO=true; render(); snack(t('withdrawn')); }); }
+
+/* ───── 编辑 / 查看 ───── */
+function missing(v){
+  const out={0:[],1:[]};   /* 0 = English, 1 = 中文 */
+  Object.keys(v.c).forEach(k=>v.c[k].forEach((b,i)=>[0,1].forEach(l=>{ if(!b.b[l].trim()||(b.t&&!b.t[l].trim())) out[l].push([k,i]); })));
+  return out;
+}
+/* 每个章节在报价单的位置（与 PRD 3.3 章节表一致） */
+const LOC={
+  notice:['page 2 "Quote Updates & Customer Notice", below "Recent Quote Updates", one item per row, numbered on the left','第 2 页「报价更新及客户须知」，"近期报价更新"下方，每条一行，左边编号'],
+  wh:['page 3 "Warehouse Fees", the rightmost "Rules" column, on the same row as each service item','第 3 页「库内费用」，最右"规则说明"列，与各服务项同一行'],
+  vas:['page 4 "Value-Added Services": for items priced in the system, only the "Rules" column; for items not priced in the system, the whole row (service item, unit price, rules) comes from here','第 4 页「增值服务」：系统里有价格的项只填"规则说明"列；系统里没有价格的项整行（服务项、单位价格、规则说明）都取这里'],
+  chan:['pages 5–9, one page per service group: reference transit time and limits are the "(1) (2) …" items below the price table; a text-only surcharge is one paragraph within those items; the product description is the last paragraph of the page','第 5–9 页各渠道产品页：参考时效、限制条件在价格表下方的"（一）（二）…"条目；文字类附加费是条目中的一段；产品说明是页面最后一段'],
+  comp:['page 12 "Warehouse Claims Policy" and page 13 "Carrier Claims Policy"','第 12 页「仓盛库内赔偿标准」、第 13 页「承运人赔偿标准」'],
+  proh:['page 14 "Prohibited Items"','第 14 页「违禁品」'],
+};
+const LONG=300, isLong=s=>[...String(s||'')].length>LONG;
+function editor(){
+  const v=ED, mod=!!v._mod, edit=!RO&&(v.st==='draft'||mod), miss=missing(v), blocks=v.c[SEC];
+  const misCnt=k=>SHOWERR?miss[EL].filter(m=>m[0]===k).length:0;
+  const isMiss=i=>SHOWERR&&miss[EL].some(m=>m[0]===SEC&&m[1]===i);
+  const LB=(id,txt,fn,solid,ic)=>`<button class="xbtn ${solid?'solid':''}" id="${id}" onclick="${fn}">${ic?mdi(ic)+' ':''}${txt}</button>`;
+  const acts=mod?LB('saveBtn',t('save'),'saveMod()',1,'content-save-outline'):v.st==='draft'?(edit?LB('saveBtn',t('saveDraft'),'saveDraft()',0,'content-save-outline')+LB('pubBtn',t('publish'),`askPublish(${v.id})`,1,'send-outline')
+        :`<button class="ibtn" id="hEdit" title="${t('edit')}" onclick="RO=false;render()">${mdi('pencil-outline')}</button><button class="ibtn" id="hDel" title="${t('del')}" onclick="askDel(${v.id})">${mdi('delete-outline')}</button>`+LB('pubBtn',t('publish'),`askPublish(${v.id})`,1))
+    :v.st==='active'?LB('hMod',t('modify'),`modify(${v.id})`):v.st==='scheduled'?LB('hMod',t('modify'),`modify(${v.id})`)+LB('hWd',t('withdraw'),`askWithdraw(${v.id})`):'';
+  const srcT=mod?(v._mod==='active'?t('modLive'):t('modSched')(v.eff)):v.st==='draft'&&v.src?t('src')(v.src):'';
+  document.getElementById('page').innerHTML=`
+    <div class="anno anno-box">编辑页：章节页签下一行灰字 = 这块内容在导出报价单里的位置（同 PRD 3.3 章节表）。右侧<b>实时预览</b>按报价单对应页的版式显示当前章节（列宽按样例报价单对应工作表的比例，自动换行、编号），随输入实时更新，跟随编辑语言切换中英文；灰字是来自系统价格 / 示例客户的内容。
+      右上角 ⤓ <b>下载预览</b>：正式系统用当前草稿内容 + 示例客户价格生成完整报价单 Excel（复用导出逻辑，自动换行、按字数估算行高，不截断）；demo 直接下载样例报价单（按界面语言 zh / en）。
+      单条超过 ${LONG} 字时在该条下方提示"内容较长，建议拆成多条"，不阻止保存 / 发布。客户端"我的报价"页面不显示这些文字，只在导出的报价单中出现。</div>
+    <div class="card">
+      <div class="doc-h"><button class="ibtn" title="${t('back')}" id="backBtn" onclick="leave(()=>{ED=null;render()})">${mdi('arrow-left')}</button><span style="margin-left:6px">${t('title')}</span><span class="sep"></span>${t('mode')}: ${v.mode}<span class="sep"></span>${t('status')}: <span id="hSt" style="margin-left:4px">${stHtml(v)}</span><span class="sep"></span>${t('eff')}: ${v.eff||'—'}
+        <span class="sp"></span><span class="seg"><button class="${EL===1?'on':''}" id="segZh" onclick="EL=1;render()">中文</button><button class="${EL===0?'on':''}" id="segEn" onclick="EL=0;render()">English</button></span>
+        <span class="hbtns"><button class="ibtn" id="pvBtn" title="${t('dlPv')}" onclick="dlPreview()">${mdi('download')}</button>${acts}</span></div>
+      ${srcT?`<div class="src" id="srcLine">${srcT}</div>`:''}
+      <div class="vtabs" style="border-top:1px solid var(--line)">${SECS.map(([k])=>`<button class="vtab ${SEC===k?'act':''}" data-sec="${k}" onclick="SEC='${k}';render()">${secName(k)}${misCnt(k)?`<span class="dot">${misCnt(k)}</span>`:''}</button>`).join('')}</div>
+    </div>
+    <div class="nwrap">
+      <div class="card nleft"><div class="loc" id="secLoc">${t('loc')}${tt(...LOC[SEC])}</div><div class="blks">
+      ${blocks.map((b,i)=>`<div class="blk" data-i="${i}">
+        <div class="no">${b.t?'':t('item')(i+1)}</div>
+        <div>${edit?`${b.t?`<input class="tin ttl-in ${isMiss(i)&&!b.t[EL].trim()?'err':''}" placeholder="${t('titlePh')}" value="${esc(b.t[EL])}" onfocus="pvHi(${i})" oninput="DIRTY=true;ED.c.${SEC}[${i}].t[${EL}]=this.value;this.classList.toggle('err',SHOWERR&&!this.value.trim());pv()">`:''}
+            <textarea class="tin ${isMiss(i)&&!b.b[EL].trim()?'err':''}" placeholder="${t('bodyPh')}" onfocus="pvHi(${i})" oninput="DIRTY=true;ED.c.${SEC}[${i}].b[${EL}]=this.value;this.classList.toggle('err',SHOWERR&&!this.value.trim());this.nextElementSibling.classList.toggle('on',isLong(this.value));pv()">${esc(b.b[EL])}</textarea><div class="long ${isLong(b.b[EL])?'on':''}">${mdi('alert-outline')} ${t('long')}</div>`
+          :`${b.t?`<div class="ttl">${esc(b.t[EL])}</div>`:''}<div class="ro">${esc(b.b[EL])||'<span class="muted">—</span>'}</div>`}</div>
+        <div>${edit?`<button class="ibtn" title="${tt('Delete','删除')}" onclick="DIRTY=true;ED.c.${SEC}.splice(${i},1);render()">${mdi('delete-outline')}</button>`:''}</div></div>`).join('')}
+      ${edit?`<button class="xbtn addb" onclick="DIRTY=true;ED.c.${SEC}.push(${SEC==='notice'?"{t:null,b:['','']}":"{t:['',''],b:['','']}"});render()">${mdi('plus')} ${t('addItem')}</button>`:''}
+      </div></div>
+      <div class="card npv" id="npv"></div>
+    </div>`;
+  pv();
+}
+function saveDraft(){ ED.by=PAGE.user; ED.at=nowStr(); DIRTY=false; snack(t('saved')); }
+
+/* ───── 预览：按报价单对应页的版式（列宽取样例报价单 rate-card/*.xlsx 对应工作表的列宽比例） ───── */
+const SHEET={2:['Quote Updates & Customer Notice','报价更新及客户须知'],3:['Warehouse Fees','库内费用'],4:['Value-Added Services','增值服务'],5:['SG Parcel','SG Parcel'],6:['SG Ground','SG Ground'],7:['Amazon Shipping','Amazon Shipping'],
+  8:['Transfer & Return FedEx','转运 退件FedEx'],9:['Transfer UPS Ground','转运UPS Ground'],12:['Warehouse Claims Policy','仓盛库内赔偿标准'],13:['Carrier Claims Policy','承运人赔偿标准'],14:['Prohibited Items','违禁品']};
+const PAGES={notice:[2],wh:[3],vas:[4],chan:[5,9],comp:[12,13],proh:[14]};
+const L=(en,zh)=>EL===1?zh:en;                 /* 预览内容跟随编辑语言 */
+const shN=n=>SHEET[n][EL===1?1:0];
+const q=s=>EL===1?`「${s}」`:`"${s}"`;
+const cn=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十'];
+const seq=i=>EL===1?`（${cn[i]||i+1}）`:`(${i+1}) `;
+const split=s=>{ const p=String(s||'').split(' · '); return p.length>1?[p[0],p.slice(1).join(' · ')]:['',p[0]]; };
+/* 库内费用"费用"列：示例客户价格（来自系统，灰字） */
+const WH_PRICE=[[/卸货|unload/i,'$250–$500 / container','$250–$500/柜'],[/退仓|return/i,'$2/carton + $0.5/unit','$2/箱+$0.5/件'],[/订单处理|order handling/i,'$0.43–$7.90 / order','$0.43–$7.90/单'],[/仓储|storage/i,'$0–$2.50 / CBM / day','$0–$2.50/立方米/天']];
+function xl(cols,body){ const s=cols.reduce((a,c)=>a+c[1],0);
+  return `<table class="xl"><colgroup>${cols.map(c=>`<col style="width:${(c[1]/s*100).toFixed(1)}%">`).join('')}</colgroup><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`; }
+const cell=(s,cls='',span=1)=>{ const e=!String(s||'').trim(); return `<td class="${cls} ${e&&!(cls==='g'||cls==='hd')?'emp':''}" ${span>1?`colspan="${span}"`:''}>${e&&!(cls==='g'||cls==='hd')?L('(empty)','（未填写）'):esc(s)}</td>`; };
+function pv(){
+  const box=document.getElementById('npv'); if(!box) return;
+  const bl=ED.c[SEC], P=PAGES[SEC], T=b=>b.t?b.t[EL]:'', Bd=b=>b.b[EL];
+  const pg=P.length>1?`${P[0]}–${P[1]}`:P[0];
+  const names=SEC==='chan'?q(L('Service group pages','各渠道产品页')):P.map(n=>q(shN(n))).join(EL===1?'':' ');
+  let h='';
+  if(SEC==='notice'){
+    h=xl([['B',13.5],['C – S',159.7]],`<tr>${cell(L('Recent Quote Updates','近期报价更新'),'b',2)}</tr><tr>${cell(L('(generated from the quote update records)','（按报价更新记录生成）'),'g',2)}</tr>
+      <tr>${cell(L('Customer Notice:','客户须知：'),'b',2)}</tr>${bl.map((b,i)=>`<tr data-pv="${i}"><td class="c">${i+1}</td>${cell(Bd(b))}</tr>`).join('')}`);
+  } else if(SEC==='wh'){
+    h=xl([['C',21.3],['F',45.1],['G',88.8]],`<tr>${cell(L('Service Item','服务项'),'hd')}${cell(L('Fee','费用'),'hd')}${cell(L('Rules:','规则说明：'),'hd')}</tr>
+      ${bl.map((b,i)=>{ const p=WH_PRICE.find(x=>x[0].test(b.t[0]+b.t[1])); return `<tr data-pv="${i}">${cell(T(b))}${cell(p?L(p[1],p[2]):L('(system price)','（系统价格）'),'g')}${cell(Bd(b))}</tr>`; }).join('')}`);
+  } else if(SEC==='vas'){
+    h=xl([['C – D',38],['E',27.7],['F',103.7]],`<tr>${cell(L('Service Item','服务项'),'hd')}${cell(L('Unit Price','单位价格'),'hd')}${cell(L('Rules:','规则说明：'),'hd')}</tr>
+      ${bl.map((b,i)=>{ const [n,pr]=split(T(b)); return `<tr data-pv="${i}">${cell(n?n:pr)}${n?cell(pr):cell(L('(system price)','（系统价格）'),'g')}${cell(Bd(b))}</tr>`; }).join('')}`);
+  } else if(SEC==='chan'){
+    const PG=[[/^sg parcel/i,5],[/^sg ground/i,6],[/^amazon/i,7],[/fedex/i,8],[/ups ground/i,9]];
+    const grp={}; bl.forEach((b,i)=>{ const n=split(b.t[0]||b.t[1])[0]||split(T(b))[0]; const p=(PG.find(x=>x[0].test(n))||[0,99])[1]; (grp[p+'|'+n]=grp[p+'|'+n]||[]).push(i); });
+    h=Object.keys(grp).sort((a,b)=>parseInt(a)-parseInt(b)).map(k=>{ const [p,n]=k.split('|'), ids=grp[k];
+      const isProd=i=>/产品说明|product/i.test(split(bl[i].t[1])[1]+' '+split(bl[i].t[0])[1]);
+      const items=ids.filter(i=>!isProd(i)), prod=ids.filter(isProd);
+      return `<div class="xl-cap">${+p<99?L(`Page ${p} `,`第 ${p} 页`)+q(n||'—'):q(n||'—')}</div>`+xl([['A – I',160]],`<tr>${cell((n||'—').toUpperCase(),'b')}</tr><tr>${cell(L('Price table (system prices)','价格表（系统价格）'),'g')}</tr>
+        ${items.map((i,j)=>`<tr data-pv="${i}">${cell(Bd(bl[i])?seq(j)+Bd(bl[i]):'')}</tr>`).join('')}${prod.map(i=>`<tr data-pv="${i}">${cell(Bd(bl[i]))}</tr>`).join('')}`); }).join('');
+  } else if(SEC==='comp'){
+    const wh=bl.map((b,i)=>i).filter(i=>/仓盛库内|shipsage warehouse/i.test(bl[i].t[1]+' '+bl[i].t[0])), ca=bl.map((b,i)=>i).filter(i=>!wh.includes(i));
+    const note=i=>/^(注|notes?)$/i.test(split(T(bl[i]))[1].trim());
+    h=`<div class="xl-cap">${L('Page 12 ','第 12 页')}${q(shN(12))}</div>`+xl([['B',20.2],['C – G',185.1]],`<tr>${cell(L('Category','类别'),'hd')}${cell(L('Details','说明'),'hd')}</tr>${wh.map(i=>`<tr data-pv="${i}">${cell(split(T(bl[i]))[1])}${cell(Bd(bl[i]))}</tr>`).join('')}`)
+     +`<div class="xl-cap">${L('Page 13 ','第 13 页')}${q(shN(13))}</div>`+xl([['A',22.3],['B – G',164.1]],`<tr>${cell(L('Last-mile Service','尾程渠道'),'hd')}${cell(L('Details','说明'),'hd')}</tr>${ca.filter(i=>!note(i)).map(i=>`<tr data-pv="${i}">${cell(split(T(bl[i]))[1])}${cell(Bd(bl[i]))}</tr>`).join('')}
+        ${ca.filter(note).map(i=>`<tr data-pv="${i}">${cell(Bd(bl[i]),'',2)}</tr>`).join('')}`);
+  } else if(SEC==='proh'){
+    h=xl([['A – B',172]],bl.map((b,i)=>`<tr data-pv="${i}">${cell(T(b)?T(b)+L(':','：'):'','b')}</tr><tr data-pv="${i}">${cell(Bd(b))}</tr>`).join(''));
+  }
+  box.innerHTML=`<div class="npv-h" id="pvTitle">${tt(`Preview · Rate card page ${pg} `,`预览 · 报价单第 ${pg} 页`)}${names}</div><div class="npv-b" id="pvBody">${h}</div>`;
+  if(pv.hi!=null) pvHi(pv.hi,true);
+}
+function pvHi(i,keep){ pv.hi=i; document.querySelectorAll('#pvBody tr.hi').forEach(r=>r.classList.remove('hi')); const rs=document.querySelectorAll(`#pvBody tr[data-pv="${i}"]`); rs.forEach(r=>r.classList.add('hi'));
+  if(!keep&&rs[0]){ const b=document.getElementById('pvBody'), r=rs[0].getBoundingClientRect(), bb=b.getBoundingClientRect(); if(r.top<bb.top||r.bottom>bb.bottom) b.scrollTop+=r.top-bb.top-40; } }
+/* 下载预览：正式系统用草稿内容 + 示例客户价格生成完整报价单；demo 直接下载样例报价单（按界面语言） */
+function dlPreview(){
+  const lg=LANG==='zh'?'zh':'en', a=document.createElement('a');
+  const f=`ShipSage_Rate_Card_Beta_Trading_2026-11-09_${lg}.xlsx`; a.href='rate-card/'+f; a.download=f; a.style.display='none';
+  document.body.appendChild(a); a.click(); a.remove(); snack(t('pvGen'));
+}
+
+/* ───── 发布：中英文必填 → 生效时间 + 更新说明 + 影响客户数；同一报价模式同时只能有一个已排期 ───── */
+function blockMiss(v,save){   /* 中英文必填：缺的跳到对应语言 / 章节并标红 */
+  const miss=missing(v);
+  for(const l of [0,1]) if(miss[l].length){
+    const secs=[...new Set(miss[l].map(m=>m[0]))].map(k=>`${secName(k)} ${miss[l].filter(m=>m[0]===k).length}`).join(tt(', ','、'));
+    ED=v; RO=false; EL=l; SEC=miss[l][0][0]; SHOWERR=true; render();
+    snack(t(save?'missS':'miss')(l===0?'English ':tt('Chinese ','中文'),secs)); return true;
+  }
+  return false;
+}
+function askPublish(id){
+  const v=byId(id); if(blockMiss(v)) return;
+  const sch=NV.find(x=>x.mode===v.mode&&x.st==='scheduled'&&x.id!==v.id);
+  dialog(t('pTitle'),`
+    <div class="frm-l">${t('pEff')}</div><div class="rd"><input type="datetime-local" id="pEff" value="2026-11-14T00:00" min="${Q_TODAY}T00:00"></div>
+    <div class="frm-l">${t('pNote')}${help(t('pNoteTip'))}</div>
+    <input class="tin" id="pNote" maxlength="200" value="${esc(v.note)}" style="width:100%">
+    <div class="info-line" style="margin-top:12px" id="pN">${mdi('account-multiple-outline')}<span>${t('pN')(NCUST[v.mode])}</span></div>
+    ${sch?`<div class="info-line warn" style="margin-top:6px" id="pSch">${mdi('alert-outline')}<span>${t('pSched')(v.mode,sch.eff)}</span></div>`:''}`, t('publish'), ()=>{
+      const e=document.getElementById('pEff').value; if(!e) return snack(t('pEffErr'));
+      const eff=e.replace('T',' ');
+      if(eff<=nowStr()) return snack(t('effLater'));
+      if(sch) return snack(t('pSched')(v.mode,sch.eff));
+      v.note=document.getElementById('pNote').value.trim();
+      v.eff=eff; v.by=PAGE.user; v.at=nowStr(); v.st='scheduled';
+      closeDlg(); ED=null; SHOWERR=false; render(); snack(t('published')(eff)); }, 560);
+}
+/* 保存修改：已排期 → 生效时间不变；已生效 → 保存即生效（新记一条生效时间 = 保存时间的已生效记录，原记录变已失效，照常提醒客户）。
+   修改已生效时该模式有已排期版本：提示新版本不包含本次修改，给跳转（不自动合并） */
+function saveMod(){
+  const w=ED, o=byId(w._id); if(blockMiss(w,true)) return;
+  if(w._mod==='scheduled') return dialog(t('lTitle'),`<div class="info-line" id="sEff">${mdi('calendar-clock')}<span>${t('sBody')(o.eff)}</span></div>`,t('save'),()=>{
+    o.c=w.c; o.by=PAGE.user; o.at=nowStr(); closeDlg(); ED=null; SHOWERR=false; render(); snack(t('sSaved')); }, 520);
+  const sch=NV.find(x=>x.mode===o.mode&&x.st==='scheduled'), dr=NV.find(x=>x.mode===o.mode&&x.st==='draft');
+  dialog(t('lTitle'),`<div class="info-line" id="lN">${mdi('account-multiple-outline')}<span>${t('lBody')(NCUST[o.mode])}</span></div>
+    <div class="frm-l">${t('pNote')}${help(t('pNoteTip'))}</div><input class="tin" id="pNote" maxlength="200" style="width:100%">
+    ${sch?`<div class="info-line warn" style="margin-top:10px" id="lSch">${mdi('alert-outline')}<span>${t('lSched')(sch.eff)}<a id="lGo" style="margin-left:8px;cursor:pointer" onclick="doLive(${sch.id})">${t('lGo')}</a></span></div>`:''}
+    ${dr?`<div class="info-line warn" style="margin-top:6px" id="lDraft">${mdi('alert-outline')}<span>${t('lDraft')}<a id="lGoDraft" style="margin-left:8px;cursor:pointer" onclick="doLive(0,${dr.id})">${t('lGoDraft')}</a></span></div>`:''}`, t('save'), ()=>doLive(), 560);
+}
+function doLive(goId,drId){
+  const w=ED, o=byId(w._id), at=nowStr(), id=Math.max(...NV.map(v=>v.id))+1;
+  NV.push({id,mode:o.mode,eff:at,st:'active',note:document.getElementById('pNote').value.trim(),by:PAGE.user,at,c:w.c}); o.st='expired';
+  closeDlg(); SHOWERR=false; snack(t('liveSaved')); if(goId) modify(goId); else if(drId) openEd(drId,false); else { ED=null; render(); }
+}
+</script>
+<script src="billing-shell.js"></script>
+</body>
+</html>

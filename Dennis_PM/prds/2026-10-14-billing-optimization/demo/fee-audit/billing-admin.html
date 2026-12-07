@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transfer #100234 · ShipSage ADMIN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="billing-shell.css">
+<style>
+  .layer-h{cursor:default}
+  .layer-h .tog{width:18px;color:#666;font-size:16px}
+  .muted{color:var(--t2);font-size:10.5px}
+  .vt td.del{color:#aaa;text-decoration:line-through}
+</style>
+</head>
+<body>
+<script>
+/* ───── 费用细项目录：六个大类在任何单据上都可选（费用审核 PRD V1.2 T3 R23） ───── */
+const CATALOG = [
+  {cat:['Receiving Fees','入库费'], items:[['r_pallet','By Pallet','按托','plt','托'],['r_carton','By Carton','按箱','ctn','箱'],['putaway','Put Away','上架','ea','件'],['r_other','Others (note required)','其他（需说明）','','次']]},
+  {cat:['Handling Fees','操作费'], items:[['pick','Pick & Pack','拣货打包','ea','件'],['addpick','Additional Pick','额外拣货','ea','件'],['pallet','Palletizing','打托','plt','托'],['breakdown','Pallet Breakdown','拆托','plt','托'],['outbound','Pallet Outbound','整托出库','plt','托'],['fba','FBA Transfer Surcharge','FBA 调拨附加费','ea','件'],['h_other','Others (note required)','其他（需说明）','','次']]},
+  {cat:['Packing Fees','包材费'],  items:[['box_l','Carton L','纸箱 L','pc','个'],['box_m','Carton M','纸箱 M','pc','个'],['box_s','Carton S','纸箱 S','pc','个']]},
+  {cat:['Misc Fees','杂费'],       items:[['relabel','Label','贴标','ea','张'],['ltl','LTL Freight','卡派','shpt','票'],['photo','Photo','拍照','pic','张'],['destroy','Disposal','销毁','kg','KG'],['m_other','Others (note required)','其他（需说明）','','次']]},
+  {cat:['Shipping Fees','运费'],   items:[['ship_sys','Shipping Fee - Ship - Initial','面单运费（系统）','',''],['s_other','Others (note required)','其他（需说明）','','次']]},
+  {cat:['Return Fees','退货费'],   items:[['rt_other','Others (note required)','其他（需说明）','','次']]},
+];
+const ITEM={}; CATALOG.forEach(g=>g.items.forEach(([k,en,zh,ue,uz])=>ITEM[k]={cat:g.cat,en,zh,ue,uz,other:k.endsWith('other')}));
+const iname = k => { const i=ITEM[k]; return `${tt(i.cat[0],i.cat[1])} / ${tt(i.en,i.zh)}`; };
+const QUOTE={
+  ACME:{r_pallet:6,r_carton:.5,putaway:.15,pick:.45,addpick:.2,pallet:12,breakdown:8,outbound:15,fba:.3,box_l:1.2,box_m:.9,photo:.5,relabel:.5,destroy:.5},
+  BETA:{r_pallet:7,r_carton:.6,putaway:.2,pick:.52,addpick:.25,pallet:13,breakdown:9,outbound:17,fba:.35,box_l:1.4,box_m:1.1,photo:.6,relabel:.6,destroy:.5},
+  GAMMA:{r_pallet:6.5,r_carton:.55,putaway:.18,pick:.48,addpick:.22,pallet:12.5,breakdown:8,outbound:16,fba:.32,box_l:1.3,box_m:1,box_s:0,photo:.55,relabel:.5,destroy:.5},   /* 纸箱 S 的单价是 $0（演示 $0 单价） */
+  EPSILON:{},                                                  /* 只配了运费报价，没有操作费、杂费、包材报价 */
+  DELTA:{pick:7,addpick:.4,box_l:1.3,box_m:1,photo:.5,relabel:.5,destroy:.5}};   /* DELTA 是 US 方式：pick = 首件价（示例），addpick = 续件价 */
+const CO={ACME:['ACME Logistics',1001],BETA:['Beta Trading',2002],GAMMA:['Gamma Inc',3005],DELTA:['Delta Home',4010],EPSILON:['Epsilon Freight',5001]};
+const ORIGIN={sys:['System','系统','c-grey'],sysEdit:['System ✎','系统 ✎','c-blue'],manual:['Manual','手工','c-purple'],imp:['Import','导入','c-ok'],impEdit:['Import ✎','导入 ✎','c-blue'],sync:['Synced','上层同步','c-warn'],add:['Upstream add','上层补收','c-warn']};
+const LST={pending:['Pending Audit','待审核','c-warn'],notStarted:['Not Started','未开始','c-grey'],review:['In Review','复核中','c-blue'],confirmed:['Confirmed','已确认','c-ok']};
+const ACT={add:['Added','新增'],edit:['Edited','修改'],del:['Deleted','删除'],done:['Completed audit','完成审核'],sync:['Synced from upstream','上层同步'],up:['Added by upstream','上层补收'],updel:['Deleted by upstream','上层删除'],review:['Review started','进入复核'],confirm:['Confirmed','确认'],auto:['Auto-confirmed','自动确认'],restore:['Restored','恢复'],imp:['Imported','导入'],delre:['Deleted (re-import)','删除（重新导入）']};
+
+window.PAGE = {
+  portal:'ADMIN', user:'lily.chen',
+  ptabs:[['APPs','应用列表'],['Admin - Dashboard','后台管理中心 · 状态板'],['Transfer','调拨'],['100234']],
+  nav:'ADMIN:transfer',
+  i18n:{
+    en:{general:'General',detail:'Detail',fees:'Fees',mat:'Materials Used',labor:'Labor Hours',addl:'Additional Cost',
+        lockedRow:'Read only',dirtyN:n=>`${n} row(s) changed`,discard:'Discard',save:'Save',savedN:n=>`${n} row(s) saved`,invalidN:n=>`${n} row(s) incomplete, marked in red`,caUnsaved:n=>`${n} changed row(s) are not saved yet and will be saved first.`,feeCat:'Fee Category',feeItem:'Fee Item',pickCat:'Select category',catFirst:'Select a category first',e_cat:'Please select a fee category',qty:'Qty',price:'Price($)',amount:'Amount($)',desc:'Description',source:'Source',boxName:'Box Name',notes:'Notes',date:'Date',manHours:'Man Hours',amt:'Amount',
+        total:'Total Amount',rootCo:'Root Company ID',readonly:'Read only',pendN:n=>`${n} pending price`,history:'Change Log',
+        noteNotStarted:'ACME Logistics will review within 72 hours after the ShipSage audit is completed',noteReview:d=>`Due 2026-10-18 ${d} · auto-confirms when due`,noteConf:d=>`Confirmed ${d}`,
+        pickFee:'Select item',enterPrice:'Enter price',needOther:'Describe the fee',needChg:'Reason (required)',
+        e_item:'Please select a fee item',e_qty:'Qty must be greater than 0',e_price:'Please enter a price',e_other:'Please describe the fee in Description',e_chg:'Please enter the reason for the price change',chgTitle:'Reason for price change',chgBody:(q,p)=>`Quoted price $${q} → $${p}. The reason is internal only: it goes to the change log and is not shown to the customer.`,chgPh:'e.g. rush loading agreed with customer',reason:'Reason',
+        saved:'Saved',deleted:'Deleted',selFirst:'Select rows to delete first',delTitle:'Delete the items',delBody:'Are you sure?',
+        unsaved:n=>`${n} fee row(s) not saved yet. Please save first.`,caTitle:'Complete Audit',
+        caBody:'After completing the audit, the fees will be charged and can no longer be edited.<br>Complete the audit?',
+        caDone:'Audit completed',logTitle:'Change Log',time:'Time',who:'Operator',layer:'Level',action:'Action',content:'Content',system:'System'},
+    zh:{general:'概况',detail:'明细',fees:'费用',mat:'包材使用',labor:'工时',addl:'额外费用',
+        lockedRow:'只读',dirtyN:n=>`已修改 ${n} 行`,discard:'放弃修改',save:'保存',savedN:n=>`已保存 ${n} 行`,invalidN:n=>`${n} 行信息不完整，已标红`,caUnsaved:n=>`还有 ${n} 行修改未保存，将先保存再完成审核。`,feeCat:'费用大类',feeItem:'费用细项',pickCat:'选择大类',catFirst:'请先选择费用大类',e_cat:'请选择费用大类',qty:'数量',price:'单价($)',amount:'金额($)',desc:'描述',source:'来源',boxName:'Box Name',notes:'备注',date:'日期',manHours:'人工工时',amt:'金额',
+        total:'Total Amount',rootCo:'Root Company ID',readonly:'只读',pendN:n=>`含 ${n} 项待填价`,history:'变更记录',
+        noteNotStarted:'ShipSage 层完成审核后，由 ACME Logistics 在 72 小时内复核',noteReview:d=>`截止 2026-10-18 ${d}，到期自动确认`,noteConf:d=>`确认于 ${d}`,
+        pickFee:'选择细项',enterPrice:'填写单价',needOther:'请说明费用内容',needChg:'调整原因（必填）',
+        e_item:'请选择费用细项',e_qty:'数量必须大于 0',e_price:'请填写单价',e_other:'请在描述中说明费用内容',e_chg:'请填写调整原因',chgTitle:'调整原因',chgBody:(q,p)=>`报价单价 $${q} → $${p}。原因仅内部可见：记入变更记录，客户看不到。`,chgPh:'如：已与客户确认按加急装车收取',reason:'原因',
+        saved:'保存成功',deleted:'删除成功',selFirst:'请先勾选要删除的行',delTitle:'Delete the items',delBody:'Are you sure?',
+        unsaved:n=>`还有 ${n} 行费用未保存，请先保存`,caTitle:'Complete Audit',
+        caBody:'完成审核后，费用将进入扣费，且不能再修改。<br>确认完成？',
+        caDone:'审核完成',logTitle:'变更记录',time:'时间',who:'操作人',layer:'层级',action:'动作',content:'内容',system:'系统'}},
+  render
+};
+
+let S;
+function seed(scene){
+  const base=[['pick',320],['pallet',4],['outbound',4],['box_l',20]];
+  /* LTL 调拨单：按约车单自动生成的卡派行（PRD T5 R37、R41）。小包调拨单才有只读的系统运费行（R03b），本 demo 是 LTL 单，不画 */
+  /* 调拨单有客户上传的箱标文件、付款方是 CN 方式：进入费用审核时系统生成一行 杂费 / 贴标 · 箱标 n 箱（PRD T6 R69–R73）；两张发货单箱数 14 + 10 = 24 */
+  const mk=(p,noLabel)=>[...base.map(([k,q])=>({key:k,qty:q,price:QUOTE[p][k],base:{qty:q,price:QUOTE[p][k]},desc:'',origin:'sys',saved:true,deleted:false})),
+    ...(noLabel?[]:[{key:'relabel',qty:24,price:QUOTE[p].relabel,base:{qty:24,price:QUOTE[p].relabel},desc:'Carton Label: 24 cartons',origin:'sys',saved:true,deleted:false}]),
+    {key:'ltl',qty:1,price:1296,base:{qty:1,price:1296},desc:'BOL 60116560319 · XPO · '+tt('merged 2 transfers, 6/10 pallets','合并 2 单，本单 6/10 托'),origin:'sys',saved:true,deleted:false}];
+  const fin=o=>{ o.layers.forEach(L=>L.rows.forEach(r=>r.snap=snapOf(r))); return o; };
+  /* VAS 单（问题库存）：系统没有算出拣货费、销毁费，审核员用"按 SKU 导入计算"（PRD T6） */
+  const vrows=p=>[{key:'photo',qty:1,price:QUOTE[p].photo,base:{qty:1,price:QUOTE[p].photo},desc:'',origin:'sys',saved:true,deleted:false}];
+  if(scene==='vas') return fin({scene,kind:'vas',mode:'CN',id:'106719',status:'audit',layers:[{payee:null,payer:'GAMMA',state:'pending',rows:vrows('GAMMA')}],log:[]});
+  if(scene==='vasnone') return fin({scene,kind:'vas',mode:'NONE',id:'106730',status:'audit',layers:[{payee:null,payer:'EPSILON',state:'pending',rows:[]}],log:[]});
+  if(scene==='nolabel') return fin({scene,kind:'tr',mode:'CN',id:'100260',status:'audit',layers:[{payee:null,payer:'GAMMA',state:'pending',rows:mk('GAMMA',true)}],log:[]});   /* 没有箱标文件：不生成箱标行 */
+  if(scene==='vasus') return fin({scene,kind:'vas',mode:'US',id:'106714',status:'audit',layers:[{payee:null,payer:'DELTA',state:'pending',rows:vrows('DELTA')}],log:[]});
+  if(scene==='direct') return fin({scene,kind:'tr',mode:'CN',id:'100251',status:'audit',layers:[{payee:null,payer:'GAMMA',state:'pending',rows:mk('GAMMA')}],log:[]});
+  return fin({scene,kind:'tr',mode:'CN',id:'100234',status:'audit',layers:[{payee:null,payer:'ACME',state:'pending',rows:mk('ACME')}],log:[]});  /* ADMIN 只显示 ShipSage 层（PRD R10） */
+}
+const amt=r=>r.price===''||r.price==null?null:Math.round(r.qty*r.price*100)/100;
+const now=()=>'2026-10-15 '+new Date().toTimeString().slice(0,8);
+const chip=(a,cls)=>`<span class="chip ${cls}">${a}</span>`;
+
+function render(){
+  if(!S) S=seed('oem');
+  const audit=S.status==='audit';
+  document.getElementById('page').innerHTML=`
+    <div class="anno anno-box"><b>高保真对照线上</b>：外框、单据头 + 页签、各卡片结构按 2026-10 线上 ASN 详情 Fees 页签截图还原；单据头文案在线上就是写死的英文（中英文界面都一样）。
+      与线上不同的只有紫色标签处：① 「名称」拆成「费用大类」「费用细项」两列联动：先选大类、再选细项，细项带出付款方单价；六个大类（入库费、操作费、包材费、杂费、运费、退货费）在任何单据上都能选，改选大类后细项和单价清空；② 新增「Source / 来源」列；③ 改动先暂存（行标黄），工具栏「保存」整卡一次保存，改价时行内填调整原因；④ 变更记录；⑤ 卡派行由约车单自动生成（合并约车按托数分摊）；⑥ 工具栏「按 SKU 导入计算」（T6）：下载模板 → 选文件 → 导入结果（生成几行、合计、未生成的行及原因、已有系统拣货费的提示、再次导入的替换提示）→ 黄底未保存行 → 保存；来源列「导入 / 导入 ✎」，变更记录新增「导入」「删除（重新导入）」；⑦ 调拨单上由系统生成的「杂费 / 贴标 · 箱标 n 箱」行（有箱标文件、付款方是 CN 方式、未取消）。示例报价（重量档、单价）仅为演示数据，文件用示例文件代替真实 Excel 解析。OEM 子公司单据与直客单据一样只显示 ShipSage 向母公司收取的费用，「Root Company ID / Total Amount」行与线上相同，不显示子公司那一层。右上角语言可切换 English / 中文。
+      <div style="margin-top:6px">场景：<button class="xbtn" onclick="S=seed('oem');render()">OEM 子公司单据</button> <button class="xbtn" onclick="S=seed('direct');render()">直客单据</button> <button class="xbtn" onclick="S=seed('vas');render()">VAS 单（问题库存，CN 方式）</button> <button class="xbtn" onclick="S=seed('vasus');render()">VAS 单（US 方式）</button> <button class="xbtn" onclick="S=seed('vasnone');render()">VAS 单（只有运费报价）</button> <button class="xbtn" onclick="S=seed('nolabel');render()">调拨单（没有箱标文件，不生成箱标行）</button> <button class="xbtn" onclick="S=seed(S.scene);render()">重置</button>
+      <span style="margin-left:10px">导入试试：切到「VAS 单（问题库存，CN 方式）」→ 按 SKU 导入计算 → 选「正常文件」→ 导入 → 生成 → 再导入「有错误行的文件」看替换提示和出错行（旧行划线标「将删除」，保存时才删除，「放弃修改」可恢复；某种费用全部有错时不替换，如「包材：全部有错，未替换…」）→ 保存 → 变更记录。US 方式场景里拣货只要有一行无效，整单拣货都不生成；SKU 列客户 SKU、ShipSage SKU 都认（示例文件「用 ShipSage SKU 导入」）；包材按包材名称填。调拨单场景导入拣货会提示已有系统拣货费。<br>其他：Palletizing 4→6 点 ✓ → 把 Pick 单价改掉点 ✓（弹出调整原因，仅内部可见，记入变更记录）→ NEW 大类选「杂费」、细项选「其他」，单价 80、描述“加急装车”；再 NEW 一行大类选「入库费」或「运费」，看调拨单上也能选（描述对付款方可见）→ Complete Audit</span></div></div>
+
+    <div class="card">
+      <div class="doc-h"><span class="di">${mdi('text-box-outline')}</span>${S.kind==='vas'?'VAS | Problem Inventory | VAS #: '+S.id:'Pallet | LTL | Transfer #: '+S.id}<span class="sep"></span>Warehouse: SG-ONT5<span class="sep"></span>
+        Status: ${audit?`Billing Audit <span style="color:#fb8c00;margin-left:4px">${mdi('file-search-outline')}</span>`:`Completed <span style="color:var(--ok);margin-left:4px">${mdi('check-circle')}</span>`}
+        <span class="sp"></span>${audit?`<button class="xbtn" onclick="askComplete()">${mdi('file-check-outline')} Complete Audit</button>`:''}</div>
+      <div class="vtabs"><button class="vtab" onclick="snack(t('outOfScope'))">${t('general')}</button><button class="vtab" onclick="snack(t('outOfScope'))">${t('detail')}</button><button class="vtab act">${t('fees')}</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">${t('fees')}<span class="sp"></span><button class="xbtn" onclick="openLog()">${mdi('history')} ${t('history')}</button><span class="anno anno-tag">新增</span></div>
+      ${S.layers.map((L,i)=>layer(L,i,audit&&i===0)).join('')}
+    </div>
+
+    <div class="card"><div class="card-h">${t('mat')}</div>${vtable({cols:[{h:t('boxName'),w:'48%'},{h:t('qty'),w:'22%'},{h:t('notes')}],rows:`<tr><td>Carton L (24×18×18)</td><td>20</td><td></td></tr>`,foot:false})}</div>
+    <div class="card"><div class="card-h">${t('labor')}</div>${vtable({cols:[{h:t('date'),w:'25%'},{h:t('manHours'),w:'47%'},{h:t('notes')}],rows:`<tr><td>2026-10-15</td><td>1.5</td><td>${tt('Palletizing, 2 staff','打托 2 人')}</td></tr>`,foot:false})}</div>
+    <div class="card"><div class="card-h">${t('addl')}</div>${vtable({cols:[{h:t('date'),w:'28%'},{h:t('amt'),w:'40%'},{h:t('notes')}],foot:false})}</div>`;
+}
+
+function layer(L,i,edit){
+  const single=S.layers.length===1, live=L.rows.filter(r=>!gone(r));
+  const total=live.reduce((a,r)=>a+(amt(r)||0),0), pend=live.filter(r=>r.key&&(r.price===''||r.price==null)).length;
+  const s=LST[L.state];
+  const who=L.payee?`${CO[L.payee][0]} → ${CO[L.payer][0]} (${CO[L.payer][1]})`:`ShipSage → ${CO[L.payer][0]} (${CO[L.payer][1]})`;
+  const note=single?'':L.state==='notStarted'?t('noteNotStarted'):L.state==='review'?t('noteReview')(L.due):L.state==='confirmed'?t('noteConf')(L.at):'';
+  const collapsed=L.payee&&!L.open&&L.state==='notStarted';
+  const head=`<div class="info-row layer-h">
+      ${single?`<span class="cell">${t('rootCo')}: ${CO[L.payer][1]}</span>`
+        :`<span class="cell" style="min-width:330px">${L.payee?`<button class="tog" onclick="S.layers[${i}].open=!S.layers[${i}].open;render()">${mdi(collapsed?'chevron-right':'chevron-down')}</button>`:''}${who} ${chip(tt(s[0],s[1]),s[2])}${edit?'':`<span class="muted" style="margin-left:6px">${t('readonly')}</span>`}</span>`}
+      <span class="cell"><span ${edit?'id="l0tot"':''}>${t('total')}: $ ${money(total)}</span><span ${edit?'id="l0pend"':''}>${pend?chip(t('pendN')(pend),'c-warn'):''}</span></span>
+      ${note?`<span class="cell muted">${note}</span>`:''}
+      ${i===0&&!single?'<span class="anno anno-tag">按层展示，替换原 Root Company ID 行</span>':''}</div>`;
+  if(collapsed) return head;
+  const cols=[...(edit?[{h:'',w:'34px'}]:[]),{h:t('feeCat')+'<span class="anno anno-tag">拆两列</span>',w:'13%'},{h:t('feeItem'),w:'17%'},{h:t('qty'),w:'9%'},{h:t('price'),w:'10%'},{h:t('amount'),w:'10%'},{h:t('desc')},{h:t('source')+'<span class="anno anno-tag">新增</span>',w:'120px'}];
+  const rows=L.rows.map((r,j)=>edit?erow(r,j):vrow(r)).join('');
+  return head+vtable({cols,rows,
+    left: edit?`<button class="ibtn" title="${tt('Delete','删除')}" onclick="delSel()">${mdi('delete-outline')}</button>`:'',
+    right: edit?`<span id="dirtybar" style="display:inline-flex;align-items:center">${dirtyBar()}</span><span class="anno anno-tag">整卡保存</span><button class="xbtn" style="margin-right:8px" onclick="openImport()">${mdi('file-upload-outline')} ${tt('Import by SKU','按 SKU 导入计算')}</button><span class="anno anno-tag">新增</span><button class="new-btn" onclick="addRow()">${mdi('plus-circle-outline')} NEW</button>`:'',
+    foot: edit?false:true});
+}
+function vrow(r){
+  const o=ORIGIN[r.origin],p=r.price===''||r.price==null;
+  if(r.deleted) return `<tr>${nameTds(r,'del')}<td class="del">${r.qty}</td><td class="del">${money(r.price)}</td><td></td><td></td><td>${chip(tt(o[0],o[1]),o[2])}</td></tr>`;
+  return `<tr>${nameTds(r)}<td>${r.qty}</td><td>${p?chip(tt('Pending price','待填价'),'c-warn'):money(r.price)}</td><td>${p?'':money(amt(r))}</td><td>${r.desc}</td><td>${chip(tt(o[0],o[1]),o[2])}</td></tr>`;
+}
+function erow(r,j){
+  if(r.pendingDel){ const o=ORIGIN[r.origin]; return `<tr class="dirty"><td></td>${nameTds(r,'del')}<td class="del">${r.qty}</td><td class="del">${money(r.price)}</td><td></td><td class="del">${r.desc}</td><td>${chip(tt(o[0],o[1]),o[2])} <span class="muted">${tt('To be deleted','将删除')}</span></td></tr>`; }
+  const it=ITEM[r.key],o=ORIGIN[r.origin];
+  if(r.deleted) return `<tr><td></td>${nameTds(r,'del')}<td class="del">${r.qty}</td><td class="del">${money(r.price)}</td><td></td><td></td><td></td></tr>`;
+  if(r.locked) return `<tr><td></td>${nameTds(r)}<td style="padding-left:16px">${r.qty}</td><td style="padding-left:16px">${money(r.price)}</td><td>${money(amt(r))}</td><td style="padding-left:16px">${r.desc}</td><td>${chip(tt(o[0],o[1]),o[2])} <span class="muted">${t('lockedRow')}</span><span class="anno anno-tag">系统运费行只读</span></td></tr>`;
+  const chg=chgOf(r), E=r.err||'';
+  const need=it&&it.other, noQuote=it&&QUOTE[S.layers[0].payer][r.key]==null, sysRow=['sys','sysEdit','imp','impEdit'].includes(r.origin);
+  return `<tr class="${r.saved?'':'dirty'} ${E?'rowerr':''}" data-j="${j}">
+    <td><input type="checkbox" class="cb" data-sel="${j}"></td>
+    ${sysRow?nameTds(r):nameEdit(r,j)}
+    <td><input class="uin ${E==='qty'?'err':''}" type="number" min="0" step="0.01" value="${r.qty}" oninput="ed(${j},'qty',this.value)"></td>
+    <td><input class="uin ${(noQuote&&r.price==='')||E==='price'?'err':''}" data-f="price" type="number" min="0" step="0.01" value="${r.price??''}" placeholder="${noQuote?t('enterPrice'):''}" oninput="ed(${j},'price',this.value)">
+      <input class="uin rsn ${E==='reason'?'err':''}" data-f="reason" title="${tt('Internal only, recorded in the change log','仅内部可见，记入变更记录')}" style="display:${chg?'block':'none'}" maxlength="200" value="${r.reason||''}" placeholder="${t('needChg')}" oninput="ed(${j},'reason',this.value)"></td>
+    <td class="amt">${money(amt(r))}</td>
+    <td><input class="uin ${(need&&!r.desc)||E==='desc'?'err':''}" data-f="desc" value="${r.desc}" maxlength="200" placeholder="${need?t('needOther'):''}" oninput="ed(${j},'desc',this.value)"></td>
+    <td>${chip(tt(o[0],o[1]),o[2])}</td></tr>`;
+}
+
+function ed(j,f,v){
+  const r=S.layers[0].rows[j]; r[f]=(f==='desc'||f==='reason')?v:(v===''?'':Number(v)); r.saved=false;
+  const tr=document.querySelector(`tr[data-j="${j}"]`); tr.classList.add('dirty');
+  tr.querySelector('.amt').textContent=money(amt(r)); document.getElementById('dirtybar').innerHTML=dirtyBar();
+  if(f==='price') tr.querySelector('[data-f=reason]').style.display=chgOf(r)?'block':'none';
+  if(r.err&&!validate(r)){ r.err=''; tr.classList.remove('rowerr'); tr.querySelectorAll('.err').forEach(x=>x.classList.remove('err')); }
+  const it=ITEM[r.key], dI=tr.querySelector('[data-f=desc]'), pI=tr.querySelector('[data-f=price]');
+  dI.classList.toggle('err',!!(it&&it.other)&&!r.desc);
+  if(f==='price') pI.classList.toggle('err',r.price==='');
+  const live=S.layers[0].rows.filter(x=>!gone(x)),pend=live.filter(x=>x.key&&(x.price===''||x.price==null)).length;
+  document.getElementById('l0tot').textContent=`${t('total')}: $ ${money(live.reduce((a,x)=>a+(amt(x)||0),0))}`;
+  document.getElementById('l0pend').innerHTML=pend?chip(t('pendN')(pend),'c-warn'):'';
+}
+const ROWS0=()=>S.layers[0].rows;
+const gone=r=>r.deleted||r.pendingDel;                         /* 已删除，或再次导入后标为"将删除"的旧行（R63） */
+const pendN=()=>ROWS0().filter(r=>r.pendingDel).length;
+const dirtyRows=()=>ROWS0().filter(r=>!r.saved&&!r.deleted&&!r.pendingDel);
+const dirtyN=()=>dirtyRows().length+pendN();
+const snapOf=r=>({key:r.key,cat:r.cat,qty:r.qty,price:r.price,desc:r.desc,reason:r.reason,origin:r.origin});
+const dirtyBar=()=>{ const n=dirtyN(); return n?`<span class="muted" style="margin-right:8px">${t('dirtyN')(n)}</span><button class="xbtn" style="margin-right:6px" onclick="discard()">${t('discard')}</button><button class="new-btn" style="margin-right:8px" onclick="saveAll()">${mdi('content-save-outline')} ${t('save')}</button>`:''; };
+const chgOf=r=>r.base&&r.base.price!=null&&r.price!==''&&Number(r.price)!==Number(r.base.price);
+function validate(r){ const it=ITEM[r.key];
+  if(catOf(r)==null) return 'cat'; if(!it) return 'item'; if(!(r.qty>0)) return 'qty';
+  if(r.price===''||r.price==null||r.price<0) return 'price'; if(it.other&&!r.desc) return 'desc';
+  if(chgOf(r)&&!(r.reason||'').trim()) return 'reason'; return ''; }
+function markErrors(){ let bad=0; dirtyRows().forEach(r=>{ r.err=validate(r); if(r.err) bad++; }); return bad; }
+function commit(r){ const b=r.last||r.base;
+  if(r.origin==='sys'&&(r.qty!==r.base.qty||Number(r.price)!==Number(r.base.price))) r.origin='sysEdit';
+  if(r.origin==='imp'&&(r.qty!==r.base.qty||Number(r.price)!==Number(r.base.price))) r.origin='impEdit';
+  if(r.isNew&&!r.logged){ log('ShipSage','add',{k:r.key,txt:`${r.qty} × ${money(r.price)} ${r.desc}`}); r.logged=true; }
+  else if(b){ const c=[]; if(b.qty!==r.qty)c.push(`Qty ${b.qty}→${r.qty}`); if(Number(b.price)!==Number(r.price))c.push(`Price ${money(b.price)}→${money(r.price)}`+(r.reason?` (${t('reason')}: ${r.reason})`:'')); if(c.length) log('ShipSage','edit',{k:r.key,txt:c.join(', ')}); }
+  r.last={qty:r.qty,price:r.price}; r.saved=true; r.err=''; r.isNew=false; r.snap=snapOf(r); }
+function saveAll(silent){ const rows=dirtyRows(), bad=markErrors();
+  if(bad){ render(); snack(t('invalidN')(bad)); return false; }
+  const imps={}; rows.filter(r=>r.isNew&&r.file).forEach(r=>{ const g=imps[r.file]=imps[r.file]||{n:0,sum:0}; g.n++; g.sum+=amt(r)||0; });
+  ROWS0().filter(r=>r.pendingDel).forEach(r=>{ if(r.isNew&&!r.logged) r.rm=true; else { r.deleted=true; r.pendingDel=false; log('ShipSage','delre',{k:r.key,txt:`${r.qty} × ${money(r.price)}`}); } });   /* 再次导入的旧行在保存时才删除（R63） */
+  S.layers[0].rows=ROWS0().filter(r=>!r.rm);
+  rows.forEach(commit);
+  Object.keys(imps).forEach(f=>log('ShipSage','imp',{txt:`${f} · ${imps[f].n} ${tt('rows','行')} · $${m2(imps[f].sum)}`}));   /* "导入"记录在保存时写入，每行另记一条新增（PRD R60） */
+  render(); if(!silent) snack(t('savedN')(rows.length)); return true; }
+function discard(){ S.layers[0].rows=ROWS0().filter(r=>!(r.isNew&&!r.logged)).map(r=>r.saved?r:Object.assign(r,r.snap,{saved:true,err:''})); S.layers[0].rows.forEach(r=>r.pendingDel=false); render(); }
+window.addEventListener('beforeunload',e=>{ if(S&&dirtyN()){ e.preventDefault(); e.returnValue=''; } });
+function addRow(){ S.layers[0].rows.push({key:null,qty:1,price:'',base:null,desc:'',origin:'manual',saved:false,deleted:false,isNew:true}); render();
+  const tr=[...document.querySelectorAll('tr.dirty')].pop(); tr&&tr.querySelector('.uin').focus(); }
+function delSel(){
+  const sel=[...document.querySelectorAll('[data-sel]:checked')].map(c=>+c.dataset.sel);
+  if(!sel.length) return snack(t('selFirst'));
+  dialog(t('delTitle'),t('delBody'),'',()=>{ sel.forEach(j=>{const r=S.layers[0].rows[j]; if(r.isNew&&!r.logged) r.rm=true; else {r.deleted=true; log('ShipSage','del',{k:r.key,txt:`${r.qty} × ${money(r.price)}`});} });
+    S.layers[0].rows=S.layers[0].rows.filter(r=>!r.rm); closeDlg(); render(); snack(t('deleted')); });
+}
+let MJ=null;
+/* 费用大类 + 费用细项两列联动（PRD V1.2 T3 R22a、R23）：六个大类与单据类型无关 */
+const ROWS=()=>S.layers[0].rows;
+const cidx=k=>CATALOG.findIndex(g=>g.items.some(i=>i[0]===k));
+const catOf=r=>r.key?cidx(r.key):(r.cat??null);
+const cname=c=>c==null?'':tt(CATALOG[c].cat[0],CATALOG[c].cat[1]);
+const itname=k=>k?tt(ITEM[k].en,ITEM[k].zh):'';
+const nameTds=(r,cls='')=>`<td class="${cls}">${cname(catOf(r))}</td><td class="${cls}">${itname(r.key)}</td>`;
+const nameEdit=(r,j)=>{ const c=catOf(r); return `<td><input class="uin ${c==null?'err':''}" readonly style="cursor:pointer" value="${cname(c)}" placeholder="${t('pickCat')}" onfocus="openCat(this,${j})" onclick="openCat(this,${j})"></td>
+    <td><input class="uin ${c!=null&&!r.key?'err':''}" ${c==null?'disabled':''} value="${itname(r.key)}" placeholder="${c==null?t('catFirst'):t('pickFee')}" onfocus="this.select();openMenu(this,${j})" oninput="openMenu(this,${j},this.value)"></td>`; };
+function openCat(inp,j){ MJ=j; const rc=inp.getBoundingClientRect(), cur=catOf(ROWS()[j]);
+  document.getElementById('menu').innerHTML=`<div class="menu" style="left:${rc.left}px;top:${rc.bottom+2}px;width:${Math.max(rc.width,150)}px">`+CATALOG.map((g,i)=>`<div class="it" style="padding-left:14px" onmousedown="pickCat(${i})">${tt(g.cat[0],g.cat[1])}<span>${i===cur?mdi('check'):''}</span></div>`).join('')+'</div>'; }
+function pickCat(c){ const r=ROWS()[MJ], j=MJ; if(catOf(r)!==c){ r.cat=c; r.key=null; r.price=''; r.base=null; r.saved=false; }
+  document.getElementById('menu').innerHTML=''; render(); const tr=document.querySelector(`tr[data-j="${j}"]`); const el=tr&&tr.querySelectorAll('.uin')[1]; el&&el.focus(); }
+function openMenu(inp,j,q=''){
+  MJ=j; const g=CATALOG[catOf(ROWS()[j])]; if(!g) return; const rc=inp.getBoundingClientRect(),pq=QUOTE[S.layers[0].payer],ql=q.toLowerCase();
+  const its=g.items.filter(([k,en,zh])=>k!=='ship_sys'&&(!q||tt(en,zh).toLowerCase().includes(ql)));
+  const html=its.map(([k,en,zh,ue,uz])=>`<div class="it" style="padding-left:14px" onmousedown="pick('${k}')">${tt(en,zh)}<span>${pq[k]!=null?'$'+money(pq[k])+' / '+tt(ue,uz):''}</span></div>`).join('') || `<div class="it" style="color:#999">${t('noData')}</div>`;
+  document.getElementById('menu').innerHTML=`<div class="menu" style="left:${rc.left}px;top:${rc.bottom+2}px;width:${Math.max(rc.width,300)}px">${html}</div>`;
+}
+document.addEventListener('mousedown',e=>{ if(!e.target.closest('.menu')&&!e.target.classList.contains('uin')) document.getElementById('menu').innerHTML=''; });
+function pick(k){ const r=S.layers[0].rows[MJ],p=QUOTE[S.layers[0].payer][k];
+  r.key=k; r.price=p??''; r.base=p!=null?{qty:null,price:p}:null; r.saved=false; document.getElementById('menu').innerHTML=''; render(); }
+
+/* ───── 按 SKU 导入计算（PRD T6 R46–R68）。主数据、重量档、单价、示例文件都是演示用的示例，不做真实 Excel 解析 ───── */
+/* 商品 SKU 主数据：dim = 有尺寸，w = 单件重量(kg)，bill = 计费重（CN：kg；US：lb），cs = 商品上登记的装箱标准（每箱件数 n、箱尺寸 dim、箱重 w、箱计费重 bill）；
+   拣货要尺寸和重量（有装箱标准时箱尺寸、箱重也要有），销毁只要重量，贴标、包材都不要 */
+const SKU_CN={'SKU-A100':{dim:1,w:.30,bill:.35},'SKU-B200':{dim:1,w:.75,bill:.82},'SKU-C300':{dim:1,w:3.10,bill:3.40},'SKU-D200':{dim:1,w:2.40,bill:2.60},'SKU-D300':{dim:1,w:1.92,bill:2.10},
+  'SKU-E500':{dim:0,w:.60,bill:null},'SKU-X900':{dim:0,w:null,bill:null},'SKU-H500':{dim:1,w:5.5,bill:6},'SKU-T001':{dim:1,w:.003,bill:.01},'SKU-W900':{dim:1,w:20,bill:20.5},
+  'SKU-P100':{dim:1,w:.15,bill:.20,cs:{n:12,dim:1,w:2.4,bill:2.6}},'SKU-P200':{dim:1,w:.15,bill:.20,cs:{n:12,dim:1,w:null,bill:null}},'SKU-DUP1':{dim:1,w:.30,bill:.35,dup:1}};
+const SKU_US={'SKU-U100':{dim:1,w:.54,bill:1.2},'SKU-U200':{dim:1,w:1.27,bill:2.8},'SKU-U900':{dim:0,w:null,bill:null},'SKU-U400':{dim:1,w:10.1,bill:22.3},
+  'SKU-U300':{dim:1,w:.36,bill:.8,cs:{n:12,dim:1,w:5,bill:11}}};
+const PKGN={'carton l':'box_l','carton m':'box_m','carton s':'box_s'};                 /* 包材按名称（与客户包材报价里的名称一致，R52）；报价里没有的名称按"报价里没有对应单价"报错 */
+const PKG_NAME={box_l:'Carton L',box_m:'Carton M',box_s:'Carton S'};
+const SS_CN={'290909':'SKU-B200','290910':'SKU-A100','490001':'SKU-DUP1'}, SS_US={'390001':'SKU-U100'};   /* ShipSage SKU → 客户 SKU（R56：先按客户 SKU，匹配不到再按 ShipSage SKU） */
+const PICK_TIERS={ACME:[[.5,.45],[1,.58],[2,.80],[5,1.20]],BETA:[[.5,.52],[1,.66],[2,.90],[5,1.40]],GAMMA:[[.5,.48],[1,.62],[2,.85],[5,1.30]]};   /* 重量档 (上一档, 本档]，kg → 单价 */
+const US_FIRST=[[5,7],[10,9],[20,12]], US_OVER_FROM=20, US_OVER_PER_LB=.6, US_ADD=.4, US_START=1;   /* 首件价按最大计费重所在档(lb)；超过起算磅数(报价参数，现网 20)的部分向上取整到整磅按磅加收；续件价；起算件数 */
+const MAX_QTY=99999;
+const KIND={pick:['Pick','拣货'],destroy:['Disposal','销毁'],pack:['Packing','包材'],label:['Label','贴标']};
+const KIND_ALIAS={pick:['拣货','pick','拣货打包'],destroy:['销毁','disposal','destroy'],pack:['包材','packing','包材费'],label:['贴标','label','relabel']};
+const KIND_ORDER=['pick','label','destroy','pack'];
+const kindOf=f=>{ const x=String(f||'').trim().toLowerCase(); return KIND_ORDER.find(k=>KIND_ALIAS[k].includes(x))||null; };
+const HEAD_OK=[['费用','SKU','数量'],['Fee','SKU','Qty']];
+const IMPF={
+  A:{name:'sku-import-normal.xlsx',label:['Normal file (8 rows)','正常文件（8 行，四种费用）'],head:HEAD_OK[0],rows:[['拣货','SKU-A100',300],['拣货','SKU-B200',120],['拣货','SKU-C300',40],['拣货','SKU-A100',100],['贴标','SKU-A100',500],['销毁','SKU-D200',1200],['销毁','SKU-D300',767],['包材','Carton L',20]]},
+  B:{name:'sku-import-errors.xlsx',label:['File with error rows','有错误行的文件（9 行，其中 5 行有错）'],head:HEAD_OK[0],rows:[['拣货','SKU-A100',300],['拣货','SKU-B200',120],['贴标','SKU-A100',500],['销毁','SKU-D200',1200],['拣货','SKU-Z999',10],['拣货','SKU-A100',-5],['销毁','SKU-X900',30],['包材','Carton XXL',5],['包材','Mailer',8]]},
+  C:{name:'sku-import-all-errors.xlsx',label:['All rows have errors','所有行都有错'],head:HEAD_OK[0],rows:[['拣货','SKU-Z999',10],['销毁','SKU-X900',30],['包材','Carton XXL',5],['拣货','SKU-A100',0]]},
+  D:{name:'sku-import-header-only.xlsx',label:['Header only','只有表头'],head:HEAD_OK[0],rows:[]},
+  E:{name:'sku-import-wrong-columns.xlsx',label:['Wrong template columns','模板列不对'],head:['费用','SKU','件数'],rows:[['拣货','SKU-A100',10]]},
+  G:{name:'sku-import-empty.xlsx',label:['Empty file','空文件'],head:null,rows:[]},
+  H:{name:'sku-import-1200-rows.xlsx',label:['More than 1,000 rows','超过 1,000 行（1,200 行）'],head:HEAD_OK[0],rows:[],big:1200},
+  I:{name:'sku-import-missing-data.xlsx',label:['Missing size / weight','缺尺寸或重量（拣货报错，销毁、贴标照常）'],head:HEAD_OK[0],rows:[['拣货','SKU-E500',50],['销毁','SKU-E500',100],['贴标','SKU-X900',200]]},
+  K:{name:'sku-import-shipsage-sku.xlsx',label:['ShipSage SKU','用 ShipSage SKU 导入'],head:HEAD_OK[0],rows:[['拣货','290909',120],['贴标','290910',50]]},
+  L:{name:'sku-import-english.xlsx',label:['English header and fees','英文表头和英文费用名'],head:HEAD_OK[1],rows:[['Pick','SKU-A100',10],['Disposal','SKU-D200',100],['Label','SKU-A100',20],['Packing','Carton L',2]]},
+  M:{name:'sku-import-formats.xlsx',label:['Qty and SKU formats','数量与 SKU 格式、边界（空格大小写、小数、文本、超上限、重量过小、超最高档合并行）'],head:HEAD_OK[0],rows:[['拣货',' sku-a100 ',10],['贴标','SKU-A100','2.5'],['贴标','SKU-A100','abc'],['贴标','SKU-A100',100000],['销毁','SKU-T001',1],['拣货','SKU-H500',5],['贴标','SKU-A100',20],['拣货','SKU-H500',3]]},
+  N:{name:'sku-import-carton-standard.xlsx',label:['Carton standard (CN)','CN 装箱标准：整箱 + 零头（SKU-P100 每箱 12 件、导入 30 件；SKU-P200 箱重缺失）'],head:HEAD_OK[0],rows:[['拣货','SKU-P100',30],['拣货','SKU-P200',12]]},
+  S:{name:'sku-import-duplicate-sku.xlsx',label:['Duplicate customer SKU','同一客户 SKU 对应多个商品（改填 ShipSage SKU 可导入）'],head:HEAD_OK[0],rows:[['贴标','SKU-DUP1',10],['贴标','490001',10]]},
+  T:{name:'sku-import-zero-price.xlsx',label:['Zero price','单价为 $0（纸箱 S）'],head:HEAD_OK[0],rows:[['包材','Carton S',10],['包材','Carton L',3]]},
+  V:{name:'sku-import-over-limit.xlsx',label:['Over limits','数量或金额超上限（贴标 SKU-A100 两行合并 120,000；销毁 SKU-W900 总重量 1,200,000 kg）'],head:HEAD_OK[0],rows:[['贴标','SKU-A100',60000],['贴标','SKU-A100',60000],['销毁','SKU-W900',60000],['贴标','SKU-B200',100]]},
+  F:{name:'sku-import-us.xlsx',label:['US pricing: Pick','US 方式：拣货 23 件'],head:HEAD_OK[0],rows:[['拣货','SKU-U100',10],['拣货','SKU-U200',13]]},
+  J:{name:'sku-import-us-missing.xlsx',label:['US pricing: invalid Pick rows','US 方式：拣货里有无效行（整单拣货不生成）'],head:HEAD_OK[0],rows:[['拣货','SKU-U100',10],['拣货','SKU-U200',13],['拣货','SKU-U900',5],['拣货','SKU-Z999',3],['销毁','SKU-U100',20]]},
+  Q:{name:'sku-import-us-carton.xlsx',label:['US pricing: carton standard','US 装箱标准计件（每箱 12 件、导入 30 件 → 计件 3、续件 2）'],head:HEAD_OK[0],rows:[['拣货','SKU-U300',30]]},
+  R:{name:'sku-import-us-over20.xlsx',label:['US pricing: over 20 lb','US 超 20 磅（计费重 22.3 lb，向上取整 3 磅）'],head:HEAD_OK[0],rows:[['拣货','SKU-U400',5]]},
+  U:{name:'sku-import-us-other-fees.xlsx',label:['US pricing: other fees','US 方式的销毁、包材、贴标（每个 SKU 一行）'],head:HEAD_OK[0],rows:[['销毁','SKU-U200',10],['包材','Carton L',5],['贴标','SKU-U100',30]]},
+};
+const impFileIds=()=>S.mode==='US'?['F','Q','R','J','U','C','D','E','G','H']:S.mode==='NONE'?['A','C']:['A','B','I','K','L','M','N','S','T','V','C','D','E','G','H'];
+let IMP_SEL='A';
+const isImp=r=>r.origin==='imp'||r.origin==='impEdit';
+const fmtN=v=>Number(v).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
+const kn=k=>tt(KIND[k][0],KIND[k][1]);
+const m2=v=>Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const r2=v=>Math.round(v*100)/100;
+
+function openImport(){
+  const ids=impFileIds(); IMP_SEL=ids[0];
+  dialog(tt('Import by SKU','按 SKU 导入计算'),`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="width:44px">${tt('Template','模板')}</span>
+      <button class="xbtn" onclick="snack('${tt('Template downloaded: sku-import-template.xlsx','已下载模板：按SKU导入计算模板.xlsx')}')">${mdi('download-outline')} ${tt('Download template','下载模板')}</button>
+      <span class="muted">${tt('Fee, SKU, Qty','费用、SKU、数量')}</span></div>
+    <div style="display:flex;align-items:center;gap:10px"><span style="width:44px">${tt('File','文件')}</span>
+      <select id="impSel" class="uin" style="width:340px" onchange="IMP_SEL=this.value">${ids.map(i=>`<option value="${i}">${IMPF[i].name}</option>`).join('')}</select>
+      <span class="anno anno-tag">Demo：用示例文件代替选择文件</span></div>
+    <div class="anno anno-box" style="margin-top:10px">示例文件说明：${ids.map(i=>`<br>${IMPF[i].name}：${IMPF[i].label[1]}`).join('')}</div>`,
+    tt('Import','导入'),()=>doImport(),600);
+}
+function parseImport(fid){
+  const f=IMPF[fid], P=S.layers[0].payer, Q=QUOTE[P], us=S.mode==='US', M=us?SKU_US:SKU_CN, SS=us?SS_US:SS_CN, res={file:f.name,errs:[],gen:[],fail:'',notes:[],kinds:[],fileKinds:[]};
+  const noPrice=tt('No price in the quote','报价里没有对应单价');
+  if(!f.head&&!f.rows.length) return Object.assign(res,{fail:tt('The file is empty.','文件是空的。')});
+  const hk=f.head.join('|'); if(!HEAD_OK.some(h=>h.join('|')===hk)) return Object.assign(res,{fail:tt('Template columns do not match. Required columns: Fee, SKU, Qty.','模板列不对，需要费用、SKU、数量三列。')});
+  if(f.big>1000) return Object.assign(res,{fail:tt(`The file has ${fmtN(f.big)} rows, over the limit of 1,000. Please split it and import again.`,`文件有 ${fmtN(f.big)} 行，超过 1,000 行，请拆分后导入。`)});
+  if(!f.rows.length) return Object.assign(res,{fail:tt('The file has no data rows.','文件没有数据行。')});
+  let ok=[];
+  f.rows.forEach((r,i)=>{ const n=i+2,[fee,sku0,q]=r, kind=kindOf(fee), err=why=>res.errs.push({n:String(n),fee:kind?kn(kind):fee,sku:String(sku0).trim(),q,why,kind}); let sm, sku=null, pk;
+    if(!kind) return err(tt('Fee must be Pick, Disposal, Packing or Label','费用必须是拣货、销毁、包材、贴标之一'));
+    const key=String(sku0).trim().toUpperCase();                           /* SKU 去前后空格、不区分大小写（R56） */
+    if(kind==='pack'){ pk=PKGN[String(sku0).trim().toLowerCase()]; if(!pk||Q[pk]==null) return err(noPrice); }
+    else { const viaCust=!!M[key]; sku=viaCust?key:SS[key]; sm=sku&&M[sku]; if(!sm) return err(tt('SKU does not exist or does not belong to this customer','SKU 不存在或不属于该客户'));
+      if(viaCust&&sm.dup) return err(tt('This SKU matches more than one product. Please use the ShipSage SKU','该 SKU 对应多个商品，请改填 ShipSage SKU')); }
+    const qn=Number(q); if(!(Number.isInteger(qn)&&qn>0)) return err(tt('Qty must be a positive integer','数量必须是正整数'));
+    if(qn>MAX_QTY) return err(tt('Qty must not exceed 99,999','数量不能超过 99,999'));
+    if(kind==='pick'||kind==='destroy'){                                  /* 拣货要尺寸和重量（有装箱标准时箱尺寸、箱重也要有），销毁只要重量；缺的不按默认值计算（R55） */
+      const lack=kind==='pick'?[!sm.dim&&tt('size','尺寸'),sm.w==null&&tt('weight','重量')].filter(Boolean):[sm.w==null&&tt('weight','重量')].filter(Boolean);
+      if(lack.length) return err(tt('Missing ','缺')+lack.join(tt(' and ','和'))+tt(', cannot be calculated','，无法计算'));
+      if(kind==='pick'&&sm.cs&&(!sm.cs.dim||sm.cs.w==null)) return err(tt('Missing size or weight of the carton in the packing standard, cannot be calculated','缺尺寸或重量（装箱标准里箱的尺寸或箱重），无法计算')); }
+    if((kind==='label'&&Q.relabel==null)||(kind==='destroy'&&Q.destroy==null)) return err(noPrice);
+    ok.push({n,kind,sku:kind==='pack'?pk:sku,q:qn}); });
+  const badPick=res.errs.filter(e=>e.kind==='pick').length;               /* US 方式：拣货只要有一行无效，整单拣货都不生成（R50） */
+  if(us&&badPick){ ok=ok.filter(o=>o.kind!=='pick'); res.notes.push(tt(`US pricing: Pick (first piece + additional pieces) was not generated because ${badPick} Pick row(s) are invalid.`,`US 方式的拣货整单未生成：拣货有 ${badPick} 行无效，见下表。`)); }
+  const agg={}; ok.forEach(o=>{ const k=o.kind+'|'+o.sku; if(agg[k]){ agg[k].q+=o.q; agg[k].ns.push(o.n); } else agg[k]=Object.assign({ns:[o.n]},o); });   /* 同一费用、同一 SKU 多行：数量相加（R54） */
+  const bad=(a,why)=>res.errs.push({n:a.ns.join('、'),fee:kn(a.kind),sku:a.sku,q:a.q,why});
+  const A=Object.values(agg).filter(a=>{ if(a.q>MAX_QTY){ bad(a,tt('Qty must not exceed 99,999','数量不能超过 99,999')); return false; } return true; }), gen=[];   /* 合并后的数量同样不超过 99,999（R57） */
+  const LIM=999999.99, put=(a,g)=>{ if(g.qty>LIM||r2(g.qty*g.price)>LIM) return bad(a,tt('Qty or amount exceeds the system limit','数量或金额超出系统上限')); gen.push(g); };   /* 数量或金额超过 999,999.99（销毁看总重量）：这一行报错不生成（R61） */   /* 合并后出错：列出全部原始行号（R61） */
+  KIND_ORDER.forEach(kind=>{ const L=A.filter(a=>a.kind===kind); if(!L.length) return;
+    if(kind==='pick'&&us){ const tot=L.reduce((a,x)=>a+(M[x.sku].cs?Math.ceil(x.q/M[x.sku].cs.n):x.q),0), fullW=[], remW=[];
+      L.forEach(x=>{ const m=M[x.sku]; if(m.cs){ if(Math.floor(x.q/m.cs.n)) fullW.push(m.cs.bill); if(x.q%m.cs.n) remW.push(r2(m.bill*(x.q%m.cs.n))); } else remW.push(m.bill); });
+      const w=fullW.length?Math.max(...fullW):Math.max(...remW);          /* 首件计费重：有整箱取整箱计费重最大值，没有整箱取零头计费重最大值（R50） */
+      const tier=US_FIRST.find(([hi])=>w<=hi), first=r2(w<=US_OVER_FROM?tier[1]:US_FIRST[US_FIRST.length-1][1]+Math.ceil(w-US_OVER_FROM)*US_OVER_PER_LB);
+      gen.push({kind,key:'pick',qty:1,price:first,desc:`First Pick; Billed Weight: ${w} lb; Pick Units: ${tot}`});
+      if(tot>US_START) gen.push({kind,key:'pick',qty:tot-US_START,price:US_ADD,desc:`Additional Picks; Pick Units: ${tot-US_START}`}); return; }   /* 总计件数不超过起算件数时不出续件行 */
+    L.forEach(a=>{
+      if(kind==='pick'){ const m=M[a.sku], tiers=PICK_TIERS[P];
+        const add=(qty,w,desc)=>{ const t=tiers&&tiers.find(([hi])=>w<=hi); if(!t) return bad(a,tiers?tt(`No price in the quote: billable weight ${w} kg is above the highest weight tier`,`报价里没有对应单价：计费重 ${w} kg 超出报价最高重量档`):noPrice); put(a,{kind,key:'pick',qty,price:t[1],desc}); };
+        if(m.cs){ const full=Math.floor(a.q/m.cs.n), rem=a.q%m.cs.n;      /* 有装箱标准：整箱行数量 = 整箱数，零头行数量 = 1、计费重按零头件数合计 */
+          if(full) add(full,m.cs.bill,`Pick & Pack; SKU: ${a.sku}; Qty: ${full} cartons (${m.cs.n} pcs per carton); Billed Weight: ${m.cs.bill} kg`);
+          if(rem) add(1,r2(m.bill*rem),`Pick & Pack; SKU: ${a.sku}; Qty: ${rem} pcs (loose); Billed Weight: ${r2(m.bill*rem)} kg`); }
+        else add(a.q,m.bill,`Pick & Pack; SKU: ${a.sku}; Qty: ${a.q}; Billed Weight: ${m.bill} kg`); }
+      else if(kind==='destroy'){ const w=M[a.sku].w, kg=r2(w*a.q); if(!(kg>0)) return bad(a,tt('Weight too small, the amount would be 0','重量过小，金额为 0')); put(a,{kind,key:'destroy',qty:kg,price:Q.destroy,desc:`Disposal; SKU: ${a.sku}; Qty: ${a.q}; Unit Weight: ${w.toFixed(2)} kg`}); }
+      else if(kind==='label') put(a,{kind,key:'relabel',qty:a.q,price:Q.relabel,desc:`Label; SKU: ${a.sku}; Qty: ${a.q}`});
+      else put(a,{kind,key:a.sku,qty:a.q,price:Q[a.sku],desc:`Packing Material: ${PKG_NAME[a.sku]}; Qty: ${a.q}`}); }); });
+  res.errs.sort((a,b)=>parseInt(a.n)-parseInt(b.n)); res.gen=gen; res.fileKinds=[...new Set(f.rows.map(r=>kindOf(r[0])).filter(Boolean))]; res.kinds=[...new Set(gen.map(g=>g.kind))];   /* 只替换有新行的费用种类（R63） */
+  if(!gen.length) res.fail=tt('All rows have errors. No fees were generated.','所有行都有错误，没有生成任何费用。');
+  return res;
+}
+/* 再次导入：文件里出现的每种费用，替换上次导入生成的同种费用行（R63）；整份文件都有错时不替换 */
+const oldImp=kind=>ROWS().filter(r=>isImp(r)&&r.kind===kind&&!gone(r));
+function doImport(){
+  const res=parseImport(IMP_SEL); closeDlg();
+  if(res.fail){ return panel(tt('Import failed','导入失败'),`<div style="font-weight:500;margin-bottom:8px">${res.file}</div><div style="margin-bottom:10px">${res.fail}</div>${res.errs.length?errTable(res.errs):''}`,640); }
+  const total=res.gen.reduce((a,g)=>a+Math.round(g.qty*g.price*100)/100,0);
+  const repl=res.kinds.map(k=>[k,oldImp(k).length]).filter(x=>x[1]), nRepl=repl.reduce((a,x)=>a+x[1],0);
+  const sysPick=ROWS().filter(r=>(r.origin==='sys'||r.origin==='sysEdit')&&r.key==='pick'&&!r.deleted).length;
+  const box=(c,txt)=>`<div style="background:${c==='w'?'var(--warn-bg)':'#fdecea'};color:${c==='w'?'var(--warn)':'var(--err)'};padding:6px 10px;margin:6px 0;border-radius:3px">${txt}</div>`;
+  const body=`<div style="max-height:56vh;overflow:auto"><div style="font-weight:500">${res.file}</div>
+    <div style="margin:4px 0"><b>${tt(`${res.gen.length} row(s) generated, total $${m2(total)}`,`生成 ${res.gen.length} 行，合计 $${m2(total)}`)}</b>${res.errs.length?`<span style="color:var(--err);margin-left:10px">${tt(`${res.errs.length} row(s) not generated`,`未生成 ${res.errs.length} 行`)}</span>`:''}</div>
+    ${sysPick&&res.kinds.includes('pick')?box('w',tt(`This document already has ${sysPick} system-calculated Pick row(s). Please make sure there is no duplicate.`,`本单已有系统计算的拣货费 ${sysPick} 行，请确认没有重复`)):''}
+    ${nRepl?box('w',tt(`The ${nRepl} row(s) from the last import will be replaced (${repl.map(([k,n])=>`${kn(k)} ${n}`).join(', ')}).`,`将替换上次导入的 ${nRepl} 行（${repl.map(([k,n])=>`${kn(k)} ${n} 行`).join('、')}），保存时生效`)):''}
+    ${res.fileKinds.filter(k=>!res.kinds.includes(k)&&oldImp(k).length).map(k=>box('w',tt(`${kn(k)}: all rows have errors, the ${oldImp(k).length} row(s) from the last import were not replaced`,`${kn(k)}：全部有错，未替换上次导入的 ${oldImp(k).length} 行`))).join('')}
+    ${res.notes.map(n=>box('e',n)).join('')}
+    <table class="vt" style="width:100%;margin:6px 0"><thead><tr><th>${tt('Fee','费用')}</th><th>${t('qty')}</th><th>${t('price')}</th><th>${t('amount')}</th><th>${tt('Description','说明')}</th></tr></thead><tbody>${res.gen.map(g=>`<tr><td>${iname(g.key)}</td><td>${g.key==='destroy'?m2(g.qty):fmtN(g.qty)}</td><td>${money(g.price)}</td><td>${m2(Math.round(g.qty*g.price*100)/100)}</td><td>${g.desc}</td></tr>`).join('')}</tbody></table>
+    ${res.errs.length?`<div style="font-weight:500;margin-top:10px">${tt('Rows not generated','未生成的行')}</div>${errTable(res.errs)}`:''}</div>`;
+  dialog(tt('Import result','导入结果'),body,nRepl?tt(`Replace and generate ${res.gen.length} rows`,`确认替换并生成 ${res.gen.length} 行`):tt(`Generate ${res.gen.length} rows`,`生成 ${res.gen.length} 行`),()=>applyImport(res),760);
+}
+const errTable=E=>`<table class="vt" style="width:100%;margin:4px 0"><thead><tr><th>${tt('File row','文件行')}</th><th>${tt('Fee','费用')}</th><th>SKU</th><th>${t('qty')}</th><th>${tt('Reason','原因')}</th></tr></thead><tbody>${E.map(e=>`<tr><td>${e.n}</td><td>${e.fee}</td><td>${e.sku}</td><td>${e.q}</td><td style="color:var(--err)">${e.why}</td></tr>`).join('')}</tbody></table>`;
+function applyImport(res){
+  if(S.status!=='audit'){ closeDlg(); return snack(tt('The audit is already completed. Fees can no longer be modified.','单据已完成审核，费用不能再修改')); }
+  res.kinds.forEach(k=>oldImp(k).forEach(r=>{ r.pendingDel=true; }));   /* 旧行标为将删除，保存时才删除，放弃修改恢复（R63） */
+  res.gen.forEach(g=>S.layers[0].rows.push({key:g.key,qty:g.qty,price:g.price,base:{qty:g.qty,price:g.price},desc:g.desc,origin:'imp',kind:g.kind,file:res.file,saved:false,deleted:false,isNew:true}));
+  closeDlg(); render(); snack(tt(`${res.gen.length} row(s) generated. Please review and save.`,`已生成 ${res.gen.length} 行，请核对后保存`));
+}
+
+function askComplete(){
+  const n=dirtyN();
+  if(dirtyRows().length&&markErrors()){ const bad=dirtyRows().filter(r=>r.err).length; render(); return snack(t('invalidN')(bad)); }
+  dialog(t('caTitle'),(n?t('caUnsaved')(n)+'<br>':'')+t('caBody'),'',()=>{ if(n&&!saveAll(true)) return closeDlg(); closeDlg(); busy(true);
+    setTimeout(()=>{ const L0=S.layers[0]; L0.state='confirmed'; L0.at=now(); S.status='done'; log('ShipSage','done',null);
+      busy(false); render(); snack(t('caDone')); },800); });
+}
+function log(l,a,c){ S.log.unshift({t:now(),who:['done','edit','add','del','imp','delre'].includes(a)?'Lily Chen':null,l,a,c}); }
+function openLog(){
+  const rows=S.log.map(x=>`<tr><td>${x.t}</td><td>${x.who||t('system')}</td><td>${tt(ACT[x.a][0],ACT[x.a][1])}</td><td>${x.c?(x.c.k?iname(x.c.k)+' ':'')+x.c.txt:''}</td></tr>`).join('');
+  panel(`${t('logTitle')} · ${S.kind==='vas'?'VAS':'Transfer'} #${S.id}`, `<table class="vt" style="width:100%;margin:0"><thead><tr><th>${t('time')}</th><th>${t('who')}</th><th>${t('action')}</th><th>${t('content')}</th></tr></thead><tbody>${rows||`<tr><td class="empty" colspan="4">${t('noData')}</td></tr>`}</tbody></table>`);
+}
+</script>
+<script src="billing-shell.js"></script>
+</body>
+</html>

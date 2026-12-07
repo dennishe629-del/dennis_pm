@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShipSage</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="billing-shell.css">
+</head>
+<body>
+<script>
+/* 应用列表（与现网首页一致：图标取现网菜单配置，颜色为 Vuetify accent-4）。可进入的三个端连到对应 Demo 页 */
+const APPS = [
+  ['OMS', '订单管理系统', 'hubspot',                    '#D50000', 'billing-oms.html'],
+  ['WMS', '仓库管理系统', 'store',                      '#C51162', null],
+  ['BI',  '商业智能系统', 'chart-box-outline',          '#304FFE', null],
+  ['Admin', '后台管理中心', 'cog',                      '#2962FF', 'billing-admin-quote.html'],
+  ['OE Admin', 'OE后台管理中心', 'alpha-o-circle-outline', '#00B8D4', null],
+  ['VDM', 'VDM', 'factory',                             '#00BFA5', null],
+  ['Developer', '开发者中心', 'xml',                    '#00C853', null],
+  ['LAB', 'LAB', 'microscope',                          '#FFD600', null],
+  ['SCM', '供应链', 'transit-connection-variant',       '#FFAB00', null],
+];
+window.PAGE = {
+  apps: true, portal: '', user: 'dennis.he', company: '3073', bell: '',
+  ptabs: [['APPs', '应用列表']],
+  nav: [],
+  i18n: { en: {}, zh: {} },
+  render: () => {
+    document.getElementById('page').innerHTML = `
+      <div class="anno anno-box">报价 PRD 的演示：订单管理系统 = OMS（我的报价 / 分区 / 偏远地区），后台管理中心 = ADMIN（设置客户报价 / 报价说明）。各页左上角 ShipSage 回到本页。说明与演示顺序见 <a href="billing-hub.html">Demo Hub</a>。</div>
+      <div class="apps-card">
+        <div class="sh">${tt('APPs', '应用列表')}</div>
+        <div class="apps">${APPS.map(([en, zh, icon, color, href]) =>
+          `<a class="app-btn" style="color:${color}" ${href ? `href="${href}"` : `onclick="snack(t('outOfScope'))"`}>${mdi(icon)}<span>${tt(en, zh)}</span></a>`).join('')}</div>
+      </div>`;
+    const b=document.getElementById('bellCnt'); if(b) b.style.display='none';
+  }
+};
+</script>
+<script src="billing-shell.js"></script>
+</body>
+</html>

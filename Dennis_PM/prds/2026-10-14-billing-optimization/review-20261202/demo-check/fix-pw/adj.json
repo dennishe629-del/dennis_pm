@@ -1,0 +1,173 @@
+[
+ {
+  "id": "S-C1a",
+  "scen": "C1",
+  "step": "62 价格页签选 FedEx Ground，点\"调价\"",
+  "expect": "标题\"调价 · 62 · 版本名\"，费用组默认带入 FedEx Ground，可添加",
+  "actual": "标题：调价 · 62 · Shipping Fee-S1-2025010601-CN-VIP 草稿 ｜ 费用组：FedEx Ground Economy · 服务 3368 添加费用组",
+  "pass": true,
+  "shot": "pw/C1-card.png"
+ },
+ {
+  "id": "S-C1b",
+  "scen": "C1/C5",
+  "step": "点\"添加费用组\"",
+  "expect": "列出本标准报价全部费用组；已有已排期调价的灰显",
+  "actual": "[灰]FedEx Ground · 服务 3349 | Next Day Air · 服务 3334 | 2nd Day Air · 服务 3335 | GlobalPost · 服务 3369 | Amazon Shipping Ground · 服务 3356 | USPS · 服务 3338 | UniUni · 服务 3411 | GOFO Parcel · 服务 3417",
+  "pass": null,
+  "shot": "pw/C1-menu.png"
+ },
+ {
+  "id": "S-C1c",
+  "scen": "C1",
+  "step": "选 FedEx Ground、Amazon Shipping Ground、Next Day Air，类型基础运费 + 附加费，点\"下载模板\"",
+  "expect": "一个文件：每组一页基础运费 + 一页附加费",
+  "actual": "费用组：FedEx Ground Economy · 服务 3368 Amazon Shipping Ground · 服务 3356 Next Day Air · 服务 3334 添加费用组 ｜ 文件 Shipping Fee-S1-2025010601-CN-VIP-运费价格.xlsx：填写说明 Instructions | 基础运费-FedEx Ground Economy | 基础运费-Amazon Shipping Ground | 基础运费-Next Day Air | 附加费",
+  "pass": true,
+  "shot": ""
+ },
+ {
+  "id": "S-C6",
+  "scen": "C6",
+  "step": "原样导入刚下载的模板（全无变化）",
+  "expect": "校验未通过\"本次调价没有任何价格变化\"，不能确认",
+  "actual": "{\"st\":\"校验未通过\",\"val\":\"通过（3 个费用组） 校验通过 FedEx Ground Economy 校验于 2026-11-13 10:00 共 88 行 · 变化 0 格 · 新增 0 · 删除 0 校验通过 Amazon Shipping Ground 校验于 2026-11-13 10:00 共 205 行 · 变化 0 格 · 新增 0 · 删除 0 校验通过 Next Day Air 校验于 2026-11-13 10:00 共 244 行 · 变化 0 格 · 新增 0 · 删除 0 本次调价没有任何价格变化\",\"ok\":false}",
+  "pass": true,
+  "shot": "pw/C6-nochange.png"
+ },
+ {
+  "id": "S-C7a",
+  "scen": "C7",
+  "step": "只改 FedEx Ground 一格后导入",
+  "expect": "校验通过；另两组警告\"没有任何变化，确认时不包含\"，勾选前不能确认",
+  "actual": "{\"st\":\"校验通过\",\"val\":\"通过（3 个费用组） 校验通过 FedEx Ground Economy 校验于 2026-11-13 10:00 共 88 行 · 变化 1 格 · 新增 0 · 删除 0 校验通过 Amazon Shipping Ground 校验于 2026-11-13 10:00 共 205 行 · 变化 0 格 · 新增 0 · 删除 0 校验通过 Next Day Air 校验于 2026-11-13 10:00 共 244 行 · 变化 0 格 · 新增 0 · 删除 0 Amazon Shipping Ground 没有任何变化，确认时不包含该费用组 Next Day Air 没有任何变化，确认时不包含该费用组\",\"ok\":false}",
+  "pass": true,
+  "shot": "pw/C7-partial.png"
+ },
+ {
+  "id": "S-C14",
+  "scen": "C14（T-02）",
+  "step": "已导入 FedEx 改动后加入 2nd Day Air，按 R10 重新下载模板，只改 2nd Day Air 再导入",
+  "expect": "之前的 FedEx 改动不应悄悄丢失，至少明确提示",
+  "actual": "重新下载的 FedEx 首格 48.03（原价 47.73，之前导入 48.03）；导入后 {\"st\":\"校验通过\",\"val\":\"通过（4 个费用组） 校验通过 FedEx Ground Economy 校验于 2026-11-13 10:00 共 88 行 · 变化 1 格 · 新增 0 · 删除 0 校验通过 Amazon Shipping Ground 校验于 2026-11-13 10:00 共 205 行 · 变化 0 格 · 新增 0 · 删除 0 校验通过 Next Day Air 校验于 2026-11-13 10:00 共 244 行 · 变化 0 格 · 新增 0 · 删除 0 校验通过 2nd Day Air 校验于 2026-11-13 10:00 共 244 行 · 变化 1 格 · 新增 0 · 删除 0 Amazon Shipping Ground 没有任何变化，确认时不包含该费用组 Next Day Air 没有任何变化，确认时不包含该费用组\",\"ok\":false}",
+  "pass": true,
+  "shot": "pw/C14-overwritten.png"
+ },
+ {
+  "id": "S-C2",
+  "scen": "C2",
+  "step": "FedEx Ground 填非数字、2nd Day Air 正常改",
+  "expect": "整个调价\"校验未通过\"，按费用组列出错误（带工作表名），可移出该组",
+  "actual": "{\"st\":\"校验未通过\",\"val\":\"未通过（1 个错误） 下载错误文件 校验未通过 FedEx Ground Economy 校验于 2026-11-13 10:00 发现 1 处错误，修改后重新导入。 行号 列 问题 填的值 基础运费-FedEx Ground Economy 2 Zone 2 不是数字 x1 校验通过 Amazon Shipping Ground 校验于 2026-11-13 10:00 共 205 行 · 变化 0 格 · 新增 0 · 删除 0 校验通过 Next Day Air 校验于 2026-11-13 10:00 共 244 行 · 变化 0 格 · 新增 0 · 删除 0 校验通过 2nd Day Air 校验于 2026-11-13 10:00 共 244 行 · 变化 1 格 · 新增 0 · 删除 0 Amazon Shipping Ground 没有任何变化，确认时不包含该费用组 Next Day Air 没有任何变化，确认时不包含该费用组\",\"ok\":false}",
+  "pass": true,
+  "shot": "pw/C2-error.png"
+ },
+ {
+  "id": "S-C2b",
+  "scen": "C2/R10",
+  "step": "点 ✕ 把 FedEx Ground 移出本次调价",
+  "expect": "回到校验，FedEx 的错误不再计入",
+  "actual": "{\"st\":\"校验通过\",\"val\":\"通过（3 个费用组） 校验通过 Amazon Shipping Ground 校验于 2026-11-13 10:00 共 205 行 · 变化 0 格 · 新增 0 · 删除 0 校验通过 Next Day Air 校验于 2026-11-13 10:00 共 244 行 · 变化 0 格 · 新增 0 · 删除 0 校验通过 2nd Day Air 校验于 2026-11-13 10:00 共 244 行 · 变化 1 格 · 新增 0 · 删除 0 Amazon Shipping Ground 没有任何变化，确认时不包含该费用组 Next Day Air 没有任何变化，确认时不包含该费用组\",\"ok\":false}",
+  "pass": true,
+  "shot": "pw/C2-removed.png"
+ },
+ {
+  "id": "S-C3a",
+  "scen": "C3",
+  "step": "改 FedEx Ground 基础运费 + Amazon 附加费，另两组无变化，勾选警告",
+  "expect": "校验通过，差异预览逐组一行 + 按客户去重合计，可以确认",
+  "actual": "{\"st\":\"校验通过\",\"val\":\"通过（4 个费用组） 校验通过 Amazon Shipping Ground 校验于 2026-11-13 10:00 共 205 行 · 变化 1 格 · 新增 0 · 删除 0 校验通过 Next Day Air 校验于 2026-11-13 10:00 共 244 行 · 变化 0 格 · 新增 0 · 删除 0 校验通过 2nd Day Air 校验于 2026-11-13 10:00 共 244 行 · 变化 1 格 · 新增 0 · 删除 0 校验通过 FedEx Ground Economy 校验于 2026-11-13 10:00 共 88 行 · 变化 1 格 · 新增 0 · 删除 0 Next Day Air 没有任何变化，确认时不包含该费用组\",\"ok\":true} ｜ 差异：差异预览 费用组 变化 受影响客户 Amazon Shipping Ground · 服务 3356 附加费变价 1 项：地址更正 $25.50 → $25.70 312 2nd Day Air · 服务 3335 基础运费变价 1 格，平均 +0.3%，最大 +0.3%（Zone 202 · 150 lb） 474 FedEx Ground Economy · 服务 3368 基础运费变价 1 格，平均 +0.6%，最大 +0.6%（Zone 2 · 70 lb） 373 合计（按客户去重）：使用所选服务的客户 1,334 个，受影响 474 个，报价会实际变化 474 个 统计于 2026-11-13 10:00 全部差异 客户清单",
+  "pass": true,
+  "shot": "pw/C3-pass.png"
+ },
+ {
+  "id": "S-C3b/D2",
+  "scen": "C3、D2",
+  "step": "点\"确认调价\"（更新说明留空）",
+  "expect": "确认框写明生效时间、n、m、含哪些费用组、不包含哪些，以及\"未填写更新说明，不会发站内信\"",
+  "actual": "确认调价 确认后将于 2027-01-05 00:00 生效，影响 474 个客户，其中 474 个客户的报价会实际变化，填写了更新说明会提醒这些客户。2027-01-04 23:30 之前可以撤回。 本次调价含 3 个费用组，一起生效、一起撤回：Amazon Shipping Ground、2nd Day Air、FedEx Ground Economy。 不包含（没有任何变化）：Next Day Air 未填写更新说明，不会发站内信，客户仍可在报价更新记录中看到这次修改。 确认调价？ 取消 确认调价",
+  "pass": true,
+  "shot": "pw/C3-confirm.png"
+ },
+ {
+  "id": "S-C3c",
+  "scen": "C3",
+  "step": "确认后看已排期提示条和变更记录第一行",
+  "expect": "提示条含\"同一调价含…\"；变更记录一条，内容列出全部费用组和服务号",
+  "actual": "提示条：已排期调价 · 2027-01-05 生效 · lily.chen · 撤回截止 2027-01-04 23:30 · 同一调价含 Amazon Shipping Ground、2nd Day Air、FedEx Ground Economy 撤回 ｜ 变更记录：撤回 2026-11-13 10:00 调价 Amazon Shipping Ground、2nd Day Air、FedEx Ground Economy（服务 3356、3335、3368） 基础运费 + 附加费 · 2027-01-05 生效 已排期 撤回截止 2027-01-04 23:30 lily.chen —",
+  "pass": true,
+  "shot": "pw/C3-log.png"
+ },
+ {
+  "id": "S-C4",
+  "scen": "C4",
+  "step": "撤回这次调价",
+  "expect": "确认框列出一起撤回的全部费用组",
+  "actual": "撤回 本次调价的 3 个费用组将一起撤回，继续使用当前价格： Amazon Shipping Ground（服务 3356） 2nd Day Air（服务 3335） FedEx Ground Economy（服务 3368） 相关客户报价更新记录中的这次修改将删除，已提醒的客户会收到取消提醒。撤回的调价不能再确认，如需调整请复制为新调价。 确认撤回？ 取消 撤回",
+  "pass": true,
+  "shot": "pw/C4-withdraw.png"
+ },
+ {
+  "id": "S-D1",
+  "scen": "D1",
+  "step": "填了更新说明后确认",
+  "expect": "确认框写\"填写了更新说明会提醒这些客户\"，没有\"不会发站内信\"",
+  "actual": "确认调价 确认后将于 2027-02-01 00:00 生效，影响 373 个客户，其中 373 个客户的报价会实际变化，填写了更新说明会提醒这些客户。2027-01-31 23:30 之前可以撤回。 确认调价？ 取消 确认调价",
+  "pass": true,
+  "shot": ""
+ },
+ {
+  "id": "S-C5",
+  "scen": "C5",
+  "step": "FedEx Ground（3349，种子数据已有 2027-01-05 已排期调价），从 USPS 发起调价打开\"添加费用组\"",
+  "expect": "FedEx Ground 灰显，悬停\"已有一个 {日期} 生效的调价……\"",
+  "actual": "菜单：FedEx Ground · 服务 3349 Next Day Air · 服务 3334 2nd Day Air · 服务 3335 GlobalPost · 服务 3369 Amazon Shipping Ground · 服务 3356 FedEx Ground Economy · 服务 3368 UniUni · 服务 3411 GOFO Parcel · 服务 3417 ｜ FedEx 项：{\"cls\":\"mi dis\",\"dis\":true,\"title\":\"已有一个 2027-01-05 生效的调价，请先撤回或等待其生效\"}",
+  "pass": true,
+  "shot": "pw/C5-locked.png"
+ },
+ {
+  "id": "S-C8",
+  "scen": "C8",
+  "step": "已撤回的调价 A 状态 wd；FedEx 已有别的已排期调价时，对 A \"复制为新调价\"",
+  "expect": "照常复制全部费用组，校验报错列出 FedEx Ground，不能确认；生效时间需重填",
+  "actual": "{\"st\":\"校验未通过\",\"val\":\"FedEx Ground Economy：已有一个 2027-02-01 生效的调价，请先撤回或等待其生效 通过（3 个费用组） 校验通过 Amazon Shipping Ground 校验于 2026-11-13 10:00 共 205 行 · 变化 1 格 · 新增 0 · 删除 0 校验通过 2nd Day Air 校验于 2026-11-13 10:00 共 244 行 · 变化 1 格 · 新增 0 · 删除 0 校验通过 FedEx Ground Economy 校验于 2026-11-13 10:00 共 88 行 · 变化 1 格 · 新增 0 · 删除 0\",\"ok\":false} ｜ 费用组：Amazon Shipping Ground · 服务 3356 2nd Day Air · 服务 3335 FedEx Ground Economy · 服务 3368 添加费用组 ｜ 生效时间：",
+  "pass": true,
+  "shot": "pw/C8-copy-locked.png"
+ },
+ {
+  "id": "S-C11/P-03",
+  "scen": "C11（P-03）",
+  "step": "USPS + Amazon Shipping Ground 一起调材积系数（各减 10），确认（未能确认：未导入）",
+  "expect": "PRD 1.2：变更记录内容写\"材积系数 USPS 166 → 156；Amazon Shipping Ground … → …\"",
+  "actual": "表单：ajdv3338_d=139 ; ajdv3338_mv=1728 ; ajdv3356_d=225 ; ajdv3356_mv= ｜ 变更记录：撤回 2026-11-13 10:00 调价 FedEx Ground Economy（服务 3368） 基础运费 · 2027-02-01 生效 已排期 撤回截止 2027-01-31 23:30 lily.chen FedEx Ground 2027 rate increase",
+  "pass": false,
+  "shot": "pw/P03-log.png"
+ },
+ {
+  "id": "S-C12/P-05",
+  "scen": "C12（P-05）",
+  "step": "Amazon 一项长期附加费结束日改到 2027-02-28，另加 2027-02-01 – 02-28 临时价（2027-03-01 起没有价格）",
+  "expect": "R14：警告\"{附加费} 在 {起} – {止} 没有价格，这段时间不收\"",
+  "actual": "{\"st\":\"校验未通过\",\"val\":\"未通过（1 个错误） 下载错误文件 校验未通过 Amazon Shipping Ground 校验于 2026-11-13 10:00 发现 1 处错误，修改后重新导入。 行号 列 问题 填的值 附加费（Amazon Shipping Ground） 57 开始日期 与第 2 行同一附加费的日期段重叠（2026-04-26 – 2027-02-28） 2027-02-01 另有 1 条警告（修正错误后再确认） 地址更正 在 2027-03-01 – 2099-12-31 没有价格，这段时间不收\",\"ok\":false}",
+  "pass": true,
+  "shot": "pw/P05-gap.png"
+ },
+ {
+  "id": "S-D9",
+  "scen": "D9",
+  "step": "更新说明输入框旁的说明",
+  "expect": "AC114：\"填写后会通过站内信提醒客户；不填写不发站内信，客户仍可在报价更新记录中看到\"",
+  "actual": "填写后会通过站内信提醒客户；不填写不发站内信，客户仍可在报价更新记录中看到",
+  "pass": true,
+  "shot": ""
+ },
+ {
+  "id": "S-PE2",
+  "scen": "F",
+  "step": "整段操作中的页面脚本报错",
+  "expect": "0",
+  "actual": "0",
+  "pass": true,
+  "shot": ""
+ }
+]

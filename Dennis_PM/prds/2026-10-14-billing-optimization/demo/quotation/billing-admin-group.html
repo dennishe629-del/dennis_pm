@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Groups · ShipSage ADMIN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="billing-shell.css">
+<style>
+  /* 现网列表页筛选：Vuetify outlined dense 方框（提示文字在框内，有值后浮到边框上）+ 查询 / 重置 */
+  .ff{display:flex;align-items:center;gap:10px;padding:16px 13px 14px;flex-wrap:wrap}
+  .ff .fb{position:relative;display:inline-flex;align-items:center;height:32px;border:1px solid rgba(0,0,0,.38);border-radius:4px;background:#fff;min-width:150px}
+  .ff .fb:hover{border-color:rgba(0,0,0,.87)}
+  .ff .fb:focus-within{border-color:var(--primary-2);box-shadow:inset 0 0 0 1px var(--primary-2)}
+  .ff .fb>label{position:absolute;left:7px;top:-7px;padding:0 3px;background:#fff;font-size:9px;line-height:12px;color:var(--t2);pointer-events:none;white-space:nowrap}
+  .ff .fb>select,.ff .fb>input{border:0;height:30px;width:100%;padding:0 10px;font-size:11.375px;color:var(--t1);background:transparent;font-family:inherit}
+  .ff .fb>select{appearance:none;-webkit-appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23757575' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 4px center/22px;padding-right:28px}
+  .ff .fb>select:focus,.ff .fb>input:focus{outline:none}
+  .ff .fb:has(option[value=""]:checked)>label{top:9px;left:9px;font-size:11.375px;line-height:14px;padding:0;background:transparent;color:rgba(0,0,0,.6)}
+  .ff .fb:has(option[value=""]:checked) select{color:transparent}
+  .ff .fb select option{color:var(--t1)}
+  .fbtn{height:28px;padding:0 12px;border:1px solid var(--primary-2);border-radius:3px;color:var(--primary-2);background:#fff;font-size:10.5px;font-weight:500;letter-spacing:.06em}
+  .fbtn.solid{background:var(--primary-2);color:#fff;box-shadow:0 3px 1px -2px rgba(0,0,0,.2),0 2px 2px 0 rgba(0,0,0,.14)}
+  .gap6{height:6px;background:var(--page)}
+  .ops{display:flex;align-items:center;gap:2px;white-space:nowrap}
+  .ops .ibtn{width:24px;height:24px;font-size:15px}
+  .ops a{color:var(--primary-2);cursor:pointer;font-size:10.5px;margin-left:6px}
+  .muted{color:var(--t3)}
+  .hint{font-size:10.5px;color:var(--t2)}
+  .whs{cursor:default;border-bottom:1px dotted rgba(0,0,0,.3)}
+  /* 告警条（橙色） */
+  .alert.warn{background:var(--warn-bg);border-left-color:var(--warn);color:#bf360c}
+  .alert.warn .i{color:var(--warn)}
+  /* 编辑费用组：屏幕中间弹窗（现网没有侧边抽屉；内容长时弹窗内部滚动）。确认框（.ov z-index 60）叠在它上面 */
+  .gm-ov{position:fixed;inset:0;background:rgba(33,33,33,.46);z-index:50;display:flex;align-items:center;justify-content:center}
+  .gm{width:720px;max-width:calc(100vw - 32px);max-height:88vh;background:#fff;border-radius:3px;display:flex;flex-direction:column;box-shadow:0 11px 15px -7px rgba(0,0,0,.2),0 24px 38px 3px rgba(0,0,0,.14),0 9px 46px 8px rgba(0,0,0,.12)}
+  .gm-h{height:48px;flex:none;display:flex;align-items:center;padding:0 8px 0 24px;font-size:16.25px;font-weight:500;letter-spacing:.0125em;color:#333;border-bottom:1px solid var(--line)}
+  .gm-h .ibtn{margin-left:auto;color:#666}
+  .gm-b td .ibtn{width:24px;height:24px;font-size:15px}
+  .gm-b{flex:1;min-height:0;overflow:auto;padding:6px 24px 16px}
+  .gm-f{flex:none;display:flex;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
+  .sec{display:flex;align-items:center;gap:12px;font-size:12.5px;font-weight:500;color:#333;margin:14px 0 8px}
+  .sec .sp{margin-left:auto;display:flex;align-items:center;gap:12px}
+  .g1{display:grid;grid-template-columns:minmax(0,340px);gap:12px 16px}
+  .g1 .fld{min-width:0}
+  .gm .vtabs{border-bottom:1px solid var(--line);margin:0 -24px 4px;padding-left:22px;position:sticky;top:-6px;background:#fff;z-index:2}
+  .fld label.req::after{content:' *';color:#d32f2f}
+  .ferr{color:#d32f2f;font-size:10px;line-height:14px;min-height:14px}
+  .fld input.err{border-bottom:2px solid var(--err)}
+  .rw{display:flex;align-items:center;gap:16px;min-height:30px;font-size:11.375px}
+  .rw .lb{font-size:10.5px;color:var(--t2);width:60px}
+  .rw label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+  .rw input{accent-color:var(--primary-2);margin:0}
+  .gm .vt{width:100%;margin:0}
+  .gm .vt td{height:34px}
+  .cin{border:0;border-bottom:1px solid rgba(0,0,0,.42);height:22px;font-size:10.5px;background:transparent;font-family:inherit;color:var(--t1);max-width:100%}
+  .cin:focus{outline:none;border-bottom:2px solid var(--primary-2)}
+  .cin.err{border-bottom:2px solid var(--err)}
+  .vt tr.errline td{height:auto;padding:0 6px 6px;color:#d32f2f;font-size:10px;background:transparent!important}
+  .vt tr.chg td{background:#fffde7!important}
+  .vt td a.op{color:var(--primary-2);cursor:pointer}
+  /* Vuetify v-switch（小号） */
+  .sw{display:inline-flex;align-items:center;gap:8px;font-size:10.5px;color:var(--t2);font-weight:400;cursor:pointer}
+  .sw input{display:none}
+  .sw .tr{position:relative;width:26px;height:12px;border-radius:6px;background:rgba(0,0,0,.38)}
+  .sw .tr::after{content:'';position:absolute;left:-2px;top:-3px;width:18px;height:18px;border-radius:50%;background:#fafafa;box-shadow:0 2px 1px -1px rgba(0,0,0,.2),0 1px 1px 0 rgba(0,0,0,.14),0 1px 3px 0 rgba(0,0,0,.12);transition:left .15s}
+  .sw input:checked+.tr{background:rgba(40,120,255,.5)}
+  .sw input:checked+.tr::after{left:10px;background:var(--primary-2)}
+  .cfm p{margin:0 0 8px}
+  .fld .ro{height:24px;line-height:24px;font-size:11.375px;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cfm ul{margin:0 0 8px;padding-left:18px}
+  .vtab{cursor:pointer;background:none;min-width:0;padding:0 14px}
+</style>
+</head>
+<body>
+<script src="billing-admin-data.js"></script>
+<script>
+/* 费用组与组→仓映射（报价 PRD T4，R61–R70）。数据 = AD.groups（生产只读导出）。演示"今天" = 2026-11-13
+ * 2026-11-18 PM 决定（spec_group，两次）：页面只显示两个名字 —— 名称（= 显示名，客户看到的渠道产品名）、客户下单代码（一个组可多个，全局唯一，不能改删）。
+ *   内部名不在页面显示；去掉分类、重量单位、免燃油附加费、费用版本属性（都由新渠道上线流程配置）；去掉新增费用组；现网没有排序字段，也不加。
+ * PRD V2.3（2026-12-02 业务意见）：客户下单代码改由研发随新渠道上线流程配置（临时新增向研发申请），本页只读，没有新增入口，变更记录不含客户下单代码。
+ *   本页可维护的只剩：组→仓映射。
+ * 客户下单代码 = app_shipsage_service_group_code 生产只读查询（2026-11-16，19 个，deleted 全为 0）：[费用组 ID, 代码, 新增时间] */
+const TODAY = '2026-11-13', LONG = '2099-12-31';
+const SGC = [[2,'SG Ground','2026-01-04 19:14'],[2,'FedEx Ground','2026-01-04 19:15'],[6,'Next Day Air','2026-01-04 19:14'],[7,'2nd Day Air','2026-01-04 19:14'],
+  [8,'GlobalPost','2026-01-04 19:14'],[9,'UPS Ground','2026-01-04 19:14'],[16,'Amazon Shipping Ground','2026-01-04 19:14'],[22,'FedEx Ground Economy','2026-01-04 19:14'],
+  [24,'SG Parcel','2026-01-04 19:14'],[24,'USPS','2026-01-04 19:15'],[26,'FedEx - Gaatu','2026-10-12 18:48'],[31,'UniUni','2026-01-04 19:14'],[32,'GOFO','2026-01-04 19:14'],
+  [32,'GOFO Parcel','2026-01-04 19:15'],[33,'GOFO Ground','2026-01-04 19:14'],[34,'FedEx 2Day','2026-01-04 19:14'],[35,'Fimile Ground','2026-01-12 19:41'],
+  [36,'Yanwen','2026-05-13 01:38'],[37,'SpeedX','2026-10-12 18:48']];
+/* 组 3 与组 24 名称都是 USPS，组 3 没有生效配置，上线时隐藏 */
+const HIDE_ON_LAUNCH = [3];
+
+/* 列表按现网 id 顺序 */
+let G = AD.groups.map(g => ({id:g.id, dn:g.dn, hidden:g.hidden || (HIDE_ON_LAUNCH.includes(g.id) ? 1 : 0),
+  maps:g.maps.map(m => ({w:m[0], s:m[1], e:m[2]})), codes:SGC.filter(c => c[0]===g.id).map(c => ({c:c[1], at:c[2]}))}));
+const F0 = () => ({wh:'', q:''});
+let F = F0();
+let E = null, KSEQ = 1, SHOWHIST = false;
+/* 变更记录（每个费用组自己的变更记录，在编辑弹窗"变更记录"页签；列表 🕘 = 打开编辑弹窗并直接显示该页签）。
+ * 只记组→仓映射的新增 / 结束 / 删除（R64）；现网没有映射的操作记录，演示从空开始，本页保存的修改追加在前面（刷新后清空） */
+let LOG = [];
+
+window.PAGE = {
+  portal:'ADMIN', user:'lily.chen',
+  ptabs:[['APPs','应用列表'],['Admin - Dashboard','后台管理中心 · 状态板'],['Service Groups','费用组']],
+  nav:'ADMIN:group',
+  i18n:{en:{}, zh:{}},
+  render
+};
+
+/* ───── 工具 ───── */
+const WH = AD.warehouses.map(w => w[0]);
+const whDisp = a => { const w = AD.warehouses.find(x=>x[0]===a); return (w && w[1]) || AD.whName[a] || ''; };
+const whLabel = a => { const d = whDisp(a); return d && d !== a ? `${a} (${d})` : a; };
+const mst = m => m.s > TODAY ? 'future' : (m.e||LONG) <= TODAY ? 'ended' : 'active';
+const activeWh = g => [...new Set(g.maps.filter(m=>mst(m)==='active').map(m=>m.w))].sort();
+const nowStr = () => { const d = new Date(), z = n=>String(n).padStart(2,'0'); return `${TODAY} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+const noMapWh = () => WH.filter(w => !G.some(g => g.maps.some(m => m.w===w && mst(m)==='active')));
+const low = s => String(s).trim().toLowerCase();
+const ACT = {mapAdd:['Mapping added','新增映射'], mapEnd:['Mapping ended','结束映射'], mapDel:['Mapping deleted','删除映射']};
+/* 客户下单代码旁的问号（R63） */
+const CODE_TIP = () => tt('The value customers use in the order API and order import to choose this service group. Configured by R&D with the new-service launch process; to add one, send a request to R&D.','客户在订单 API、订单导入中指定费用组的值；由研发随新渠道上线流程配置，需要新增请向研发申请');
+
+function render(){
+  const q = low(F.q);
+  const rows = G.filter(g => (!F.wh || activeWh(g).includes(F.wh))
+      && (!q || [g.dn, ...g.codes.map(c=>c.c)].join(' ').toLowerCase().includes(q)));
+  const miss = noMapWh();
+  const sel = (lab, key, opts, w) => `<span class="fb" style="min-width:${w}px"><label>${lab}</label><select id="f_${key}" onchange="F.${key}=this.value">${[['',tt('All','全部')],...opts].map(([v,t])=>`<option value="${v}" ${F[key]===v?'selected':''}>${t}</option>`).join('')}</select></span>`;
+  const whCell = g => {
+    const a = activeWh(g);
+    if (!a.length) return '<span class="muted">—</span>';
+    if (WH.every(w => a.includes(w))) return tt(`All ${WH.length} warehouses`, `全部 ${WH.length} 个仓`);
+    const txt = a.slice(0,2).join(', ') + (a.length>2 ? ` +${a.length-2}` : '');
+    return `<span class="whs" title="${a.map(whLabel).join('\n')}">${txt}</span>`;
+  };
+  document.getElementById('page').innerHTML = `
+    <div class="anno anno-box">${tt(`Quotation PRD <b>T4 Service Groups &amp; Group → Warehouse Mapping</b> (R61–R70). Read-only production export (${AD.generatedAt}, ${AD.groups.length} service groups); demo "today" = ${TODAY}.<br>
+      · <b>This page only maintains group → warehouse mappings</b> (PM decisions 2026-11-18; PRD V2.3, business feedback 2026-12-02). Everything else about a service group, including customer order codes, is set by R&amp;D in the new-service launch process.<br>
+      · <b>Name</b> = what customers see (shown as "Service Group" in the customer portal; live field "display name"). <b>Read-only</b> here: set by the new-service launch process; renaming goes through an R&amp;D request. Groups 3 and 24 are both named USPS; group 3 has no active configuration and is hidden at launch (marked "Hidden").
+        The internal name is not shown (billing / order code does not read it).<br>
+      · <b>Customer order code</b> = the API carrier / the "Service" column of order import (19 real codes exported on 2026-11-16; production has 20 as of 2026-12-02 — OnTrac Ground was added to group 38 on 11-17, which is not in this demo data). A group can have several; codes are globally unique and cannot be changed or deleted. <b>Read-only here</b> (V2.3): configured by R&amp;D with the new-service launch process, ad-hoc additions go through an R&amp;D request; the ⓘ next to it says so. There is no add button and no add dialog. Once R&amp;D adds a code it works at once in the API, order import (incl. AI import) and the order import template (R61); updating the public API docs and telling customers to re-download the template are checklist items of the launch process (R66).<br>
+      · <b>Not on this page</b>: New Service Group (a usable group needs service configuration, services and prices, zone chart / DAS list bindings); Category and "both oz and lb" (technical properties of the data structure);
+        Fuel surcharge exempt and Fee Version Attributes (a quotation term with no effective date — switching it would change historical bill display and recalculation). All of these are configured by the new-service launch process.<br>
+      · 🕘 on each row opens the edit dialog directly on its "Change History" tab: group → warehouse mappings only (added / ended / deleted); customer order codes are not in it (V2.3). Production has no mapping history, so it starts empty in the demo.<br>
+      · In production ${AD.dupMaps} groups each have two identical mappings for SG-ONT5, violating R67; they must be cleaned before launch (shown de-duplicated here). The alert is computed live from "warehouses in use without any active mapping" (R69).
+        Mappings: future = delete, active = end (R68), ended hidden by default. Service groups cannot be deleted (R70).`,
+     `对应报价 PRD <b>T4 费用组与组→仓映射</b>（R61–R70）。数据为现网只读导出（${AD.generatedAt}，${AD.groups.length} 个费用组），演示"今天" = ${TODAY}。<br>
+      · <b>本页只维护组→仓映射</b>（2026-11-18 PM 决定；PRD V2.3，2026-12-02 业务意见）。费用组的其他内容（含客户下单代码）都由研发随新渠道上线流程配置。<br>
+      · <b>名称</b> = 客户看到的名字（客户界面叫「渠道产品」，现网字段"显示名"），本页<b>只读</b>：由新渠道上线流程设定，改名走研发申请。组 3 与组 24 名称都是 USPS，组 3 没有生效配置，上线时隐藏（本页已标"已隐藏"）。
+        内部名不在页面显示（计费 / 订单代码不读它）。<br>
+      · <b>客户下单代码</b> = API 的 carrier / 订单导入的"渠道"列（生产表 2026-11-16 导出的 19 个，真实数据；2026-12-02 现网为 20 个，多出的 OnTrac Ground 于 11-17 写入费用组 38，该组不在本页演示数据里），一个组可多个，全局唯一、不能改删。<b>本页只读</b>（V2.3 R63）：由研发随新渠道上线流程配置，临时新增由业务向研发申请，旁边 ⓘ 说明这一点；没有新增按钮和新增确认框。
+        研发新增后 API、订单导入（含 AI 导入）和订单导入模板立即可用（R61）；更新对外 API 文档、通知客户重新下载订单导入模板是新渠道上线流程的检查项（R66）。<br>
+      · <b>不在本页</b>：新增费用组（要有渠道配置、服务和价格、分区表 / 偏远清单绑定）；分类、重量单位（数据结构的技术属性）；免燃油附加费和费用版本属性（属报价条款，没有生效日期，页面切换会改变历史账单显示和重算结果）。这些都由新渠道上线流程配置。<br>
+      · 每行 🕘 = 打开编辑弹窗并直接显示"变更记录"页签：只含组→仓映射的新增 / 结束 / 删除，不含客户下单代码（V2.3 R64）；现网没有映射的操作记录，演示从空开始。<br>
+      · 现网 ${AD.dupMaps} 个费用组在 SG-ONT5 各有两条完全相同的映射，违反 R67，上线前需清理（本页已按去重后展示）。告警条按"在用仓库中没有任何生效中映射"实时计算（R69）。
+        映射：未来 = 删除、生效中 = 结束（R68）、已结束默认隐藏；不提供删除费用组（R70）。`)}</div>
+    ${miss.length ? `<div class="alert warn" id="noMapAlert"><span class="i">${mdi('alert-outline')}</span>${tt(`${miss.length} warehouse${miss.length>1?'s have':' has'} no available service group, so no service can be selected for ${miss.length>1?'them':'it'}: ${miss.join(', ')}`,
+      `${miss.length} 个仓库没有任何可用费用组，这些仓库当前不能选择费用组：${miss.join('、')}`)}</div>` : ''}
+    <div class="card">
+      <div class="ff">
+        <span class="fb" style="min-width:260px"><label>${tt('Name / Order Code','名称 / 客户下单代码')}</label><input id="fq" value="${esc(F.q)}" oninput="F.q=this.value" onkeydown="if(event.key==='Enter')render()" placeholder="${tt('Search name or customer order code','模糊搜索名称或客户下单代码')}"></span>
+        ${sel(tt('Warehouse','仓库'),'wh',WH.map(w=>[w,whLabel(w)]),210)}
+        <button class="fbtn solid" id="fSearch" onclick="render()">${tt('Search','查询')}</button><button class="fbtn" id="fReset" onclick="F=F0();render()">${tt('Reset','重置')}</button>
+      </div>
+      <div class="gap6"></div>
+      ${vtable({bar:false,
+        cols:[{h:tt('Actions','操作'),w:'64px'},{h:tt('Name','名称')},{h:tt('Customer Order Codes','客户下单代码')},{h:tt('Available Warehouses (now)','可用仓库（当前）')}],
+        rows:rows.map(g=>`<tr data-id="${g.id}"><td><span class="ops"><button class="ibtn" title="${tt('Edit','编辑')}" onclick="openEdit(${g.id})">${mdi('pencil-outline')}</button><button class="ibtn" data-log="${g.id}" title="${tt('Change History','变更记录')}" onclick="openEdit(${g.id},'log')">${mdi('history')}</button></span></td>
+          <td data-c="dn">${esc(g.dn)}${g.hidden?` <span class="muted">${tt('(Hidden)','（已隐藏）')}</span>`:''}</td>
+          <td data-c="codes">${g.codes.length ? g.codes.map(c=>esc(c.c)).join(tt(', ','、')) : '<span class="muted">—</span>'}</td>
+          <td>${whCell(g)}</td></tr>`).join(''),
+        foot:rows.length?`1-${rows.length} of ${rows.length}`:'–'})}
+    </div>`;
+}
+
+/* ───── 编辑费用组（屏幕中间弹窗；页签：基本信息 / 变更记录） ───── */
+function openEdit(id, tab){
+  const g = G.find(x=>x.id===id);
+  E = {id:g.id, orig:g, maps:g.maps.map(m=>({...m, k:KSEQ++, oe:m.e}))};
+  SHOWHIST = false;
+  let host = document.getElementById('grpHost');
+  if (!host) { host = document.createElement('div'); host.id = 'grpHost'; document.body.appendChild(host); }
+  host.innerHTML = `<div class="gm-ov" onclick="if(event.target===this)closeGrp()"><div class="gm" id="grpDlg">
+    <div class="gm-h">${tt('Edit Service Group','编辑费用组')} · ${esc(g.dn)}
+      <button class="ibtn" title="${t('close')}" onclick="closeGrp()">${mdi('close')}</button></div>
+    <div class="gm-b">
+      <div class="vtabs"><button class="vtab act" id="eTabBasic" onclick="eTab('basic')">${tt('Basic Info','基本信息')}</button><button class="vtab" id="eTabLog" onclick="eTab('log')"></button></div>
+      <div id="eBasic">
+        <div class="g1" style="margin-top:12px">
+          <div class="fld"><label>${tt('Name','名称')}</label><div class="ro" id="eDnRo">${esc(g.dn)}${g.hidden?` <span class="muted">${tt('(Hidden)','（已隐藏）')}</span>`:''}</div></div>
+        </div>
+        <div id="codeBox"></div>
+        <div id="mapBox"></div>
+      </div>
+      <div id="eLog" style="display:none;padding-top:8px"></div>
+    </div>
+    <div class="gm-f"><button class="tbtn" onclick="closeGrp()">${t('cancel')}</button><button class="pbtn" id="eSave" onclick="saveGroup()">${tt('Save','保存')}</button></div>
+  </div></div>`;
+  renderCodes(); renderMaps(); renderELog();
+  if (tab) eTab(tab);
+}
+function eTab(k){
+  document.getElementById('eBasic').style.display = k==='basic' ? '' : 'none'; document.getElementById('eLog').style.display = k==='log' ? '' : 'none';
+  document.getElementById('eTabBasic').classList.toggle('act', k==='basic'); document.getElementById('eTabLog').classList.toggle('act', k==='log');
+  document.getElementById('eSave').style.display = k==='basic' ? '' : 'none';
+}
+function closeGrp(){ const h = document.getElementById('grpHost'); if (h) h.innerHTML = ''; E = null; }
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+
+/* 编辑弹窗的"变更记录"页签 */
+function renderELog(){
+  const lg = LOG.filter(r=>r.gid===E.id).sort((a,b)=>b.at.localeCompare(a.at));
+  document.getElementById('eLog').innerHTML = logTable(lg);
+  document.getElementById('eTabLog').textContent = `${tt('Change History','变更记录')} (${lg.length})`;
+}
+/* 客户下单代码：只读（V2.3 R63），没有新增、编辑、删除入口；旁边问号说明由研发配置 */
+function renderCodes(){
+  const cs = E.orig.codes;
+  document.getElementById('codeBox').innerHTML = `
+    <div class="g1" style="margin-top:12px"><div class="fld"><label>${tt('Customer Order Codes','客户下单代码')}${help(CODE_TIP())}</label>
+      <div class="ro" id="eCodesRo">${cs.length ? cs.map(c => `<span data-code="${esc(c.c)}">${esc(c.c)}</span>`).join(' · ') : '—'}</div></div></div>`;
+}
+
+function renderMaps(){
+  const live = E.maps.filter(m=>!m.rm);
+  const hist = live.filter(m=>!m.isNew && !m.dirty && mst(m)==='ended');
+  const shown = live.filter(m => m.isNew || SHOWHIST || !hist.includes(m))
+    .sort((a,b) => (!!a.isNew - !!b.isNew) || a.w.localeCompare(b.w) || a.s.localeCompare(b.s));
+  const row = m => {
+    if (m.isNew) return `<tr class="chg"><td><select class="cin ${m.err&&m.errF==='w'?'err':''}" id="mw_${m.k}" onchange="setM(${m.k},'w',this.value)" style="width:190px">
+          <option value="">${tt('Select','请选择')}</option>${WH.map(w=>`<option value="${w}" ${m.w===w?'selected':''}>${whLabel(w)}</option>`).join('')}</select></td>
+        <td><input type="date" class="cin ${m.err&&m.errF==='s'?'err':''}" id="ms_${m.k}" value="${m.s}" onchange="setM(${m.k},'s',this.value)"></td>
+        <td><input type="date" class="cin ${m.err&&m.errF==='e'?'err':''}" id="me_${m.k}" value="${m.e===LONG?'':m.e}" title="${tt('Leave empty for long-term (2099-12-31)','不填 = 长期有效（2099-12-31）')}" onchange="setM(${m.k},'e',this.value)"></td>
+        <td><button class="ibtn" title="${tt('Remove','移除')}" onclick="rmMap(${m.k})">${mdi('delete-outline')}</button></td></tr>`
+        + (m.err ? `<tr class="errline"><td colspan="4">${m.err}</td></tr>` : '');
+    const s = mst(m), ended = s==='ended' && !m.dirty;
+    const op = m.dirty ? `<a class="op" onclick="endMap(${m.k})">${tt('End','结束')}</a> <a class="op" style="margin-left:8px" onclick="undoEnd(${m.k})">${tt('Undo','撤销')}</a>`
+      : s==='future' ? `<button class="ibtn" title="${tt('Delete','删除')}" onclick="delMap(${m.k})">${mdi('delete-outline')}</button>`
+      : s==='active' ? `<a class="op" onclick="endMap(${m.k})">${tt('End','结束')}</a>`
+      : `<span class="muted">${tt('Ended','已结束')}</span>`;
+    return `<tr class="${m.dirty?'chg':''}"><td class="${ended?'muted':''}">${whLabel(m.w)}</td><td class="${ended?'muted':''}">${m.s}</td><td class="${ended?'muted':''}">${m.e}</td><td>${op}</td></tr>`;
+  };
+  document.getElementById('mapBox').innerHTML = `
+    <div class="sec">${tt('Available Warehouses','可用仓库')}
+      <span class="sp">
+        <label class="sw"><input type="checkbox" id="eHist" ${SHOWHIST?'checked':''} onchange="SHOWHIST=this.checked;renderMaps()"><span class="tr"></span>${tt('Show history','显示历史')}${hist.length?` (${hist.length})`:''}</label>
+        <button class="xbtn" id="eAddWh" onclick="addMap()">${mdi('plus-circle-outline')} ${tt('Add Warehouse','添加仓库')}</button></span></div>
+    ${vtable({bar:false, foot:false, cols:[{h:tt('Warehouse','仓库')},{h:tt('Start','生效时间'),w:'130px'},{h:tt('End','结束时间'),w:'130px'},{h:tt('Actions','操作'),w:'90px'}],
+      rows:shown.map(row).join('')})}`;
+}
+function setM(k,f,val){ const m = E.maps.find(x=>x.k===k); m[f] = val; if (m.err) { m.err = ''; m.errF = ''; renderMaps(); } }
+function addMap(){ E.maps.push({k:KSEQ++, isNew:true, w:'', s:TODAY, e:'', err:''}); renderMaps(); }
+function rmMap(k){ E.maps = E.maps.filter(m=>m.k!==k); renderMaps(); }
+function delMap(k){ const m = E.maps.find(x=>x.k===k); m.rm = true; renderMaps(); snack(tt(`${m.w} mapping will be deleted when you save`,`${m.w} 的映射将在保存后删除`)); }
+function undoEnd(k){ const m = E.maps.find(x=>x.k===k); m.e = m.oe; m.dirty = false; renderMaps(); }
+function endMap(k){
+  const m = E.maps.find(x=>x.k===k);
+  dialog(tt('End Mapping','结束映射') + ' · ' + whLabel(m.w), `
+    <div class="rw"><span class="lb" style="width:70px">${tt('End date','结束时间')}</span><input type="date" class="cin" id="endD" min="${TODAY}" value="${m.dirty?m.e:TODAY}" style="width:150px"></div>
+    <div class="ferr" id="endErr"></div>
+    <div class="hint">${tt('Not earlier than today. Ending today stops it right away.','不能早于今天；选今天即立即结束。')}</div>`, tt('OK','确定'), ()=>{
+      const v = document.getElementById('endD').value;
+      if (!v || v < TODAY) { document.getElementById('endErr').textContent = tt('End date cannot be earlier than today','结束时间不能早于当前时间'); return; }
+      if (v <= m.s) { document.getElementById('endErr').textContent = tt('End date must be later than the start date','结束时间须晚于生效时间'); return; }
+      m.e = v; m.dirty = v !== m.oe; closeDlg(); renderMaps();
+    }, 400);
+}
+
+/* 校验 + 保存（弹窗底部"保存"只用于可用仓库的改动） */
+function validate(){
+  let ok = true;
+  const live = E.maps.filter(m=>!m.rm);
+  for (const m of live) { m.err = ''; m.errF = ''; }
+  for (const m of live.filter(x=>x.isNew)) {
+    const end = m.e || LONG, others = live.filter(o=>o!==m && o.w===m.w && o.w);
+    if (!m.w) { m.err = tt('Select a warehouse','请选择仓库'); m.errF = 'w'; }
+    else if (!m.s) { m.err = tt('Start date is required','请填写生效时间'); m.errF = 's'; }
+    else if (end <= m.s) { m.err = tt('End date must be later than the start date','结束时间须晚于生效时间'); m.errF = 'e'; }
+    else if (others.some(o => m.s < (o.e||LONG) && o.s < end)) { m.err = tt('The effective period overlaps an existing mapping for this warehouse','该仓库的生效期与已有映射重叠'); m.errF = 's'; }
+    else { const prevEnd = others.map(o=>o.e||LONG).sort().pop();
+      if (prevEnd && m.s < prevEnd) { m.err = tt(`Start date cannot be earlier than the end of the previous mapping for this warehouse (${prevEnd})`,`生效时间不能早于该仓上一段映射的结束时间（${prevEnd}）`); m.errF = 's'; } }
+    if (m.err) ok = false;
+  }
+  renderMaps();
+  return ok;
+}
+function saveGroup(){
+  if (!validate()) return;
+  commit();
+}
+function commit(){
+  const at = nowStr(), by = PAGE.user, logs = [], g = E.orig;
+  const W = ['Warehouse','仓库'], S = ['Start','生效时间'], EN = ['End','结束时间'];
+  for (const m of E.maps) {
+    if (m.isNew) logs.push({gid:g.id, at, by, act:'mapAdd', chg:[[W,'—',whLabel(m.w)],[S,'—',m.s],[EN,'—',m.e||LONG]]});
+    else if (m.rm) logs.push({gid:g.id, at, by, act:'mapDel', chg:[[W,whLabel(m.w),'—'],[S,m.s,'—'],[EN,m.oe,'—']]});
+    else if (m.dirty) logs.push({gid:g.id, at, by, act:'mapEnd', chg:[[W,whLabel(m.w),whLabel(m.w)],[EN,m.oe,m.e]]});
+  }
+  g.maps = E.maps.filter(m=>!m.rm).map(m=>({w:m.w, s:m.s, e:m.e||LONG}));
+  LOG = logs.concat(LOG);
+  closeGrp(); render();
+  snack(logs.length ? tt('Saved','保存成功') : tt('No changes','没有修改'));
+}
+
+/* ───── 变更记录（每个费用组一份，时间倒序） ───── */
+const vT = v => Array.isArray(v) ? tt(...v) : esc(v);
+const chgT = chg => chg.map(([f,a,b]) => a==='—' ? `${tt(...f)}：${vT(b)}` : `${tt(...f)}：${vT(a)} → ${vT(b)}`).join('<br>');
+function logTable(rows){
+  return vtable({bar:false, foot:false, cols:[{h:tt('Time','时间'),w:'120px'},{h:tt('Type','类型'),w:'130px'},{h:tt('Details','内容')},{h:tt('Operator','操作人'),w:'80px'}],
+    rows:rows.map(r=>`<tr><td style="vertical-align:top">${r.at}</td><td style="vertical-align:top">${tt(...ACT[r.act])}</td><td style="white-space:normal;line-height:1.5;height:auto;padding:4px 6px">${chgT(r.chg)}</td><td style="vertical-align:top">${r.by}</td></tr>`).join('')});
+}
+
+</script>
+<script src="billing-shell.js"></script>
+</body>
+</html>

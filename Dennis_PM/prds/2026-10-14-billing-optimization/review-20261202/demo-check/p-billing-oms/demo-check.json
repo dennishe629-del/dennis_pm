@@ -1,0 +1,44 @@
+{
+  "demoDir": "D:\\code\\Dennis_PM\\prds\\2026-10-14-billing-optimization\\demo\\quotation",
+  "time": "2026-12-02T08:09:24.866Z",
+  "pages": [
+    {
+      "page": "billing-oms.html",
+      "errors": [],
+      "missing": [],
+      "dead": [
+        {
+          "control": "「Quote UpdatesNew」 → 「Search」"
+        },
+        {
+          "control": "「Quote UpdatesNew」 → 「Reset」"
+        }
+      ],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+        "https://cdn.tailwindcss.com/"
+      ],
+      "longText": [
+        "Your quote has updates: from 2027-01-05, Shipping · Base Rates, Shipping · Surcharges (upcoming), 2 updates in total",
+        "Carriers: FedEx, OnTrac (the system picks the carrier for each shipment by cost)",
+        "Available warehouses: SG-ABE1, SG-ATL1, SG-IAH2, SG-MDW1, SG-ONT5 +2",
+        "Fuel surcharge is charged separately at the carrier's weekly rate: 18.25% (since 2026-11-09)",
+        "Billable weight = greater of actual and dimensional weight; dimensional weight (lb) = L × W × H (in) ÷ 250",
+        "150 weight breaks · scroll to see all"
+      ],
+      "clicks": 71,
+      "truncated": false,
+      "screenshot": "billing-oms.png"
+    }
+  ],
+  "totals": {
+    "errors": 0,
+    "missing": 0,
+    "dead": 2,
+    "blocked": 0,
+    "anno": 0
+  },
+  "passed": false
+}

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Quote · ShipSage OMS</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="billing-shell.css">
+<style>
+  .muted{color:var(--t2);font-size:11px}
+  .qh{display:flex;align-items:center;gap:16px;padding:10px 13px 8px}
+  .qh .v{font-size:16.25px;font-weight:500;color:#333}
+  .qh .n{font-size:11.5px;color:var(--t2);margin-top:2px}
+  .qh .sp{margin-left:auto}
+  .svcbar{padding:12px 13px 4px}
+  .svclab{font-size:9.5px;color:var(--t2);letter-spacing:.3px;margin-bottom:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .svc-chip{height:28px;padding:0 12px;border:1px solid rgba(0,0,0,.24);border-radius:14px;background:#fff;color:var(--t1);font-size:11.5px;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .svc-chip:hover{background:#f5f5f5}
+  .svc-chip.on{background:var(--primary-2);border-color:var(--primary-2);color:#fff}
+  .sec-h{font-size:12.5px;font-weight:500;color:#333;padding:12px 13px 0}
+  #shipTabs{margin:4px 13px 0;border-bottom:1px solid var(--line)}
+  .fb>select{border:0;height:30px;width:100%;padding:0 28px 0 10px;font-size:11.375px;color:var(--t1);font-family:inherit;appearance:none;-webkit-appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23757575' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 4px center/22px}
+  .fb>select:focus{outline:none}
+  .fb>input::placeholder{color:rgba(0,0,0,.38)}
+  .zbar{display:flex;align-items:center;gap:10px;padding:14px 0 8px;flex-wrap:wrap}
+  .zbar .sp{margin-left:auto}
+  .sub-body{padding:0 13px 6px}
+  .sub-body .vt{margin:0}
+  .pager{display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:6px 13px;font-size:11px;border-top:1px solid var(--line)}
+  .pager button{color:var(--primary-2);font-size:16px}.pager button:disabled{color:#ccc}
+  .nosvc{color:var(--t2)}
+  .chg{display:inline-block;font-size:10px;line-height:15px;border-radius:8px;padding:0 6px;margin-left:4px}
+  .chg.add{background:#e8f5e9;color:#2e7d32}.chg.rm{background:#ffebee;color:#c62828}
+  tr.rm td.zp{text-decoration:line-through;color:var(--t2)}
+  .qh .fld input[type=date]{font-family:inherit}
+  .qtips{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:11.5px;align-self:flex-end;margin-bottom:4px}
+  .qtips .mdi{font-size:14px;vertical-align:-2px;color:var(--warn)}
+  .qtips a{cursor:pointer}
+  .up-tag{font-size:10.5px;margin-left:4px}
+  .ff{display:flex;align-items:center;gap:10px;padding:16px 13px 14px;flex-wrap:wrap}
+  .fb{position:relative;display:inline-flex;align-items:center;height:32px;border:1px solid rgba(0,0,0,.38);border-radius:4px;background:#fff;min-width:150px}
+  .fb:hover{border-color:rgba(0,0,0,.87)}
+  .fb:focus-within{border-color:var(--primary-2);box-shadow:inset 0 0 0 1px var(--primary-2)}
+  .fb>label{position:absolute;left:7px;top:-7px;padding:0 3px;background:#fff;font-size:9px;line-height:12px;color:var(--t2);pointer-events:none;white-space:nowrap}
+  .fb>input{border:0;height:30px;width:100%;padding:0 10px;font-size:11.375px;color:var(--t1);background:transparent;font-family:inherit}
+  .fb>input:focus{outline:none}
+  .fbtn{height:28px;padding:0 12px;border:1px solid var(--primary-2);border-radius:3px;color:var(--primary-2);background:#fff;font-size:10.5px;font-weight:500;letter-spacing:.06em}
+  .fbtn.solid{background:var(--primary-2);color:#fff;box-shadow:0 3px 1px -2px rgba(0,0,0,.2),0 2px 2px 0 rgba(0,0,0,.14)}
+  .skel{height:12px;margin:10px 13px;border-radius:2px;background:linear-gradient(90deg,#eef0f3 25%,#f7f8fa 50%,#eef0f3 75%);background-size:200% 100%;animation:sk 1.2s infinite}
+  @keyframes sk{to{background-position:-200% 0}}
+  .msgs{position:fixed;right:330px;top:36px;width:380px;background:#fff;z-index:40;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14)}
+  .msgs .h{height:34px;line-height:34px;padding:0 16px;font-weight:500;border-bottom:1px solid var(--line);font-size:12px;background:#fafafa}
+  .msgs .m{padding:10px 16px;border-bottom:1px solid var(--line);font-size:11.5px;line-height:1.6}
+  .msgs .m b{font-size:12px}
+  .msgs .m .tm{color:var(--t3);font-size:10.5px}
+  .msgs .f{display:flex;align-items:center;gap:6px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:11px;word-break:break-all}
+  .msgs .f a{margin-left:auto;white-space:nowrap}
+.wscroll{max-height:420px;overflow:auto;border:1px solid #e3e6ea;border-radius:4px}.wscroll thead th{position:sticky;top:0;z-index:1;background:#f5f6f8}.wscroll tr.hit td{background:#fff5d6}.pk-row td{background:#fafbfc}.pk-box{padding:6px 10px}.pk-h{font-size:11.5px;color:#5c6066;margin-bottom:4px}.pk-t{width:60%;border-collapse:collapse;font-size:11.5px}.pk-t th,.pk-t td{padding:4px 8px;border-bottom:1px solid #eceef1;text-align:left}.pk-t tr.pk-cur td{background:#e8f1ff;font-weight:600}.pk-tag{margin-left:6px;font-size:10.5px;padding:0 5px;border-radius:3px;background:#2878FF;color:#fff}.pk-tag.up{background:#eef0f3;color:#5c6066}</style>
+</head>
+<body>
+<script src="billing-zone-das-data.js"></script>
+<script src="billing-zone-charts.js"></script>
+<script src="billing-quote-versions.js"></script>
+<script src="billing-zone-das-logic.js"></script>
+<script>
+/* 渠道产品 = 客户界面对费用组的叫法（英文 Service Group，与现网 OMS 运费明细一致）；运费为演示值，偏远附加费取真实数据文件。
+ * dv = 材积系数（只读显示当前值，取 CN S1 标准报价 62 各费用组服务的现网值，2026-11-16 导出）；mv = 最小体积门槛 in³（USPS：体积不超过它只按实重） */
+const SVC={
+  'FedEx Ground':{key:'fedex_ground',wh:'SG-ABE1, SG-ATL1, SG-IAH2, SG-MDW1, SG-ONT5 +2',fuel:['18.25%','2026-11-09'],base:7.6,dv:250},
+  'USPS':{key:'usps',wh:'SG-ABE1, SG-ATL1, SG-IAH2, SG-MDW1, SG-ONT5 +2',fuel:null,base:5.9,dv:139,mv:1728},
+  'Amazon Shipping Ground':{key:'amazon',wh:'SG-ABE1, SG-MDW1, SG-ONT5, SG-SMF1',fuel:null,base:6.8,dv:225},
+  'FedEx Ground Economy':{key:'fge',wh:'SG-ABE1, SG-MDW1, SG-ONT5, SG-SMF1',fuel:['18.25%','2026-11-09'],base:6.5,dv:194},
+  'GOFO Parcel':{key:'gofo',wh:'SG-ABE1, SG-MDW1, SG-ONT5, SG-SMF1',fuel:null,base:5.2,dv:166},
+  'UniUni':{key:'uniuni',wh:'SG-ABE1, SG-MDW1, SG-ONT5, SG-SMF1',fuel:null,base:4.9,dv:166},
+};
+const DAS_NAME={RDC:['Delivery Area Surcharge - Commercial','偏远地址附加费 - 商业'],RDR:['Delivery Area Surcharge - Residential','偏远地址附加费 - 住宅'],
+  LDC:['Extended Delivery Area Surcharge - Commercial','超偏远地址附加费 - 商业'],LDR:['Extended Delivery Area Surcharge - Residential','超偏远地址附加费 - 住宅'],
+  CAC:['Remote Area Surcharge - Commercial','最偏远地区附加费 - 商业'],CAR:['Remote Area Surcharge - Residential','最偏远地区附加费 - 住宅']};
+const DAS_COND={RDC:['Destination ZIP is a DAS area for this service group (commercial)','收件邮编属于本渠道产品的偏远地址（商业地址）'],RDR:['Destination ZIP is a DAS area for this service group (residential)','收件邮编属于本渠道产品的偏远地址（住宅地址）'],
+  LDC:['Extended DAS area for this service group (commercial)','属于本渠道产品的超偏远地址（商业地址）'],LDR:['Extended DAS area for this service group (residential)','属于本渠道产品的超偏远地址（住宅地址）'],
+  CAC:['Remote area for this service group (commercial)','属于本渠道产品的最偏远地区（商业地址）'],CAR:['Remote area for this service group (residential)','属于本渠道产品的最偏远地区（住宅地址）']};
+/* 仓内费按所选日期取价：d = 所选日期（当天内生效的变化计入）。行 = [项 en, 项 zh, 区间 en, 区间 zh, 单价, 单位 en, 单位 zh] */
+const WH={
+  receiving:{en:'Receiving Fees',zh:'入库费',rows:d=>[
+    ...(d>='2026-09-23'?[['Unloading by piece','卸货费（按件计费）','0 < X ≤ 5 lb','0 < X ≤ 5 lb',.1,'ea','件']]:[]),
+    ['Container Unloading - 20 ft','20 尺柜卸货费','—','—',250,'ctr','柜'],['Container Unloading - 40 ft','40 尺柜卸货费','—','—',400,'ctr','柜'],
+    ...(d<'2026-09-23'?[['Loose Pallet Unloading','散托卸货费','—','—',7.5,'CBM','CBM'],['Loose Carton Unloading','散箱卸货费','—','—',2,'ctn','箱']]:[]),
+    ['Carton Overweight','单箱卸货超重费','Carton > 50 lb','单箱 > 50 lb',d>='2026-11-09'?1.5:1,'ctn','箱'],
+    ['SKU Variety Surcharge','SKU 种类附加费','Over 10 SKU types per ASN','每票 ASN 超过 10 种',5,'SKU type','SKU 种类'],
+    ['Receiving Handling / Putaway','入库处理费 / 上架','—','—',d>='2026-09-23'?0:.1,'ea','件']]},
+  handling:{en:'Handling Fees',zh:'处理费',rows:d=>[['Pick & Pack','拣货打包','Billable weight ≤ 1.1 lb','计费重 ≤ 1.1 lb',.52,'ea','件'],['Pick & Pack','拣货打包','1.1 lb < Billable weight ≤ 5 lb','1.1 lb < 计费重 ≤ 5 lb',.85,'ea','件'],['Palletizing','打托','—','—',13,'plt','托'],['Pallet Outbound','整托出库','—','—',17,'plt','托']]},
+  storage:{en:'Storage Fees',zh:'仓储费',rows:d=>[['Standard Storage','标准存储','Age 0–30 days','库龄 0–30 天',0,'m³/day','m³/天'],['Standard Storage','标准存储','Age 31–60 days','库龄 31–60 天',d>='2026-01-05'?.4:.36,'m³/day','m³/天'],['Standard Storage','标准存储','Age 61–90 days','库龄 61–90 天',d>='2026-01-05'?.48:.42,'m³/day','m³/天'],['Standard Storage','标准存储','Age 91–120 days','库龄 91–120 天',1,'m³/day','m³/天']]},
+  returns:{en:'Return Fees',zh:'退货费',rows:d=>[['Returns to ShipSage warehouse','退回仓盛仓库','Per carton','每箱',2,'ctn','箱'],['Returns to ShipSage warehouse','退回仓盛仓库','Per piece','每件',.5,'ea','件']]},
+  /* 包材费：演示客户 2025-03-01 起才有包材报价（报价更新记录里有对应的回溯记录）；之前的日期没有价格 → 不显示该页签 */
+  packing:{en:'Packing Fees',zh:'包材费',rows:d=>d<'2025-03-01'?[]:[['Carton S','纸箱 S','Up to 12 × 10 × 8 in','不超过 12 × 10 × 8 in',.9,'pc','个'],['Carton M','纸箱 M','Up to 16 × 12 × 10 in','不超过 16 × 12 × 10 in',1.1,'pc','个'],['Carton L','纸箱 L','Up to 20 × 16 × 14 in','不超过 20 × 16 × 14 in',1.4,'pc','个'],['Bubble Mailer','气泡袋','—','—',.35,'pc','个']]},
+  misc:{en:'Misc Fees',zh:'杂费',rows:d=>[['Photo','拍照','—','—',.6,'pic','张'],['Relabel','贴标','—','—',.3,'ea','件'],['Disposal','销毁','—','—',.5,'ea','件']]},
+};
+/* 附加费：[名称 en, zh, 条件 en, zh, 价格, 2027-01-05 起 FedEx Ground 新价, 2026-06-01 前 FedEx Ground 旧价] */
+const SUR=[['Residential Surcharge','住宅地址附加费','Delivery to a residential address','收件地址为住宅',2.98,3.15,2.85],['Additional Handling - Length (Zone 7–8)','超长附加费（Zone 7–8）','Longest side over 48 in','最长边超过 48 英寸',7.49,7.49],['Additional Handling - Weight (Zone 7–8)','超重附加费（Zone 7–8）','Actual weight over 50 lb','实际重量超过 50 lb',10.18,10.78,9.6]];
+
+window.PAGE={
+  portal:'OMS', user:'beta.trading', bell:2,
+  ptabs:[['APPs','应用列表'],['My Quote','我的报价']],
+  nav:'OMS:quote',
+  onBell:()=>toggleMsgs(),
+  i18n:{
+    en:{export:'Export Quote',curTab:'Current Quote',logTab:'Quote Updates',newMark:'New',banner:(d,c,up,n)=>`Your quote has updates: from ${d}, ${c}${up?' (upcoming)':''}${n>1?`, ${n} updates in total`:''}`,bannerGo:'View updates',
+        date:'Date',future:d=>`This is the quote that applies from ${d} (not yet in effect)`,past:d=>`This is the quote that applied on ${d}`,backToday:'Back to today',
+        chg:d=>`Prices change from ${d}. `,chgGo:'View',
+        ship:'Shipping',base:'Base Rates',sur:'Surcharges',stZone:'Zone Chart',stDas:'DAS ZIP Codes',service:'Service Group',
+        carriers:'Carriers',carriersNote:'the system picks the carrier for each shipment by cost',carrier:'Carrier',whF:'Warehouse',zoneF:'Zone',zipF:'ZIP',all:'All',zipPh:'5-digit ZIP',
+        zrange:'ZIP Range',noSvc:'Not delivered',badZip:'Enter a 5-digit ZIP code',tier:'DAS Tier',resiP:'Residential ($)',commP:'Commercial ($)',notCharged:'Not charged',
+        noDas:'This service group does not charge DAS',added:'New',removed:'Removed',dlZone:'Download zone chart (current filters)',dlDas:'Download DAS ZIP codes (current filters)',
+        dasDemo:(a,b)=>`Demo loads the first ${a} of ${b.toLocaleString('en-US')} ZIP codes`,dasChg:(d,a,r)=>`Compared with today: ${a} added, ${r} removed from ${d}`,dlDone:n=>`Downloaded ${n}`,avail:'Available warehouses',fuel:(r,d)=>`Fuel surcharge is charged separately at the carrier's weekly rate: ${r} (since ${d})`,
+        weight:'Weight (lb)',more:'Showing 12 of 150 weight breaks. Export the quote for the full rate card.',surName:'Surcharge',cond:'Condition',price:'Price($)',item:'Item',range2:'Range / Condition',unitPrice:'Unit Price($)',unit:'Unit',
+        dasLink:'Check whether a ZIP is in a DAS area →',zoneLink:'Look up the zone for a ZIP →',empty:'No prices for this date. Please contact Customer Service if you have questions.',err:'Failed to load prices. ',retry:'Retry',
+        lfFrom:'Effective from',lfTo:'Effective to',search:'Search',reset:'Reset',
+        exportTip:'Exports the quote for the selected date in the current language',logExport:'Export Records',logDl:n=>`Exported ${n} update${n===1?'':'s'}`,
+        eRange:'Start date must be on or before the end date',eMin:'Quotes are available from 2025-01-01',eDate:'Please select a date',
+        msgs:'Messages',dls:'Downloads',noFile:'No files yet',viewUpd:'View update',
+        mUp:d=>`Your quote will be updated on ${d}`,mOn:d=>`Your quote was updated on ${d}`,mCancel:d=>`The quote update scheduled for ${d} has been cancelled`,mBody:(n,c)=>`${n}. Includes: ${c}.`},
+    zh:{export:'导出报价',curTab:'当前报价',logTab:'报价更新记录',newMark:'新',banner:(d,c,up,n)=>`您的报价有更新：${d} 起，涉及${c}${up?'（即将生效）':''}${n>1?`等 ${n} 条`:''}`,bannerGo:'查看更新',
+        date:'日期',future:d=>`这是 ${d} 起适用的报价（尚未生效）`,past:d=>`这是 ${d} 适用的报价`,backToday:'回到今天',
+        chg:d=>`${d} 起有价格变化 `,chgGo:'查看',
+        ship:'运费',base:'基础运费',sur:'附加费',stZone:'分区表',stDas:'偏远邮编清单',service:'渠道产品',
+        carriers:'承运商',carriersNote:'每票由系统按成本选择',carrier:'承运商',whF:'仓库',zoneF:'分区',zipF:'邮编',all:'全部',zipPh:'5 位邮编',
+        zrange:'邮编范围',noSvc:'不送达',badZip:'请输入 5 位邮编',tier:'偏远等级',resiP:'住宅价($)',commP:'商业价($)',notCharged:'不收',
+        noDas:'该渠道产品不收偏远地区附加费',added:'新增',removed:'移除',dlZone:'下载分区表（当前筛选范围）',dlDas:'下载偏远邮编清单（当前筛选范围）',
+        dasDemo:(a,b)=>`演示仅加载前 ${a} 个（共 ${b.toLocaleString('en-US')} 个邮编）`,dasChg:(d,a,r)=>`与今天相比：${d} 起新增 ${a} 个、移除 ${r} 个`,dlDone:n=>`已下载 ${n}`,avail:'可用仓库',fuel:(r,d)=>`燃油附加费另按承运商每周公布的费率收取：${r}（${d} 起）`,
+        weight:'重量 (lb)',more:'显示 150 个重量档中的 12 个，完整价目请导出报价',surName:'附加费',cond:'适用条件',price:'价格($)',item:'报价项',range2:'范围 / 条件',unitPrice:'单价($)',unit:'单位',
+        dasLink:'查询某个邮编是否属于偏远地区 →',zoneLink:'查询某个邮编属于第几区 →',empty:'所选日期没有可用的价格。如有疑问请联系客服。',err:'价格加载失败。',retry:'重试',
+        lfFrom:'生效时间（起）',lfTo:'生效时间（止）',search:'查询',reset:'重置',
+        exportTip:'按当前语言导出所选日期的报价',logExport:'导出记录',logDl:n=>`已导出 ${n} 条报价更新记录`,
+        eRange:'开始日期不能晚于结束日期',eMin:'最早可导出 2025-01-01 起的报价',eDate:'请选择日期',
+        msgs:'消息',dls:'下载',noFile:'暂无文件',viewUpd:'查看更新',
+        mUp:d=>`您的报价将于 ${d} 更新`,mOn:d=>`您的报价已于 ${d} 更新`,mCancel:d=>`原定 ${d} 生效的报价更新已取消`,mBody:(n,c)=>`${n}。涉及：${c}。`}},
+  render
+};
+/* DSEL = 所选日期（默认今天）：页面显示该客户在所选日期的完整报价（当天内生效的变化计入）。LF / ALF = 报价更新记录的时间筛选（输入值 / 点「查询」后生效的值） */
+/* SHT = 运费页签的子页签：base 基础运费 / sur 附加费 / zone 分区表 / das 偏远邮编清单。ZF / DF = 分区表、偏远邮编清单的筛选（输入值），AZF / ADF = 点「查询」后生效的值 */
+const ZF0=()=>({wh:ZD.warehouses[0],zone:'',zip:''}), DF0=()=>({tier:'',zip:''});
+let SHT='base', ZF=ZF0(), AZF=ZF0(), DF=DF0(), ADF=DF0(), ZPG=0, DPG=0;
+let TAB='cur', DSEL=Q_TODAY, SUB='ship', SV=Object.keys(SVC)[0], FORCE='', LF={s:'',e:''}, ALF={s:'',e:''};
+const nowStr=()=>Q_TODAY+' '+new Date().toTimeString().slice(0,5);
+/* 所选日期之后最近一次已排期的变化（生效时间在今天之后） */
+const nextChange=()=>qlShown().filter(r=>qlUpcoming(r)&&r.eff.slice(0,10)>DSEL).sort((a,b)=>a.eff.localeCompare(b.eff))[0];
+/* 运费：2026-01-05 前 FedEx Ground / USPS / Amazon 为旧价；2027-01-05 起 FedEx Ground 调价 */
+function shipF(z,w){
+  if(DSEL<'2026-01-05'&&['FedEx Ground','USPS','Amazon Shipping Ground'].includes(SV)) return 1/(1.045+.003*(z-2));
+  if(DSEL>='2027-01-05'&&SV==='FedEx Ground') return 1.05+.003*(z-2)+(w>=150?.004:0);
+  return 1;
+}
+const price=(w,z)=>(SVC[SV].base+(z-2)*.42+(w-1)*.48*(1+(z-2)*.08))*shipF(z,w);
+
+function render(){
+  const nw=qlNew(), nx=nextChange();
+  const b0=nw.slice().sort((a,b)=>a.eff.localeCompare(b.eff))[0];   /* 提示条取新记录中生效时间最早的一条，其余计入"等 n 条" */
+  const tips=[];
+  if(DSEL>Q_TODAY) tips.push(`<span class="st-warn" id="futTip">${t('future')(DSEL)}</span>`);
+  else if(DSEL<Q_TODAY) tips.push(`<span id="pastTip">${t('past')(DSEL)}</span>`);
+  if(DSEL!==Q_TODAY) tips.push(`<a id="backToday" onclick="setDate(Q_TODAY)">${t('backToday')}</a>`);
+  document.getElementById('page').innerHTML=`
+    <div class="anno anno-box">对应报价 PRD <b>T5 我的报价</b> + <b>T6 报价更新记录与提醒</b>（2026-11-18 PM 决定：取消"客户报价版本"，改为按日期查看 + 报价更新记录）。演示客户 Beta Trading（公司 3045，按直客演示），今天 = ${Q_TODAY}。
+      <b>日期</b>默认今天（页签仍叫"当前报价"），可选 2025-01-01 起的任一天（含未来）：页面按"客户 + 日期"现算该天的完整报价（不存版本快照；今天显示此刻的报价，其他日期显示当天结束时的报价）；页面不区分专属价格与标准价格的来源。所选日期在未来时页头注明"这是 {日期} 起适用的报价（尚未生效）"；所选日期之后有已排期的变化时日期旁提示"{最近日期} 起有价格变化 查看"（查看 = 把日期切到那天）。
+      <b>报价更新记录</b>与 ADMIN「设置客户报价 › 报价修改记录」同一份数据：一行 = 一次改变该客户报价的操作；只显示生效时间、更新内容、更新说明（没填显示"—"，原样显示英文、不翻译），生效时间在未来的标"即将生效"；不显示更新人 / 更新时间 / 更新来源；撤回的不显示（2026-10-20 USPS 调价已撤回）；按生效时间倒序；👁 = 详情<b>弹窗</b>（与 ADMIN 报价修改记录同一个，2026-11-19 PM 决定）：标题"报价更新 · {生效时间}"，顶部更新内容摘要 + 更新说明，右上 ⤓ 下载明细；表格四列 费用类型 | 项目 | 更新前 | 更新后（不写原价 / 新价 / 变化，不算百分比；新增 = 更新前"—"，删除 = 更新后"—"）；附加费 / 基础运费 / 渠道产品 / 分区表 / 偏远邮编清单都归"运费"并写成"运费 · 附加费"这类二级名称；基础运费、分区表、偏远邮编清单合并一格（"共调整 n 格 / 调整 n 个邮编段 / 新增 n 个、移除 m 个、等级变化 k 个，见明细文件"），报价说明原文截断、悬停 / 点击看全文；下载明细 = 全部逐项（基础运费逐格、分区表逐邮编段、偏远逐邮编；demo 为 CSV，语言跟随界面）。查看时比对，不存快照。2026-01-05 那条是上线前按价格分段回溯的记录（没有更新说明）。
+      "有更新"：客户上次打开报价更新记录（2026-11-10 09:31）之后新增的记录 → 提示条"您的报价有更新：{日期} 起，涉及{分类}（即将生效）等 n 条" + 页签"新"标记；打开报价更新记录后记下查看时间，提示消失。站内信只发填写了更新说明的修改（方案 B；铃铛里含一条撤回的取消提醒）。分区表、偏远邮编清单的变化也进报价更新记录，但<b>不提醒</b>：不发站内信、不触发"有更新"提示条和"新"标记、更新说明为空（2026-11-19 PM 决定；演示：2026-11-19 GOFO 新分区表（客户可用的 4 个仓各调整 62 个邮编段）、2027-01-01 Amazon Shipping 偏远清单新增 3 / 移除 2，与分区表 / 偏远邮编清单子页签一致）；分区只记客户可用仓库有变化的。OEM 下游客户不显示"有更新"提示条和"新"标记（价格变化、报价说明更新都只提醒 OEM 本身；演示客户是直客，看得到）。
+      <b>导出报价</b>（2026-11-18 PM 决定 A）：不弹框，点击即导出页面所选日期的报价（Excel，按销售模板；以"报价日期 YYYY-MM-DD"标识；Zone Chart、DAS 两页也按报价日期取数，表头写"分区、偏远邮编按 {报价日期} 的数据"；第 2 页「报价更新及客户须知」只有"近期报价更新" = 报价日期前 90 天）；语言跟随界面语言，文件名 ShipSage_Rate_Card_{客户}_{YYYY-MM-DD}.xlsx（不带语言后缀）。真实样例 Excel 固定为报价日期 2026-11-09，按界面语言取 _zh / _en 样例。时间段导出挪到报价更新记录页签：筛选行右侧 ⤓ 导出当前筛选结果（列 = 生效时间、更新内容、更新说明；demo 生成 CSV）。
+      <b>当前报价布局</b>（2026-11-18 PM 决定）：一级页签按费用类型铺开 = 运费、入库费、仓储费、处理费、退货费、包材费、杂费（与账单 / 设置客户报价的费用类型一致），所选日期没有价格的费用类型不显示页签（演示：包材费 2025-03-01 起才有价格，日期选 2025-02-01 时没有包材费页签）；不做"即将变化"小圆点。运费页签：渠道产品横向芯片点选（选中高亮、超出自动换行、默认第一个）→ 渠道信息（承运商多于一个时一行"承运商：FedEx、OnTrac（每票由系统按成本选择）"、可用仓库、燃油附加费、计费重规则）→ 子页签 <b>基础运费 | 附加费 | 分区表 | 偏远邮编清单</b>（2026-11-19 PM 决定：分区、偏远并入我的报价，取消独立的分区 / 偏远地区页和菜单）。
+      <b>分区表</b>：筛选 仓库（默认第一个）、分区（该渠道产品的表在所选日期 / 仓库实际出现的值）、邮编 + 查询 / 重置；列 =（承运商）| 仓库 | 邮编范围 | 分区；用到多张分区表时按承运商分行、加"承运商"列（取渠道自带的承运商，一张表多个承运商写在一起），只用一张时不显示该列；不起表名、没有跨表汇总；分区值统一（102 / 202 → Zone n，特殊值 → 特殊分区标签）；输入邮编按分区从小到大排、不送达在最后；相邻且各列相同的行合并；分页 50；日期用页面顶部日期（真实数据：GOFO 2026-11-19 起有新分区表）；⤓ 下载当前筛选范围（demo 为 CSV，语言跟随界面）。数据 = 7 个仓 × 7 张分区表的生产只读导出；早于某表最早一批的日期按最早一批显示（演示限制）。
+      <b>偏远邮编清单</b>：筛选 偏远等级、邮编；列 =（承运商）| 邮编 | 偏远等级 | 住宅价 | 商业价，价格取该渠道产品附加费里的偏远等级价格，未配置写"不收"（无地址类型切换）；不收偏远费的渠道产品（USPS、FedEx Ground Economy、UniUni）显示"该渠道产品不收偏远地区附加费"；选未来日期时相对今天新增 / 移除的邮编标"新增 / 移除"（生产数据暂无未来变化，演示虚构：2027-01-01 起 Amazon Shipping 清单新增 01003 / 01009 / 85004、移除 01007 / 01010）；演示每个渠道产品只加载前 300 个邮编；⤓ 下载。
+      仓内费各页签直接显示报价项表（报价项、范围 / 条件、单价、单位），没有"费用类型"下拉。
+      运费页签每个渠道产品（费用组）显示计费重规则（材积系数，只读当前值，2026-11-16 拍板 D1；USPS 另有 1,728 in³ 最小体积门槛）；报价单导出的渠道产品页"计费重 = 实重与体积重取大值 / 体积重(lb) = 长×宽×高 ÷ 系数"一行同样由系统按材积系数生成。
+      试试：FedEx Ground → 分区表（承运商列 FedEx / OnTrac）→ 邮编 10001；USPS → 分区表 → 仓库全部、邮编 99501（DHL 阿拉斯加）；Amazon Shipping Ground → 分区表（只有一张表，没有承运商列）；GOFO Parcel → 分区表 → SG-ONT5、邮编 21005，日期改 2026-11-20 → 不送达；日期选 2027-01-01 → Amazon Shipping Ground → 偏远邮编清单出现"新增 / 移除"；日期选 2027-01-05 → FedEx Ground 基础运费 / 附加费变化；日期选 2026-09-01 → 入库费页签回到按箱 / 托卸货；日期选 2025-02-01 → 没有包材费页签；点提示条「查看更新」→ 报价更新记录弹出 2027-01-05 详情（提示条和"新"标记随之消失）。
+      <div style="margin-top:6px">价格区状态：<button class="xbtn" onclick="FORCE='';load()">正常</button> <button class="xbtn" onclick="FORCE='loading';load()">加载中</button> <button class="xbtn" onclick="FORCE='empty';load()">空</button> <button class="xbtn" onclick="FORCE='error';load()">加载失败</button>
+      · <button class="xbtn" id="resetSeen" onclick="Q_SEEN='2026-11-10 09:31';render()">恢复"未查看"</button></div></div>
+    ${b0?`<div class="alert" id="banner"><span class="i">${mdi('information-outline')}</span>${t('banner')(b0.eff.slice(0,10),qvCatText(b0.items),qlUpcoming(b0),nw.length)}<a onclick="goUpdate(${b0.id})">${t('bannerGo')}</a></div>`:''}
+    <div class="card">
+      <div class="vtabs"><button class="vtab ${TAB==='cur'?'act':''}" id="curTab" onclick="setTab('cur')">${t('curTab')}</button><button class="vtab ${TAB==='log'?'act':''}" id="logTab" onclick="setTab('log')">${t('logTab')}${nw.length?`<span class="newmark">${t('newMark')}</span>`:''}</button></div>
+    </div>
+    ${TAB==='cur'?curTab(tips):logCard()}`;
+  if(TAB==='cur') load(); else renderVersions();
+}
+function setDate(d){
+  if(!d) return snack(t('eDate'));
+  if(d<Q_MIN){ snack(t('eMin')); d=Q_MIN; }
+  DSEL=d; TAB='cur'; render();
+}
+/* 打开报价更新记录 = 客户查看：记下查看时间，之后已有记录不再提示 */
+function setTab(k){ TAB=k; if(k==='log') Q_SEEN=nowStr(); render(); }
+function goUpdate(id){ LF={s:'',e:''}; ALF={s:'',e:''}; setTab('log'); qlDetail(id); }   /* 打开报价更新记录并弹出该条详情 */
+
+/* ───── 报价更新记录 ───── */
+function logCard(){
+  return `<div class="card" id="vers">
+    <div class="ff">
+      <span class="fb" style="min-width:160px"><label>${t('lfFrom')}</label><input type="date" id="lf_s" value="${LF.s}" min="${Q_MIN}" onchange="LF.s=this.value"></span>
+      <span class="fb" style="min-width:160px"><label>${t('lfTo')}</label><input type="date" id="lf_e" value="${LF.e}" min="${Q_MIN}" onchange="LF.e=this.value"></span>
+      <button class="fbtn solid" id="lfSearch" onclick="lfSearch()">${t('search')}</button><button class="fbtn" id="lfReset" onclick="LF={s:'',e:''};ALF={s:'',e:''};render()">${t('reset')}</button>
+      <span style="margin-left:auto"></span><button class="xbtn" id="qlExport" title="${t('logExport')}" onclick="exportLog()">${mdi('cloud-download-outline')} ${t('logExport')}</button>
+    </div>
+    <div id="qlBox"></div></div>`;
+}
+function lfSearch(){ if(LF.s&&LF.e&&LF.s>LF.e) return snack(t('eRange')); ALF={...LF}; renderVersions(); }
+const qlFiltered=()=>qlCustomer().filter(r=>{ const d=r.eff.slice(0,10); return (!ALF.s||d>=ALF.s)&&(!ALF.e||d<=ALF.e); });
+window.renderVersions=()=>{ const el=document.getElementById('qlBox'); if(!el) return; el.innerHTML=qlTable(qlFiltered(),false); };
+
+/* ───── 当前报价（所选日期）：一级页签按费用类型铺开（2026-11-18 PM 决定，spec_omstabs） ─────
+ * 顺序与账单 / 设置客户报价的费用类型一致；所选日期没有价格的费用类型不显示页签；运费页签内 = 渠道产品芯片 → 信息三行 → 基础运费 → 附加费 */
+const FTABS=['ship','receiving','storage','handling','returns','packing','misc'];
+const hasFee=k=>k==='ship'?Object.keys(SVC).length>0:WH[k].rows(DSEL).length>0;
+const ftName=k=>k==='ship'?t('ship'):tt(WH[k].en,WH[k].zh);
+/* 日期选择和"导出报价"只属于当前报价页签：放在本页签内容顶部（2026-11-19 PM：切到报价更新记录时不显示、不留空白） */
+function curTab(tips){
+  const tabs=FTABS.filter(hasFee);
+  if(!tabs.includes(SUB)) SUB=tabs[0];
+  return `<div class="card">
+    <div class="qh" id="curHead"><span class="fld" style="min-width:150px"><label>${t('date')}</label><input type="date" id="qdate" value="${DSEL}" min="${Q_MIN}" onchange="setDate(this.value)"></span>
+      <div class="qtips" id="qtips">${(tips||[]).join('')}</div>
+      <span class="sp"></span><button class="xbtn" id="exportBtn" title="${t('exportTip')}" onclick="exportQuote()">${mdi('file-export-outline')} ${t('export')}</button></div>
+    <div class="vtabs" id="feeTabs" style="border-bottom:1px solid var(--line)">${tabs.map(k=>`<button class="vtab ${SUB===k?'act':''}" data-ft="${k}" onclick="SUB='${k}';render()">${ftName(k)}</button>`).join('')}</div>
+    <div id="tabBody"></div></div>`;
+}
+function load(){
+  const b=document.getElementById('tabBody'); if(!b) return; b.innerHTML='<div style="padding:8px 0">'+'<div class="skel"></div>'.repeat(6)+'</div>';
+  if(FORCE==='loading') return;
+  setTimeout(()=>{
+    if(FORCE==='error'){ b.innerHTML=vtable({cols:[{h:''}],rows:`<tr><td class="empty">${t('err')}<a href="javascript:FORCE='';load()">${t('retry')}</a></td></tr>`,foot:false,bar:false}); return; }
+    if(FORCE==='empty'){ b.innerHTML=vtable({cols:[{h:''}],rows:`<tr><td class="empty">${t('empty')}</td></tr>`,foot:false,bar:false}); return; }
+    b.innerHTML=SUB==='ship'?ship():wh(SUB);
+  },300);
+}
+/* 渠道产品：横向芯片点选（选中高亮，超过一行自动换行，默认第一个），代替下拉 */
+const svcChips=()=>`<div class="svcbar"><div class="svclab">${t('service')}</div><div class="chips" id="svcChips">${Object.keys(SVC).map(s=>`<button class="svc-chip ${s===SV?'on':''}" data-svc="${s}" onclick="pickSvc(this.dataset.svc)">${s}</button>`).join('')}</div></div>`;
+/* 基础运费：完整重量档，固定高度框内滚动（表头固定）；查找重量 = 滚动并高亮该行 */
+function wFind(v){ const box=document.getElementById('wScroll'); if(!box) return; box.querySelectorAll('tr.hit').forEach(r=>r.classList.remove('hit'));
+  const w=Math.ceil(parseFloat(v)); if(!w) return; const r=box.querySelector(`tr[data-w="${Math.min(w,150)}"]`); if(r){ r.classList.add('hit'); box.scrollTop=r.offsetTop-box.querySelector('thead').offsetHeight; } }
+function ship(){
+  const s=SVC[SV],Z=[2,3,4,5,6,7,8],W=Array.from({length:150},(_,i)=>i+1), cs=chCarriers(zch());
+  const body=SHT==='base'?`<div id="baseTbl"><div class="tbar"><div class="search">${mdi('magnify')}<input id="wq" placeholder="${tt('Find weight (lb)','查找重量 (lb)')}" oninput="wFind(this.value)"></div><span class="sp"></span><span class="muted" id="wCount">${tt(`${W.length} weight breaks · scroll to see all`,`共 ${W.length} 个重量档 · 在框内滚动查看全部`)}</span></div><div class="wscroll" id="wScroll"><table class="vt"><thead><tr><th>${t('weight')}</th>${Z.map(z=>`<th>Zone ${z}</th>`).join('')}</tr></thead><tbody>${W.map(w=>`<tr data-w="${w}"><td>${w}</td>${Z.map(z=>`<td>${price(w,z).toFixed(2)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`:SHT==='sur'?`<div id="surTbl">${sur()}</div>`:SHT==='zone'?zoneTab():dasTab();
+  return `${svcChips()}
+    <div class="muted" id="svcInfo" style="padding:2px 13px 4px;line-height:1.9">
+      ${cs.length>1?`<div id="carrierLine">${mdi('truck-outline')} ${t('carriers')}: ${cs.join(tt(', ','、'))}${tt(' (','（')}${t('carriersNote')}${tt(')','）')}</div>`:''}
+      <div id="availLine">${mdi('warehouse')} ${t('avail')}: ${s.wh}</div>
+      ${s.fuel?`<div id="fuelLine">${mdi('gas-station-outline')} ${t('fuel')(...s.fuel)}</div>`:''}
+      <div id="dwLine">${mdi('cube-outline')} ${s.dv ? tt(`Billable weight = greater of actual and dimensional weight; dimensional weight (lb) = L × W × H (in) ÷ ${s.dv}${s.mv?`; at or below ${s.mv.toLocaleString('en-US')} in³, actual weight only`:''}`,`计费重 = 实重与体积重取大值；体积重 (lb) = 长 × 宽 × 高 (in) ÷ ${s.dv}${s.mv?`；体积不超过 ${s.mv.toLocaleString('en-US')} in³ 时只按实重`:''}`) : tt('Billed by actual weight (no dimensional weight)','按实重计费（不计体积重）')}</div>
+    </div>
+    <div class="vtabs" id="shipTabs">${[['base',t('base')],['sur',t('sur')],['zone',t('stZone')],['das',t('stDas')]].map(([k,n])=>`<button class="vtab ${SHT===k?'act':''}" data-st="${k}" onclick="setSht('${k}')">${n}</button>`).join('')}</div>
+    <div class="sub-body" id="subBody">${body}</div>`;
+}
+/* 当前渠道产品对应的费用组（分区 / 偏远数据按 key 取）；承运商 = 组内渠道的承运商（去重） */
+const zch=()=>chOf(SVC[SV].key);
+const chCarriers=ch=>[...new Set(ch.codes.map(c=>c[1]))];
+const carrierOf=col=>col.carriers.join(tt(', ','、'));
+function pickSvc(v){ SV=v; ZF={...ZF0(),wh:ZF.wh}; AZF={...ZF}; DF=DF0(); ADF=DF0(); ZPG=0; DPG=0; load(); }
+function setSht(k){ SHT=k; load(); }
+const reShip=()=>{ const b=document.getElementById('tabBody'); if(b&&SUB==='ship') b.innerHTML=ship(); };
+const csvDownload=(name,head,rows)=>{ const esc=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+[head,...rows].map(r=>r.map(esc).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); snack(t('dlDone')(name)); };
+const pager=(id,n,pg,fn)=>{ const per=50, pages=Math.max(1,Math.ceil(n/per));
+  return `<div class="pager" id="${id}">${t('rpp')} 50<span class="cnt">${n?pg*per+1:0}-${Math.min(n,pg*per+per)} of ${n.toLocaleString('en-US')}</span>
+    <button class="pp" ${pg?'':'disabled'} onclick="${fn}(-1)">${mdi('chevron-left')}</button><button class="pn" ${pg<pages-1?'':'disabled'} onclick="${fn}(1)">${mdi('chevron-right')}</button></div>`; };
+
+/* ───── 分区表子页签（2026-11-19 PM 决定：分区、偏远并入我的报价）─────
+ * 分区按页面顶部日期生效的分区表（billing-zone-charts.js，生产只读导出）；渠道产品用到多张分区表时按承运商分行（加"承运商"列，一张表多个承运商写在一起），只用一张时不显示该列。
+ * 分区值统一：102 / 202 等编码显示为 Zone n；特殊值显示特殊分区标签，无标签显示原值；相邻且各列相同的行合并 */
+function chartAt(w,tp,d){
+  const ps=(ZC[w]||{})[tp]; if(!ps||!ps.length) return null;
+  return ps.find(x=>x.from<=d&&d<x.to) || (d<ps.reduce((m,x)=>x.from<m?x.from:m,'9999')?ps.slice().sort((a,b)=>a.from.localeCompare(b.from))[0]:null);
+}
+const ZCACHE={};
+function zoneSegs(w,col){
+  const c=chartAt(w,col.id,DSEL); if(!c) return [];
+  const k=w+'|'+col.id+'|'+c.from; if(ZCACHE[k]) return ZCACHE[k];
+  const out=[]; c.segs.forEach(([a,b,v])=>{ const z=zoneNorm(col.id,v), l=out[out.length-1];
+    if(l&&l.e+1>=a&&l.z.label===z.label) l.e=Math.max(l.e,b); else out.push({s:a,e:b,z}); });
+  return ZCACHE[k]=out;
+}
+const zKey=z=>z.special?'s'+z.label:'n'+z.n;
+function zoneOptsFor(wh){
+  const ch=zch(), nums=new Set(), sp=new Set();
+  (wh?[wh]:ZD.warehouses).forEach(w=>ch.zcols.forEach(col=>zoneSegs(w,col).forEach(r=>r.z.special?sp.add(r.z.label):nums.add(r.z.n))));
+  return [...[...nums].sort((a,b)=>a-b).map(n=>['n'+n,'Zone '+n]), ...[...sp].map(l=>['s'+l,l])];
+}
+function zoneRows(){
+  const ch=zch(), whs=AZF.wh?[AZF.wh]:ZD.warehouses, out=[];
+  if(AZF.zip){ const z=+AZF.zip;
+    whs.forEach(w=>ch.zcols.forEach(col=>{ const r=zoneSegs(w,col).find(x=>x.s<=z&&x.e>=z);
+      if(AZF.zone&&(!r||zKey(r.z)!==AZF.zone)) return; out.push({w,col,r}); }));
+    out.sort((a,b)=>(a.r?a.r.z.n:999)-(b.r?b.r.z.n:999)||a.w.localeCompare(b.w)||ch.zcols.indexOf(a.col)-ch.zcols.indexOf(b.col));
+  } else whs.forEach(w=>ch.zcols.forEach(col=>zoneSegs(w,col).forEach(r=>{ if(!AZF.zone||zKey(r.z)===AZF.zone) out.push({w,col,r}); })));
+  return out;
+}
+const fz=n=>String(n).padStart(5,'0');
+function zoneTab(){
+  const ch=zch(), multi=ch.zcols.length>1, opts=zoneOptsFor(ZF.wh); if(ZF.zone&&!opts.some(o=>o[0]===ZF.zone)) ZF.zone='';
+  const rows=zoneRows(), per=50; if(ZPG*per>=rows.length) ZPG=0;
+  const body=rows.slice(ZPG*per,ZPG*per+per).map(x=>`<tr data-wh="${x.w}">${multi?`<td class="zcar">${carrierOf(x.col)}</td>`:''}<td>${x.w}</td><td>${x.r?`${fz(x.r.s)} – ${fz(x.r.e)}`:'—'}</td><td class="zc">${x.r?x.r.z.label:`<span class="nosvc">${t('noSvc')}</span>`}</td></tr>`).join('');
+  return `<div class="zbar">
+      <span class="fb" style="min-width:140px"><label>${t('whF')}</label><select id="z_wh" onchange="ZF.wh=this.value;reShip()">${[['',t('all')],...ZD.warehouses.map(w=>[w,w])].map(([v,l])=>`<option value="${v}" ${ZF.wh===v?'selected':''}>${l}</option>`).join('')}</select></span>
+      <span class="fb" style="min-width:160px"><label>${t('zoneF')}</label><select id="z_zone" onchange="ZF.zone=this.value">${[['',t('all')],...opts].map(([v,l])=>`<option value="${v}" ${ZF.zone===v?'selected':''}>${l}</option>`).join('')}</select></span>
+      <span class="fb" style="min-width:120px"><label>${t('zipF')}</label><input id="z_zip" maxlength="5" placeholder="${t('zipPh')}" value="${ZF.zip}" oninput="ZF.zip=this.value.trim()" onkeydown="if(event.key==='Enter')zSearch()"></span>
+      <button class="fbtn solid" id="zSearch" onclick="zSearch()">${t('search')}</button><button class="fbtn" id="zReset" onclick="ZF=ZF0();AZF=ZF0();ZPG=0;reShip()">${t('reset')}</button>
+      <span class="sp"></span><button class="ibtn" id="zDl" title="${t('dlZone')}" onclick="zDownload()">${mdi('cloud-download-outline')}</button></div>
+    <div id="zTbl">${vtable({bar:false,foot:false,cols:[...(multi?[{h:t('carrier'),w:'20%'}]:[]),{h:t('whF'),w:'16%'},{h:t('zrange'),w:'24%'},{h:t('zoneF')}],rows:body})}</div>
+    ${pager('zPager',rows.length,ZPG,'zPage')}`;
+}
+function zPage(d){ ZPG+=d; reShip(); }
+function zSearch(){ if(ZF.zip&&!/^\d{5}$/.test(ZF.zip)) return snack(t('badZip')); AZF={...ZF}; ZPG=0; reShip(); }
+function zDownload(){
+  const ch=zch(), multi=ch.zcols.length>1;
+  csvDownload(`Zone_Chart_${SV.replace(/\s+/g,'_')}_${AZF.wh||'All'}${AZF.zip?'_'+AZF.zip:''}_${DSEL}.csv`,
+    [...(multi?[t('carrier')]:[]),t('whF'),t('zrange'),t('zoneF')],
+    zoneRows().map(x=>[...(multi?[carrierOf(x.col)]:[]),x.w,x.r?`${fz(x.r.s)} – ${fz(x.r.e)}`:'—',x.r?x.r.z.label:t('noSvc')]));
+}
+
+/* ───── 偏远邮编清单子页签：列 =（承运商）| 邮编 | 偏远等级 | 住宅价 | 商业价；价格取该渠道产品附加费里的偏远等级价格，未配置写"不收" ─────
+ * 演示用的未来变化（生产数据里暂无开始 / 结束日期在未来的偏远邮编记录，虚构一批）：2027-01-01 起 Amazon Shipping 清单（ID 1）新增 / 移除的邮编 */
+const DAS_FUT={from:'2027-01-01', list:1, add:[['01003','RDC','RDR'],['85004','RDC','RDR'],['01009','LDC','LDR']], remove:['01007','01010']};
+const hasDasCh=ch=>ch.dcols.some(c=>c.id)&&Object.keys(ZD.prices[ch.key]||{}).length>0;
+function dasRows(){
+  const ch=zch(), L=ZD.dasLists[ch.key]||{total:0,rows:[]}, fut=DSEL>=DAS_FUT.from, out=[];
+  let base=L.rows.map(r=>({zip:r[0],v:r[1]}));
+  if(fut&&ch.dcols.some(c=>c.id===DAS_FUT.list)) DAS_FUT.add.forEach(([z,cc,cr])=>{ const ex=base.find(r=>r.zip===z); if(ex) ex.v+=`,${DAS_FUT.list}:${cc}:${cr}`; else base.push({zip:z,v:`${DAS_FUT.list}:${cc}:${cr}`,add:true}); });
+  base.sort((a,b)=>a.zip.localeCompare(b.zip));
+  base.forEach(r=>r.v.split(',').forEach(e=>{ const [l,cc,cr]=e.split(':'); const col=ch.dcols.find(c=>String(c.id)===l); if(!col) return;
+    const chg=fut&&+l===DAS_FUT.list?(DAS_FUT.remove.includes(r.zip)?'rm':DAS_FUT.add.some(a=>a[0]===r.zip)?'add':''):'';
+    out.push({zip:r.zip,col,cc,cr,tier:TIER[cc][2],chg}); }));
+  out.sort((a,b)=>a.zip.localeCompare(b.zip)||ch.dcols.indexOf(a.col)-ch.dcols.indexOf(b.col));
+  return {L,all:out,rows:out.filter(x=>(!ADF.tier||x.tier===+ADF.tier)&&(!ADF.zip||x.zip===ADF.zip))};
+}
+const dasPrice=code=>{ const p=(ZD.prices[zch().key]||{})[code]; return p==null?null:p; };
+const tierName=x=>tt(TIER_SHORT[x][0],TIER_SHORT[x][1]);
+function dasTab(){
+  const ch=zch(); if(!hasDasCh(ch)) return `<div class="muted" id="noDas" style="padding:18px 0">${mdi('information-outline')} ${t('noDas')}</div>`;
+  const multi=ch.dcols.filter(c=>c.id).length>1, {L,all,rows}=dasRows(), per=50; if(DPG*per>=rows.length) DPG=0;
+  const nAdd=new Set(all.filter(x=>x.chg==='add').map(x=>x.zip)).size, nRm=new Set(all.filter(x=>x.chg==='rm').map(x=>x.zip)).size;
+  const pc=v=>v==null?`<span class="nosvc">${t('notCharged')}</span>`:money(v);
+  const body=rows.slice(DPG*per,DPG*per+per).map(x=>`<tr data-zip="${x.zip}" class="${x.chg==='rm'?'rm':''}">${multi?`<td>${carrierOf(x.col)}</td>`:''}<td class="zp"><b>${x.zip}</b></td><td><span class="chip ${TIER_CLS[x.tier]}">${tierName(x.tier)}</span>${x.chg?`<span class="chg ${x.chg}">${x.chg==='add'?t('added'):t('removed')}</span>`:''}</td><td>${pc(dasPrice(x.cr))}</td><td>${pc(dasPrice(x.cc))}</td></tr>`).join('');
+  return `<div class="zbar">
+      <span class="fb" style="min-width:150px"><label>${t('tier')}</label><select id="d_tier" onchange="DF.tier=this.value">${[['',t('all')],['1',tierName(1)],['2',tierName(2)],['3',tierName(3)]].map(([v,l])=>`<option value="${v}" ${DF.tier===v?'selected':''}>${l}</option>`).join('')}</select></span>
+      <span class="fb" style="min-width:120px"><label>${t('zipF')}</label><input id="d_zip" maxlength="5" placeholder="${t('zipPh')}" value="${DF.zip}" oninput="DF.zip=this.value.trim()" onkeydown="if(event.key==='Enter')dSearch()"></span>
+      <button class="fbtn solid" id="dSearch" onclick="dSearch()">${t('search')}</button><button class="fbtn" id="dReset" onclick="DF=DF0();ADF=DF0();DPG=0;reShip()">${t('reset')}</button>
+      <span class="muted" id="dasInfo">${t('dasDemo')(L.rows.length,L.total)}${nAdd||nRm?` · <span class="st-warn">${t('dasChg')(DAS_FUT.from,nAdd,nRm)}</span>`:''}</span>
+      <span class="sp"></span><button class="ibtn" id="dDl" title="${t('dlDas')}" onclick="dDownload()">${mdi('cloud-download-outline')}</button></div>
+    <div id="dTbl">${vtable({bar:false,foot:false,cols:[...(multi?[{h:t('carrier'),w:'18%'}]:[]),{h:t('zipF'),w:'14%'},{h:t('tier'),w:'22%'},{h:t('resiP')},{h:t('commP')}],rows:body})}</div>
+    ${pager('dPager',rows.length,DPG,'dPage')}`;
+}
+function dPage(d){ DPG+=d; reShip(); }
+function dSearch(){ if(DF.zip&&!/^\d{5}$/.test(DF.zip)) return snack(t('badZip')); ADF={...DF}; DPG=0; reShip(); }
+function dDownload(){
+  const ch=zch(), multi=ch.dcols.filter(c=>c.id).length>1, pc=v=>v==null?t('notCharged'):money(v);
+  csvDownload(`DAS_ZIP_Codes_${SV.replace(/\s+/g,'_')}_${DSEL}.csv`,[...(multi?[t('carrier')]:[]),t('zipF'),t('tier'),t('resiP'),t('commP')],
+    dasRows().rows.map(x=>[...(multi?[carrierOf(x.col)]:[]),x.zip+(x.chg?` (${x.chg==='add'?t('added'):t('removed')})`:''),tierName(x.tier),pc(dasPrice(x.cr)),pc(dasPrice(x.cc))]));
+}
+/* 旺季附加费（FedEx Ground 服务 3349 的真实分段，生产只读导出）：ph = [开始, 结束, 价格]，价格 0 = 非旺季不收。
+ * 按所选日期取当前阶段；连续收费的阶段合成"一季"，点开列出整季各阶段（含未开始的），当前阶段高亮（2026-11-18 PM 决定） */
+const PEAK=[
+  {code:'SAH',en:'Peak Surcharge - Additional Handling',zh:'旺季附加费 - 附加处理',ce:'Package subject to Additional Handling',cz:'包裹触发附加处理',
+   ph:[['2025-09-29','2025-11-23',4.3],['2025-11-24','2025-12-28',5.8],['2025-12-29','2026-01-18',4.3],['2026-01-19','2026-09-27',0],['2026-09-28','2026-11-22',4.5],['2026-11-23','2026-12-27',6.1],['2026-12-28','2027-01-17',4.5],['2027-01-18','2099-12-31',0]]},
+  {code:'SLP',en:'Peak Surcharge - Large Package',zh:'旺季附加费 - 超大件',ce:'Package subject to the Large Package surcharge',cz:'包裹触发超大件附加费',
+   ph:[['2025-09-29','2025-11-23',48],['2025-11-24','2025-12-28',58],['2025-12-29','2026-01-18',48],['2026-01-19','2026-09-27',0],['2026-09-28','2026-11-22',49],['2026-11-23','2026-12-27',59],['2026-12-28','2027-01-17',49],['2027-01-18','2099-12-31',0]]},
+  {code:'PSR',en:'Peak Surcharge - Residential (billed weight ≤ 40 lb)',zh:'旺季附加费 - 住宅（计费重 ≤ 40 lb）',ce:'Residential delivery, billed weight ≤ 40 lb',cz:'住宅地址且计费重 ≤ 40 lb',
+   ph:[['2025-10-27','2025-11-23',1.5],['2025-11-24','2025-12-28',1.89],['2025-12-29','2026-01-18',1.5],['2026-01-19','2026-10-25',0],['2026-10-26','2026-11-22',1.85],['2026-11-23','2026-12-27',2.15],['2026-12-28','2027-01-17',1.85],['2027-01-18','2099-12-31',0]]}];
+const PKOPEN=new Set();
+function pkToggle(c){ PKOPEN.has(c)?PKOPEN.delete(c):PKOPEN.add(c); const b=document.getElementById('surTbl'); if(b) b.innerHTML=sur(); }
+/* 一季 = 包含 i 的连续收费阶段 */
+function pkSeason(ph,i){ let a=i,b=i; while(a>0&&ph[a-1][2]>0) a--; while(b<ph.length-1&&ph[b+1][2]>0) b++; return ph.slice(a,b+1); }
+function pkRow(k){
+  const d=DSEL, i=k.ph.findIndex(x=>x[0]<=d&&d<=x[1]), cur=i>=0?k.ph[i]:null, on=cur&&cur[2]>0;
+  const ni=k.ph.findIndex(x=>x[0]>d&&x[2]>0), season=on?pkSeason(k.ph,i):ni>=0?pkSeason(k.ph,ni):[];
+  const open=PKOPEN.has(k.code);
+  const price=on?cur[2].toFixed(2):`<span class="muted">${tt('Not charged (off-peak)','不收（非旺季）')}</span>`;
+  const per=on?`${cur[0]} – ${cur[1]}`:season.length?tt(`Next: from ${season[0][0]}`,`下次 ${season[0][0]} 起`):'—';
+  const tog=season.length?`<button class="ibtn" data-pk="${k.code}" title="${open?tt('Hide season','收起整季'):tt('View the whole season','查看整季各阶段')}" onclick="pkToggle('${k.code}')">${mdi(open?'chevron-up':'chevron-down')}</button>`:'';
+  let tr=`<tr data-peak="${k.code}"><td>${tt(k.en,k.zh)}${tog}</td><td>${tt(k.ce,k.cz)}</td><td>${price}</td><td>${per}</td></tr>`;
+  if(open&&season.length) tr+=`<tr class="pk-row"><td colspan="4"><div class="pk-box"><div class="pk-h">${tt(`This peak season: ${season[0][0]} – ${season[season.length-1][1]}, ${season.length} phases`,`本季旺季：${season[0][0]} – ${season[season.length-1][1]}，共 ${season.length} 个阶段`)}</div>
+    <table class="pk-t"><thead><tr><th>${tt('Phase','阶段')}</th><th>${tt('Period','适用期间')}</th><th>${tt('Price ($)','价格($)')}</th></tr></thead><tbody>${season.map((x,j)=>`<tr class="${on&&x===cur?'pk-cur':''}"><td>${tt(`Phase ${j+1}`,`第 ${j+1} 阶段`)}${on&&x===cur?`<span class="pk-tag">${tt('Current','当前')}</span>`:x[0]>d?`<span class="pk-tag up">${tt('Upcoming','未开始')}</span>`:''}</td><td>${x[0]} – ${x[1]}</td><td>${x[2].toFixed(2)}</td></tr>`).join('')}</tbody></table></div></td></tr>`;
+  return tr;
+}
+function sur(){
+  const fg=SV==='FedEx Ground'&&DSEL>='2027-01-05', fo=SV==='FedEx Ground'&&DSEL<'2026-06-01';
+  const pr=ZD.prices[SVC[SV].key]||{}, ch=ZD.channels.find(c=>c.key===SVC[SV].key), hasList=ch&&ch.codes.some(c=>c[3])&&Object.keys(pr).length>0;
+  const das=['RDC','RDR','LDC','LDR','CAC','CAR'].filter(k=>pr[k]!=null).map(k=>`<tr><td>${tt(...DAS_NAME[k])}</td><td>${tt(...DAS_COND[k])}</td><td>${pr[k].toFixed(2)}</td><td></td></tr>`).join('');
+  const none=!hasList?`<tr><td>${tt('Delivery Area Surcharge','偏远地区附加费')}</td><td colspan="3" class="muted">${tt('This service group does not charge DAS','该渠道产品不收偏远地区附加费')}</td></tr>`:'';
+  const rows=SUR.map(([a,b,c,d,p,p2,p0])=>`<tr><td>${tt(a,b)}</td><td>${tt(c,d)}</td><td>${(fg?p2:fo&&p0!=null?p0:p).toFixed(2)}</td><td></td></tr>`).join('')+(SV==='FedEx Ground'?PEAK.map(pkRow).join(''):'')+das+none;
+  const n=SUR.length+(SV==='FedEx Ground'?PEAK.length:0)+(das.match(/<tr>/g)||[]).length+(none?1:0);
+  return vtable({bar:false,cols:[{h:t('surName'),w:'30%'},{h:t('cond')},{h:t('price'),w:'12%'},{h:tt('Applicable Period','适用期间'),w:'18%'}],rows,foot:`1-${n} of ${n}`});
+}
+/* 仓内费各页签：直接显示报价项表（报价项、范围 / 条件、单价、单位） */
+function wh(k){
+  const rows=WH[k].rows(DSEL);
+  return `<div style="height:8px"></div>${vtable({bar:false,cols:[{h:t('item'),w:'26%'},{h:t('range2')},{h:t('unitPrice'),w:'14%'},{h:t('unit'),w:'12%'}],rows:rows.map(([a,b,c,d,p,u1,u2])=>`<tr><td>${tt(a,b)}</td><td>${tt(c,d)}</td><td>${Number(p).toFixed(2)}</td><td>${tt(u1,u2)}</td></tr>`).join(''),foot:`1-${rows.length} of ${rows.length}`})}`;
+}
+
+
+/* ───── 导出报价（2026-11-18 PM 决定 A）：不弹框，点击即导出页面所选日期的报价；语言跟随界面 ───── */
+function exportQuote(){ qExport(qFile(DSEL), LANG); }
+/* 报价更新记录导出：当前筛选结果（生效时间起止），列与页面一致；demo 生成 CSV（UTF-8 BOM，Excel 可直接打开） */
+function exportLog(){
+  const list=qlFiltered();
+  const esc=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const lines=[[tt('Effective','生效时间'),tt('Changes','更新内容'),tt('Update Note','更新说明')].map(esc).join(',')]
+    .concat(list.map(r=>[r.eff+(qlUpcoming(r)?tt(' (Upcoming)','（即将生效）'):''), qlContent(r.items), r.note||'—'].map(esc).join(',')));
+  const name=`ShipSage_Quote_Updates_${Q_CO}_${ALF.s||ALF.e?`${ALF.s||Q_MIN}~${ALF.e||Q_TODAY}`:Q_TODAY}.csv`;
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'})); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+  snack(t('logDl')(list.length));
+}
+
+/* ───── 铃铛：站内信 + 下载。站内信只发填写了更新说明的修改（方案 B）：排期 / 保存时一条；撤回时已提醒过的发取消提醒 ───── */
+function toggleMsgs(){
+  const ex=document.getElementById('msgs'); if(ex) return ex.remove();
+  const L=[]; QLOG.filter(r=>r.note&&r.at).forEach(r=>{ L.push({tm:r.at,k:r.eff>r.at?'up':'on',r}); if(r.wd) L.push({tm:r.wd,k:'cancel',r}); });
+  L.sort((a,b)=>b.tm.localeCompare(a.tm));
+  const m=x=>{ const d=x.r.eff.slice(0,10), title=x.k==='up'?t('mUp')(d):x.k==='on'?t('mOn')(d):t('mCancel')(d);
+    return `<div class="m" data-msg="${x.k}"><b>${title}</b> <span class="tm">${x.tm}</span><br>${x.k==='cancel'?qvEsc(x.r.note):t('mBody')(qvEsc(x.r.note),qvCatText(x.r.items))}${x.k==='cancel'?'':`<br><a href="javascript:void 0" onclick="document.getElementById('msgs').remove();goUpdate(${x.r.id})">${t('viewUpd')}</a>`}</div>`; };
+  document.body.insertAdjacentHTML('beforeend',`<div class="msgs" id="msgs"><div class="h">${t('msgs')}</div>${L.slice(0,4).map(m).join('')}
+    <div class="h">${t('dls')}</div>${QDL.length?QDL.map(f=>`<div class="f">${mdi('file-excel-outline')} ${f.name}<a href="${f.href}" download="${f.name}">${tt('Download','下载')}</a></div>`).join(''):`<div class="f muted">${t('noFile')}</div>`}</div>`);
+}
+document.addEventListener('mousedown',e=>{ const m=document.getElementById('msgs'); if(m&&!m.contains(e.target)&&!e.target.closest('.bell')) m.remove(); });
+</script>
+<script src="billing-shell.js"></script>
+</body>
+</html>

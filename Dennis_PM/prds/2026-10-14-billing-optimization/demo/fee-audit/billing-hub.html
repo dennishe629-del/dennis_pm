@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>费用审核 · Demo 导航</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body.clean .anno{display:none}#annoBtn.on{background:#7b2d9e;color:#fff}body{font-family:Roboto,Inter,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}</style>
+</head>
+<body class="bg-[#f4f6f9] text-[#111418] clean">
+<div class="max-w-4xl mx-auto py-12 px-6">
+  <a href="index.html" class="text-[12.5px] text-[#2878FF]">← 应用列表</a>
+  <h1 class="text-2xl font-semibold mt-2">费用审核 · Demo 导航</h1>
+  <button id="annoBtn" onclick="document.body.classList.toggle('clean');this.classList.toggle('on')" class="fixed top-3 right-4 text-[11px] border border-[#b98bd6] text-[#7b2d9e] rounded-full px-3 h-[22px] bg-white">标注</button>
+  <p class="anno text-[12.5px] text-[#4a0f6b] bg-[#f7f0fb] border border-dashed border-[#b98bd6] p-3 mt-3">对应《费用审核 PRD》（第一批，T1、T2、T3、T6）。两页数据独立，页面之间不联动；各页右上角「标注」可显示演示说明与对应的 PRD 规则；顶栏语言下拉可切换 English / 中文。按 SKU 导入计算、箱标行在 ADMIN 页：切换页面上方的场景按钮（VAS 单、调拨单）。</p>
+
+  <div class="grid grid-cols-3 gap-4 mt-8">
+    <a href="billing-admin.html" class="bg-white rounded-lg border border-[#e3e6ea] p-5 hover:border-[#2878FF] hover:shadow">
+      <div class="text-[11px] text-[#2878FF] font-semibold">SHIPSAGE ADMIN</div>
+      <div class="text-[16px] font-semibold mt-1">分层费用审核</div>
+      <div class="text-[12.5px] text-[#5c6066] mt-2 leading-relaxed">调拨单、VAS 单详情 · 费用区</div>
+      <div class="anno text-[11.5px] text-[#9aa0a6] mt-3">T1、T3、T6</div>
+    </a>
+    <a href="billing-oe.html" class="bg-white rounded-lg border border-[#e3e6ea] p-5 hover:border-[#2878FF] hover:shadow">
+      <div class="text-[11px] text-[#2878FF] font-semibold">SHIPSAGE OE（OEM）</div>
+      <div class="text-[16px] font-semibold mt-1">费用复核</div>
+      <div class="text-[12.5px] text-[#5c6066] mt-2 leading-relaxed">复核向自己客户收取的费用</div>
+      <div class="anno text-[11.5px] text-[#9aa0a6] mt-3">T2</div>
+    </a>
+  </div>
+
+  <div class="anno mt-8 bg-white rounded-lg border border-[#e3e6ea] p-5 text-[13px] leading-relaxed"><b>建议演示顺序</b>
+    <ol class="list-decimal ml-5 mt-2 space-y-1 text-[#3a3f45]">
+      <li>ADMIN：切到「VAS 单（问题库存，CN 方式）」，按 SKU 导入计算，选正常文件，生成后保存；再导入有错误行的文件，看替换提示、出错行；打开变更记录。</li>
+      <li>ADMIN：切到「调拨单」，看系统生成的杂费 / 贴标行；改数量或删除；完成审核。</li>
+      <li>OE：点铃铛 → Review now；给待填价项填价，点「Confirm Fees」。</li>
+    </ol></div>
+</div>
+</body>
+</html>

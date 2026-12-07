@@ -1,0 +1,14 @@
+const { chromium } = require('d:/code/node_modules/playwright');
+const DEMO='file:///d:/code/Dennis_PM/prds/2026-10-14-billing-optimization/demo/fee-audit/';
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1500,height:1000}});
+await ctx.addInitScript(()=>localStorage.setItem('billing-demo-lang','zh'));await ctx.route(/cdn\.tailwindcss|fonts\.g|jsdelivr/,r=>r.abort());
+const p=await ctx.newPage();await p.goto(DEMO+'billing-admin.html');
+const run=async(rows,scene='vas',pre)=>{await p.evaluate(([s,r,pre])=>{S=seed(s);render();if(pre)eval(pre);IMPF.A.head=['费用','SKU','数量'];IMPF.A.rows=r;},[scene,rows,pre]);
+ await p.click('button:has-text("按 SKU 导入计算")');await p.selectOption('#impSel',{label:'sku-import-normal.xlsx'});await p.click('.dlg .pbtn');await p.waitForTimeout(150);
+ const t=(await p.evaluate(()=>document.getElementById('modal').innerText)).replace(/\n/g,' | ');await p.evaluate(()=>closeDlg());return t;};
+console.log('P1 描述里的 SKU（小写带空格 / ShipSage SKU）:',(await run([['拣货',' sku-a100 ',10],['贴标','490001',10]])).slice(0,420));
+console.log('P2 合并后超过 99,999:',(await run([['贴标','SKU-A100',99999],['贴标','SKU-A100',99999]])).slice(0,300));
+console.log('P3 销毁重货 99,999 件 × 50kg ×0.5 (数量 4,999,950 kg):',(await run([['销毁','SKU-HV',99999]],'vas',"SKU_CN['SKU-HV']={dim:1,w:50,bill:50}")).slice(0,300));
+console.log('P4 销毁舍入 0.125kg ×1:',(await run([['销毁','SKU-R125',1]],'vas',"SKU_CN['SKU-R125']={dim:1,w:.125,bill:.2}")).slice(0,300));
+console.log('P5 拣货 99,999 件 × $0.48 + 贴标 99,999 × 0.5 金额:',(await run([['拣货','SKU-A100',99999]])).slice(0,200));
+await b.close();})();

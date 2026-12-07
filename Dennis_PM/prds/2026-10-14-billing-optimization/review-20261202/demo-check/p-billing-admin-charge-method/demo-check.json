@@ -1,0 +1,36 @@
+{
+  "demoDir": "D:\\code\\Dennis_PM\\prds\\2026-10-14-billing-optimization\\demo\\quotation",
+  "time": "2026-12-02T07:59:26.382Z",
+  "pages": [
+    {
+      "page": "billing-admin-charge-method.html",
+      "errors": [],
+      "missing": [],
+      "dead": [],
+      "blocked": [],
+      "anno": [],
+      "external": [
+        "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2"
+      ],
+      "longText": [
+        "Rules for all charge methods",
+        "Billing time: a scheduled job runs 3 times a day and scans activity from 2 days ago through tomorrow; each activity is charged once; prices come from the price ",
+        "Customer-specific prices can only override quote items that already exist in the service; they cannot add new ones. An item missing from the standard quote is n",
+        "Rounding: each charge is rounded to the cent, but any non-zero amount is at least $0.01, which affects small daily fees such as storage.",
+        "Not charged: storage, receiving, returns and handling in customer-operated warehouses (4PL Lite); platform blank products.",
+        "Missing key = not charged: true for every method, with no warning. This is the most common mistake when creating a standard quote."
+      ],
+      "clicks": 76,
+      "truncated": false,
+      "screenshot": "billing-admin-charge-method.png"
+    }
+  ],
+  "totals": {
+    "errors": 0,
+    "missing": 0,
+    "dead": 0,
+    "blocked": 0,
+    "anno": 0
+  },
+  "passed": true
+}

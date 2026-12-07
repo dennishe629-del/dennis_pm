@@ -1,0 +1,170 @@
+[
+ {
+  "id": "R01",
+  "name": "T3-11 示例文件下拉只显示文件名",
+  "ok": true,
+  "d": "[\"sku-import-normal.xlsx\",\"sku-import-errors.xlsx\",\"sku-import-missing-data.xlsx\",\"sku-import-shipsage-sku.xlsx\",\"sku-import-english.xlsx\",\"sku-import-formats.xlsx\",\"sku-import-carton-standard.xlsx\",\"sku-import-duplicate-sku.xlsx\",\"sku-import-zero-price.xlsx\",\"sku-import-all-errors.xlsx\",\"sku-import-header-only.xlsx\",\"sku-import-wrong-columns.xlsx\",\"sku-import-empty.xlsx\",\"sku-import-1200-rows.xlsx\"]"
+ },
+ {
+  "id": "R02",
+  "name": "T3-05 英文表头+英文费用：4 行合计 137.40（拣货 4.80、销毁 120.00、贴标 10.00、包材 2.60）",
+  "ok": true,
+  "d": "[{\"key\":\"pick\",\"qty\":10,\"price\":0.48,\"desc\":\"Pick & Pack; SKU: SKU-A100; Qty: 10; Billed Weight: 0.35 kg\",\"amt\":4.8},{\"key\":\"relabel\",\"qty\":20,\"price\":0.5,\"desc\":\"Label; SKU: SKU-A100; Qty: 20\",\"amt\":10},{\"key\":\"destroy\",\"qty\":240,\"price\":0.5,\"desc\":\"Disposal; SKU: SKU-D200; Qty: 100; Unit Weight: 2.40 kg\",\"amt\":120},{\"key\":\"box_l\",\"qty\":2,\"price\":1.3,\"desc\":\"Packing Material: Carton L; Qty: 2\",\"amt\":2.6}]"
+ },
+ {
+  "id": "R03",
+  "name": "A-10 导入行描述为英文固定格式",
+  "ok": true,
+  "d": "[\"Pick & Pack; SKU: SKU-A100; Qty: 10; Billed Weight: 0.35 kg\",\"Label; SKU: SKU-A100; Qty: 20\",\"Disposal; SKU: SKU-D200; Qty: 100; Unit Weight: 2.40 kg\",\"Packing Material: Carton L; Qty: 2\"]"
+ },
+ {
+  "id": "R04",
+  "name": "T3-08/T3-07/T3-03 formats：生成 2 行合计 14.80；5 个出错行；合并行显示\"7、9\"；小写带空格 SKU 可导入",
+  "ok": true,
+  "d": "导入结果\nsku-import-formats.xlsx\n生成 2 行，合计 $14.80未生成 5 行\n费用\t数量\t单价($)\t金额($)\t说明\n操作费 / 拣货打包\t10\t0.48\t4.80\tPick & Pack; SKU: SKU-A100; Qty: 10; Billed Weight: 0.35 kg\n杂费 / 贴标\t20\t0.50\t10.00\tLabel; SKU: SKU-A100; Qty: 20\n未生成的行\n文件行\t费用\tSKU\t数量\t原因\n3\t贴标\tSKU-A100\t2.5\t数量必须是正整数\n4\t贴标\tSKU-A100\tabc\t数量必须是正整数\n5\t贴标\tSKU-A100\t100000\t数量不能超过 99,999\n6\t销毁\tSKU-T001\t1\t重量过小，金额为 0\n7、9\t拣货\tSKU-H500\t8\t报价里没有对应单价：计费重 6 kg 超出报价最高重量档\n取消\n生成 2 行"
+ },
+ {
+  "id": "R05",
+  "name": "A-12 重量过小行出错（销毁 SKU-T001 ×1）",
+  "ok": true,
+  "d": "导入结果\nsku-import-formats.xlsx\n生成 2 行，合计 $14.80未生成 5 行\n费用\t数量\t单价($)\t金额($)\t说明\n操作费 / 拣货打包\t10\t0.48\t4.80\tPick & Pack; SKU: SKU-A100; Qty: 10; Billed Weight: 0.35 kg\n杂费 / 贴标\t20\t0.50\t10.00\tLabel; SKU: SKU-A100; Qty: 20\n未生成的行\n文件行\t费用\tSKU\t数量\t原因\n3\t贴标\tSKU-A100\t2.5\t数量必须是正整数\n4\t贴标\tSKU-A100\tabc\t数量必须是正整数\n5\t贴标\tSKU-A100\t100000\t数量不能超过 99,999\n6\t销毁\tSKU-T001\t1\t重量过小，金额为 0\n7、9\t拣货\tSKU-H500\t8\t报价里没有对应单价：计费重 6 kg 超出报价最高重量档\n取消\n生成 2 行"
+ },
+ {
+  "id": "R06",
+  "name": "formats 生成行：拣货 10×0.48 + 贴标 20×0.50 = 14.80",
+  "ok": true,
+  "d": "[{\"key\":\"pick\",\"qty\":10,\"price\":0.48,\"desc\":\"Pick & Pack; SKU: SKU-A100; Qty: 10; Billed Weight: 0.35 kg\",\"amt\":4.8},{\"key\":\"relabel\",\"qty\":20,\"price\":0.5,\"desc\":\"Label; SKU: SKU-A100; Qty: 20\",\"amt\":10}]"
+ },
+ {
+  "id": "R07",
+  "name": "T3-05/A-14 CN 装箱标准：整箱 2×1.30、零头 1×0.85；SKU-P200 箱重缺失出错",
+  "ok": true,
+  "d": "[{\"key\":\"pick\",\"qty\":2,\"price\":1.3,\"desc\":\"Pick & Pack; SKU: SKU-P100; Qty: 2 cartons (12 pcs per carton); Billed Weight: 2.6 kg\",\"amt\":2.6},{\"key\":\"pick\",\"qty\":1,\"price\":0.85,\"desc\":\"Pick & Pack; SKU: SKU-P100; Qty: 6 pcs (loose); Billed Weight: 1.2 kg\",\"amt\":0.85}]导入结果\nsku-import-carton-standard.xlsx\n生成 2 行，合计 $3.45未生成 1 行\n费用\t数量\t单价($)\t金额($)\t说明\n操作费 / 拣货打包\t2\t1.30\t2.60\tPick & Pack; SKU: SKU-P100; Qty: 2 cartons (12 pcs per carton); Billed Weight: 2.6 kg\n操作费 / 拣货打包\t1\t0.85\t0.85\tPick & Pack; SKU: SKU-P100; Qty: 6 pcs (loose); Billed Weight: 1.2 kg\n未生成的行\n文件行\t费用\tSKU\t"
+ },
+ {
+  "id": "R08",
+  "name": "装箱行描述英文",
+  "ok": true,
+  "d": "[\"Pick & Pack; SKU: SKU-P100; Qty: 2 cartons (12 pcs per carton); Billed Weight: 2.6 kg\",\"Pick & Pack; SKU: SKU-P100; Qty: 6 pcs (loose); Billed Weight: 1.2 kg\"]"
+ },
+ {
+  "id": "R09",
+  "name": "T3-05 同一客户 SKU 对应多个商品：SKU-DUP1 报错，改填 ShipSage SKU 490001 导入 10×0.50=5.00",
+  "ok": true,
+  "d": "导入结果\nsku-import-duplicate-sku.xlsx\n生成 1 行，合计 $5.00未生成 1 行\n费用\t数量\t单价($)\t金额($)\t说明\n杂费 / 贴标\t10\t0.50\t5.00\tLabel; SKU: SKU-DUP1; Qty: 10\n未生成的行\n文件行\t费用\tSKU\t数量\t原因\n2\t贴标\tSKU-DUP1\t10\t该 SKU 对应多个商品，请改填 ShipSage SKU\n取消\n生成 1 行"
+ },
+ {
+  "id": "R10",
+  "name": "T3-05 $0 单价：纸箱 S 生成 $0.00 行，Carton L 3×1.30=3.90",
+  "ok": true,
+  "d": "[{\"key\":\"box_s\",\"qty\":10,\"price\":0,\"desc\":\"Packing Material: Carton S; Qty: 10\",\"amt\":0},{\"key\":\"box_l\",\"qty\":3,\"price\":1.3,\"desc\":\"Packing Material: Carton L; Qty: 3\",\"amt\":3.9}]"
+ },
+ {
+  "id": "R11",
+  "name": "回归 US 无装箱标准 23 件：首件 7.00 + 续件 22×0.40 = 15.80",
+  "ok": true,
+  "d": "[{\"key\":\"pick\",\"qty\":1,\"price\":7,\"desc\":\"First Pick; Billed Weight: 2.8 lb; Pick Units: 23\",\"amt\":7},{\"key\":\"pick\",\"qty\":22,\"price\":0.4,\"desc\":\"Additional Picks; Pick Units: 22\",\"amt\":8.8}]"
+ },
+ {
+  "id": "R12",
+  "name": "A-09 US 装箱 12 件/箱导入 30 件：计件 3，首件 1×12.00、续件 2×0.40，合计 12.80",
+  "ok": true,
+  "d": "[{\"key\":\"pick\",\"qty\":1,\"price\":12,\"desc\":\"First Pick; Billed Weight: 11 lb; Pick Units: 3\",\"amt\":12},{\"key\":\"pick\",\"qty\":2,\"price\":0.4,\"desc\":\"Additional Picks; Pick Units: 2\",\"amt\":0.8}]"
+ },
+ {
+  "id": "R13",
+  "name": "US 描述 First Pick; Billed Weight: 11 lb; Pick Units: 3 / Additional Picks; Pick Units: 2",
+  "ok": true,
+  "d": "[\"First Pick; Billed Weight: 11 lb; Pick Units: 3\",\"Additional Picks; Pick Units: 2\"]"
+ },
+ {
+  "id": "R14",
+  "name": "A-11/T3-01 超 20 磅：22.3 lb 向上取整 3 磅，首件 12.00+1.80=13.80，续件 4×0.40=1.60，合计 15.40",
+  "ok": true,
+  "d": "[{\"key\":\"pick\",\"qty\":1,\"price\":13.8,\"desc\":\"First Pick; Billed Weight: 22.3 lb; Pick Units: 5\",\"amt\":13.8},{\"key\":\"pick\",\"qty\":4,\"price\":0.4,\"desc\":\"Additional Picks; Pick Units: 4\",\"amt\":1.6}]"
+ },
+ {
+  "id": "R15",
+  "name": "A-09 总计件数 ≤ 起算件数：只出首件行（1 件 → 首件 7.00）",
+  "ok": true,
+  "d": "[{\"key\":\"pick\",\"qty\":1,\"price\":7,\"desc\":\"First Pick; Billed Weight: 1.2 lb; Pick Units: 1\",\"amt\":7}]"
+ },
+ {
+  "id": "R16",
+  "name": "T3-05 US 方式销毁、包材、贴标每项一行：销毁 12.70kg×0.5=6.35、包材 5×1.30=6.50、贴标 30×0.50=15.00，合计 27.85",
+  "ok": true,
+  "d": "[{\"key\":\"relabel\",\"qty\":30,\"price\":0.5,\"desc\":\"Label; SKU: SKU-U100; Qty: 30\",\"amt\":15},{\"key\":\"destroy\",\"qty\":12.7,\"price\":0.5,\"desc\":\"Disposal; SKU: SKU-U200; Qty: 10; Unit Weight: 1.27 kg\",\"amt\":6.35},{\"key\":\"box_l\",\"qty\":5,\"price\":1.3,\"desc\":\"Packing Material: Carton L; Qty: 5\",\"amt\":6.5}]"
+ },
+ {
+  "id": "R17",
+  "name": "回归 US 无效行整单拣货不生成；销毁 SKU-U100 20 件 5.40 照常；出错行含不存在的 SKU，行号都有",
+  "ok": true,
+  "d": "导入结果\nsku-import-us-missing.xlsx\n生成 1 行，合计 $5.40未生成 2 行\nUS 方式的拣货整单未生成：拣货有 2 行无效，见下表。\n费用\t数量\t单价($)\t金额($)\t说明\n杂费 / 销毁\t10.80\t0.50\t5.40\tDisposal; SKU: SKU-U100; Qty: 20; Unit Weight: 0.54 kg\n未生成的行\n文件行\t费用\tSKU\t数量\t原因\n4\t拣货\tSKU-U900\t5\t缺尺寸和重量，无法计算\n5\t拣货\tSKU-Z999\t3\tSKU 不存在或不属于该客户\n取消\n生成 1 行"
+ },
+ {
+  "id": "R18",
+  "name": "T3-09 只有运费报价：全部行\"报价里没有对应单价\"，无生成按钮",
+  "ok": true,
+  "d": "导入失败\nsku-import-normal.xlsx\n所有行都有错误，没有生成任何费用。\n文件行\t费用\tSKU\t数量\t原因\n2、5\t拣货\tSKU-A100\t400\t报价里没有对应单价\n3\t拣货\tSKU-B200\t120\t报价里没有对应单价\n4\t拣货\tSKU-C300\t40\t报价里没有对应单价\n6\t贴标\tSKU-A100\t500\t报价里没有对应单价\n7\t销毁\tSKU-D200\t1200\t报价里没有对应单价\n8\t销毁\tSKU-D300\t767\t报价里没有对应单价\n9\t包材\tCarton L\t20\t报价里没有对应单价\n关闭"
+ },
+ {
+  "id": "R19",
+  "name": "T3-05 没有箱标文件的调拨单场景：无箱标行",
+  "ok": true,
+  "d": "relabel rows=0"
+ },
+ {
+  "id": "R20",
+  "name": "A-10 箱标行描述 Carton Label: 24 cartons（当前界面语言 zh）",
+  "ok": true,
+  "d": "Carton Label: 24 cartons"
+ },
+ {
+  "id": "R21",
+  "name": "回归正常文件 A 合计 2,770.72",
+  "ok": true,
+  "d": "2770.72"
+ },
+ {
+  "id": "R22",
+  "name": "回归 ACME 付款方同文件合计 2,747.92",
+  "ok": true,
+  "d": "2747.92"
+ },
+ {
+  "id": "R23",
+  "name": "T3-06 hub 默认视图无说明和演示顺序",
+  "ok": true,
+  "d": "← 应用列表\n费用审核 · Demo 导航\n标注\nSHIPSAGE ADMIN\n分层费用审核\n调拨单、VAS 单详情 · 费用区\nT1、T3、T6\nSHIPSAGE OE（OEM）\n费用复核\n复核向自己客户收取的费用\nT2"
+ },
+ {
+  "id": "R24",
+  "name": "hub 打开标注后能看到说明",
+  "ok": true,
+  "d": "← 应用列表\n费用审核 · Demo 导航\n标注\n\n对应《费用审核 PRD》（第一批，T1、T2、T3、T6）。两页数据独立，页面之间不联动；各页右上角「标注」可显示演示说明与对应的 PRD 规则；顶栏语言下拉可切换 English / 中文。按 SKU 导入计算、箱标行在 ADMIN 页：切换页面上方的场景按钮（VAS 单、调拨单）。\n\nSHIPSAGE ADMIN\n分层费用审核\n调拨单、VAS 单详情 · 费用区\nT1、T3、T6\nSHIPSAGE OE（OEM）\n费用复核\n复核向自己客户收取的费用\nT2\n建议演示顺序\nADMIN：切到「VAS 单（问题库存，CN 方式）」，按 SKU 导"
+ },
+ {
+  "id": "R25",
+  "name": "回归 OE：箱标下传 24×0.50→24×0.60；上层合计与明细相加一致",
+  "ok": true,
+  "d": "{\"up\":452,\"upSum\":452,\"rows\":[[\"pick\",320,0.52,\"\"],[\"pallet\",6,13,\"\"],[\"outbound\",4,17,\"\"],[\"box_l\",20,1.4,\"\"],[\"relabel\",120,0.6,\"Label; SKU: SKU-A100; Qty: 120\"],[\"relabel\",24,0.6,\"Carton Label: 24 cartons\"],[\"m_other\",1,\"\",\"加急装车\"]],\"upl\":[[\"pick\",320,0.45],[\"pallet\",6,12],[\"outbound\",4,15],[\"box_l\",20,1.2],[\"relabel\",120,0.5,\"Label; SKU: SKU-A100; Qty: 120\"],[\"relabel\",24,0.5,\"Carton Label: 24 cartons\"],[\"m_other\",1,80,\"加急装车\"]]}"
+ },
+ {
+  "id": "R26",
+  "name": "OE 列表金额 = 详情页合计（100234）",
+  "ok": true,
+  "d": "[[\"100234\",452,426.79999999999995]]待复核 (3)\n已确认\n单据类型\n全部\nASN\n调拨\nVAS\n客户\n全部\nBeta Trading\nGamma Retail\nDelta Home\n操作\t类型\t单据号\t客户\t应付上游($)\t向客户收取($)\t待填价\t截止\n\n\t调拨\t100234\tBeta Trading\t452.00\t426.80\t1 项\t2 天 23 时\n\n\tASN\t88120\tGamma Retail\t640.00\t736.00\t—\t5 时\n\n\tVAS\t30071\tBeta Trading\t118.00\t142.00\t—\t1 天 20 时\n每页行数：\n50\n1-3 of 3\n‹›"
+ },
+ {
+  "id": "R27",
+  "name": "OE 详情页：ShipSage 向我收取合计 = 上层明细；我向 Beta 收取合计 = 行金额之和",
+  "ok": true,
+  "d": "调拨 #: 100234\n客户: Beta Trading (2002)\n复核中\n还有 1 项待填价，填写后才能确认\n确认费用\nGeneral\nDetail\nFees\n费用\n变更记录\n截止 2026-10-18 14:02（剩 2 天 23 小时），到期自动确认；待填价项将按 ShipSage 向我收取的单价计费\nShipSage 向我收取\n已确认\n只读\nTotal Amount: $ 452.00\n我向 Beta Trading (2002) 收取\n复核中\nTotal Amount: $ 426.80\n含 1 项待填价\nNEW\n\t费用大类\t费用细项\t数量\t单价($)\t金额($)\t描述\n\t操作费\t拣货打包\t\t\t166.40\t\n\t操作费\t打托\t\t\t78.00\t\n\t操作费\t整托出库\t\t\t68.00\t\n\t包材费\t纸箱 L\t\t\t28.00\t\n\t杂费\t贴标\t\t\t72.00\t\n\t杂费\t贴标\t\t\t14.40\t\n\t杂费\t其他（需说明）\t\t\n按上游单价 $80.00\n\t\t"
+ },
+ {
+  "id": "JS",
+  "name": "页面无脚本错误",
+  "ok": true,
+  "d": ""
+ }
+]
